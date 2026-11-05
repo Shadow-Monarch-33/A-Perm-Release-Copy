@@ -137,6 +137,7 @@ export function useTimer(
         'input, textarea, select, button, a, summary, [contenteditable], dialog, [data-timer-shortcuts="off"]',
       );
     function down(e: KeyboardEvent) {
+      if (!options.current.enabled && !isActive(current.current)) return;
       if (e.code === "Escape") {
         controls.cancel();
         return;
@@ -146,6 +147,13 @@ export function useTimer(
       if (!e.repeat) controls.press("keyboard");
     }
     function up(e: KeyboardEvent) {
+      // A stop can disable starting while its save/scramble is pending; still release the held key.
+      if (
+        !options.current.enabled &&
+        !isActive(current.current) &&
+        owner.current !== "keyboard"
+      )
+        return;
       if (e.code === "Space") {
         if (!interactive(e.target)) e.preventDefault();
         controls.release("keyboard");

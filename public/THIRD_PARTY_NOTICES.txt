@@ -1,0 +1,14 @@
+CubeLab uses the unmodified cubing.js package, version 0.63.8.
+Copyright the cubing.js contributors.
+License option used: Mozilla Public License 2.0 (MPL-2.0).
+License: https://www.mozilla.org/MPL/2.0/
+Corresponding source: https://github.com/cubing/cubing.js/tree/d02c02fc90f3410e612315141072a47af03feb97
+Exact distributed package and license: https://www.npmjs.com/package/cubing/v/0.63.8
+Exact published archive: https://registry.npmjs.org/cubing/-/cubing-0.63.8.tgz
+No modifications to cubing.js source files were made.
+
+Other existing runtime dependencies retain their respective notices in their
+published packages: React (MIT), Lucide (ISC), Tailwind CSS (MIT), and IBM Plex
+Sans (SIL Open Font License 1.1). This notice does not replace their licenses.
+Algorithm and method reference attribution is documented in docs/ALGORITHM_CONTENT.md
+in the CubeLab source repository and linked from the library's case/method views.

@@ -1,6 +1,6 @@
-# CubeLab — Phase 2
+# CubeLab — Phase 3
 
-A focused, responsive 3×3 speedcubing timer with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
+A focused, responsive 3×3 speedcubing timer and algorithm library, with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
 ## Run
 
@@ -19,10 +19,11 @@ npm run lint
 npm test
 npm run test:browser
 npm run build
+npm run test:production
 npm run preview
 ```
 
-Browser tests use an installed Google Chrome via Playwright. Close any other test run before running them; the development server must already run at port 5173. Output screenshots go in `outputs/`. Dependency install scripts are disabled in `.npmrc`; no blanket script approval is needed. The platform-specific optional esbuild binary works without its postinstall script. Only npm's committed lockfile is authoritative.
+Browser tests use an installed Google Chrome via Playwright. Close any other test run before running them; the development server must already run at port 5173. Output screenshots go in `outputs/`. `test:production` requires a fresh production build and starts/reuses a local preview at port 4173; it enforces the intended CSP in Chrome and checks the worker, lazy viewer, solve/save and failed-viewer fallback. Dependency install scripts are disabled in `.npmrc`; no blanket script approval is needed. The platform-specific optional esbuild binary works without its postinstall script. Only npm's committed lockfile is authoritative.
 
 ## Controls and interruption policy
 
@@ -48,8 +49,19 @@ Manual OK/+2/DNF controls appear below the timer for the last solve and inside e
 
 The IndexedDB database remains `cubelab`, physical store version 1. No object store is deleted or recreated. A versioned normalization (`resultVersion: 2`) interprets missing legacy inspection/manual penalties as `none` on read and writes normalized fields on the next write. Historical records keep their original IDs, raw durations, timestamps and scramble strings. `inspectionDuration` is optional. Manual penalty edits perform read/modify/write within one transaction, reject deleted records instead of resurrecting them, and update UI only after transaction completion. Failed edits keep the old result. Failed new solves retain Phase 1's retry mechanism.
 
+## Algorithm library
+
+Timer and Algorithms share the existing shell. Switching sections is blocked during arming, inspection and running, with visible feedback; idle/stopped navigation preserves the displayed scramble, timer result and browsing filters. Timer Space shortcuts do not run while Algorithms is open. The cube pauses when returning to Timer.
+
+Explore 15 documented solving methods, ordered stages and linked family overviews. Only PLL is populated: all 21 cases, one verified algorithm each, exact top-view sticker diagrams, copy, previous/next case navigation and a single on-demand interactive cube with Play/Pause/Reset/Replay and speed. Search methods/stages in Method explorer; search cases, families and applicable methods in Case library. Subgroups and favorites refine the PLL grid. Selecting a method family opens either its genuine collection or a clearly labeled descriptive overview.
+
+Favorites use a separate validated `cubelab-algorithm-favorites` version-1 localStorage record; missing/unknown IDs are ignored. Failed writes retain current-visit changes with feedback. Bundled reference data is never modified. Phase 3 makes **no IndexedDB changes**; Phase 1/2 solve data and migration remain intact.
+
+See [content provenance, stages, sources and validation](docs/ALGORITHM_CONTENT.md). Lau/PseudoFOP is a documented experimental proposal, distinct from beginner LBL. Functional sequences were selected individually and checked with named references and explicit piece permutations; no competitor assets, site code or bulk database were copied. The unmodified cubing.js dependency uses its MPL-2.0 option; notices/source links ship in `public/THIRD_PARTY_NOTICES.txt`.
+
 ## Structure
 
+- `src/algorithms/`: typed method/stage/family/case/variant content, lightweight SVG recognition diagrams, validated favorites, method explorer and case detail; cubing.js viewer loads only on case selection.
 - `src/core/timer.ts`: explicit pure state machine and centisecond formatter.
 - `src/core/scramble.ts`: cubing.js integration and latest-request protection.
 - `src/data/preferences.ts`, `src/hooks/usePreferences.ts`: validated, versioned shared preferences.
@@ -70,13 +82,13 @@ Cloudflare Pages: build `npm ci --ignore-scripts && npm run build`, output `dist
 
 Vercel: Vite preset, build `npm run build`, output `dist`, install `npm ci --ignore-scripts`. `vercel.json` adds equivalent headers. No environment variables or secrets are required. Use HTTPS. Hosts generally supply HSTS; configure it on a custom host if needed. Verify headers after deploying; Vite dev/preview do not apply host header configuration.
 
-The CSP permits local workers/blob workers and WebAssembly for cubing.js, and inline styles for theme application. No external domains are allowed. Subpath hosting requires setting Vite's `base` to the deployed path and retesting asset paths.
+The build preserves cubing.js module boundaries and disables page-only module-preload injection, so its URL-based search worker never imports the React/DOM entry. This is covered by a production browser regression test. The CSP permits local workers/blob workers and WebAssembly for cubing.js, and inline styles for theme application. No external domains are allowed. Subpath hosting requires setting Vite's `base` to the deployed path and retesting asset paths.
 
 ## Limits
 
-No algorithm libraries, trainers, statistics, sessions, accounts or social features. No algorithm data is shipped and no claim about Lau is made in Phase 1. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists.
+Only PLL case data is supplied; other methods have descriptive stages and references. No trainers, statistics, sessions, accounts or social features. No custom cases or training progress in this phase. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists.
 
-cubing.js includes a lazy-loaded ~671kB minified WebAssembly wrapper chunk; Vite warns about its size. It is a dependency asset, not duplicated app logic. Avoid fetching algorithms or fonts remotely. The npm audit currently reports seven moderate development-tool advisories from one minimatch glob-amplification issue in typescript-eslint's dependency chain; no high/critical advisory. Not shipped in the static runtime, and lint uses only our fixed local file paths. Review by 2026-12-05 or before a public release; avoid npm's suggested forced downgrade across tooling versions.
+cubing.js includes a lazy-loaded ~671kB minified WebAssembly wrapper and ~511kB 3D-renderer chunk; Vite warns about its size. It is a dependency asset, not duplicated app logic. Avoid fetching algorithms or fonts remotely. The npm audit currently reports seven moderate development-tool advisories from one minimatch glob-amplification issue in typescript-eslint's dependency chain; no high/critical advisory. Not shipped in the static runtime, and lint uses only our fixed local file paths. Review by 2026-12-05 or before a public release; avoid npm's suggested forced downgrade across tooling versions.
 
 ## Research references
 
@@ -86,9 +98,9 @@ Brief inspection informed interaction and hierarchy only. No competitor code or 
 - [CubeTime](https://apps.apple.com/us/app/cubetime/id1600392245): restrained mobile utility and legitimate scramble emphasis.
 - [CubeDesk](https://www.cubedesk.io/): opens directly to timer, with history secondary.
 - [Twisty Timer](https://github.com/aricneto/TwistyTimer): mobile-first timer workflow and local solve management.
-- [SpeedCubeDB](https://speedcubedb.com/a/3x3): separate algorithm-set taxonomy; deferred entirely in this phase.
+- [SpeedCubeDB](https://speedcubedb.com/a/3x3), [J Perm](https://jperm.net/algs/pll), [Speedsolving Wiki](https://www.speedsolving.com/wiki/index.php/3x3x3_speedsolving_methods), [speedcube.quest](https://speedcube.quest/algorithms/3x3) and [Alg-Trainer](https://github.com/tao-yu/Alg-Trainer): family taxonomy, orientation conventions and compact recognition. See the content document for attribution.
 - [cubing.js scramble documentation](https://js.cubing.net/cubing/scramble/): documented fair random-state event API.
 
 ## Verification
 
-See `outputs/phase2/VERIFICATION.md` for executed checks and hardware limits. Screenshots show actual app output, not mockups. The narrow desktop captures show keyboard instructions; `mobile-touch.png` records the touch-emulated solve; `mobile.png` is the inspector’s phone capture with touch instructions.
+See [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.

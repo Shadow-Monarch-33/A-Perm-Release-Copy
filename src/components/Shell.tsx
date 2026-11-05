@@ -1,32 +1,70 @@
-import { Box, Timer, Moon, Sun, HardDrive, Settings2 } from "lucide-react";
+import {
+  Box,
+  Timer,
+  BookOpen,
+  Moon,
+  Sun,
+  HardDrive,
+  Settings2,
+} from "lucide-react";
 import type { ReactNode } from "react";
+type Destination = "timer" | "algorithms";
 export function Shell({
   children,
   theme,
   toggle,
   locked,
   openSettings,
+  destination,
+  navigate,
 }: {
   openSettings: () => void;
   children: ReactNode;
   theme: string;
   toggle: () => void;
   locked: boolean;
+  destination: Destination;
+  navigate: (next: Destination) => void;
 }) {
+  const navigation = (
+    <>
+      {(
+        [
+          ["timer", "Timer", Timer],
+          ["algorithms", "Algorithms", BookOpen],
+        ] as const
+      ).map(([id, label, Icon]) => (
+        <button
+          key={id}
+          className="nav-item"
+          aria-current={destination === id ? "page" : undefined}
+          disabled={locked && destination !== id}
+          title={
+            locked ? "Finish or cancel the attempt to navigate." : undefined
+          }
+          onClick={() => navigate(id)}
+        >
+          <Icon size={18} />
+          {label}
+        </button>
+      ))}
+    </>
+  );
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="./" aria-label="CubeLab home">
+        <button
+          className="brand"
+          onClick={() => navigate("timer")}
+          aria-label="CubeLab home"
+        >
           <Box size={28} />
           <span>
             CubeLab<span className="brand-dot">.</span>
           </span>
-        </a>
+        </button>
         <nav aria-label="Main navigation">
-          <a className="nav-item" href="#timer" aria-current="page">
-            <Timer size={19} />
-            Timer
-          </a>
+          {navigation}
           <button
             className="nav-secondary"
             disabled={locked}
@@ -52,7 +90,8 @@ export function Shell({
             CubeLab.
           </span>
           <span className="desktop-breadcrumb">
-            Workspace <span>/</span> Timer
+            Workspace <span>/</span>{" "}
+            {destination === "timer" ? "Timer" : "Algorithms"}
           </span>
           <button
             className="icon-button"
@@ -63,7 +102,25 @@ export function Shell({
             {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
           </button>
         </header>
-        <main>{children}</main>
+        <nav className="mobile-navigation" aria-label="Mobile navigation">
+          {navigation}
+          <button
+            className="icon-button"
+            aria-label="Settings"
+            disabled={locked}
+            onClick={openSettings}
+          >
+            <Settings2 size={18} />
+          </button>
+        </nav>
+        <main>
+          {locked && (
+            <p className="navigation-lock" role="status">
+              Finish or cancel the attempt to switch sections.
+            </p>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -151,7 +151,7 @@ export function Settings({
             Clearing browser data removes your history. Delete solves or clear
             history from Recent solves.
           </p>
-          <p className="app-version">CubeLab 0.2 · Personal 3×3 timer</p>
+          <p className="app-version">CubeLab 0.3 · Timer & algorithm library</p>
           <a
             className="regulations-link"
             href="https://www.worldcubeassociation.org/regulations/#A4d"

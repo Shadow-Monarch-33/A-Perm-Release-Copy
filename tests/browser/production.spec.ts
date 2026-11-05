@@ -1,0 +1,115 @@
+import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+const policy = readFileSync("public/_headers", "utf8")
+  .split("Content-Security-Policy: ")[1]
+  .trim();
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "document") {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        headers: { ...response.headers(), "content-security-policy": policy },
+      });
+    } else await route.continue();
+  });
+});
+test("production worker, lazy viewer and complete solve work under the deployment CSP", async ({
+  page,
+}) => {
+  test.setTimeout(45000);
+  const errors: string[] = [];
+  const requests: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("request", (r) => requests.push(r.url()));
+  await page.goto("/");
+  await expect(page.locator(".timer-area")).toHaveAttribute(
+    "aria-disabled",
+    "false",
+    { timeout: 30000 },
+  );
+  expect(
+    requests.some((url) =>
+      /Algorithms-|CubeViewer-|twisty-dynamic-3d|cubing-twisty-index/.test(url),
+    ),
+  ).toBe(false);
+  const scramble = await page.locator(".scramble-text").textContent();
+  await page.locator(".timer-area").focus();
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(350);
+  await page.keyboard.up("Space");
+  await expect(page.locator(".timer-area")).toHaveClass(/running/);
+  await page.waitForTimeout(200);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".solve-list>li")).toHaveCount(1);
+  await page.locator("summary").click();
+  await expect(page.locator("details p")).toHaveText(scramble!);
+  await page
+    .getByRole("button", { name: "Algorithms", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Browse PLL" }).click();
+  await expect(page.locator(".case-tile")).toHaveCount(21);
+  expect(requests.some((url) => url.includes("twisty-dynamic-3d"))).toBe(false);
+  await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Play", exact: true }),
+  ).toBeEnabled({ timeout: 15000 });
+  const canvasSnapshot = () =>
+    page.locator("twisty-player").evaluate(async (el) => {
+      const p = el as HTMLElement & {
+        experimentalCurrentCanvases: () => Promise<HTMLCanvasElement[]>;
+      };
+      return (await p.experimentalCurrentCanvases()).map((c) => [
+        c.width,
+        c.height,
+      ]);
+    });
+  await expect
+    .poll(async () => (await canvasSnapshot()).length)
+    .toBeGreaterThan(0);
+  const canvas = await canvasSnapshot();
+  expect(canvas[0][0]).toBeGreaterThan(0);
+  await page.getByLabel("Playback speed").selectOption("2");
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.locator(".viewer-status")).toContainText("Solved", {
+    timeout: 20000,
+  });
+  await page.screenshot({
+    path: "outputs/phase3/production-csp-solved.png",
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Timer", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".solve-list>li")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator(".solve-list>li")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+test("failed viewer chunk keeps the case diagram, notation and timer available", async ({
+  page,
+}) => {
+  await page.route("**/CubeViewer-*.js", (route) => route.abort());
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Algorithms", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Browse PLL" }).click();
+  await page.getByRole("button", { name: "Open H PLL", exact: true }).click();
+  await expect(page.locator(".viewer-loading")).toContainText(
+    "Cube could not load",
+  );
+  await expect(page.getByTestId("algorithm-notation")).not.toBeEmpty();
+  await expect(page.locator(".recognition-diagram svg")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Timer", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".timer-area")).toBeVisible();
+});

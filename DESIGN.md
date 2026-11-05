@@ -22,6 +22,7 @@ colors:
   dark-accent-soft: "#293d36"
   dark-warning: "#dfba72"
   dark-danger: "#f19a9a"
+  cube-outline: "#75857e"
 typography:
   display:
     fontFamily: "IBM Plex Sans, sans-serif"
@@ -148,6 +149,21 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.sheet}"
     padding: "36px"
+  library-search:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    height: "44px"
+  method-row:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.small}"
+    padding: "16px 0"
+  case-tile:
+    backgroundColor: "{colors.subtle}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "20px 12px 16px"
 ---
 
 # Design System: CubeLab
@@ -181,6 +197,7 @@ The palette pairs green-grey neutrals with a restrained teal accent. The frontma
 - **Ink / muted ink:** primary information and supporting labels.
 - **Line:** navigation fill, control borders, history row dividers and the stacked history separator. The outer sheet and desktop history column have no dividing hairline.
 - **Warning / danger:** arming or interruption feedback, and destructive action text respectively.
+- **Cube outline:** the shared light/dark sticker outline keeps the white top face readable against the sheet. Cube sticker fills are functional recognition data, not additional interface accents.
 
 **The Status Rule.** Color supplements an explicit state label; it never carries timer state alone.
 
@@ -193,6 +210,7 @@ IBM Plex Sans, with a sans-serif fallback, is used throughout. The timer and his
 - **Title:** section headings use the title role. Empty-state headings are 17px at weight 500.
 - **Body:** supporting copy uses the small, body and title sizes (12px, 14px and 15px). Scrambles use the scramble role, reducing to the field size (16px) at 1100px and below. Native settings selects use the field role; compact penalty selects use the body size (14px).
 - **Label:** timer status, timer hints, settings descriptions and text actions use the label role (13px). Secondary history metadata uses the metadata role (11px); the timer utility row and application version use the small role (12px). The desktop brand is 24px at weight 650, shrinking to the compact brand role at 1100px; mobile branding is 20px at weight 600. The independent last-solve result is 18px at weight 500. These contextual sizes are intentional parts of the hierarchy.
+- **Library:** method rows and stage names use 16px at weight 500, with 13px muted descriptions. Method titles use 30px (27px on phones); case titles use 36px (32px on phones), both at weight 500. Case names and selectable algorithm notation use 20px; notation has 1.9 line-height and wraps without truncation. The small diagram's front marker uses 9px IBM Plex Sans.
 
 **The Stable Digits Rule.** Timer digits use tabular numerals, a single line and no animation.
 
@@ -206,6 +224,8 @@ The desktop shell uses a 204px sidebar and a flexible workspace, with 8px frame 
 - At 480px and below, sheet gutters become 20px, digits use `clamp(78px, 22vw, 100px)` and minute-length values use `clamp(44px, 14vw, 66px)` to fit. Safe-area padding is included at the bottom.
 
 At viewport heights of 740px or less on the stacked layout, timer digits use 80px, timer minimum height becomes 230px and surrounding spacing contracts.
+
+The algorithm library occupies the same sheet, centered at a maximum width of 1200px. Method groups use three text columns, two at 1100px and below, and one at 480px and below. Method details pair ordered stages with a narrower references column, stacking at 800px and below. Case tiles form an auto-filling grid with a 140px minimum column and 16px gaps; phones at 480px and below use exactly two equal columns with 12px gaps. Case detail uses two equal columns with a 48px gap (24px at 1100px and below); at 800px and below it stacks with the viewer first. The cube stage is 340px high, reducing to 300px on stacked layouts and 280px on phones. Search moves below the library heading and becomes full width on phones.
 
 The timer is the primary touch surface: only it uses `touch-action: none`. Normal text remains selectable and browser zoom remains available. Buttons and native selects have a minimum height of 44px, except the 26px visual switch whose invisible hit area extends to 44px. Pointer capability selects touch or keyboard hints.
 
@@ -227,7 +247,21 @@ Compact, quiet controls use surface backgrounds, thin line borders and ink text.
 
 ### Navigation
 
-A single timer destination sits within the desktop sidebar as a muted filled row. A quiet secondary Settings button opens a dialog rather than changing destinations. On smaller screens the top bar carries the brand and theme control; the page heading keeps Settings within reach. Do not introduce speculative destinations.
+Timer and Algorithms share the desktop sidebar. The current destination uses the muted line fill and ink text; other destinations remain transparent with muted text. Each row pairs a Lucide icon with a text label. Settings is a secondary dialog action. At 800px and below, a compact navigation row beneath the brand/theme top bar holds Timer, Algorithms and a Settings icon action; gutters reduce from 24px to 20px on phones. Switching destinations is disabled during an active attempt, with an explicit status message. Library navigation uses Method explorer and Case library buttons with soft teal fill and accent text for the selected view.
+
+### Library search and filters
+
+Search is an unfilled field with a search icon, a thin bottom rule, and a 44px minimum input height. Focus changes the bottom rule to accent and gives the input a 2px accent outline with a 2px offset; touch pointers use 16px input text. Family and subgroup filters remain native selects. Favorites uses a labeled star control with an explicit pressed state, accent text and soft teal selection fill. Empty states retain a plain heading, supporting text and a reset action rather than introducing a new panel style.
+
+### Methods and case tiles
+
+Method groups are divided text rows, not filled cards: a name, a short muted description and a chevron. Ordered stages retain plain numbering, supporting descriptions and compact family links. Family links visibly distinguish populated case counts from “Overview only”; documented method or family descriptions must not imply available case data or playback.
+
+Case tiles use subtle surface fill, control-radius corners, a transparent border, a compact top-view diagram, a case name and muted subgroup text. On phones their padding contracts to 16px/4px. Diagrams are functional SVGs derived from case state; white U, green F and red R establish the reference frame, and an explicit F marker sits below the front strip. The white stickers have a thin cube-outline stroke in both themes. Saved stars supplement the case label.
+
+### Case detail and playback
+
+Case detail pairs a readable recognition diagram and selectable notation with one interactive cube viewer. Its subtle, gently rounded stage has explicit Play, Pause, Reset, Replay and speed controls, plus a text status. Playback starts only on request and pauses when leaving Algorithms; case changes return to their starting state. This motion demonstrates moves and carries no decorative role. Loading and failure text keep the notation and diagram available. Setup and verification details are expandable; provenance links remain visible and use vector external-link icons.
 
 ### Cards / Containers
 
