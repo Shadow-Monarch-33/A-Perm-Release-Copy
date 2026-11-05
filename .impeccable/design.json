@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-05T09:33:51.695910+00:00",
+  "title": "Design System: CubeLab",
+  "extensions": {
+    "colorMeta": {
+      "frame": {
+        "role": "neutral",
+        "displayName": "Frame",
+        "tonalRamp": [
+          "oklch(15% 0.0034 174.48)",
+          "oklch(26% 0.0034 174.48)",
+          "oklch(38% 0.0034 174.48)",
+          "oklch(49% 0.0034 174.48)",
+          "oklch(61% 0.0034 174.48)",
+          "oklch(72% 0.0034 174.48)",
+          "oklch(84% 0.0034 174.48)",
+          "oklch(95% 0.0034 174.48)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(26% 0.0000 89.88)",
+          "oklch(38% 0.0000 89.88)",
+          "oklch(49% 0.0000 89.88)",
+          "oklch(61% 0.0000 89.88)",
+          "oklch(72% 0.0000 89.88)",
+          "oklch(84% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0025 165.08)",
+          "oklch(26% 0.0025 165.08)",
+          "oklch(38% 0.0025 165.08)",
+          "oklch(49% 0.0025 165.08)",
+          "oklch(61% 0.0025 165.08)",
+          "oklch(72% 0.0025 165.08)",
+          "oklch(84% 0.0025 165.08)",
+          "oklch(95% 0.0025 165.08)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0156 182.83)",
+          "oklch(26% 0.0156 182.83)",
+          "oklch(38% 0.0156 182.83)",
+          "oklch(49% 0.0156 182.83)",
+          "oklch(61% 0.0156 182.83)",
+          "oklch(72% 0.0156 182.83)",
+          "oklch(84% 0.0156 182.83)",
+          "oklch(95% 0.0156 182.83)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0168 175.25)",
+          "oklch(26% 0.0168 175.25)",
+          "oklch(38% 0.0168 175.25)",
+          "oklch(49% 0.0168 175.25)",
+          "oklch(61% 0.0168 175.25)",
+          "oklch(72% 0.0168 175.25)",
+          "oklch(84% 0.0168 175.25)",
+          "oklch(95% 0.0168 175.25)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15% 0.0067 160.07)",
+          "oklch(26% 0.0067 160.07)",
+          "oklch(38% 0.0067 160.07)",
+          "oklch(49% 0.0067 160.07)",
+          "oklch(61% 0.0067 160.07)",
+          "oklch(72% 0.0067 160.07)",
+          "oklch(84% 0.0067 160.07)",
+          "oklch(95% 0.0067 160.07)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Teal Accent",
+        "tonalRamp": [
+          "oklch(15% 0.0790 183.19)",
+          "oklch(26% 0.0790 183.19)",
+          "oklch(38% 0.0790 183.19)",
+          "oklch(49% 0.0790 183.19)",
+          "oklch(61% 0.0790 183.19)",
+          "oklch(72% 0.0790 183.19)",
+          "oklch(84% 0.0790 183.19)",
+          "oklch(95% 0.0790 183.19)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Soft Teal",
+        "tonalRamp": [
+          "oklch(15% 0.0147 175.72)",
+          "oklch(26% 0.0147 175.72)",
+          "oklch(38% 0.0147 175.72)",
+          "oklch(49% 0.0147 175.72)",
+          "oklch(61% 0.0147 175.72)",
+          "oklch(72% 0.0147 175.72)",
+          "oklch(84% 0.0147 175.72)",
+          "oklch(95% 0.0147 175.72)"
+        ]
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "Warning",
+        "tonalRamp": [
+          "oklch(15% 0.1071 72.39)",
+          "oklch(26% 0.1071 72.39)",
+          "oklch(38% 0.1071 72.39)",
+          "oklch(49% 0.1071 72.39)",
+          "oklch(61% 0.1071 72.39)",
+          "oklch(72% 0.1071 72.39)",
+          "oklch(84% 0.1071 72.39)",
+          "oklch(95% 0.1071 72.39)"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "tonalRamp": [
+          "oklch(15% 0.1528 24.24)",
+          "oklch(26% 0.1528 24.24)",
+          "oklch(38% 0.1528 24.24)",
+          "oklch(49% 0.1528 24.24)",
+          "oklch(61% 0.1528 24.24)",
+          "oklch(72% 0.1528 24.24)",
+          "oklch(84% 0.1528 24.24)",
+          "oklch(95% 0.1528 24.24)"
+        ]
+      },
+      "dark-frame": {
+        "role": "neutral",
+        "displayName": "Dark Frame",
+        "tonalRamp": [
+          "oklch(15% 0.0075 196.62)",
+          "oklch(26% 0.0075 196.62)",
+          "oklch(38% 0.0075 196.62)",
+          "oklch(49% 0.0075 196.62)",
+          "oklch(61% 0.0075 196.62)",
+          "oklch(72% 0.0075 196.62)",
+          "oklch(84% 0.0075 196.62)",
+          "oklch(95% 0.0075 196.62)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0087 196.61)",
+          "oklch(26% 0.0087 196.61)",
+          "oklch(38% 0.0087 196.61)",
+          "oklch(49% 0.0087 196.61)",
+          "oklch(61% 0.0087 196.61)",
+          "oklch(72% 0.0087 196.61)",
+          "oklch(84% 0.0087 196.61)",
+          "oklch(95% 0.0087 196.61)"
+        ]
+      },
+      "dark-subtle": {
+        "role": "neutral",
+        "displayName": "Dark Subtle Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0113 196.50)",
+          "oklch(26% 0.0113 196.50)",
+          "oklch(38% 0.0113 196.50)",
+          "oklch(49% 0.0113 196.50)",
+          "oklch(61% 0.0113 196.50)",
+          "oklch(72% 0.0113 196.50)",
+          "oklch(84% 0.0113 196.50)",
+          "oklch(95% 0.0113 196.50)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0059 170.45)",
+          "oklch(26% 0.0059 170.45)",
+          "oklch(38% 0.0059 170.45)",
+          "oklch(49% 0.0059 170.45)",
+          "oklch(61% 0.0059 170.45)",
+          "oklch(72% 0.0059 170.45)",
+          "oklch(84% 0.0059 170.45)",
+          "oklch(95% 0.0059 170.45)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0182 173.85)",
+          "oklch(26% 0.0182 173.85)",
+          "oklch(38% 0.0182 173.85)",
+          "oklch(49% 0.0182 173.85)",
+          "oklch(61% 0.0182 173.85)",
+          "oklch(72% 0.0182 173.85)",
+          "oklch(84% 0.0182 173.85)",
+          "oklch(95% 0.0182 173.85)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line",
+        "tonalRamp": [
+          "oklch(15% 0.0144 175.36)",
+          "oklch(26% 0.0144 175.36)",
+          "oklch(38% 0.0144 175.36)",
+          "oklch(49% 0.0144 175.36)",
+          "oklch(61% 0.0144 175.36)",
+          "oklch(72% 0.0144 175.36)",
+          "oklch(84% 0.0144 175.36)",
+          "oklch(95% 0.0144 175.36)"
+        ]
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Dark Teal Accent",
+        "tonalRamp": [
+          "oklch(15% 0.0789 174.94)",
+          "oklch(26% 0.0789 174.94)",
+          "oklch(38% 0.0789 174.94)",
+          "oklch(49% 0.0789 174.94)",
+          "oklch(61% 0.0789 174.94)",
+          "oklch(72% 0.0789 174.94)",
+          "oklch(84% 0.0789 174.94)",
+          "oklch(95% 0.0789 174.94)"
+        ]
+      },
+      "dark-accent-soft": {
+        "role": "primary",
+        "displayName": "Dark Soft Teal",
+        "tonalRamp": [
+          "oklch(15% 0.0284 170.85)",
+          "oklch(26% 0.0284 170.85)",
+          "oklch(38% 0.0284 170.85)",
+          "oklch(49% 0.0284 170.85)",
+          "oklch(61% 0.0284 170.85)",
+          "oklch(72% 0.0284 170.85)",
+          "oklch(84% 0.0284 170.85)",
+          "oklch(95% 0.0284 170.85)"
+        ]
+      },
+      "dark-warning": {
+        "role": "neutral",
+        "displayName": "Dark Warning",
+        "tonalRamp": [
+          "oklch(15% 0.1001 83.07)",
+          "oklch(26% 0.1001 83.07)",
+          "oklch(38% 0.1001 83.07)",
+          "oklch(49% 0.1001 83.07)",
+          "oklch(61% 0.1001 83.07)",
+          "oklch(72% 0.1001 83.07)",
+          "oklch(84% 0.1001 83.07)",
+          "oklch(95% 0.1001 83.07)"
+        ]
+      },
+      "dark-danger": {
+        "role": "neutral",
+        "displayName": "Dark Danger",
+        "tonalRamp": [
+          "oklch(15% 0.1047 19.73)",
+          "oklch(26% 0.1047 19.73)",
+          "oklch(38% 0.1047 19.73)",
+          "oklch(49% 0.1047 19.73)",
+          "oklch(61% 0.1047 19.73)",
+          "oklch(72% 0.1047 19.73)",
+          "oklch(84% 0.1047 19.73)",
+          "oklch(95% 0.1047 19.73)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Timer Display",
+        "purpose": "Oversized tabular solve timer; responsive sizes are documented in Layout."
+      },
+      "headline": {
+        "displayName": "Page Heading",
+        "purpose": "Page headings."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Scramble and history headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Supporting content in IBM Plex Sans."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Timer status, hints and text actions."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 20px 80px #0003",
+        "purpose": "Confirmation dialog only; resting workspace surfaces are flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.23,1,.32,1)",
+        "purpose": "Dialog entry easing."
+      },
+      {
+        "name": "dialog-entry",
+        "value": "160ms",
+        "purpose": "8px translation and opacity; only when reduced motion is not requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-min",
+        "value": "1600px"
+      },
+      {
+        "name": "compact-max",
+        "value": "1100px"
+      },
+      {
+        "name": "stacked-max",
+        "value": "800px"
+      },
+      {
+        "name": "phone-max",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Quiet bordered action with a 44px minimum height.",
+      "html": "<button class=\"ds-button\">Cancel</button>",
+      "css": ".ds-button{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);min-height:44px;padding:0 14px;border:1px solid var(--line,#e7ece9);border-radius:var(--radius,8px);background:var(--surface,#fff);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;}.ds-button:focus-visible,.ds-text:focus-visible,.ds-icon:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:4px}.ds-button:active,.ds-text:active,.ds-icon:active{background:var(--accent-soft,#e5f2ee)}@media(hover:hover) and (pointer:fine){.ds-button:hover,.ds-text:hover,.ds-icon:hover{background:var(--accent-soft,#e5f2ee)}}"
+    },
+    {
+      "name": "Text Action",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Compact action for the scramble and history sections.",
+      "html": "<button class=\"ds-text\">New scramble</button>",
+      "css": ".ds-text{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);min-height:44px;padding:0 14px;border:1px solid var(--line,#e7ece9);border-radius:var(--radius,8px);background:var(--surface,#fff);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;border-color:transparent;padding:0 8px;font-size:13px;}.ds-button:focus-visible,.ds-text:focus-visible,.ds-icon:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:4px}.ds-button:active,.ds-text:active,.ds-icon:active{background:var(--accent-soft,#e5f2ee)}@media(hover:hover) and (pointer:fine){.ds-button:hover,.ds-text:hover,.ds-icon:hover{background:var(--accent-soft,#e5f2ee)}}"
+    },
+    {
+      "name": "Theme Control",
+      "kind": "button",
+      "description": "Square icon button in the top bar.",
+      "html": "<button class=\"ds-icon\" aria-label=\"Change theme\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z\"/></svg></button>",
+      "css": ".ds-icon{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);min-height:44px;padding:0 14px;border:1px solid var(--line,#e7ece9);border-radius:var(--radius,8px);background:var(--surface,#fff);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:44px;padding:0;background:transparent;}.ds-button:focus-visible,.ds-text:focus-visible,.ds-icon:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:4px}.ds-button:active,.ds-text:active,.ds-icon:active{background:var(--accent-soft,#e5f2ee)}@media(hover:hover) and (pointer:fine){.ds-button:hover,.ds-text:hover,.ds-icon:hover{background:var(--accent-soft,#e5f2ee)}}"
+    },
+    {
+      "name": "Timer Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "The single destination in the desktop sidebar.",
+      "html": "<nav aria-label=\"Main\"><a class=\"ds-nav\" href=\"#timer\" aria-current=\"page\">Timer</a></nav>",
+      "css": ".ds-nav{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:6px;background:var(--line,#e7ece9);font-size:14px;font-weight:500;text-decoration:none;}.ds-nav:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:4px}"
+    },
+    {
+      "name": "Scramble Panel",
+      "kind": "card",
+      "refersTo": "scramble-panel",
+      "description": "Subtle filled surface holding the exact solve scramble.",
+      "html": "<section class=\"ds-scramble\"><h2>Scramble</h2><p>R U2 F' L2 D B2 R' U F2</p></section>",
+      "css": ".ds-scramble{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);background:var(--subtle,#f8faf9);border-radius:var(--radius,8px);padding:16px 20px;min-height:142px;}.ds-scramble h2{margin:0;font-size:15px;font-weight:600}.ds-scramble p{margin:12px 0 0;font-size:18px;line-height:1.9;font-weight:450;word-spacing:7px;overflow-wrap:anywhere;}"
+    },
+    {
+      "name": "Timer Surface",
+      "kind": "custom",
+      "description": "Oversized tabular digits with an explicit status label.",
+      "html": "<div class=\"ds-timer\" role=\"button\" tabindex=\"0\" aria-label=\"Timer ready to start\"><span class=\"ds-digits\">0.00</span><span class=\"ds-status\"><span class=\"ds-dot\"></span>Hold to start</span></div>",
+      "css": ".ds-timer{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);display:flex;min-height:310px;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius,8px);padding:32px 4px;cursor:pointer;}.ds-digits{font-size:clamp(68px,10vw,152px);font-weight:450;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.25;white-space:nowrap;min-width:5ch;text-align:center;}.ds-status{font-size:13px;color:var(--muted,#66736f);display:flex;align-items:center;gap:8px;min-height:22px;}.ds-dot{width:6px;height:6px;background:var(--muted,#66736f);border-radius:100%}.ds-timer:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:-4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Framed Sheet",
+    "overview": "A quiet work surface built around the ritual of holding, releasing and solving. Graphite and green-grey chrome frame one inset sheet; the oversized tabular timer and its exact scramble define the product's visual identity.\n\nThe implementation is code-first. Its existing framed-sheet direction (taste seed 72474461) uses restrained color, clear type and flat surfaces to keep repeated timing operations legible.",
+    "keyCharacteristics": [
+      "One inset work sheet within a muted frame.",
+      "Oversized tabular timer with a readable scramble.",
+      "IBM Plex Sans throughout.",
+      "Flat resting surfaces with restrained semantic color."
+    ],
+    "rules": [
+      {
+        "name": "The Status Rule",
+        "body": "Color supplements an explicit state label; it never carries timer state alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stable Digits Rule",
+        "body": "Timer digits use tabular numerals, a single line and no animation.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do preserve the framed sheet and the timer/scramble hierarchy.",
+      "Do use semantic CSS properties so light and dark themes remain consistent.",
+      "Do keep state labels, visible focus and comfortable touch targets.",
+      "Do keep ordinary text selectable and zoom available."
+    ],
+    "donts": [
+      "Don't animate timer digits, scrambles or keyboard operations.",
+      "Don't add resting shadows to workspace surfaces.",
+      "Don't add decorative cube illustrations or speculative navigation.",
+      "Don't use color as the only timer-state signal."
+    ]
+  }
+}

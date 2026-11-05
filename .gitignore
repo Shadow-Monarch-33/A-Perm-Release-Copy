@@ -1,0 +1,10 @@
+node_modules/
+dist/
+work/
+.env*
+playwright-report/
+test-results/
+
+*.tsbuildinfo
+.taste-skill/inspect/
+.impeccable/questions/

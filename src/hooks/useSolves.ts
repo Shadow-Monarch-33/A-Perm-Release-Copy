@@ -1,0 +1,60 @@
+import { useEffect, useState } from "react";
+import { solveRepository as repo, type Solve } from "../data/solves";
+export function useSolves() {
+  const [solves, setSolves] = useState<Solve[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const [unsaved, setUnsaved] = useState<Solve | null>(null);
+  useEffect(() => {
+    repo
+      .list()
+      .then(setSolves)
+      .catch(() =>
+        setError("Local history could not be loaded. Reload to try again."),
+      )
+      .finally(() => setLoading(false));
+  }, []);
+  async function save(solve: Solve) {
+    setPending(true);
+    try {
+      await repo.put(solve);
+      setSolves((rows) => [
+        solve,
+        ...rows.filter((row) => row.id !== solve.id),
+      ]);
+      setUnsaved(null);
+      setError("");
+    } catch {
+      setUnsaved(solve);
+      setError("This solve could not be saved. Keep this page open and retry.");
+    } finally {
+      setPending(false);
+    }
+  }
+  async function remove(id: string) {
+    setPending(true);
+    try {
+      await repo.remove(id);
+      setSolves((rows) => rows.filter((s) => s.id !== id));
+      setError("");
+    } catch {
+      setError("Could not delete the solve. Your history is unchanged.");
+    } finally {
+      setPending(false);
+    }
+  }
+  async function clear() {
+    setPending(true);
+    try {
+      await repo.clear();
+      setSolves([]);
+      setError("");
+    } catch {
+      setError("Could not clear history. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+  return { solves, loading, error, pending, unsaved, save, remove, clear };
+}
