@@ -117,7 +117,7 @@ The independent geometry fixtures and enumeration reduce dependence on any selec
 
 2-look OLL first orients edges, then corners. A common teaching selection uses three edge-orientation algorithms (dot, line and adjacent-edge/L situations) and seven corner-orientation algorithms; reduced teaching routes may repeat steps. OLL 21–27 describe the seven non-skip, fully edge-oriented corner patterns used in the second stage.
 
-The **first stage is a partial-goal classification**: its algorithms may leave corners in different orientations. It is not three arbitrarily numbered full-OLL cases, and the entire method must not be modeled as merely ten full-OLL entries. A future dedicated family can give edge-orientation cases their own IDs, stage goal and fixtures while reusing the existing family/stage/variant architecture. No dedicated 2-look collection or training mode is implemented now. References: [J Perm beginner OLL](https://jperm.net/algs/2look/oll), [speedcubing.org introduction](https://speedcubing.org/pages/introduction-to-2-look-oll).
+The **first stage is a partial-goal classification**: its algorithms may leave corners in different orientations. Phase 4B implements a dedicated two-stage learning route with independent EO fixtures and prerequisites/goals, reusing the OLL 2/44/45 sequences across the broader EO domain and OLL 21–27 for CO. This is not simply ten full-OLL cases. No trainer is added. See [two-look source, coverage and end-to-end verification](TWO_LOOK_CONTENT.md).
 
 ## Persistence and limitations
 

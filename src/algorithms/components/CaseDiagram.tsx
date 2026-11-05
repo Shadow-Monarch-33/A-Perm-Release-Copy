@@ -1,7 +1,7 @@
-import type { AlgorithmCase } from "../types";
+import type { VisualCase } from "../types";
 import { caseStickers } from "../cube";
 import { referenceColors as colors } from "../colors";
-export function CaseDiagram({ entry }: { entry: AlgorithmCase }) {
+export function CaseDiagram({ entry, focus }: { entry: VisualCase; focus?: "eo" | "cp" }) {
   const sides = caseStickers(entry);
   const fill = (color: string) =>
     entry.familyId === "oll"
@@ -24,7 +24,7 @@ export function CaseDiagram({ entry }: { entry: AlgorithmCase }) {
           width="18"
           height="18"
           rx="1"
-          fill={fill(sides.U[i])}
+          fill={focus === "eo" && [0, 2, 6, 8].includes(i) ? "var(--cube-unoriented)" : fill(sides.U[i])}
           data-sticker={sides.U[i]}
           stroke="var(--cube-outline)"
           strokeWidth="0.7"
@@ -48,7 +48,7 @@ export function CaseDiagram({ entry }: { entry: AlgorithmCase }) {
               width={coords[2]}
               height={coords[3]}
               rx="1"
-              fill={fill(color)}
+              fill={focus === "eo" && i !== 1 || focus === "cp" && i === 1 ? "var(--cube-unoriented)" : fill(color)}
               stroke={
                 entry.familyId === "oll" ? "var(--cube-outline)" : undefined
               }

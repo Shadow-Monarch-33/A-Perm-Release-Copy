@@ -1879,3 +1879,89 @@ dialog {
     padding-left: 10px;
   }
 }
+
+/* Two-look references share the existing library controls and case surfaces. */
+.stage-navigation {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.stage-navigation button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+.stage-navigation button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.stage-summary,
+.stage-guidance {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 65ch;
+  margin-bottom: 24px;
+}
+.stage-summary p + p,
+.stage-guidance p + p {
+  margin-top: 6px;
+}
+.two-look-grid {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 200px));
+}
+.two-look-grid .case-tile strong {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.case-detail-heading h2 {
+  flex-wrap: wrap;
+}
+.stage-families > span {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .two-look-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stage-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .stage-navigation button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 480px) {
+  .case-toolbar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .case-toolbar label:first-child,
+  .case-toolbar label:nth-child(2),
+  .case-toolbar label:nth-child(3) {
+    grid-column: span 3;
+    min-width: 0;
+  }
+  .case-toolbar label.sort-control {
+    grid-column: span 2;
+    width: auto;
+  }
+  .case-toolbar .favorite-filter {
+    grid-column: span 1;
+    padding: 0;
+    min-width: 44px;
+  }
+  .case-toolbar .favorite-filter span {
+    display: none;
+  }
+  .two-look-toolbar label:first-child {
+    grid-column: span 2;
+  }
+}

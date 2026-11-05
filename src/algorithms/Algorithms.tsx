@@ -5,6 +5,7 @@ import { matchesCase, sortCases } from "./browsing";
 import { families } from "./data/families";
 import { methods } from "./data/methods";
 import { normalizeFavorites, favoritesKey } from "./favorites";
+import { TwoLookCollection } from "./components/TwoLookCollection";
 import { MethodExplorer } from "./components/MethodExplorer";
 import { CaseDiagram } from "./components/CaseDiagram";
 import { CaseDetail } from "./components/CaseDetail";
@@ -12,6 +13,9 @@ const validIds = new Set(algorithmCases.map((c) => c.id));
 export default function Algorithms({ visible }: { visible: boolean }) {
   const [tab, setTab] = useState<"methods" | "cases">("methods");
   const [method, setMethod] = useState<string | null>(null);
+  const [twoVisit, setTwoVisit] = useState(0);
+  const [twoDetail, setTwoDetail] = useState(false);
+  const [look, setLook] = useState<"full" | "two">("full");
   const [family, setFamily] = useState("pll");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("all");
@@ -74,7 +78,8 @@ export default function Algorithms({ visible }: { visible: boolean }) {
     setGroup(saved.group);
     setSort(saved.sort);
   }
-  function openFamily(id: string) {
+  function openFamily(id: string, variant: "full" | "two" = "full") {
+    setLook(variant);
     window.scrollTo({ top: 0, behavior: "instant" });
     setFamily(id);
     setTab("cases");
@@ -121,7 +126,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
           </h1>
           <p>A method to explore. A case to understand.</p>
         </div>
-        {!entry && (
+        {!entry && !twoDetail && (
           <label className="library-search">
             <Search size={17} />
             <input
@@ -153,6 +158,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
           onClick={() => {
             setTab("cases");
             setSelected(null);
+            setTwoVisit(value=>value+1);
           }}
         >
           Case library
@@ -211,7 +217,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
         />
       ) : (
         <>
-          <div className="case-toolbar">
+          {!twoDetail && <div className={`case-toolbar ${look === "two" ? "two-look-toolbar" : ""}`}>
             <label>
               Family
               <select
@@ -224,7 +230,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                 {families.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}
-                    {f.availability === "available"
+                    {look === "two" && f.availability === "available" ? "" : f.availability === "available"
                       ? ` · ${f.caseIds.length} cases`
                       : " · overview"}
                   </option>
@@ -233,6 +239,9 @@ export default function Algorithms({ visible }: { visible: boolean }) {
             </label>
             {currentFamily.availability === "available" && (
               <>
+                <label>Variant<select aria-label="Learning variant" value={look} onChange={e=>{setLook(e.target.value as "full"|"two");setQuery("");setSelected(null);}}><option value="full">Full</option><option value="two">2-Look</option></select></label>
+                {look === "full" && <>
+
                 <label>
                   Subgroup
                   <select
@@ -267,6 +276,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                     </select>
                   </label>
                 )}
+                </>}
                 <button
                   className="favorite-filter"
                   aria-label="Favorites"
@@ -282,7 +292,8 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                 </button>
               </>
             )}
-          </div>
+          </div>}
+          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection key={`${family}-${twoVisit}`} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
           <div className="library-section-heading">
             <div>
               <h2>{currentFamily.name}</h2>
@@ -364,6 +375,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
               ))}
             </div>
           )}
+          </>}
         </>
       )}
     </section>

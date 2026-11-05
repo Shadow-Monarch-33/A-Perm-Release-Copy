@@ -1,4 +1,4 @@
-# CubeLab — Phase 4A
+# CubeLab — Phase 4B
 
 A focused, responsive 3×3 speedcubing timer and algorithm library, with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
@@ -55,7 +55,9 @@ Timer and Algorithms share the existing shell. Switching sections is blocked dur
 
 Explore 15 documented solving methods, ordered stages and linked family overviews. PLL supplies 21 verified cases and OLL supplies all 57 standard numbers, one primary algorithm each. Both use the same exact-state diagrams, copy, previous/next navigation, favorites and lazy interactive player. OLL previews mask permutation colors; playback reports orientation success with PLL remaining. Browse OLL by its documented 14 shape groups, sort by number/group, or search an exact number, OLL label, Sune/Antisune, family or group. Family switching remembers query/group/sort for the visit; returning from a case restores the grid position.
 
-Favorites use a separate validated `cubelab-algorithm-favorites` version-1 localStorage record; missing/unknown IDs are ignored. Failed writes retain current-visit changes with feedback. Bundled reference data is never modified. Phases 3/4A make **no IndexedDB changes**; Phase 1/2 solve data and migration remain intact.
+CFOP OLL/PLL stages and the compact Full / 2-Look selector open the two-look variants: 3 edge + 7 corner orientation roles, and 2 corner + 4 edge permutation roles. All 16 roles share existing reference records and favorite IDs. Stage-specific diagrams, prerequisites, skips and partial completion labels explain each look; no training wizard is added. See [two-look coverage and proof](docs/TWO_LOOK_CONTENT.md).
+
+Favorites use a separate validated `cubelab-algorithm-favorites` version-1 localStorage record; missing/unknown IDs are ignored. Failed writes retain current-visit changes with feedback. Bundled reference data is never modified. Phases 3/4A/4B make **no IndexedDB changes**; Phase 1/2 solve data and migration remain intact.
 
 See [content provenance, stages, sources and validation](docs/ALGORITHM_CONTENT.md). Lau/PseudoFOP is a documented experimental proposal, distinct from beginner LBL. PLL sequences retain their existing provenance. OLL primary move records are adapted from the MIT-licensed Alg-Trainer source with its notice preserved; independent numbered sticker fixtures and all legal orientation classes are checked. No proprietary website code, diagrams or bulk algorithm database is imported. The unmodified cubing.js dependency uses its MPL-2.0 option; notices/source links ship in `public/THIRD_PARTY_NOTICES.txt`.
 
@@ -103,4 +105,4 @@ Brief inspection informed interaction and hierarchy only. No competitor code or 
 
 ## Verification
 
-See [Phase 4A verification](outputs/phase4a/VERIFICATION.md), [all OLL sources and validation](docs/OLL_CONTENT.md), [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.
+See [Phase 4B verification](outputs/phase4b/VERIFICATION.md), [two-look source/validation details](docs/TWO_LOOK_CONTENT.md), [Phase 4A verification](outputs/phase4a/VERIFICATION.md), [all OLL sources and validation](docs/OLL_CONTENT.md), [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.

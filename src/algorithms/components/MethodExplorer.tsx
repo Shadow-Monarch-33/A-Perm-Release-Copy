@@ -11,7 +11,7 @@ export function MethodExplorer({
   query: string;
   selected: string | null;
   select: (id: string | null) => void;
-  openFamily: (id: string) => void;
+  openFamily: (id: string, variant?: "full" | "two") => void;
 }) {
   const method = methods.find((m) => m.id === selected);
   if (method)
@@ -82,7 +82,7 @@ function MethodDetail({
 }: {
   method: SolvingMethod;
   back: () => void;
-  openFamily: (id: string) => void;
+  openFamily: (id: string, variant?: "full" | "two") => void;
 }) {
   return (
     <article className="method-detail">
@@ -116,6 +116,7 @@ function MethodDetail({
                     {s.familyIds.map((id) => {
                       const f = families.find((f) => f.id === id)!;
                       return (
+                        <span key={id}>
                         <button
                           className="text-button"
                           key={id}
@@ -129,6 +130,8 @@ function MethodDetail({
                           </span>
                           <ChevronRight size={13} />
                         </button>
+                        {method.id === "cfop" && (id === "oll" || id === "pll") && <button className="text-button" onClick={()=>openFamily(id,"two")}>2-Look {f.name}<ChevronRight size={13}/></button>}
+                        </span>
                       );
                     })}
                   </div>

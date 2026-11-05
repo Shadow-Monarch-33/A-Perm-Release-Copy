@@ -1,6 +1,6 @@
 # CubeLab algorithm content — PLL and OLL
 
-Phase 4A ships **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
+Phase 4B retains **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. The CFOP two-look OLL/PLL routes supply 10/6 stage roles by sharing 16 existing records, with no added unique algorithms. See [two-look prerequisites, partial goals and proof](TWO_LOOK_CONTENT.md). Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
 
 ## Methods and documented routes
 
@@ -57,6 +57,6 @@ This validates the modeled 3×3 transformations and named case equivalence. It i
 
 ## Data separation and future additions
 
-Methods, stages, reusable families, cases, variants and references are typed separately in `src/algorithms/types.ts`. Stable IDs and bundled content version 1 belong to reference data. Stage routes and alternate-route family links remain distinct. Favorites are a separate validated version-1 local preference containing only known case IDs; invalid or removed IDs are ignored. A blocked write retains the change for the current visit with a clear message. No solve schema, database version or migration is changed in Phases 3/4A.
+Methods, stages, reusable families, cases, variants and references are typed separately in `src/algorithms/types.ts`. Stable IDs and bundled content version 1 belong to reference data. Stage routes and alternate-route family links remain distinct. Favorites are a separate validated version-1 local preference containing only known case IDs; invalid or removed IDs are ignored. A blocked write retains the change for the current visit with a clear message. No solve schema, database version or migration is changed in Phases 3/4A/4B.
 
 Future phases may add F2L, CMLL and other collections only with the same case/state verification and provenance. No trainer, spaced repetition, progress tracking, account, backend or social feature is implemented here.

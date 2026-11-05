@@ -8,7 +8,8 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import type { AlgorithmCase } from "../types";
+import type { VisualCase } from "../types";
+import type { StageRole, TwoLookStage } from "../twoLook";
 import { CaseDiagram } from "./CaseDiagram";
 const CubeViewer = lazy(() =>
   import("./CubeViewer").catch(() => ({
@@ -28,14 +29,18 @@ export function CaseDetail({
   previous,
   next,
   visible,
+  stage,
+  role,
 }: {
-  entry: AlgorithmCase;
+  entry: VisualCase;
   favorite: boolean;
   toggle: () => void;
   back: () => void;
   previous: (() => void) | null;
   next: (() => void) | null;
   visible: boolean;
+  stage?: TwoLookStage;
+  role?: StageRole;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -54,7 +59,7 @@ export function CaseDetail({
       <div className="case-detail-navigation">
         <button className="text-button" onClick={back}>
           <ArrowLeft size={16} />
-          {entry.familyId.toUpperCase()} cases
+          {stage ? `2-Look ${entry.familyId.toUpperCase()} · ${stage.name}` : `${entry.familyId.toUpperCase()} cases`}
         </button>
         <div>
           <button
@@ -77,15 +82,15 @@ export function CaseDetail({
       </div>
       <div className="case-detail-heading">
         <div>
-          <h2>
-            {entry.name}
-            {entry.familyId === "pll" ? (
+          <h2 tabIndex={-1}>
+            {role?.name ?? entry.name}
+            {!role && (entry.familyId === "pll" ? (
               <span>PLL</span>
             ) : (
               entry.nickname && <span>{entry.nickname}</span>
-            )}
+            ))}
           </h2>
-          <p>{entry.classification}</p>
+          <p>{stage ? `2-Look ${entry.familyId.toUpperCase()} · ${stage.name}` : entry.classification}</p>
         </div>
         <button
           className={`icon-button favorite-button ${favorite ? "saved" : ""}`}
@@ -99,7 +104,7 @@ export function CaseDetail({
       <div className="case-detail-layout">
         <div className="case-information">
           <div className="recognition-diagram">
-            <CaseDiagram entry={entry} />
+            <CaseDiagram entry={entry} focus={stage?.id === "eo" || stage?.id === "cp" ? stage.id : undefined} />
             <p>
               Top view · front at bottom
               <br />
@@ -112,6 +117,7 @@ export function CaseDetail({
               )}
             </p>
           </div>
+          {stage && role && (<div className="stage-guidance"><p>{stage.prerequisite}</p><p>{role.recognition}</p><p>Goal: {stage.goal}. Shared {entry.name}{entry.familyId === "pll" ? " PLL" : ""} algorithm.</p></div>)}
           <div className="algorithm-heading">
             <h3>Recommended algorithm</h3>
             <button
@@ -137,12 +143,13 @@ export function CaseDetail({
             <p>Apply this setup to a solved cube:</p>
             <p className="setup-notation">{variant.setup}</p>
             <p>
-              {entry.familyId === "oll"
+              {stage ? `Stage-specific recognition fixtures and goals are validated. ${stage.goal}. Align U as shown before execution; permutation stages may need a final AUF.` : entry.familyId === "oll"
                 ? "The numbered orientation pattern is checked against independent sticker fixtures. F2L stays solved; the algorithm orients the last layer, with PLL remaining."
                 : "The resulting state is checked against an explicit piece permutation and a second named PLL reference, including AUF and rotations. Every lower-layer piece and last-layer orientation is preserved."}
             </p>
           </details>
           <div className="case-sources">
+            {stage && <a href={stage.source} target="_blank" rel="noreferrer">2-look stage reference <ArrowUpRight size={14} /></a>}
             <a href={variant.reference.url} target="_blank" rel="noreferrer">
               {variant.reference.title}
               <ArrowUpRight size={14} aria-hidden="true" />
@@ -166,7 +173,7 @@ export function CaseDetail({
             variant={variant}
             visible={visible}
             completionLabel={
-              entry.familyId === "oll"
+              stage ? stage.goal : entry.familyId === "oll"
                 ? "Last layer oriented · PLL remains"
                 : undefined
             }

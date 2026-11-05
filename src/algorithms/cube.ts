@@ -1,13 +1,13 @@
 import { KPattern, type KPuzzle } from "cubing/kpuzzle";
 import { Alg } from "cubing/alg";
-import type { AlgorithmCase } from "./types";
-import ollPatterns from "./data/oll-patterns.json";
-export function casePattern(kpuzzle: KPuzzle, entry: AlgorithmCase) {
+import type { AlgorithmCase, VisualCase } from "./types";
+import ollPatterns from "./data/oll-patterns.json" with { type: "json" };
+export function casePattern(kpuzzle: KPuzzle, entry: VisualCase) {
   return new KPattern(kpuzzle, {
     CORNERS: {
       pieces: [...entry.corners, 4, 5, 6, 7],
       orientation: [
-        ...(entry.familyId === "oll" ? entry.cornerOrientation : [0, 0, 0, 0]),
+        ...(entry.cornerOrientation ?? [0, 0, 0, 0]),
         0,
         0,
         0,
@@ -17,7 +17,7 @@ export function casePattern(kpuzzle: KPuzzle, entry: AlgorithmCase) {
     EDGES: {
       pieces: [...entry.edges, 4, 5, 6, 7, 8, 9, 10, 11],
       orientation: [
-        ...(entry.familyId === "oll" ? entry.edgeOrientation : [0, 0, 0, 0]),
+        ...(entry.edgeOrientation ?? [0, 0, 0, 0]),
         0,
         0,
         0,
