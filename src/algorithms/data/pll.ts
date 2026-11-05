@@ -24,7 +24,7 @@ export const pllCases: AlgorithmCase[] = [
         notation: "x R' U R' D2 R U' R' D2 R2 x'",
         setup: new Alg("x R' U R' D2 R U' R' D2 R2 x'").invert().toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Aa",
@@ -55,7 +55,7 @@ export const pllCases: AlgorithmCase[] = [
         notation: "x R2 D2 R U R' D2 R U' R x'",
         setup: new Alg("x R2 D2 R U R' D2 R U' R x'").invert().toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Ab",
@@ -88,7 +88,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/E",
@@ -121,7 +121,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/F",
@@ -154,7 +154,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Ga",
@@ -187,7 +187,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Gb",
@@ -220,7 +220,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Gc",
@@ -253,7 +253,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Gd",
@@ -284,7 +284,7 @@ export const pllCases: AlgorithmCase[] = [
         notation: "M2 U M2 U2 M2 U M2",
         setup: new Alg("M2 U M2 U2 M2 U M2").invert().toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/H",
@@ -315,7 +315,7 @@ export const pllCases: AlgorithmCase[] = [
         notation: "L' U' L F L' U' L U L F' L2 U L U",
         setup: new Alg("L' U' L F L' U' L U L F' L2 U L U").invert().toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Ja",
@@ -348,7 +348,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Jb",
@@ -381,7 +381,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Na",
@@ -414,7 +414,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Nb",
@@ -447,7 +447,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Ra",
@@ -480,7 +480,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Rb",
@@ -513,7 +513,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/T",
@@ -544,7 +544,7 @@ export const pllCases: AlgorithmCase[] = [
         notation: "M2 U M U2 M' U M2",
         setup: new Alg("M2 U M U2 M' U M2").invert().toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Ua",
@@ -575,7 +575,7 @@ export const pllCases: AlgorithmCase[] = [
         notation: "M2 U' M U2 M' U' M2",
         setup: new Alg("M2 U' M U2 M' U' M2").invert().toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Ub",
@@ -608,7 +608,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/V",
@@ -641,7 +641,7 @@ export const pllCases: AlgorithmCase[] = [
           .invert()
           .toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Y",
@@ -672,7 +672,7 @@ export const pllCases: AlgorithmCase[] = [
         notation: "M' U M2 U M2 U M' U2 M2 U'",
         setup: new Alg("M' U M2 U M2 U M' U2 M2 U'").invert().toString(),
         orientation:
-          "White U · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
+          "Yellow U · white D · green F · red R. Start exactly as shown; terminal AUF included. Rotations x/x′ return to the reference frame.",
         reference: {
           title: "PLL reference cross-check",
           url: "https://speedcubedb.com/a/3x3/PLL/Z",

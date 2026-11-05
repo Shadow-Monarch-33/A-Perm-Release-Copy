@@ -1,4 +1,4 @@
-# CubeLab — Phase 3
+# CubeLab — Phase 4A
 
 A focused, responsive 3×3 speedcubing timer and algorithm library, with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
@@ -53,11 +53,11 @@ The IndexedDB database remains `cubelab`, physical store version 1. No object st
 
 Timer and Algorithms share the existing shell. Switching sections is blocked during arming, inspection and running, with visible feedback; idle/stopped navigation preserves the displayed scramble, timer result and browsing filters. Timer Space shortcuts do not run while Algorithms is open. The cube pauses when returning to Timer.
 
-Explore 15 documented solving methods, ordered stages and linked family overviews. Only PLL is populated: all 21 cases, one verified algorithm each, exact top-view sticker diagrams, copy, previous/next case navigation and a single on-demand interactive cube with Play/Pause/Reset/Replay and speed. Search methods/stages in Method explorer; search cases, families and applicable methods in Case library. Subgroups and favorites refine the PLL grid. Selecting a method family opens either its genuine collection or a clearly labeled descriptive overview.
+Explore 15 documented solving methods, ordered stages and linked family overviews. PLL supplies 21 verified cases and OLL supplies all 57 standard numbers, one primary algorithm each. Both use the same exact-state diagrams, copy, previous/next navigation, favorites and lazy interactive player. OLL previews mask permutation colors; playback reports orientation success with PLL remaining. Browse OLL by its documented 14 shape groups, sort by number/group, or search an exact number, OLL label, Sune/Antisune, family or group. Family switching remembers query/group/sort for the visit; returning from a case restores the grid position.
 
-Favorites use a separate validated `cubelab-algorithm-favorites` version-1 localStorage record; missing/unknown IDs are ignored. Failed writes retain current-visit changes with feedback. Bundled reference data is never modified. Phase 3 makes **no IndexedDB changes**; Phase 1/2 solve data and migration remain intact.
+Favorites use a separate validated `cubelab-algorithm-favorites` version-1 localStorage record; missing/unknown IDs are ignored. Failed writes retain current-visit changes with feedback. Bundled reference data is never modified. Phases 3/4A make **no IndexedDB changes**; Phase 1/2 solve data and migration remain intact.
 
-See [content provenance, stages, sources and validation](docs/ALGORITHM_CONTENT.md). Lau/PseudoFOP is a documented experimental proposal, distinct from beginner LBL. Functional sequences were selected individually and checked with named references and explicit piece permutations; no competitor assets, site code or bulk database were copied. The unmodified cubing.js dependency uses its MPL-2.0 option; notices/source links ship in `public/THIRD_PARTY_NOTICES.txt`.
+See [content provenance, stages, sources and validation](docs/ALGORITHM_CONTENT.md). Lau/PseudoFOP is a documented experimental proposal, distinct from beginner LBL. PLL sequences retain their existing provenance. OLL primary move records are adapted from the MIT-licensed Alg-Trainer source with its notice preserved; independent numbered sticker fixtures and all legal orientation classes are checked. No proprietary website code, diagrams or bulk algorithm database is imported. The unmodified cubing.js dependency uses its MPL-2.0 option; notices/source links ship in `public/THIRD_PARTY_NOTICES.txt`.
 
 ## Structure
 
@@ -86,7 +86,7 @@ The build preserves cubing.js module boundaries and disables page-only module-pr
 
 ## Limits
 
-Only PLL case data is supplied; other methods have descriptive stages and references. No trainers, statistics, sessions, accounts or social features. No custom cases or training progress in this phase. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists.
+PLL (21) and OLL (57) have verified case data; other algorithm families have descriptive stages and references. No trainers, statistics, sessions, accounts or social features. No custom cases or training progress in this phase. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists.
 
 cubing.js includes a lazy-loaded ~671kB minified WebAssembly wrapper and ~511kB 3D-renderer chunk; Vite warns about its size. It is a dependency asset, not duplicated app logic. Avoid fetching algorithms or fonts remotely. The npm audit currently reports seven moderate development-tool advisories from one minimatch glob-amplification issue in typescript-eslint's dependency chain; no high/critical advisory. Not shipped in the static runtime, and lint uses only our fixed local file paths. Review by 2026-12-05 or before a public release; avoid npm's suggested forced downgrade across tooling versions.
 
@@ -103,4 +103,4 @@ Brief inspection informed interaction and hierarchy only. No competitor code or 
 
 ## Verification
 
-See [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.
+See [Phase 4A verification](outputs/phase4a/VERIFICATION.md), [all OLL sources and validation](docs/OLL_CONTENT.md), [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.

@@ -26,6 +26,7 @@ export function MethodExplorer({
     [
       m.name,
       ...m.aliases,
+      ...(m.variantFamilyIds ?? []),
       m.description,
       ...m.stages.flatMap((s) => [s.name, s.description, ...s.familyIds]),
     ]
@@ -150,8 +151,8 @@ function MethodDetail({
             </a>
           ))}
           <p>
-            Method and stage descriptions are documented. Only PLL case data and
-            playback are available in this phase.
+            Method and stage descriptions are documented. PLL and OLL include
+            verified case data and playback.
           </p>
         </aside>
       </div>

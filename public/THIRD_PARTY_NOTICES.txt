@@ -12,3 +12,8 @@ published packages: React (MIT), Lucide (ISC), Tailwind CSS (MIT), and IBM Plex
 Sans (SIL Open Font License 1.1). This notice does not replace their licenses.
 Algorithm and method reference attribution is documented in docs/ALGORITHM_CONTENT.md
 in the CubeLab source repository and linked from the library's case/method views.
+
+OLL primary move sequences are adapted from Tao Yu's Alg-Trainer OLL records,
+commit cb95945c3e4839ee1e4b058d4a79bc022615b220, under the MIT License.
+Copyright (c) 2017-2021 Tao Yu. Full required notice: licenses/alg-trainer-MIT.txt
+Source: https://github.com/tao-yu/Alg-Trainer/blob/cb95945c3e4839ee1e4b058d4a79bc022615b220/js/alg_list.js

@@ -1,6 +1,6 @@
-# CubeLab algorithm content — version 1
+# CubeLab algorithm content — PLL and OLL
 
-Phase 3 ships **15 documented method entries and 21 independently checked PLL cases, one solving variant each**. A method overview is not a supplied algorithm course. Only PLL has populated case data, recognition diagrams and playback. OLL, F2L, CMLL, COLL, EPLL, CLL, ELL, ZBLS, ZBLL, VHLS, 2GLL and Mehta/Lau-related families are descriptive overviews, with no fabricated case lists or progress percentages.
+Phase 4A ships **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
 
 ## Methods and documented routes
 
@@ -30,7 +30,7 @@ Common/alternative/advanced are browsing categories, not rankings. Columns first
 
 The 21 standard names are Aa, Ab, E, F, Ga, Gb, Gc, Gd, H, Ja, Jb, Na, Nb, Ra, Rb, T, Ua, Ub, V, Y and Z. The recommended functional move sequences were selected individually and cross-checked against [SpeedCubeDB’s PLL references](https://speedcubedb.com/a/3x3/PLL) and [J Perm’s PLL reference](https://jperm.net/algs/pll). Each case links to both references; every variant records its source and orientation. This is not a bulk import of either site's database.
 
-Reference frame: **white U, green F, red R; front is at the bottom of the top-view diagram**. The displayed starting state is the exact inverse of the displayed solving sequence. Whole-cube rotations are explicitly closed, and terminal AUF moves are included where needed, so playback ends aligned in the reference frame. Ja, Jb, Ra, Rb and Z therefore include final U-family alignment moves compared with some published presentations. These sequences are reference-correct, not a claim of best fingertricks or fastest execution.
+Reference frame: **yellow U, white D, green F, red R; front is at the bottom of the top-view diagram**. The displayed starting state is the exact inverse of the displayed solving sequence. Whole-cube rotations are explicitly closed, and terminal AUF moves are included where needed, so playback ends aligned in the reference frame. Ja, Jb, Ra, Rb and Z therefore include final U-family alignment moves compared with some published presentations. These sequences are reference-correct, not a claim of best fingertricks or fastest execution.
 
 ## Independent validation
 
@@ -52,11 +52,11 @@ This validates the modeled 3×3 transformations and named case equivalence. It i
 - Method summaries and UI are newly authored. Linked Wiki and creator descriptions were consulted for factual stage definitions; no article prose, images or diagrams are reproduced.
 - CubeLab’s small move-notation records are functional solving sequences independently selected and verified. No open license for wholesale reuse of SpeedCubeDB or J Perm's site database is claimed. No proprietary website code, diagrams, assets, commentary or bulk dataset is imported. References remain visible per case. Reassess provenance before adding bulk collections.
 - [cubing.js](https://github.com/cubing/cubing.js), installed unmodified at 0.63.8, supplies scramble generation, notation, puzzle transformations and TwistyPlayer. Its package offers MPL-2.0 OR GPL-3.0-or-later; this build uses the MPL option. See `public/THIRD_PARTY_NOTICES.txt` for license/source links.
-- [Alg-Trainer](https://github.com/tao-yu/Alg-Trainer) (MIT, Tao Yu) was inspected for subset/orientation organization. No code or assets were imported.
+- [Alg-Trainer](https://github.com/tao-yu/Alg-Trainer) (MIT, Tao Yu) supplies the selected OLL move records under its actual license, with the full notice retained. No app code or assets were imported; see OLL_CONTENT.md for the exact revision and changes.
 - [speedcube.quest](https://speedcube.quest/algorithms/3x3), SpeedCubeDB and J Perm informed navigation/recognition concepts. CubeLab’s layout and SVG preview code are original.
 
 ## Data separation and future additions
 
-Methods, stages, reusable families, cases, variants and references are typed separately in `src/algorithms/types.ts`. Stable IDs and bundled content version 1 belong to reference data. Stage routes and alternate-route family links remain distinct. Favorites are a separate validated version-1 local preference containing only known case IDs; invalid or removed IDs are ignored. A blocked write retains the change for the current visit with a clear message. No solve schema, database version or migration is changed in Phase 3.
+Methods, stages, reusable families, cases, variants and references are typed separately in `src/algorithms/types.ts`. Stable IDs and bundled content version 1 belong to reference data. Stage routes and alternate-route family links remain distinct. Favorites are a separate validated version-1 local preference containing only known case IDs; invalid or removed IDs are ignored. A blocked write retains the change for the current visit with a clear message. No solve schema, database version or migration is changed in Phases 3/4A.
 
-Future phases may add OLL, F2L, CMLL and other collections only with the same case/state verification and provenance. No trainer, spaced repetition, progress tracking, account, backend or social feature is implemented here.
+Future phases may add F2L, CMLL and other collections only with the same case/state verification and provenance. No trainer, spaced repetition, progress tracking, account, backend or social feature is implemented here.

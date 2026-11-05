@@ -1,20 +1,20 @@
 import type { AlgorithmCase } from "../types";
-import { topSideStickers } from "../cube";
-const colors: Record<string, string> = {
-  U: "#f8f9f6",
-  F: "#2b9d75",
-  R: "#db5d54",
-  B: "#4c83c3",
-  L: "#eea550",
-};
+import { caseStickers } from "../cube";
+import { referenceColors as colors } from "../colors";
 export function CaseDiagram({ entry }: { entry: AlgorithmCase }) {
-  const sides = topSideStickers(entry);
+  const sides = caseStickers(entry);
+  const fill = (color: string) =>
+    entry.familyId === "oll"
+      ? color === "U"
+        ? colors.U
+        : "var(--cube-unoriented)"
+      : colors[color];
   return (
     <svg
       className="case-diagram"
       viewBox="0 0 120 120"
       role="img"
-      aria-label={`${entry.name} PLL, white up, green front at the bottom`}
+      aria-label={`${entry.name}${entry.familyId === "pll" ? " PLL" : ""}, yellow up, white down, green front at the bottom`}
     >
       {Array.from({ length: 9 }, (_, i) => (
         <rect
@@ -24,7 +24,8 @@ export function CaseDiagram({ entry }: { entry: AlgorithmCase }) {
           width="18"
           height="18"
           rx="1"
-          fill={colors.U}
+          fill={fill(sides.U[i])}
+          data-sticker={sides.U[i]}
           stroke="var(--cube-outline)"
           strokeWidth="0.7"
         />
@@ -47,7 +48,12 @@ export function CaseDiagram({ entry }: { entry: AlgorithmCase }) {
               width={coords[2]}
               height={coords[3]}
               rx="1"
-              fill={colors[color]}
+              fill={fill(color)}
+              stroke={
+                entry.familyId === "oll" ? "var(--cube-outline)" : undefined
+              }
+              strokeWidth={entry.familyId === "oll" ? 0.7 : undefined}
+              data-sticker={color}
             />
           );
         }),

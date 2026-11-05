@@ -31,7 +31,7 @@ export const methods: SolvingMethod[] = [
       stage(
         "oll",
         "OLL",
-        "Orient every last-layer piece; the standard full set has 57 cases.",
+        "Orient every last-layer piece. All 57 standard cases are available here.",
         "algorithmic",
         ["oll"],
       ),

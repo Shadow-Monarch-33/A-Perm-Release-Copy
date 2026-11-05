@@ -113,3 +113,54 @@ test("failed viewer chunk keeps the case diagram, notation and timer available",
     .click();
   await expect(page.locator(".timer-area")).toBeVisible();
 });
+test("production OLL data, family switching and oriented playback remain CSP-safe", async ({
+  page,
+}) => {
+  test.setTimeout(45000);
+  const errors: string[] = [];
+  const requests: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("request", (r) => requests.push(r.url()));
+  await page.goto("/");
+  await expect(page.locator(".timer-area")).toHaveAttribute(
+    "aria-disabled",
+    "false",
+    { timeout: 30000 },
+  );
+  expect(
+    requests.some((url) =>
+      /Algorithms-|CubeViewer-|twisty-dynamic-3d|cubing-twisty-index/.test(url),
+    ),
+  ).toBe(false);
+  await page
+    .getByRole("button", { name: "Algorithms", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Browse OLL" }).click();
+  await expect(page.locator(".case-tile")).toHaveCount(57);
+  expect(await page.locator("twisty-player").count()).toBe(0);
+  await page.getByRole("searchbox").fill("27");
+  await page.getByRole("button", { name: "Open OLL 27", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Play", exact: true }),
+  ).toBeEnabled();
+  await page.getByLabel("Playback speed").selectOption("2");
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.locator(".viewer-status")).toContainText(
+    "Last layer oriented",
+    { timeout: 20000 },
+  );
+  await page.screenshot({
+    path: "outputs/phase4a/production-oriented.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "OLL cases" }).click();
+  await page.getByLabel("Algorithm family").selectOption("pll");
+  await expect(page.locator(".case-tile")).toHaveCount(21);
+  await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
+  await expect(page.locator(".viewer-status")).toContainText("Starting case");
+  expect(errors).toEqual([]);
+});

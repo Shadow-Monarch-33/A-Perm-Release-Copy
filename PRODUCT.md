@@ -9,7 +9,7 @@ The owner and a small group of friends timing physical 3×3 solves on phones and
 ## Product Purpose
 A reliable, quiet speedcubing timer that opens directly into the tool and works without accounts.
 ## Capabilities and Constraints
-Phase 3 preserves hold/release timing, random-state scrambles, local history, optional WCA-style inspection, manual penalties, validated persistent settings and themes. Adds a 15-method explorer and 21 validated PLL cases with diagrams, playback, search and favorites. Static hosting. No backend, algorithm training, statistics or social features. Full PWA and offline support deferred.
+Phase 4A preserves hold/release timing, random-state scrambles, local history, optional WCA-style inspection, manual penalties, validated persistent settings and themes. Adds a 15-method explorer and 21 validated PLL and 57 validated OLL cases with diagrams, playback, search and favorites. Static hosting. No backend, algorithm training, statistics or social features. Full PWA and offline support deferred.
 ## Accessibility & Inclusion
 Keyboard and pointer access, readable contrast, responsive from 360px, reduced motion and zoom preserved.
 ## Open decisions

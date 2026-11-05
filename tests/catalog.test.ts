@@ -1,8 +1,11 @@
 import { expect, it } from "vitest";
 import { methods } from "../src/algorithms/data/methods";
 import { families } from "../src/algorithms/data/families";
+import { algorithmCases } from "../src/algorithms/data/cases";
 import { pllCases } from "../src/algorithms/data/pll";
 it("has stable unique method/stage/family relationships and honest coverage", () => {
+  expect(pllCases).toHaveLength(21);
+  expect(algorithmCases).toHaveLength(78);
   expect(methods).toHaveLength(15);
   expect(new Set(methods.map((m) => m.id)).size).toBe(15);
   const ids = methods.flatMap((m) => m.stages.map((s) => s.id));
@@ -20,10 +23,11 @@ it("has stable unique method/stage/family relationships and honest coverage", ()
   }
   for (const f of families) {
     for (const id of f.caseIds)
-      expect(pllCases.some((c) => c.id === id && c.familyId === f.id)).toBe(
-        true,
-      );
-    if (f.id !== "pll") expect(f.caseIds).toEqual([]);
+      expect(
+        algorithmCases.some((c) => c.id === id && c.familyId === f.id),
+      ).toBe(true);
+    if (f.availability === "documented") expect(f.caseIds).toEqual([]);
+    else expect(f.caseIds).toHaveLength(f.id === "pll" ? 21 : 57);
   }
   expect(
     methods.find((m) => m.id === "cfop")?.stages.map((s) => s.name),

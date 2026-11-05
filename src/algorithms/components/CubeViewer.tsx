@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { TwistyPlayer } from "cubing/twisty";
+import { cfopPalette } from "../colors";
 import type { AlgorithmVariant } from "../types";
 export default function CubeViewer({
   variant,
   visible,
+  completionLabel = "Solved · replay to watch again",
 }: {
   variant: AlgorithmVariant;
   visible: boolean;
+  completionLabel?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const player = useRef<TwistyPlayer | null>(null);
@@ -16,6 +19,7 @@ export default function CubeViewer({
   useEffect(() => {
     let disposed = false;
     let unsubscribe = () => {};
+    let palette: ReturnType<typeof cfopPalette> | undefined;
     setStatus("Loading cube…");
     setError(false);
     import("cubing/twisty")
@@ -36,12 +40,30 @@ export default function CubeViewer({
         });
         cube.setAttribute(
           "aria-label",
-          "Interactive 3×3 cube. Drag to rotate the view.",
+          "Interactive 3×3 cube. Yellow up, white down, green front, red right. Drag to rotate the view.",
         );
+        cube.style.visibility = "hidden";
         player.current = cube;
         container.current?.replaceChildren(cube);
         await cube.experimentalModel.currentPattern.get();
         if (disposed) return;
+        const puzzle = await cube.experimentalCurrentThreeJSPuzzleObject(() => {
+          if (!disposed) palette?.update();
+        });
+        if (disposed) return;
+        palette = cfopPalette(puzzle);
+        await Promise.all(
+          Array.from(
+            await cube.experimentalCurrentVantages(),
+            (vantage) =>
+              new Promise<void>((resolve) => {
+                vantage.experimentalNextRenderFinishedCallback(resolve);
+                vantage.scheduleRender();
+              }),
+          ),
+        );
+        if (disposed) return;
+        cube.style.visibility = "";
         const update = (info: {
           playing: boolean;
           atStart: boolean;
@@ -52,7 +74,7 @@ export default function CubeViewer({
               info.playing
                 ? "Playing · drag to look around"
                 : info.atEnd
-                  ? "Solved · replay to watch again"
+                  ? completionLabel
                   : info.atStart
                     ? "Starting case · drag to look around"
                     : "Paused",
@@ -73,11 +95,12 @@ export default function CubeViewer({
     return () => {
       disposed = true;
       unsubscribe();
+      palette?.dispose();
       player.current?.pause();
       player.current?.remove();
       player.current = null;
     };
-  }, [variant]);
+  }, [variant, completionLabel]);
   useEffect(() => {
     if (!visible) player.current?.pause();
   }, [visible]);

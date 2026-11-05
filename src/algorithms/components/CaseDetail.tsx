@@ -54,7 +54,7 @@ export function CaseDetail({
       <div className="case-detail-navigation">
         <button className="text-button" onClick={back}>
           <ArrowLeft size={16} />
-          PLL cases
+          {entry.familyId.toUpperCase()} cases
         </button>
         <div>
           <button
@@ -79,7 +79,11 @@ export function CaseDetail({
         <div>
           <h2>
             {entry.name}
-            <span>PLL</span>
+            {entry.familyId === "pll" ? (
+              <span>PLL</span>
+            ) : (
+              entry.nickname && <span>{entry.nickname}</span>
+            )}
           </h2>
           <p>{entry.classification}</p>
         </div>
@@ -99,7 +103,13 @@ export function CaseDetail({
             <p>
               Top view · front at bottom
               <br />
-              White U · green F · red R
+              Yellow U · white D · green F · red R
+              {entry.familyId === "oll" && (
+                <>
+                  <br />
+                  Yellow marks the U stickers.
+                </>
+              )}
             </p>
           </div>
           <div className="algorithm-heading">
@@ -127,13 +137,16 @@ export function CaseDetail({
             <p>Apply this setup to a solved cube:</p>
             <p className="setup-notation">{variant.setup}</p>
             <p>
-              The resulting state is checked against an explicit piece
-              permutation and a second named PLL reference, including AUF and
-              rotations. Every lower-layer piece and last-layer orientation is
-              preserved.
+              {entry.familyId === "oll"
+                ? "The numbered orientation pattern is checked against independent sticker fixtures. F2L stays solved; the algorithm orients the last layer, with PLL remaining."
+                : "The resulting state is checked against an explicit piece permutation and a second named PLL reference, including AUF and rotations. Every lower-layer piece and last-layer orientation is preserved."}
             </p>
           </details>
           <div className="case-sources">
+            <a href={variant.reference.url} target="_blank" rel="noreferrer">
+              {variant.reference.title}
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
             {entry.references.map((r) => (
               <a key={r.url} href={r.url} target="_blank" rel="noreferrer">
                 {r.title} <ArrowUpRight size={14} aria-hidden="true" />
@@ -148,7 +161,16 @@ export function CaseDetail({
             </p>
           }
         >
-          <CubeViewer key={entry.id} variant={variant} visible={visible} />
+          <CubeViewer
+            key={entry.id}
+            variant={variant}
+            visible={visible}
+            completionLabel={
+              entry.familyId === "oll"
+                ? "Last layer oriented · PLL remains"
+                : undefined
+            }
+          />
         </Suspense>
       </div>
     </article>

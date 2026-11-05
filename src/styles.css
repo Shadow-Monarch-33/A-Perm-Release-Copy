@@ -1838,3 +1838,44 @@ dialog {
 .case-sources a svg {
   flex-shrink: 0;
 }
+:root {
+  --cube-unoriented: #819087;
+}
+:root[data-theme="dark"] {
+  --cube-unoriented: #52615b;
+}
+.collection-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .case-toolbar .sort-control {
+    flex: 0 1 105px;
+    min-width: 0;
+  }
+  .case-toolbar:has(.sort-control) .favorite-filter {
+    width: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+  }
+  .case-toolbar:has(.sort-control) .favorite-filter span {
+    display: none;
+  }
+  .case-toolbar:has(.sort-control) label:nth-child(2) {
+    flex: 1;
+  }
+  .collection-actions {
+    margin-top: 12px;
+  }
+  .collection-actions button {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .case-toolbar .sort-control select {
+    padding-right: 16px;
+    padding-left: 10px;
+  }
+}

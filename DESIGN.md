@@ -23,6 +23,8 @@ colors:
   dark-warning: "#dfba72"
   dark-danger: "#f19a9a"
   cube-outline: "#75857e"
+  cube-unoriented: "#819087"
+  dark-cube-unoriented: "#52615b"
 typography:
   display:
     fontFamily: "IBM Plex Sans, sans-serif"
@@ -197,7 +199,8 @@ The palette pairs green-grey neutrals with a restrained teal accent. The frontma
 - **Ink / muted ink:** primary information and supporting labels.
 - **Line:** navigation fill, control borders, history row dividers and the stacked history separator. The outer sheet and desktop history column have no dividing hairline.
 - **Warning / danger:** arming or interruption feedback, and destructive action text respectively.
-- **Cube outline:** the shared light/dark sticker outline keeps the white top face readable against the sheet. Cube sticker fills are functional recognition data, not additional interface accents.
+- **Cube outline:** the shared light/dark sticker outline separates top stickers and OLL side strips, including yellow stickers against the light sheet.
+- **Unoriented cube stickers:** a theme-specific muted green-grey suppresses irrelevant permutation colors in OLL recognition diagrams. Yellow marks actual U-color stickers on the top and sides. PLL diagrams retain full face colors. Cube sticker fills are functional recognition data, not additional interface accents.
 
 **The Status Rule.** Color supplements an explicit state label; it never carries timer state alone.
 
@@ -225,7 +228,7 @@ The desktop shell uses a 204px sidebar and a flexible workspace, with 8px frame 
 
 At viewport heights of 740px or less on the stacked layout, timer digits use 80px, timer minimum height becomes 230px and surrounding spacing contracts.
 
-The algorithm library occupies the same sheet, centered at a maximum width of 1200px. Method groups use three text columns, two at 1100px and below, and one at 480px and below. Method details pair ordered stages with a narrower references column, stacking at 800px and below. Case tiles form an auto-filling grid with a 140px minimum column and 16px gaps; phones at 480px and below use exactly two equal columns with 12px gaps. Case detail uses two equal columns with a 48px gap (24px at 1100px and below); at 800px and below it stacks with the viewer first. The cube stage is 340px high, reducing to 300px on stacked layouts and 280px on phones. Search moves below the library heading and becomes full width on phones.
+The algorithm library occupies the same sheet, centered at a maximum width of 1200px. Method groups use three text columns, two at 1100px and below, and one at 480px and below. Method details pair ordered stages with a narrower references column, stacking at 800px and below. Case tiles form an auto-filling grid with a 140px minimum column and 16px gaps; phones at 480px and below use exactly two equal columns with 12px gaps. Case detail uses two equal columns with a 48px gap (24px at 1100px and below); at 800px and below it stacks with the viewer first. The cube stage is 340px high, reducing to 300px on stacked layouts and 280px on phones. Search moves below the library heading and becomes full width on phones. The OLL phone toolbar puts Family on its own row; Subgroup shares the next row with a compact Number/Group sort select and a 44px icon-only Favorites control. The same responsive grid and detail layout serve all 57 OLL and 21 PLL cases.
 
 The timer is the primary touch surface: only it uses `touch-action: none`. Normal text remains selectable and browser zoom remains available. Buttons and native selects have a minimum height of 44px, except the 26px visual switch whose invisible hit area extends to 44px. Pointer capability selects touch or keyboard hints.
 
@@ -251,17 +254,17 @@ Timer and Algorithms share the desktop sidebar. The current destination uses the
 
 ### Library search and filters
 
-Search is an unfilled field with a search icon, a thin bottom rule, and a 44px minimum input height. Focus changes the bottom rule to accent and gives the input a 2px accent outline with a 2px offset; touch pointers use 16px input text. Family and subgroup filters remain native selects. Favorites uses a labeled star control with an explicit pressed state, accent text and soft teal selection fill. Empty states retain a plain heading, supporting text and a reset action rather than introducing a new panel style.
+Search is an unfilled field with a search icon, a thin bottom rule, and a 44px minimum input height. Focus changes the bottom rule to accent and gives the input a 2px accent outline with a 2px offset; touch pointers use 16px input text. Family and subgroup filters remain native selects. OLL adds a compact native Number/Group sort select; its 14 shape groups are browse labels. Favorites uses a star control with an explicit pressed state, accent text and soft teal selection fill; on OLL phones the visible label is hidden while its accessible name remains “Favorites.” Empty states retain a plain heading, supporting text and a reset action rather than introducing a new panel style.
 
 ### Methods and case tiles
 
 Method groups are divided text rows, not filled cards: a name, a short muted description and a chevron. Ordered stages retain plain numbering, supporting descriptions and compact family links. Family links visibly distinguish populated case counts from “Overview only”; documented method or family descriptions must not imply available case data or playback.
 
-Case tiles use subtle surface fill, control-radius corners, a transparent border, a compact top-view diagram, a case name and muted subgroup text. On phones their padding contracts to 16px/4px. Diagrams are functional SVGs derived from case state; white U, green F and red R establish the reference frame, and an explicit F marker sits below the front strip. The white stickers have a thin cube-outline stroke in both themes. Saved stars supplement the case label.
+Case tiles use subtle surface fill, control-radius corners, a transparent border, a compact top-view diagram, a case name and muted subgroup text. On phones their padding contracts to 16px/4px. Diagrams are functional SVGs derived from case state. Both families use yellow U, white D, green F, blue B, red R and orange L; an explicit F marker sits below the front strip. Top stickers have a thin cube-outline stroke in both themes. OLL diagrams retain yellow upper-color stickers and theme-specific unoriented fills, with the same outline on every side-strip sticker. PLL uses full face colors. This reference-palette correction changes no algorithms, coordinates or orientation fixtures. Saved stars supplement the case label.
 
 ### Case detail and playback
 
-Case detail pairs a readable recognition diagram and selectable notation with one interactive cube viewer. Its subtle, gently rounded stage has explicit Play, Pause, Reset, Replay and speed controls, plus a text status. Playback starts only on request and pauses when leaving Algorithms; case changes return to their starting state. This motion demonstrates moves and carries no decorative role. Loading and failure text keep the notation and diagram available. Setup and verification details are expandable; provenance links remain visible and use vector external-link icons.
+Case detail pairs a readable recognition diagram and selectable notation with one interactive cube viewer. Its subtle, gently rounded stage has explicit Play, Pause, Reset, Replay and speed controls, plus a text status. Playback starts only on request and pauses when leaving Algorithms; case changes return to their starting state. This motion demonstrates moves and carries no decorative role. OLL completion reports “Last layer oriented · PLL remains” rather than implying a solved cube. Both families share the yellow-up/white-down reference frame; a local adapter clones the SDK sticker materials and reapplies the palette through playback and reset, disposing owned materials when the viewer unmounts. Its experimental 3D-object access must be retested on SDK upgrades. Loading and failure text keep the notation and diagram available. Setup and verification details are expandable; provenance links remain visible and use vector external-link icons.
 
 ### Cards / Containers
 

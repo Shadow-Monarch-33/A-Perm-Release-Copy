@@ -30,9 +30,17 @@ export const families: Family[] = [
       "Z",
     ].map((name) => `pll-${name.toLowerCase()}`),
   },
+  {
+    id: "oll",
+    name: "OLL",
+    description:
+      "Orient the last layer while preserving F2L. Permutation is the next stage.",
+    availability: "available",
+    standardCount: 57,
+    caseIds: Array.from({ length: 57 }, (_, i) => `oll-${i + 1}`),
+  },
   ...[
     ["f2l", "F2L", "Pair and insert first-two-layer corners and edges."],
-    ["oll", "OLL", "Orient the last layer."],
     [
       "cmll",
       "CMLL",

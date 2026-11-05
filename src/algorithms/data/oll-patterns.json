@@ -1,0 +1,405 @@
+{
+  "source": "https://speedcubedb.com/a/3x3/OLL",
+  "convention": "Cubing UFR UBR UBL UFL / UF UR UB UL; mask U then F R B L strips, each face viewed directly. Top color mapped to yellow. Groups adapted from J Perm.",
+  "cases": [
+    {
+      "number": 1,
+      "corners": [1, 2, 1, 2],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "000010000010111010111"
+    },
+    {
+      "number": 2,
+      "corners": [2, 1, 1, 2],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "000010000011010110111"
+    },
+    {
+      "number": 3,
+      "corners": [2, 2, 2, 0],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "000010100011011011010"
+    },
+    {
+      "number": 4,
+      "corners": [0, 1, 1, 1],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "000010001110010110110"
+    },
+    {
+      "number": 5,
+      "corners": [0, 2, 2, 2],
+      "edges": [0, 0, 1, 1],
+      "group": "Square shapes",
+      "mask": "000011011000001011011"
+    },
+    {
+      "number": 6,
+      "corners": [1, 0, 1, 1],
+      "edges": [1, 0, 0, 1],
+      "group": "Square shapes",
+      "mask": "011011000110100000110"
+    },
+    {
+      "number": 7,
+      "corners": [2, 2, 2, 0],
+      "edges": [1, 1, 0, 0],
+      "group": "Lightning bolts",
+      "mask": "010110100011011001000"
+    },
+    {
+      "number": 8,
+      "corners": [0, 1, 1, 1],
+      "edges": [1, 0, 0, 1],
+      "group": "Lightning bolts",
+      "mask": "010011001110000100110"
+    },
+    {
+      "number": 9,
+      "corners": [1, 0, 1, 1],
+      "edges": [0, 1, 1, 0],
+      "group": "Fish shapes",
+      "mask": "001110010100110010100"
+    },
+    {
+      "number": 10,
+      "corners": [2, 0, 2, 2],
+      "edges": [0, 1, 1, 0],
+      "group": "Fish shapes",
+      "mask": "001110010001010011001"
+    },
+    {
+      "number": 11,
+      "corners": [2, 2, 2, 0],
+      "edges": [0, 0, 1, 1],
+      "group": "Lightning bolts",
+      "mask": "000011110001001011010"
+    },
+    {
+      "number": 12,
+      "corners": [1, 0, 1, 1],
+      "edges": [0, 0, 1, 1],
+      "group": "Lightning bolts",
+      "mask": "001011010100100010110"
+    },
+    {
+      "number": 13,
+      "corners": [2, 2, 2, 0],
+      "edges": [1, 0, 1, 0],
+      "group": "Knight-move shapes",
+      "mask": "000111100011001011000"
+    },
+    {
+      "number": 14,
+      "corners": [0, 1, 1, 1],
+      "edges": [1, 0, 1, 0],
+      "group": "Knight-move shapes",
+      "mask": "000111001110000110100"
+    },
+    {
+      "number": 15,
+      "corners": [0, 2, 2, 2],
+      "edges": [1, 0, 1, 0],
+      "group": "Knight-move shapes",
+      "mask": "000111001010001011001"
+    },
+    {
+      "number": 16,
+      "corners": [1, 0, 1, 1],
+      "edges": [1, 0, 1, 0],
+      "group": "Knight-move shapes",
+      "mask": "001111000110100010100"
+    },
+    {
+      "number": 17,
+      "corners": [0, 1, 0, 2],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "100010001010010110011"
+    },
+    {
+      "number": 18,
+      "corners": [2, 0, 0, 1],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "101010000111010010010"
+    },
+    {
+      "number": 19,
+      "corners": [1, 0, 0, 2],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "101010000010110010011"
+    },
+    {
+      "number": 20,
+      "corners": [0, 0, 0, 0],
+      "edges": [1, 1, 1, 1],
+      "group": "Dot",
+      "mask": "101010101010010010010"
+    },
+    {
+      "number": 21,
+      "corners": [1, 2, 1, 2],
+      "edges": [0, 0, 0, 0],
+      "group": "Cross",
+      "mask": "010111010000101000101"
+    },
+    {
+      "number": 22,
+      "corners": [2, 1, 1, 2],
+      "edges": [0, 0, 0, 0],
+      "group": "Cross",
+      "mask": "010111010001000100101"
+    },
+    {
+      "number": 23,
+      "corners": [2, 0, 0, 1],
+      "edges": [0, 0, 0, 0],
+      "group": "Cross",
+      "mask": "111111010101000000000"
+    },
+    {
+      "number": 24,
+      "corners": [0, 0, 2, 1],
+      "edges": [0, 0, 0, 0],
+      "group": "Cross",
+      "mask": "011111011100000001000"
+    },
+    {
+      "number": 25,
+      "corners": [0, 2, 0, 1],
+      "edges": [0, 0, 0, 0],
+      "group": "Cross",
+      "mask": "110111011100001000000"
+    },
+    {
+      "number": 26,
+      "corners": [1, 1, 0, 1],
+      "edges": [0, 0, 0, 0],
+      "group": "Cross",
+      "mask": "110111010100100100000"
+    },
+    {
+      "number": 27,
+      "corners": [2, 2, 2, 0],
+      "edges": [0, 0, 0, 0],
+      "group": "Cross",
+      "mask": "010111110001001001000"
+    },
+    {
+      "number": 28,
+      "corners": [0, 0, 0, 0],
+      "edges": [1, 1, 0, 0],
+      "group": "Corners oriented",
+      "mask": "111110101010010000000"
+    },
+    {
+      "number": 29,
+      "corners": [1, 0, 0, 2],
+      "edges": [0, 1, 1, 0],
+      "group": "Awkward shapes",
+      "mask": "101110010000110010001"
+    },
+    {
+      "number": 30,
+      "corners": [1, 0, 0, 2],
+      "edges": [0, 0, 1, 1],
+      "group": "Awkward shapes",
+      "mask": "101011010000100010011"
+    },
+    {
+      "number": 31,
+      "corners": [0, 0, 2, 1],
+      "edges": [1, 0, 0, 1],
+      "group": "P-shapes",
+      "mask": "011011001110000001010"
+    },
+    {
+      "number": 32,
+      "corners": [0, 0, 2, 1],
+      "edges": [0, 0, 1, 1],
+      "group": "P-shapes",
+      "mask": "001011011100000011010"
+    },
+    {
+      "number": 33,
+      "corners": [0, 0, 2, 1],
+      "edges": [1, 0, 1, 0],
+      "group": "T-shapes",
+      "mask": "001111001110000011000"
+    },
+    {
+      "number": 34,
+      "corners": [1, 0, 0, 2],
+      "edges": [1, 0, 1, 0],
+      "group": "C-shapes",
+      "mask": "101111000010100010001"
+    },
+    {
+      "number": 35,
+      "corners": [0, 2, 0, 1],
+      "edges": [0, 0, 1, 1],
+      "group": "Fish shapes",
+      "mask": "100011011100001010010"
+    },
+    {
+      "number": 36,
+      "corners": [0, 2, 0, 1],
+      "edges": [0, 1, 1, 0],
+      "group": "W-shapes",
+      "mask": "100110011100011010000"
+    },
+    {
+      "number": 37,
+      "corners": [0, 2, 0, 1],
+      "edges": [1, 1, 0, 0],
+      "group": "Fish shapes",
+      "mask": "110110001110011000000"
+    },
+    {
+      "number": 38,
+      "corners": [1, 0, 2, 0],
+      "edges": [1, 1, 0, 0],
+      "group": "W-shapes",
+      "mask": "011110100010110001000"
+    },
+    {
+      "number": 39,
+      "corners": [0, 1, 0, 2],
+      "edges": [0, 1, 0, 1],
+      "group": "Lightning bolts",
+      "mask": "110010011000010100011"
+    },
+    {
+      "number": 40,
+      "corners": [2, 0, 1, 0],
+      "edges": [0, 1, 0, 1],
+      "group": "Lightning bolts",
+      "mask": "011010110001010000110"
+    },
+    {
+      "number": 41,
+      "corners": [2, 0, 0, 1],
+      "edges": [0, 0, 1, 1],
+      "group": "Awkward shapes",
+      "mask": "101011010101000010010"
+    },
+    {
+      "number": 42,
+      "corners": [2, 0, 0, 1],
+      "edges": [0, 1, 1, 0],
+      "group": "Awkward shapes",
+      "mask": "101110010101010010000"
+    },
+    {
+      "number": 43,
+      "corners": [1, 2, 0, 0],
+      "edges": [0, 1, 1, 0],
+      "group": "P-shapes",
+      "mask": "100110110000111010000"
+    },
+    {
+      "number": 44,
+      "corners": [0, 0, 1, 2],
+      "edges": [0, 0, 1, 1],
+      "group": "P-shapes",
+      "mask": "001011011000000010111"
+    },
+    {
+      "number": 45,
+      "corners": [0, 0, 1, 2],
+      "edges": [1, 0, 1, 0],
+      "group": "T-shapes",
+      "mask": "001111001010000010101"
+    },
+    {
+      "number": 46,
+      "corners": [1, 2, 0, 0],
+      "edges": [0, 1, 0, 1],
+      "group": "C-shapes",
+      "mask": "110010110000111000010"
+    },
+    {
+      "number": 47,
+      "corners": [1, 2, 2, 1],
+      "edges": [1, 0, 0, 1],
+      "group": "L-shapes",
+      "mask": "010011000110101001010"
+    },
+    {
+      "number": 48,
+      "corners": [2, 1, 1, 2],
+      "edges": [1, 1, 0, 0],
+      "group": "L-shapes",
+      "mask": "010110000011010100101"
+    },
+    {
+      "number": 49,
+      "corners": [1, 2, 2, 1],
+      "edges": [0, 1, 1, 0],
+      "group": "L-shapes",
+      "mask": "000110010100111011000"
+    },
+    {
+      "number": 50,
+      "corners": [2, 1, 1, 2],
+      "edges": [0, 0, 1, 1],
+      "group": "L-shapes",
+      "mask": "000011010001000110111"
+    },
+    {
+      "number": 51,
+      "corners": [2, 1, 1, 2],
+      "edges": [1, 0, 1, 0],
+      "group": "I-shapes",
+      "mask": "000111000011000110101"
+    },
+    {
+      "number": 52,
+      "corners": [1, 2, 2, 1],
+      "edges": [0, 1, 0, 1],
+      "group": "I-shapes",
+      "mask": "010010010100111001010"
+    },
+    {
+      "number": 53,
+      "corners": [1, 2, 1, 2],
+      "edges": [0, 0, 1, 1],
+      "group": "L-shapes",
+      "mask": "000011010000101010111"
+    },
+    {
+      "number": 54,
+      "corners": [1, 2, 1, 2],
+      "edges": [1, 0, 0, 1],
+      "group": "L-shapes",
+      "mask": "010011000010101000111"
+    },
+    {
+      "number": 55,
+      "corners": [1, 2, 1, 2],
+      "edges": [0, 1, 0, 1],
+      "group": "I-shapes",
+      "mask": "010010010000111000111"
+    },
+    {
+      "number": 56,
+      "corners": [1, 2, 1, 2],
+      "edges": [1, 0, 1, 0],
+      "group": "I-shapes",
+      "mask": "000111000010101010101"
+    },
+    {
+      "number": 57,
+      "corners": [0, 0, 0, 0],
+      "edges": [1, 0, 1, 0],
+      "group": "Corners oriented",
+      "mask": "101111101010000010000"
+    }
+  ]
+}

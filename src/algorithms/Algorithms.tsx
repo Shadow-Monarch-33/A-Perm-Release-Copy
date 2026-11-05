@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, Star, ArrowUpRight } from "lucide-react";
-import { pllCases } from "./data/pll";
+import { algorithmCases } from "./data/cases";
+import { matchesCase, sortCases } from "./browsing";
 import { families } from "./data/families";
 import { methods } from "./data/methods";
 import { normalizeFavorites, favoritesKey } from "./favorites";
 import { MethodExplorer } from "./components/MethodExplorer";
 import { CaseDiagram } from "./components/CaseDiagram";
 import { CaseDetail } from "./components/CaseDetail";
-const validIds = new Set(pllCases.map((c) => c.id));
+const validIds = new Set(algorithmCases.map((c) => c.id));
 export default function Algorithms({ visible }: { visible: boolean }) {
   const [tab, setTab] = useState<"methods" | "cases">("methods");
   const [method, setMethod] = useState<string | null>(null);
   const [family, setFamily] = useState("pll");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("all");
+  const [sort, setSort] = useState<"number" | "group">("number");
+  const familyFilters = useRef<
+    Record<string, { query: string; group: string; sort: "number" | "group" }>
+  >({});
+  const gridScroll = useRef(0);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -32,9 +38,13 @@ export default function Algorithms({ visible }: { visible: boolean }) {
   useEffect(() => {
     if (selected !== lastSelection.current) {
       heading.current?.focus({ preventScroll: true });
+      window.scrollTo({
+        top: selected || tab !== "cases" ? 0 : gridScroll.current,
+        behavior: "instant",
+      });
       lastSelection.current = selected;
     }
-  }, [selected]);
+  }, [selected, tab]);
   function toggle(id: string) {
     const next = favorites.includes(id)
       ? favorites.filter((value) => value !== id)
@@ -52,12 +62,26 @@ export default function Algorithms({ visible }: { visible: boolean }) {
       );
     }
   }
+  function selectFamily(id: string) {
+    familyFilters.current[family] = { query, group, sort };
+    const saved = familyFilters.current[id] ?? {
+      query: "",
+      group: "all",
+      sort: "number",
+    };
+    setFamily(id);
+    setQuery(saved.query);
+    setGroup(saved.group);
+    setSort(saved.sort);
+  }
   function openFamily(id: string) {
+    window.scrollTo({ top: 0, behavior: "instant" });
     setFamily(id);
     setTab("cases");
     setSelected(null);
     setQuery("");
     setGroup("all");
+    setSort("number");
     setFavoritesOnly(false);
   }
   const currentFamily = families.find((f) => f.id === family)!;
@@ -66,30 +90,27 @@ export default function Algorithms({ visible }: { visible: boolean }) {
       m.stages.some((s) => s.familyIds.includes(family)) ||
       m.variantFamilyIds?.includes(family),
   );
-  const found = pllCases.filter(
-    (c) =>
-      c.familyId === family &&
-      (group === "all" || c.subgroup === group) &&
-      (!favoritesOnly || favorites.includes(c.id)) &&
-      [
-        c.name,
-        c.classification,
-        c.familyId,
-        c.subgroup,
-        ...relatedMethods.flatMap((m) => [
-          m.name,
-          ...m.aliases,
-          ...m.stages.map((s) => s.name),
-        ]),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+  const methodContext = relatedMethods
+    .flatMap((m) => [
+      m.name,
+      ...m.aliases,
+      ...m.stages.map((stage) => stage.name),
+    ])
+    .join(" ");
+  const found = sortCases(
+    algorithmCases.filter(
+      (c) =>
+        c.familyId === family &&
+        (group === "all" || c.subgroup === group) &&
+        (!favoritesOnly || favorites.includes(c.id)) &&
+        matchesCase(c, query, methodContext),
+    ),
+    sort,
   );
-  const entry = pllCases.find((c) => c.id === selected);
+  const entry = algorithmCases.find((c) => c.id === selected);
   const navigationCases = found.some((c) => c.id === selected)
     ? found
-    : pllCases;
+    : algorithmCases.filter((c) => c.familyId === entry?.familyId);
   const position = navigationCases.findIndex((c) => c.id === selected);
   return (
     <section className="algorithm-library" data-timer-shortcuts="off">
@@ -136,7 +157,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
         >
           Case library
         </button>
-        <span>21 PLL cases · independently checked</span>
+        <span>21 PLL · 57 OLL · independently checked</span>
       </nav>
       {notice && (
         <p role="status" className="library-note">
@@ -147,15 +168,20 @@ export default function Algorithms({ visible }: { visible: boolean }) {
         <>
           <div className="available-collection">
             <div>
-              <h2>Permutation of the last layer</h2>
+              <h2>Your last-layer library</h2>
               <p>
-                All 21 PLL cases. Accurate diagrams, verified moves and
-                interactive playback.
+                57 orientations. 21 permutations. Accurate diagrams, verified
+                moves and interactive playback.
               </p>
             </div>
-            <button onClick={() => openFamily("pll")}>
-              Browse PLL <ArrowUpRight size={16} />
-            </button>
+            <div className="collection-actions">
+              <button onClick={() => openFamily("oll")}>
+                Browse OLL <ArrowUpRight size={16} />
+              </button>
+              <button onClick={() => openFamily("pll")}>
+                Browse PLL <ArrowUpRight size={16} />
+              </button>
+            </div>
           </div>
           <MethodExplorer
             query={query}
@@ -192,8 +218,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                 aria-label="Algorithm family"
                 value={family}
                 onChange={(e) => {
-                  setFamily(e.target.value);
-                  setGroup("all");
+                  selectFamily(e.target.value);
                 }}
               >
                 {families.map((f) => (
@@ -217,17 +242,35 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                   >
                     <option value="all">All cases</option>
                     {[
-                      "Corners only",
-                      "Edges only",
-                      "Adjacent corner swap",
-                      "Diagonal corner swap",
+                      ...new Set(
+                        algorithmCases
+                          .filter((c) => c.familyId === family)
+                          .map((c) => c.subgroup),
+                      ),
                     ].map((g) => (
                       <option key={g}>{g}</option>
                     ))}
                   </select>
                 </label>
+                {family === "oll" && (
+                  <label className="sort-control">
+                    Sort
+                    <select
+                      aria-label="Sort cases"
+                      value={sort}
+                      onChange={(e) =>
+                        setSort(e.target.value as "number" | "group")
+                      }
+                    >
+                      <option value="number">Number</option>
+                      <option value="group">Group</option>
+                    </select>
+                  </label>
+                )}
                 <button
                   className="favorite-filter"
+                  aria-label="Favorites"
+                  title="Show favorite cases only"
                   aria-pressed={favoritesOnly}
                   onClick={() => setFavoritesOnly((value) => !value)}
                 >
@@ -235,7 +278,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                     size={16}
                     fill={favoritesOnly ? "currentColor" : "none"}
                   />
-                  Favorites
+                  <span>Favorites</span>
                 </button>
               </>
             )}
@@ -254,7 +297,8 @@ export default function Algorithms({ visible }: { visible: boolean }) {
               <h3>Documented, not populated</h3>
               <p>
                 This family has a method overview. Its case data and playback
-                are outside Phase 3; PLL is the populated collection.
+                are not populated yet. PLL and OLL are the available
+                collections.
               </p>
               <h3>Explore related methods</h3>
               <div>
@@ -298,8 +342,11 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                 <button
                   className="case-tile"
                   key={c.id}
-                  aria-label={`Open ${c.name} PLL`}
-                  onClick={() => setSelected(c.id)}
+                  aria-label={`Open ${c.name}${c.familyId === "pll" ? " PLL" : ""}`}
+                  onClick={() => {
+                    gridScroll.current = window.scrollY;
+                    setSelected(c.id);
+                  }}
                 >
                   <CaseDiagram entry={c} />
                   <div>
@@ -308,7 +355,11 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                       <Star size={14} fill="currentColor" />
                     )}
                   </div>
-                  <span>{c.subgroup}</span>
+                  <span>
+                    {c.familyId === "oll" && c.nickname
+                      ? c.nickname
+                      : c.subgroup}
+                  </span>
                 </button>
               ))}
             </div>

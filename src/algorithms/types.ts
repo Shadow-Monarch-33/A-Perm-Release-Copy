@@ -34,20 +34,48 @@ export type AlgorithmVariant = {
   reference: Reference;
   orientation: string;
 };
-export type AlgorithmCase = {
+export type PllSubgroup =
+  | "Corners only"
+  | "Edges only"
+  | "Adjacent corner swap"
+  | "Diagonal corner swap";
+export type OllSubgroup =
+  | "Dot"
+  | "Cross"
+  | "T-shapes"
+  | "P-shapes"
+  | "C-shapes"
+  | "W-shapes"
+  | "Fish shapes"
+  | "Square shapes"
+  | "Lightning bolts"
+  | "Knight-move shapes"
+  | "I-shapes"
+  | "L-shapes"
+  | "Awkward shapes"
+  | "Corners oriented";
+type CaseBase = {
   id: string;
   name: string;
-  familyId: string;
-  subgroup:
-    | "Corners only"
-    | "Edges only"
-    | "Adjacent corner swap"
-    | "Diagonal corner swap";
   classification: string;
   corners: number[];
   edges: number[];
   variants: AlgorithmVariant[];
   references: Reference[];
   contentVersion: 1;
+};
+export type PllCase = CaseBase & {
+  familyId: "pll";
+  subgroup: PllSubgroup;
   verification: "permutation-checked";
 };
+export type OllCase = CaseBase & {
+  familyId: "oll";
+  number: number;
+  nickname?: string;
+  subgroup: OllSubgroup;
+  cornerOrientation: number[];
+  edgeOrientation: number[];
+  verification: "orientation-checked";
+};
+export type AlgorithmCase = PllCase | OllCase;
