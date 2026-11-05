@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T09:33:51.695910+00:00",
+  "generatedAt": "2026-11-05T10:08:45.730846+00:00",
   "title": "Design System: CubeLab",
   "extensions": {
     "colorMeta": {
@@ -300,18 +300,50 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Supporting content in IBM Plex Sans."
+        "purpose": "Supporting copy and compact penalty selects."
       },
       "label": {
         "displayName": "Label",
         "purpose": "Timer status, hints and text actions."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "History timestamps and secondary device-storage note."
+      },
+      "small": {
+        "displayName": "Small Supporting Copy",
+        "purpose": "Timer utility row, application version and supporting details."
+      },
+      "field": {
+        "displayName": "Native Select / Compact Scramble",
+        "purpose": "Settings selects; scrambles below 1100px."
+      },
+      "empty-title": {
+        "displayName": "Empty-state Heading",
+        "purpose": "History empty-state title."
+      },
+      "scramble": {
+        "displayName": "Scramble",
+        "purpose": "Readable exact scramble with generous line-height."
+      },
+      "dialog-title": {
+        "displayName": "Confirmation Heading",
+        "purpose": "Native confirmation headings; mobile brand uses this size."
+      },
+      "compact-brand": {
+        "displayName": "Compact Brand",
+        "purpose": "Brand size below 1100px."
+      },
+      "compact-headline": {
+        "displayName": "Phone Heading",
+        "purpose": "Page heading below 480px."
       }
     },
     "shadows": [
       {
         "name": "dialog",
         "value": "0 20px 80px #0003",
-        "purpose": "Confirmation dialog only; resting workspace surfaces are flat."
+        "purpose": "Native confirmation and settings dialogs; resting workspace surfaces are flat."
       }
     ],
     "motion": [
@@ -323,7 +355,7 @@
       {
         "name": "dialog-entry",
         "value": "160ms",
-        "purpose": "8px translation and opacity; only when reduced motion is not requested."
+        "purpose": "Confirmation dialog only: 8px translation and opacity when reduced motion is not requested. Settings has no entry animation."
       }
     ],
     "breakpoints": [
@@ -342,6 +374,10 @@
       {
         "name": "phone-max",
         "value": "480px"
+      },
+      {
+        "name": "short-stacked-max-height",
+        "value": "740px"
       }
     ]
   },
@@ -381,16 +417,48 @@
       "name": "Scramble Panel",
       "kind": "card",
       "refersTo": "scramble-panel",
-      "description": "Subtle filled surface holding the exact solve scramble.",
+      "description": "Unfilled exact scramble on the work sheet; whitespace establishes hierarchy.",
       "html": "<section class=\"ds-scramble\"><h2>Scramble</h2><p>R U2 F' L2 D B2 R' U F2</p></section>",
-      "css": ".ds-scramble{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);background:var(--subtle,#f8faf9);border-radius:var(--radius,8px);padding:16px 20px;min-height:142px;}.ds-scramble h2{margin:0;font-size:15px;font-weight:600}.ds-scramble p{margin:12px 0 0;font-size:18px;line-height:1.9;font-weight:450;word-spacing:7px;overflow-wrap:anywhere;}"
+      "css": ".ds-scramble{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);background:transparent;border-radius:var(--radius,8px);padding:8px 0 20px;min-height:128px;}.ds-scramble h2{margin:0;font-size:15px;font-weight:600}.ds-scramble p{margin:12px 0 0;font-size:18px;line-height:1.9;font-weight:450;word-spacing:5px;overflow-wrap:anywhere;}"
     },
     {
       "name": "Timer Surface",
       "kind": "custom",
       "description": "Oversized tabular digits with an explicit status label.",
       "html": "<div class=\"ds-timer\" role=\"button\" tabindex=\"0\" aria-label=\"Timer ready to start\"><span class=\"ds-digits\">0.00</span><span class=\"ds-status\"><span class=\"ds-dot\"></span>Hold to start</span></div>",
-      "css": ".ds-timer{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);display:flex;min-height:310px;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius,8px);padding:32px 4px;cursor:pointer;}.ds-digits{font-size:clamp(68px,10vw,152px);font-weight:450;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.25;white-space:nowrap;min-width:5ch;text-align:center;}.ds-status{font-size:13px;color:var(--muted,#66736f);display:flex;align-items:center;gap:8px;min-height:22px;}.ds-dot{width:6px;height:6px;background:var(--muted,#66736f);border-radius:100%}.ds-timer:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:-4px}"
+      "css": ".ds-timer{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);display:flex;min-height:365px;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius,8px);padding:32px 4px;cursor:pointer;}.ds-digits{font-size:clamp(76px,10vw,152px);font-weight:450;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.25;white-space:nowrap;min-width:5ch;text-align:center;}.ds-status{font-size:13px;color:var(--muted,#66736f);display:flex;align-items:center;gap:8px;min-height:22px;}.ds-dot{width:6px;height:6px;background:var(--muted,#66736f);border-radius:100%}.ds-timer:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:-4px}"
+    },
+    {
+      "name": "Native Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Browser-native select for settings and manual penalties.",
+      "html": "<label for=\"ds-theme\">Theme</label> <select class=\"ds-select\" id=\"ds-theme\"><option>System</option><option>Light</option><option>Dark</option></select>",
+      "css": ".ds-select{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);font-size:16px;background:var(--surface,#fff);border:1px solid var(--line,#e7ece9);border-radius:var(--radius,8px);min-height:44px;padding:0 12px;max-width:100%;accent-color:var(--accent,#146b61)}.ds-select:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:3px}"
+    },
+    {
+      "name": "Switch",
+      "kind": "button",
+      "refersTo": "switch",
+      "description": "Semantic switch: muted off track, accent checked track and circular surface thumb.",
+      "html": "<button type=\"button\" class=\"ds-switch\" role=\"switch\" aria-label=\"Inspection enabled\" aria-checked=\"true\"><span></span></button>",
+      "css": ".ds-switch{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;width:44px;min-width:44px;height:26px;min-height:26px;border:0;padding:3px;background:var(--muted,#66736f);border-radius:20px;cursor:pointer}.ds-switch span{width:20px;height:20px;border-radius:100%;background:var(--surface,#fff)}.ds-switch[aria-checked=\"true\"]{background:var(--accent,#146b61);justify-content:flex-end}.ds-switch::before{content:\"\";position:absolute;inset:-9px 0}.ds-switch:disabled{opacity:.45;cursor:default}.ds-switch:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:4px}"
+    },
+    {
+      "name": "Inspection Control",
+      "kind": "button",
+      "refersTo": "inspection-toggle",
+      "description": "Compact explicit On/Off quick control beside the Settings opener.",
+      "html": "<button class=\"ds-inspection\" aria-pressed=\"true\"><span></span>Inspection <strong>On</strong></button>",
+      "css": ".ds-inspection{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:var(--radius,8px);background:var(--subtle,#f8faf9);padding:0 12px;font-size:13px;cursor:pointer}.ds-inspection span{width:6px;height:6px;border-radius:100%;background:var(--muted,#66736f)}.ds-inspection strong{font-weight:500;color:var(--muted,#66736f)}.ds-inspection[aria-pressed=\"true\"]{background:var(--accent-soft,#e5f2ee)}.ds-inspection[aria-pressed=\"true\"] span{background:var(--accent,#146b61)}.ds-inspection[aria-pressed=\"true\"] strong{color:var(--accent,#146b61)}.ds-inspection:focus-visible{outline:2px solid var(--accent,#146b61);outline-offset:4px}@media(hover:hover) and (pointer:fine){.ds-inspection:hover{background:var(--accent-soft,#e5f2ee)}}"
+    },
+    {
+      "name": "Settings Dialog",
+      "kind": "custom",
+      "refersTo": "settings-dialog",
+      "description": "Opaque native modal with a fixed heading and scrolling inner body; full-screen below 800px.",
+      "html": "<dialog class=\"ds-settings\" open aria-labelledby=\"ds-settings-title\"><header><h2 id=\"ds-settings-title\">Settings</h2><p>Make room for your rhythm.</p></header><div class=\"ds-settings-body\"><h3>Timer</h3><p>Inspection and hold-to-start preferences.</p></div></dialog>",
+      "css": ".ds-settings{font-family:\"IBM Plex Sans\",sans-serif;color:var(--ink,#202b29);position:relative;margin:auto;max-width:540px;width:calc(100% - 40px);max-height:calc(100dvh - 64px);padding:0;overflow:hidden;border:1px solid var(--line,#e7ece9);border-radius:12px;background:var(--surface,#fff);box-shadow:0 20px 80px #0003;opacity:1;animation:none}.ds-settings::backdrop{background:#0007}.ds-settings header{padding:28px 28px 20px}.ds-settings h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}.ds-settings p{margin:4px 0 0;font-size:14px;color:var(--muted,#66736f);line-height:1.7}.ds-settings-body{padding:0 28px 28px;overflow-y:auto;max-height:calc(100dvh - 190px);overscroll-behavior:contain}.ds-settings h3{margin:0 0 8px;font-size:14px;font-weight:600}@media(max-width:800px){.ds-settings{width:100%;height:100dvh;max-height:100dvh;max-width:none;border:0;border-radius:0;margin:0;padding-top:env(safe-area-inset-top,0px)}.ds-settings header{padding:24px 24px 16px}.ds-settings-body{padding:0 24px calc(24px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 116px - env(safe-area-inset-top,0px))}}"
     }
   ],
   "narrative": {

@@ -1,3 +1,4 @@
+import type { Penalty } from "../core/penalties";
 import { useEffect, useState } from "react";
 import { solveRepository as repo, type Solve } from "../data/solves";
 export function useSolves() {
@@ -32,6 +33,18 @@ export function useSolves() {
       setPending(false);
     }
   }
+  async function setPenalty(id: string, penalty: Penalty) {
+    setPending(true);
+    try {
+      const updated = await repo.setManualPenalty(id, penalty);
+      setSolves((rows) => rows.map((row) => (row.id === id ? updated : row)));
+      setError("");
+    } catch {
+      setError("Could not update the penalty. Your saved result is unchanged.");
+    } finally {
+      setPending(false);
+    }
+  }
   async function remove(id: string) {
     setPending(true);
     try {
@@ -56,5 +69,15 @@ export function useSolves() {
       setPending(false);
     }
   }
-  return { solves, loading, error, pending, unsaved, save, remove, clear };
+  return {
+    solves,
+    loading,
+    error,
+    pending,
+    unsaved,
+    save,
+    remove,
+    clear,
+    setPenalty,
+  };
 }

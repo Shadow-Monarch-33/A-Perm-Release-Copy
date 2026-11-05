@@ -8,3 +8,5 @@ test-results/
 *.tsbuildinfo
 .taste-skill/inspect/
 .impeccable/questions/
+
+.taste-skill/phase2/

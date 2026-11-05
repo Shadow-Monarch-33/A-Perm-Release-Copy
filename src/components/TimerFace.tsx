@@ -1,32 +1,73 @@
-import { formatTime, type TimerState } from "../core/timer";
+import {
+  formatTime,
+  isInspecting,
+  inspectionStage,
+  type TimerState,
+} from "../core/timer";
+import { effectiveResult } from "../core/penalties";
 const labels = {
   idle: "Hold to get ready",
+  "inspection-start": "Release to begin inspection",
+  inspecting: "Inspection · hold to get ready",
   arming: "Keep holding…",
   ready: "Ready. Release to start",
   running: "Solving · press to stop",
   stopped: "Hold for your next solve",
 };
-type Controls = {
+export type TimerControls = {
   press: (source: string) => void;
   release: (source: string) => void;
   cancel: () => void;
   lost: (source: string) => void;
+  inspect: () => void;
 };
 export function TimerFace({
   state,
   enabled,
   controls,
   notice,
+  inspectionEnabled,
+  hideRunningTime,
+  warnings,
+  stoppedResult,
 }: {
   state: TimerState;
   enabled: boolean;
-  controls: Controls;
+  controls: TimerControls;
   notice: string;
+  inspectionEnabled: boolean;
+  hideRunningTime: boolean;
+  warnings: boolean;
+  stoppedResult?: string;
 }) {
+  const inspecting = isInspecting(state);
+  const penalty =
+    state.inspectionElapsed >= 17000
+      ? "dnf"
+      : state.inspectionElapsed >= 15000
+        ? "plus"
+        : "";
+  const value = inspecting
+    ? state.inspectionElapsed >= 17000
+      ? "DNF"
+      : state.inspectionElapsed >= 15000
+        ? "+2"
+        : String(
+            Math.max(0, Math.ceil((15000 - state.inspectionElapsed) / 1000)),
+          )
+    : state.phase === "running" && hideRunningTime
+      ? "Solving"
+      : state.phase === "stopped"
+        ? (stoppedResult ??
+          effectiveResult({
+            duration: state.elapsed,
+            inspectionPenalty: state.inspectionPenalty,
+          }).label)
+        : formatTime(state.elapsed);
   return (
     <div
       id="timer"
-      className={`timer-area ${state.phase}`}
+      className={`timer-area ${state.phase} ${inspecting ? "inspection" : ""} ${inspecting ? penalty : ""}`}
       role="button"
       tabIndex={0}
       aria-label="Solve timer. Hold Space or press and hold here, release when ready, then press to stop."
@@ -44,22 +85,41 @@ export function TimerFace({
       <div className="timer-status" aria-live="polite">
         <span className="status-dot" />
         {enabled || state.phase === "running"
-          ? labels[state.phase]
+          ? state.phase === "idle" && inspectionEnabled
+            ? "Tap or press Space to inspect"
+            : labels[state.phase]
           : "Preparing your timer…"}
       </div>
       <div
-        className={`timer-digits ${state.elapsed >= 60000 ? "minutes" : ""}`}
+        className={`timer-digits ${value.length > 5 ? "minutes" : ""} ${value === "Solving" ? "hidden-time" : ""}`}
         data-testid="timer-digits"
       >
-        {formatTime(state.elapsed)}
+        {value}
       </div>
+      <p className="inspection-warning" aria-live="polite">
+        {inspecting
+          ? warnings
+            ? inspectionStage(state.inspectionElapsed)
+            : "Inspection in progress"
+          : state.phase === "running" && state.inspectionPenalty !== "none"
+            ? `Inspection: ${state.inspectionPenalty === "dnf" ? "DNF" : "+2"}`
+            : ""}
+      </p>
       <p className="timer-hint">
-        <span className="keyboard-hint">
-          Hold <kbd>space</kbd> · release to start · press to stop
-        </span>
-        <span className="touch-hint">
-          Hold here · release to start · tap to stop
-        </span>
+        {inspecting ? (
+          <span>Hold · release when ready · Esc to cancel</span>
+        ) : inspectionEnabled && ["idle", "stopped"].includes(state.phase) ? (
+          <span>Tap or press & release Space to begin inspection</span>
+        ) : (
+          <>
+            <span className="keyboard-hint">
+              Hold <kbd>space</kbd> · release to start · press to stop
+            </span>
+            <span className="touch-hint">
+              Hold here · release to start · tap to stop
+            </span>
+          </>
+        )}
       </p>
       <p className="interruption" role="status">
         {notice}

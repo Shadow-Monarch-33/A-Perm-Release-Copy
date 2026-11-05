@@ -195,7 +195,7 @@ h3 {
 }
 main {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 16px;
   flex: 1;
   padding: 36px;
@@ -208,19 +208,12 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 40px;
+  margin-bottom: 28px;
 }
 .page-heading p {
   font-size: 13px;
   color: var(--muted);
   margin-top: 6px;
-}
-.event-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
 }
 .timer-layout {
   display: grid;
@@ -234,10 +227,10 @@ main {
   min-width: 0;
 }
 .scramble-panel {
-  background: var(--subtle);
+  background: transparent;
   border-radius: var(--radius);
-  padding: 16px 20px;
-  min-height: 142px;
+  padding: 8px 0 20px;
+  min-height: 128px;
 }
 .section-line {
   display: flex;
@@ -261,7 +254,7 @@ main {
   font-size: 18px;
   line-height: 1.9;
   font-weight: 450;
-  word-spacing: 7px;
+  word-spacing: 5px;
   margin-top: 12px;
   overflow-wrap: anywhere;
   min-height: 58px;
@@ -359,7 +352,7 @@ kbd {
   gap: 6px;
 }
 .history {
-  border-left: 1px solid var(--line);
+  border-left: 0;
   padding-left: 28px;
   min-width: 0;
 }
@@ -426,10 +419,10 @@ kbd {
   margin: 4px 0;
 }
 .solve-list summary {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   cursor: pointer;
-  padding: 7px 0;
+  padding: 10px 0;
 }
 .solve-list details p {
   font-size: 12px;
@@ -442,15 +435,6 @@ kbd {
 }
 .history-limit {
   margin-top: 16px;
-}
-.page-footer {
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 11px;
 }
 .error-banner {
   background: var(--accent-soft);
@@ -604,7 +588,7 @@ dialog p {
     padding: 28px 0;
   }
   .timer-area {
-    min-height: 330px;
+    min-height: 290px;
   }
   .timer-digits {
     font-size: clamp(80px, 19vw, 140px);
@@ -624,9 +608,6 @@ dialog p {
   .solve-list {
     max-height: 340px;
   }
-  .page-footer {
-    margin-top: 28px;
-  }
   .error-banner {
     flex-direction: column;
     align-items: flex-start;
@@ -644,7 +625,7 @@ dialog p {
     font-size: 22px;
   }
   .scramble-panel {
-    padding: 12px 16px;
+    padding: 4px 0 12px;
   }
   .scramble-text {
     font-size: 16px;
@@ -653,19 +634,13 @@ dialog p {
     margin-top: 8px;
   }
   .timer-area {
-    min-height: 310px;
+    min-height: 270px;
   }
   .timer-digits {
     font-size: clamp(68px, 21vw, 100px);
   }
   .page-heading p {
     font-size: 12px;
-  }
-  .event-label {
-    font-size: 12px;
-  }
-  .page-footer {
-    font-size: 10px;
   }
 }
 @media (pointer: coarse) {
@@ -712,3 +687,414 @@ dialog p {
 .history .text-button {
   font-size: 13px;
 }
+/* Shared Phase 2 controls reuse the existing spacing, ink and accent tokens. */
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-height: 44px;
+  padding: 0 12px;
+  max-width: 100%;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.timer-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.timer-stack > .timer-column {
+  flex: 1;
+}
+.quick-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.inspection-toggle {
+  font-size: 13px;
+  gap: 8px;
+  border: 0;
+  background: var(--subtle);
+  padding: 0 12px;
+}
+.inspection-toggle strong {
+  font-weight: 500;
+  color: var(--muted);
+}
+.inspection-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+.inspection-toggle[aria-pressed="true"] .status-dot {
+  background: var(--accent);
+}
+.inspection-toggle[aria-pressed="true"] strong {
+  color: var(--accent);
+}
+.nav-secondary {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  padding-left: 16px;
+  color: var(--muted);
+}
+.inspection-warning {
+  height: 22px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+  text-align: center;
+}
+.inspection .timer-digits {
+  color: var(--accent);
+}
+.inspection.plus .timer-digits,
+.inspection.plus .inspection-warning {
+  color: var(--warning);
+}
+.inspection.dnf .timer-digits,
+.inspection.dnf .inspection-warning {
+  color: var(--danger);
+}
+.timer-digits.hidden-time {
+  font-size: clamp(60px, 7vw, 104px);
+}
+.timer-hint {
+  text-align: center;
+  line-height: 1.7;
+}
+.interruption {
+  max-width: 38ch;
+}
+.timer-footer {
+  font-size: 12px;
+  min-height: 44px;
+  padding: 0;
+}
+.timer-footer .text-button {
+  color: var(--accent);
+}
+.penalty-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.penalty-control select {
+  min-width: 76px;
+  font-size: 14px;
+  padding: 0 8px;
+}
+.penalty-control.compact {
+  padding: 12px 0 4px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  justify-content: center;
+  gap: 12px;
+}
+.penalty-control label {
+  color: var(--muted);
+}
+.penalty-control label strong {
+  font-size: 18px;
+  margin-left: 12px;
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.penalty-note {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  flex-basis: 100%;
+  line-height: 1.6;
+}
+.compact .penalty-note {
+  text-align: center;
+}
+.solve-detail {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+  line-height: 1.6;
+}
+.solve-list li > div {
+  min-width: 0;
+  flex: 1;
+}
+.solve-list details {
+  padding-right: 8px;
+}
+.solve-list details p {
+  padding-right: 0;
+}
+.solve-list .penalty-control label {
+  flex-basis: 100%;
+}
+.settings-dialog {
+  max-width: 540px;
+  width: calc(100% - 40px);
+  max-height: calc(100dvh - 64px);
+  padding: 0;
+  overflow: hidden;
+  animation: none;
+}
+.settings-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 28px 20px;
+}
+.settings-heading h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.settings-heading p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.settings-body {
+  padding: 0 28px 28px;
+  overflow-y: auto;
+  max-height: calc(100dvh - 190px);
+  overscroll-behavior: contain;
+}
+.settings-body section + section {
+  margin-top: 28px;
+}
+.settings-body h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+}
+.setting-row label {
+  font-size: 15px;
+  display: block;
+}
+.setting-row label span {
+  display: block;
+}
+.setting-row p,
+.setting-row label span {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.setting-row select {
+  min-width: 110px;
+}
+.settings-dialog p.settings-note {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.settings-dialog .app-version {
+  margin: 16px 0 4px;
+  font-size: 12px;
+}
+.regulations-link {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--accent);
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.switch {
+  width: 44px;
+  min-width: 44px;
+  min-height: 26px;
+  height: 26px;
+  border: 0;
+  padding: 3px;
+  background: var(--muted);
+  border-radius: 20px;
+  justify-content: flex-start;
+}
+.switch span {
+  width: 20px;
+  height: 20px;
+  border-radius: 100%;
+  background: var(--surface);
+}
+.switch[aria-checked="true"] {
+  background: var(--accent);
+  justify-content: flex-end;
+}
+.switch[aria-checked="true"] span {
+  background: var(--surface);
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
+}
+.switch {
+  position: relative;
+}
+@media (hover: hover) and (pointer: fine) {
+  .switch:hover:not(:disabled) {
+    background: var(--muted);
+  }
+  .switch[aria-checked="true"]:hover:not(:disabled) {
+    background: var(--accent);
+  }
+}
+@media (max-width: 800px) {
+  .topbar {
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  main {
+    min-height: calc(100dvh - 60px);
+    padding-top: 24px;
+  }
+  .page-heading {
+    margin-bottom: 20px;
+  }
+  .history {
+    padding-top: 20px;
+  }
+  .timer-layout {
+    gap: 24px;
+  }
+  .timer-footer {
+    font-size: 12px;
+  }
+  .scramble-panel {
+    min-height: 120px;
+  }
+  .timer-stack {
+    min-height: 0;
+  }
+  .timer-area {
+    padding-top: 24px;
+    padding-bottom: 12px;
+  }
+  .timer-hint {
+    margin-top: 12px;
+  }
+  .interruption {
+    margin-top: 12px;
+  }
+  .penalty-control.compact {
+    margin-top: 8px;
+  }
+  .settings-dialog {
+    max-height: 100dvh;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .settings-heading {
+    padding: 24px 24px 16px;
+  }
+  .settings-body {
+    padding: 0 24px calc(24px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 116px - env(safe-area-inset-top, 0px));
+  }
+}
+@media (max-width: 480px) {
+  .page-heading {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .page-heading p {
+    display: none;
+  }
+  .quick-controls {
+    gap: 4px;
+  }
+  .inspection-toggle {
+    font-size: 12px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .timer-digits {
+    font-size: clamp(78px, 22vw, 100px);
+  }
+  .scramble-text {
+    line-height: 1.85;
+  }
+  .timer-status {
+    font-size: 13px;
+  }
+  .timer-area {
+    min-height: 270px;
+  }
+  .timer-footer > span:last-child {
+    display: none;
+  }
+  .settings-heading {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .settings-body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .setting-row {
+    gap: 14px;
+  }
+  .timer-digits.minutes {
+    font-size: clamp(44px, 14vw, 66px);
+  }
+}
+@media (max-height: 740px) and (max-width: 800px) {
+  .timer-area {
+    min-height: 230px;
+  }
+  .timer-digits {
+    font-size: 80px;
+  }
+  .page-heading {
+    margin-bottom: 12px;
+  }
+  .scramble-panel {
+    min-height: 110px;
+  }
+  .interruption:empty {
+    min-height: 0;
+    margin: 0;
+  }
+  .timer-hint {
+    margin-top: 4px;
+  }
+  .timer-area {
+    padding-top: 16px;
+  }
+}
+/* Native dialog positioning is explicit because the CSS reset removes UA margins. */
+dialog{margin:auto}.settings-dialog[open]{animation:none;opacity:1}
+@media(max-width:800px){.settings-dialog{margin:0}}

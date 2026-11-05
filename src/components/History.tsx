@@ -2,6 +2,8 @@ import { Trash2, Clock3 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type Solve } from "../data/solves";
 import { formatTime } from "../core/timer";
+import { effectiveResult, type Penalty } from "../core/penalties";
+import { PenaltyControl } from "./PenaltyControl";
 export function History({
   solves,
   loading,
@@ -9,7 +11,9 @@ export function History({
   remove,
   clear,
   onDialog,
+  setPenalty,
 }: {
+  setPenalty: (id: string, penalty: Penalty) => Promise<void>;
   solves: Solve[];
   loading: boolean;
   locked: boolean;
@@ -57,7 +61,7 @@ export function History({
           {solves.slice(0, 20).map((s) => (
             <li key={s.id}>
               <div>
-                <strong>{formatTime(s.duration)}</strong>
+                <strong>{effectiveResult(s).label}</strong>
                 <time dateTime={new Date(s.completedAt).toISOString()}>
                   {new Date(s.completedAt).toLocaleTimeString([], {
                     hour: "2-digit",
@@ -72,6 +76,17 @@ export function History({
                 <details>
                   <summary>View scramble</summary>
                   <p>{s.scramble}</p>
+                  <span className="solve-detail">
+                    Measured {formatTime(s.duration)}
+                    {s.inspectionDuration !== undefined
+                      ? ` · Inspection ${(Math.floor(s.inspectionDuration) / 1000).toFixed(3)}s`
+                      : ""}
+                  </span>
+                  <PenaltyControl
+                    solve={s}
+                    locked={locked}
+                    change={setPenalty}
+                  />
                 </details>
               </div>
               <button

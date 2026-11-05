@@ -1,29 +1,97 @@
 import { useEffect, useRef, useState } from "react";
-import { initialTimer, transition, type TimerState } from "../core/timer";
+import {
+  initialTimer,
+  transition,
+  isActive,
+  isInspecting,
+  type TimerAction,
+} from "../core/timer";
+import { type Penalty } from "../core/penalties";
+import { type Preferences } from "../data/preferences";
+import { createInspectionAudio } from "../core/inspectionAudio";
+export { isActive } from "../core/timer";
 export function useTimer(
   scramble: string,
   enabled: boolean,
-  complete: (duration: number, scramble: string) => void,
+  complete: (
+    duration: number,
+    scramble: string,
+    penalty: Penalty,
+    inspectionDuration?: number,
+  ) => void,
+  preferences: Preferences,
+  onActive: (active: boolean) => void,
 ) {
   const [state, setState] = useState(initialTimer);
   const [notice, setNotice] = useState("");
   const current = useRef(state);
-  const options = useRef({ scramble, enabled, complete });
+  const options = useRef({
+    scramble,
+    enabled,
+    complete,
+    preferences,
+    onActive,
+  });
   useEffect(() => {
-    options.current = { scramble, enabled, complete };
+    options.current = { scramble, enabled, complete, preferences, onActive };
   });
   const activeScramble = useRef("");
   const owner = useRef<string | null>(null);
-  function send(action: "press" | "release" | "tick" | "cancel") {
+  const attemptPreferences = useRef(preferences);
+  const warned = useRef(0);
+  const audio = useRef<ReturnType<typeof createInspectionAudio> | null>(null);
+  function send(action: TimerAction) {
     const before = current.current;
-    const after = transition(before, action, performance.now());
-    if (after === before) return;
-    if (after.phase === "running" && before.phase !== "running")
+    if ((action === "press" || action === "inspect") && !isActive(before)) {
+      attemptPreferences.current = options.current.preferences;
       activeScramble.current = options.current.scramble;
+      warned.current = 0;
+      if (
+        attemptPreferences.current.warningSound &&
+        attemptPreferences.current.inspectionWarnings
+      ) {
+        audio.current ??= createInspectionAudio();
+        audio.current.unlock();
+      }
+    }
+    const after = transition(
+      before,
+      action,
+      performance.now(),
+      attemptPreferences.current,
+    );
+    if (after === before) return;
     current.current = after;
     setState(after);
+    if (isActive(before) !== isActive(after))
+      options.current.onActive(isActive(after));
+    if (isInspecting(after) && attemptPreferences.current.inspectionWarnings) {
+      const stage =
+        after.inspectionElapsed >= 12000
+          ? 12
+          : after.inspectionElapsed >= 8000
+            ? 8
+            : 0;
+      if (stage > warned.current) {
+        warned.current = stage;
+        if (
+          attemptPreferences.current.warningSound &&
+          !audio.current?.warn(stage)
+        )
+          setNotice(
+            "Sound unavailable. Visual inspection warnings are active.",
+          );
+      }
+    }
     if (after.phase === "stopped" && before.phase === "running")
-      options.current.complete(after.elapsed, activeScramble.current);
+      options.current.complete(
+        after.elapsed,
+        activeScramble.current,
+        after.inspectionPenalty,
+        after.inspectionStartedAt === null
+          ? undefined
+          : after.inspectionElapsed,
+      );
   }
   const controls = useRef({
     press(source: string) {
@@ -39,12 +107,18 @@ export function useTimer(
       owner.current = null;
       send("release");
     },
+    inspect() {
+      if (options.current.enabled) {
+        setNotice("");
+        send("inspect");
+      }
+    },
     lost(source: string) {
       if (owner.current === source) controls.cancel();
     },
     cancel() {
       owner.current = null;
-      if (["arming", "ready", "running"].includes(current.current.phase)) {
+      if (isActive(current.current)) {
         send("cancel");
         setNotice("Attempt interrupted. No solve was saved.");
       }
@@ -57,19 +131,23 @@ export function useTimer(
       frame = requestAnimationFrame(update);
     }
     frame = requestAnimationFrame(update);
-    const editable = (target: EventTarget | null) =>
+    const interactive = (target: EventTarget | null) =>
       target instanceof HTMLElement &&
       !!target.closest(
-        "input, textarea, select, button, a, summary, [contenteditable], dialog",
+        'input, textarea, select, button, a, summary, [contenteditable], dialog, [data-timer-shortcuts="off"]',
       );
-    function down(event: KeyboardEvent) {
-      if (event.code !== "Space" || editable(event.target)) return;
-      event.preventDefault();
-      if (!event.repeat) controls.press("keyboard");
+    function down(e: KeyboardEvent) {
+      if (e.code === "Escape") {
+        controls.cancel();
+        return;
+      }
+      if (e.code !== "Space" || interactive(e.target)) return;
+      e.preventDefault();
+      if (!e.repeat) controls.press("keyboard");
     }
-    function up(event: KeyboardEvent) {
-      if (event.code === "Space") {
-        if (!editable(event.target)) event.preventDefault();
+    function up(e: KeyboardEvent) {
+      if (e.code === "Space") {
+        if (!interactive(e.target)) e.preventDefault();
         controls.release("keyboard");
       }
     }
@@ -79,18 +157,17 @@ export function useTimer(
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", controls.cancel);
-    document.addEventListener("visibilitychange", visibility);
     window.addEventListener("pagehide", controls.cancel);
+    document.addEventListener("visibilitychange", visibility);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", controls.cancel);
-      document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("pagehide", controls.cancel);
+      document.removeEventListener("visibilitychange", visibility);
+      audio.current?.dispose();
     };
   }, [controls]);
   return { state, notice, controls };
 }
-export const isActive = (state: TimerState) =>
-  ["arming", "ready", "running"].includes(state.phase);

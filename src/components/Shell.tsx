@@ -1,11 +1,13 @@
-import { Box, Timer, Moon, Sun, HardDrive } from "lucide-react";
+import { Box, Timer, Moon, Sun, HardDrive, Settings2 } from "lucide-react";
 import type { ReactNode } from "react";
 export function Shell({
   children,
   theme,
   toggle,
   locked,
+  openSettings,
 }: {
+  openSettings: () => void;
   children: ReactNode;
   theme: string;
   toggle: () => void;
@@ -25,6 +27,14 @@ export function Shell({
             <Timer size={19} />
             Timer
           </a>
+          <button
+            className="nav-secondary"
+            disabled={locked}
+            onClick={openSettings}
+          >
+            <Settings2 size={18} />
+            Settings
+          </button>
         </nav>
         <div className="sidebar-note">
           <HardDrive size={17} />

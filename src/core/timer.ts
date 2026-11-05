@@ -1,10 +1,21 @@
-export type TimerPhase = "idle" | "arming" | "ready" | "running" | "stopped";
+import { inspectionPenalty, type Penalty } from "./penalties";
+export type TimerPhase =
+  | "idle"
+  | "inspection-start"
+  | "inspecting"
+  | "arming"
+  | "ready"
+  | "running"
+  | "stopped";
 export type TimerState = {
   phase: TimerPhase;
   elapsed: number;
   heldAt: number;
   startedAt: number;
   stoppedAt: number;
+  inspectionStartedAt: number | null;
+  inspectionElapsed: number;
+  inspectionPenalty: Penalty;
 };
 export const initialTimer: TimerState = {
   phase: "idle",
@@ -12,14 +23,23 @@ export const initialTimer: TimerState = {
   heldAt: 0,
   startedAt: 0,
   stoppedAt: -Infinity,
+  inspectionStartedAt: null,
+  inspectionElapsed: 0,
+  inspectionPenalty: "none",
 };
 export const ARM_MS = 300;
+export type TimerConfig = { holdMs: number; inspectionEnabled: boolean };
+export type TimerAction = "press" | "release" | "tick" | "cancel" | "inspect";
 export function transition(
   s: TimerState,
-  action: "press" | "release" | "tick" | "cancel",
+  action: TimerAction,
   now: number,
+  config: TimerConfig = { holdMs: ARM_MS, inspectionEnabled: false },
 ): TimerState {
   if (action === "cancel") return { ...initialTimer };
+  const resting = s.phase === "idle" || s.phase === "stopped";
+  if (action === "inspect" && resting && now - s.stoppedAt >= 300)
+    return { ...initialTimer, phase: "inspecting", inspectionStartedAt: now };
   if (action === "press") {
     if (s.phase === "running")
       return {
@@ -28,28 +48,86 @@ export function transition(
         elapsed: Math.max(0, now - s.startedAt),
         stoppedAt: now,
       };
-    if (
-      (s.phase === "idle" || s.phase === "stopped") &&
-      now - s.stoppedAt >= 300
-    )
-      return { ...s, phase: "arming", heldAt: now };
+    if (resting && now - s.stoppedAt >= 300)
+      return {
+        ...s,
+        phase: config.inspectionEnabled ? "inspection-start" : "arming",
+        heldAt: now,
+        inspectionStartedAt: null,
+        inspectionElapsed: 0,
+        inspectionPenalty: "none",
+      };
+    if (s.phase === "inspecting") return { ...s, phase: "arming", heldAt: now };
   }
   if (action === "tick") {
-    if (s.phase === "arming" && now - s.heldAt >= ARM_MS)
-      return { ...s, phase: "ready" };
     if (s.phase === "running")
       return { ...s, elapsed: Math.max(0, now - s.startedAt) };
+    if (
+      s.phase === "arming" ||
+      s.phase === "ready" ||
+      s.phase === "inspecting"
+    ) {
+      const phase =
+        s.phase === "arming" && now - s.heldAt >= config.holdMs
+          ? "ready"
+          : s.phase;
+      if (s.inspectionStartedAt !== null)
+        return {
+          ...s,
+          phase,
+          inspectionElapsed: Math.max(0, now - s.inspectionStartedAt),
+        };
+      if (phase !== s.phase) return { ...s, phase };
+    }
   }
   if (action === "release") {
+    if (s.phase === "inspection-start")
+      return { ...initialTimer, phase: "inspecting", inspectionStartedAt: now };
     if (
       s.phase === "ready" ||
-      (s.phase === "arming" && now - s.heldAt >= ARM_MS)
-    )
-      return { ...s, phase: "running", startedAt: now, elapsed: 0 };
+      (s.phase === "arming" && now - s.heldAt >= config.holdMs)
+    ) {
+      const elapsed =
+        s.inspectionStartedAt === null
+          ? 0
+          : Math.max(0, now - s.inspectionStartedAt);
+      return {
+        ...s,
+        phase: "running",
+        startedAt: now,
+        elapsed: 0,
+        inspectionElapsed: elapsed,
+        inspectionPenalty: inspectionPenalty(elapsed),
+      };
+    }
     if (s.phase === "arming")
-      return { ...s, phase: s.stoppedAt === -Infinity ? "idle" : "stopped" };
+      return {
+        ...s,
+        phase:
+          s.inspectionStartedAt !== null
+            ? "inspecting"
+            : s.stoppedAt === -Infinity
+              ? "idle"
+              : "stopped",
+      };
   }
   return s;
+}
+export const isActive = (state: TimerState) =>
+  !["idle", "stopped"].includes(state.phase);
+export const isInspecting = (state: TimerState) =>
+  state.inspectionStartedAt !== null &&
+  ["inspecting", "arming", "ready"].includes(state.phase);
+export function inspectionStage(ms: number) {
+  return ms >= 17000
+    ? "DNF · continue or cancel"
+    : ms >= 15000
+      ? "+2 · start before 17 seconds"
+      : ms >= 12000
+        ? "12 seconds elapsed"
+        : ms >= 8000
+          ? "8 seconds elapsed"
+          : "15-second inspection";
 }
 export function formatTime(ms: number): string {
   const cs = Math.floor(Math.max(0, ms) / 10);

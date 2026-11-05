@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { expect, it } from "vitest";
-import { createSolveRepository } from "../src/data/solves";
+import { createSolveRepository, normalizeSolve } from "../src/data/solves";
 import { latestScrambleRequest } from "../src/core/scramble";
 it("persists raw precision and exact scramble across repository instances; deletes and clears", async () => {
   const name = crypto.randomUUID();
@@ -12,7 +12,9 @@ it("persists raw precision and exact scramble across repository instances; delet
     completedAt: 100,
   };
   await repo.put(solve);
-  expect(await createSolveRepository(name).list()).toEqual([solve]);
+  expect(await createSolveRepository(name).list()).toEqual([
+    normalizeSolve(solve),
+  ]);
   await repo.remove("one");
   expect(await repo.list()).toEqual([]);
   await repo.put(solve);

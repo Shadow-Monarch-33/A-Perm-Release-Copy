@@ -1,6 +1,6 @@
-# CubeLab — Phase 1
+# CubeLab — Phase 2
 
-A focused, responsive 3×3 speedcubing timer. No account or backend. All solves stay in your browser's IndexedDB; a small theme preference stays in localStorage. No telemetry or runtime requests to external services.
+A focused, responsive 3×3 speedcubing timer with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
 ## Run
 
@@ -26,17 +26,37 @@ Browser tests use an installed Google Chrome via Playwright. Close any other tes
 
 ## Controls and interruption policy
 
-Hold Space or the main timer surface for 300ms. The ready label appears; release to start. Press Space or the surface to stop. Releasing before ready cancels arming. Repeated keydown events and secondary pointers are ignored. A 300ms post-stop guard prevents a double tap from immediately arming the next attempt. Space shortcuts do not act on editable fields, links, buttons or dialogs.
+With inspection off (default), hold Space or the main timer surface for the configured 200/300/500ms (default 300ms). The ready label appears; release to start. Press Space or the surface to stop. Releasing before ready cancels arming. Repeated keydown events and secondary pointers are ignored. A 300ms post-stop guard prevents a double tap from immediately arming the next attempt. Space shortcuts do not act on editable fields, links, buttons or dialogs.
 
 Timing uses `performance.now()`; animation frames only redraw it. Raw milliseconds retain fractional precision; display floors to centiseconds and extends to minutes. Browser-tab hiding, focus loss, page departure and pointer cancellation cancel active attempts without recording a valid solve. Refresh discards an in-progress attempt. There is no background-timing guarantee or interrupted-attempt recovery. A stopped solve is saved immediately, but closing a tab before the IndexedDB transaction completes can still lose it.
 
 Scrambles use `randomScrambleForEvent('333')` from cubing.js, not a random-move approximation. Stale asynchronous results are ignored. Active scramble controls are locked, the exact scramble is captured at start, and the next scramble generates after stopping. Failed generation disables starting and offers Retry. Failed saves keep the completed result in memory and block the next attempt until Retry succeeds. Keep the page open when a save error is shown.
 
+## Inspection, settings and penalties
+
+Inspection is off by default. Toggle it on the timer screen or in Settings. With inspection enabled, the first Space press/release or timer tap begins inspection and cannot also begin a solve, however long it is held. On touch devices you may also tap Start inspection. During inspection, hold the timer/Space until ready, then release to start solving. Cancel inspection or Escape discards the attempt. Focus/tab loss, pointer cancellation and refresh also discard it; no unstarted inspection is saved. Inspection remains cancellable after DNF, or you may finish a physical solve recorded as DNF.
+
+The official [WCA Regulations A3b/A4d/A4e](https://www.worldcubeassociation.org/regulations/#A4d) define the modeled behavior: 8/12 second warning points, +2 at exactly 15.000 seconds, DNF at exactly 17.000 seconds, cumulative independent start penalties. Boundaries use unrounded monotonic timestamps at release, never displayed countdown digits. Visual updates can lag by one animation frame. This personal browser utility is not an official competition timing system.
+
+Settings is a centered native dialog on desktop and a full-screen scrollable panel on mobile. It includes inspection, hold duration, hidden running time, warning indicators, optional muted-by-default 8/12 second tones, and Light/Dark/System appearance. Native dialog focus confinement and global shortcut exclusions keep form interaction safe. Timer configuration, scramble actions and penalty editing lock while arming, inspecting or running. Appearance still follows device changes in System mode. Keyboard shortcuts and measured data are not animated.
+
+The quick inspection toggle and Settings use one `Preferences` model in `cubelab-preferences` localStorage. Version 1 fields are validated individually; invalid JSON or an unknown version uses safe defaults. A saved Phase 1 `cubelab-theme` light/dark preference is read when the new record does not exist, and carried into the new record on the first preference change. System is the default. Storage write failures show a message and keep preferences for the current visit.
+
+Manual OK/+2/DNF controls appear below the timer for the last solve and inside each recent solve's details. OK clears only the manual penalty; it never clears an automatic inspection penalty. Two independent +2 penalties add four seconds; any DNF wins. Raw measured duration, ID, timestamp and scramble are never modified by penalty editing. The last stopped timer result updates with its manual penalty, and details retain measured time.
+
+## Legacy data normalization
+
+The IndexedDB database remains `cubelab`, physical store version 1. No object store is deleted or recreated. A versioned normalization (`resultVersion: 2`) interprets missing legacy inspection/manual penalties as `none` on read and writes normalized fields on the next write. Historical records keep their original IDs, raw durations, timestamps and scramble strings. `inspectionDuration` is optional. Manual penalty edits perform read/modify/write within one transaction, reject deleted records instead of resurrecting them, and update UI only after transaction completion. Failed edits keep the old result. Failed new solves retain Phase 1's retry mechanism.
+
 ## Structure
 
 - `src/core/timer.ts`: explicit pure state machine and centisecond formatter.
 - `src/core/scramble.ts`: cubing.js integration and latest-request protection.
-- `src/hooks/`: input lifecycle, history operations and theme preference.
+- `src/data/preferences.ts`, `src/hooks/usePreferences.ts`: validated, versioned shared preferences.
+- `src/core/penalties.ts`: independent penalties and derived results.
+- `src/core/inspectionAudio.ts`: optional user-activated tones with visual fallback.
+- `src/components/TimerWorkspace.tsx`: frame-updated timer subtree; App, History and Settings do not rerender every timer frame.
+- `src/hooks/`: input lifecycle, history operations and resolved theme.
 - `src/data/solves.ts`: typed IndexedDB repository, validation and transactional writes.
 - `src/components/`: responsive shell, scramble controls, timer surface, confirmed history deletion.
 - `src/styles.css`, `DESIGN.md`: shared light/dark design tokens and responsive rules.
@@ -54,7 +74,7 @@ The CSP permits local workers/blob workers and WebAssembly for cubing.js, and in
 
 ## Limits
 
-Phase 2 has not started: no algorithm libraries, trainers, statistics, sessions, penalties, accounts or social features. No algorithm data is shipped and no claim about Lau is made in Phase 1. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists.
+No algorithm libraries, trainers, statistics, sessions, accounts or social features. No algorithm data is shipped and no claim about Lau is made in Phase 1. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists.
 
 cubing.js includes a lazy-loaded ~671kB minified WebAssembly wrapper chunk; Vite warns about its size. It is a dependency asset, not duplicated app logic. Avoid fetching algorithms or fonts remotely. The npm audit currently reports seven moderate development-tool advisories from one minimatch glob-amplification issue in typescript-eslint's dependency chain; no high/critical advisory. Not shipped in the static runtime, and lint uses only our fixed local file paths. Review by 2026-12-05 or before a public release; avoid npm's suggested forced downgrade across tooling versions.
 
@@ -71,4 +91,4 @@ Brief inspection informed interaction and hierarchy only. No competitor code or 
 
 ## Verification
 
-See `outputs/VERIFICATION.md` for executed checks and hardware limits. Screenshots show actual app output, not mockups. The narrow desktop captures show keyboard instructions; `mobile-touch.png` records the touch-emulated solve; `mobile.png` is the inspector’s phone capture with touch instructions.
+See `outputs/phase2/VERIFICATION.md` for executed checks and hardware limits. Screenshots show actual app output, not mockups. The narrow desktop captures show keyboard instructions; `mobile-touch.png` records the touch-emulated solve; `mobile.png` is the inspector’s phone capture with touch instructions.

@@ -36,3 +36,56 @@ describe("timer", () => {
     expect(formatTime(ms as number)).toBe(result),
   );
 });
+
+const inspectionConfig = { holdMs: 300, inspectionEnabled: true };
+it("first press/release only starts inspection even when held long", () => {
+  let s = t(initialTimer, "press", 0, inspectionConfig);
+  expect(s.phase).toBe("inspection-start");
+  s = t(s, "tick", 5000, inspectionConfig);
+  s = t(s, "release", 5000, inspectionConfig);
+  expect(s.phase).toBe("inspecting");
+  expect(s.inspectionStartedAt).toBe(5000);
+});
+it.each([
+  [14999, "none"],
+  [15000, "+2"],
+  [16999, "+2"],
+  [17000, "dnf"],
+])(
+  "uses the exact release threshold %s, even across arming",
+  (elapsed, penalty) => {
+    let s = t(initialTimer, "inspect", 100, inspectionConfig);
+    s = t(s, "press", 100 + (elapsed as number) - 300, inspectionConfig);
+    s = t(s, "release", 100 + (elapsed as number), inspectionConfig);
+    expect(s.phase).toBe("running");
+    expect(s.inspectionPenalty).toBe(penalty);
+    expect(s.inspectionElapsed).toBe(elapsed);
+    s = t(s, "press", 101 + (elapsed as number), inspectionConfig);
+    expect(s.phase).toBe("stopped");
+    expect(s.inspectionPenalty).toBe(penalty);
+    expect(s.elapsed).toBe(1);
+  },
+);
+it("short presses retain inspection and cancellation never finishes a solve", () => {
+  let s = t(initialTimer, "inspect", 0, inspectionConfig);
+  s = t(s, "press", 100, inspectionConfig);
+  s = t(s, "release", 200, inspectionConfig);
+  expect(s.phase).toBe("inspecting");
+  expect(s.inspectionStartedAt).toBe(0);
+  expect(t(s, "cancel", 500)).toEqual(initialTimer);
+});
+it.each([200, 300, 500])("supports hold duration %s", (holdMs) => {
+  let s = t(initialTimer, "press", 0, { holdMs, inspectionEnabled: false });
+  expect(
+    t(s, "release", holdMs - 1, { holdMs, inspectionEnabled: false }).phase,
+  ).toBe("idle");
+  s = t(s, "release", holdMs, { holdMs, inspectionEnabled: false });
+  expect(s.phase).toBe("running");
+});
+it("supports toggling inspection between attempts", () => {
+  const normal = t(t(initialTimer, "press", 0), "release", 300);
+  const stopped = t(normal, "press", 500);
+  const inspected = t(stopped, "press", 1000, inspectionConfig);
+  expect(inspected.phase).toBe("inspection-start");
+  expect(t(t(inspected, "cancel", 1001), "press", 1100).phase).toBe("arming");
+});

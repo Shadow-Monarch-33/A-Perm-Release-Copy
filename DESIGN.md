@@ -40,15 +40,48 @@ typography:
     fontWeight: 600
   body:
     fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "14px"
+  metadata:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "11px"
+  small:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "12px"
+  field:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "16px"
+  empty-title:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "17px"
+    fontWeight: 500
+  scramble:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "18px"
+    fontWeight: 450
+    lineHeight: 1.9
+  dialog-title:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "20px"
+  compact-brand:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "21px"
+    fontWeight: 650
+  compact-headline:
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "22px"
+    fontWeight: 600
   label:
     fontFamily: "IBM Plex Sans, sans-serif"
     fontSize: "13px"
 rounded:
+  flush: "0px"
   small: "4px"
   navigation: "6px"
   control: "8px"
   dialog: "12px"
   sheet: "16px"
+  switch: "20px"
+  circular: "100%"
 spacing:
   compact: "8px"
   small: "12px"
@@ -79,10 +112,37 @@ components:
     rounded: "{rounded.navigation}"
     padding: "12px 16px"
   scramble-panel:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "8px 0 20px"
+  select:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.field}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "44px"
+  switch:
+    backgroundColor: "{colors.muted}"
+    rounded: "{rounded.switch}"
+    padding: "3px"
+    width: "44px"
+    height: "26px"
+  switch-checked:
+    backgroundColor: "{colors.accent}"
+  inspection-toggle:
     backgroundColor: "{colors.subtle}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    padding: "16px 20px"
+    padding: "0 12px"
+  inspection-toggle-pressed:
+    backgroundColor: "{colors.accent-soft}"
+  settings-dialog:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.dialog}"
+    padding: "0"
   sheet:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -116,10 +176,10 @@ The palette pairs green-grey neutrals with a restrained teal accent. The frontma
 
 ### Neutral
 - **Frame:** the app surround and small count backgrounds.
-- **Surface:** the inset work sheet, buttons and confirmation dialog.
-- **Subtle surface:** the scramble panel and keyboard keycaps.
+- **Surface:** the inset work sheet, buttons, native selects and dialogs.
+- **Subtle surface:** keyboard keycaps and the inactive inspection control; the scramble is unfilled.
 - **Ink / muted ink:** primary information and supporting labels.
-- **Line:** sheet borders, navigation fill and history dividers.
+- **Line:** navigation fill, control borders, history row dividers and the stacked history separator. The outer sheet and desktop history column have no dividing hairline.
 - **Warning / danger:** arming or interruption feedback, and destructive action text respectively.
 
 **The Status Rule.** Color supplements an explicit state label; it never carries timer state alone.
@@ -129,33 +189,35 @@ The palette pairs green-grey neutrals with a restrained teal accent. The frontma
 IBM Plex Sans, with a sans-serif fallback, is used throughout. The timer and history times use tabular numerals; the scramble remains ordinary text.
 
 - **Display:** the timer uses the frontmatter display role at the default desktop width. Its responsive sizes are recorded below.
-- **Headline:** page headings use the headline role, reducing to 22px at narrow phone widths. Dialog headings are 20px.
+- **Headline:** page headings use the headline role, reducing to the compact headline role on narrow phones. Confirmation headings use the dialog title role; Settings uses the headline size with tighter letter-spacing (-0.02em).
 - **Title:** section headings use the title role. Empty-state headings are 17px at weight 500.
-- **Body:** supporting content ranges from 12–15px. Scrambles are 18px at weight 450 and line-height 1.9, reducing to 16px at 1100px and below.
-- **Label:** timer status, timer hints and text actions are 13px. Secondary history metadata and footer text use 11px; the page footer reduces to 10px on narrow phones.
+- **Body:** supporting copy uses the small, body and title sizes (12px, 14px and 15px). Scrambles use the scramble role, reducing to the field size (16px) at 1100px and below. Native settings selects use the field role; compact penalty selects use the body size (14px).
+- **Label:** timer status, timer hints, settings descriptions and text actions use the label role (13px). Secondary history metadata uses the metadata role (11px); the timer utility row and application version use the small role (12px). The desktop brand is 24px at weight 650, shrinking to the compact brand role at 1100px; mobile branding is 20px at weight 600. The independent last-solve result is 18px at weight 500. These contextual sizes are intentional parts of the hierarchy.
 
 **The Stable Digits Rule.** Timer digits use tabular numerals, a single line and no animation.
 
 ## Layout
 
-The desktop shell uses a 204px sidebar and a flexible workspace, with 8px frame padding on the right and bottom. A 76px top bar sits above the inset sheet. The sheet has 36px internal padding. The timer workspace splits into a flexible timer column and a 260px history column, with a 36px gap; history has a left divider and 28px inset.
+The desktop shell uses a 204px sidebar and a flexible workspace, with 8px frame padding on the right and bottom. A 76px top bar sits above the inset sheet. The sheet has 36px internal padding. The timer workspace splits into a flexible timer column and a 260px history column, with a 36px gap; history has a 28px left inset without a vertical divider. The sheet has no outer border. The heading pairs the title with one compact inspection/settings row; there is no repeated page footer.
 
 - At 1600px and above, sheet padding becomes 48px, history becomes 290px, the timer column is capped at 1000px and timer digits use 160px.
 - At 1100px and below, the sidebar becomes 160px, sheet padding and column gap become 24px, history becomes 210px and digits use `clamp(68px, 10vw, 125px)`.
-- At 800px and below, the sidebar disappears, branding moves into a 68px top bar and history follows the timer with a top divider. The sheet uses 28px/24px vertical/horizontal padding and keeps rounded top corners. Digits use `clamp(80px, 19vw, 140px)`.
-- At 480px and below, sheet gutters become 20px, digits use `clamp(68px, 21vw, 100px)` and minute-length values use `clamp(44px, 14vw, 66px)` to fit. Safe-area padding is included at the bottom.
+- At 800px and below, the sidebar disappears, branding moves into a 60px top bar plus the top safe-area inset and history follows the timer with a top divider. The sheet uses 24px top and horizontal padding, with 24px plus the bottom safe-area inset below, and keeps rounded top corners. Digits use `clamp(80px, 19vw, 140px)`.
+- At 480px and below, sheet gutters become 20px, digits use `clamp(78px, 22vw, 100px)` and minute-length values use `clamp(44px, 14vw, 66px)` to fit. Safe-area padding is included at the bottom.
 
-The timer is the primary touch surface: only it uses `touch-action: none`. Normal text remains selectable and browser zoom remains available. Buttons have a minimum height of 44px. Pointer capability selects touch or keyboard hints.
+At viewport heights of 740px or less on the stacked layout, timer digits use 80px, timer minimum height becomes 230px and surrounding spacing contracts.
+
+The timer is the primary touch surface: only it uses `touch-action: none`. Normal text remains selectable and browser zoom remains available. Buttons and native selects have a minimum height of 44px, except the 26px visual switch whose invisible hit area extends to 44px. Pointer capability selects touch or keyboard hints.
 
 ## Elevation & Depth
 
-Resting surfaces have no shadows. Tonal changes, borders and the inset-sheet silhouette establish depth. The confirmation dialog is the sole elevated surface: its shadow is `0 20px 80px #0003`, over a `#0007` backdrop.
+Resting surfaces have no shadows. Tonal changes, borders and the inset-sheet silhouette establish depth. Native confirmation and settings dialogs are the elevated surfaces: their shared shadow is `0 20px 80px #0003`, over a `#0007` backdrop.
 
-The dialog enters with 8px upward travel into position and opacity over 160ms using `cubic-bezier(.23, 1, .32, 1)`. This animation runs only when reduced motion is not requested. Reduced motion also disables smooth scrolling. Timer digits, scrambles and keyboard operations have no animation.
+The confirmation dialog enters with 8px upward travel into position and opacity over 160ms using `cubic-bezier(.23, 1, .32, 1)`. This animation runs only when reduced motion is not requested. Reduced motion also disables smooth scrolling. Settings opens fully opaque and centered without entry animation; its inner body scrolls. Timer digits, scrambles, switches and keyboard operations have no animation.
 
 ## Shapes
 
-The sheet uses broad rounded corners, while controls and the scramble panel use smaller gentle curves. Navigation, count badges, keycaps and the dialog use their distinct radii from the frontmatter. Thin borders and dividers organize information; the small circular status dot reinforces the adjacent text label.
+The sheet uses broad rounded corners, while controls use smaller gentle curves. Navigation, count badges, keycaps and desktop dialogs use their distinct radii from the frontmatter. Switch tracks use the switch radius; their thumbs and status dots use the circular radius. Mobile Settings is flush with square corners. Thin borders organize controls and history rows; whitespace separates the unfilled scramble and desktop history column.
 
 ## Components
 
@@ -165,15 +227,25 @@ Compact, quiet controls use surface backgrounds, thin line borders and ink text.
 
 ### Navigation
 
-A single timer destination sits within the desktop sidebar as a muted filled row. On smaller screens the top bar carries the brand and theme control. Do not introduce speculative destinations.
+A single timer destination sits within the desktop sidebar as a muted filled row. A quiet secondary Settings button opens a dialog rather than changing destinations. On smaller screens the top bar carries the brand and theme control; the page heading keeps Settings within reach. Do not introduce speculative destinations.
 
 ### Cards / Containers
 
-The inset sheet is the main container. The scramble panel uses a subtle tonal fill, the control radius and a minimum height of 142px on desktop. History remains a divided column or section, without a separate raised card. The confirmation dialog uses a thin border, 28px padding and the depth treatment above.
+The borderless inset sheet is the main container. The scramble rests directly on it with transparent background, 8px/0/20px padding and a minimum height of 128px on desktop, 120px on stacked layouts and 110px on short stacked viewports. History is separated by whitespace on desktop and a top rule below the timer on smaller screens. The confirmation dialog uses a thin border, 28px padding and the depth treatment above.
+
+### Settings and inputs
+
+Settings is a native modal dialog, centered by automatic margins on desktop, with an opaque surface, a maximum width of 540px and maximum height of the viewport minus 64px. Its fixed heading uses 28px/28px/20px padding; the inner body uses 28px side and bottom padding and scrolls independently. At 800px and below it fills the viewport, removes its border and radius, includes safe areas and keeps the heading above the scrolling body. Side gutters reduce from 24px to 20px on narrow phones. Closing restores focus to the opener.
+
+Native selects preserve browser interaction and arrows, with surface fill, line border, control radius, 44px minimum height and a 2px accent focus outline offset by 3px. Settings rows pair 15px labels and 13px descriptions with their controls. Switches are semantic switch buttons with 44px by 26px tracks, 20px circular thumbs and 3px padding; checked state moves the thumb right and uses accent, while off uses muted ink. Disabled controls retain the shared 45% opacity. Inspection uses an explicit On/Off label beside its status dot and a soft teal pressed state.
 
 ### Timer
 
-The timer is a centered interactive surface with a text status, a small status dot and contextual input guidance. Idle, arming, ready, running and stopped states remain text-labeled. Arming uses warning color; ready uses accent on digits and status; running uses accent on status. Space and pointer interactions remain visually immediate.
+The timer is a centered interactive surface with a text status, a small status dot and contextual input guidance. Idle, arming, ready, running and stopped states remain text-labeled. Arming uses warning color; ready uses accent on digits and status; running uses accent on status. Inspection adds explicit countdown, warning and penalty states, using accent, warning and danger together with text. A hidden running-time preference replaces digits with a readable label (`clamp(60px, 7vw, 104px)` on desktop). Space and pointer interactions remain visually immediate.
+
+### Penalty result
+
+The last-solve penalty control sits below and outside the timer interaction surface, separated by one top rule. It pairs a muted label with an independent tabular effective result and a native OK/+2/DNF select. Inspection penalties remain visible in supporting text when present. The same control appears within expanded history details, with a full-width label and no extra card.
 
 ### History
 

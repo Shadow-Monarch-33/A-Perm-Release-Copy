@@ -1,8 +1,13 @@
+import { isPenalty, type Penalty } from "../core/penalties";
 export type Solve = {
   id: string;
   duration: number;
   scramble: string;
   completedAt: number;
+  resultVersion?: 2;
+  inspectionPenalty?: Penalty;
+  manualPenalty?: Penalty;
+  inspectionDuration?: number;
 };
 export function isSolve(value: unknown): value is Solve {
   if (!value || typeof value !== "object") return false;
@@ -15,12 +20,27 @@ export function isSolve(value: unknown): value is Solve {
     typeof s.scramble === "string" &&
     s.scramble.length > 0 &&
     typeof s.completedAt === "number" &&
-    Number.isFinite(s.completedAt)
+    Number.isFinite(s.completedAt) &&
+    Number.isFinite(new Date(s.completedAt).getTime()) &&
+    (s.resultVersion === undefined || s.resultVersion === 2) &&
+    (s.inspectionPenalty === undefined || isPenalty(s.inspectionPenalty)) &&
+    (s.manualPenalty === undefined || isPenalty(s.manualPenalty)) &&
+    (s.inspectionDuration === undefined ||
+      (Number.isFinite(s.inspectionDuration) && s.inspectionDuration >= 0))
   );
+}
+export function normalizeSolve(solve: Solve): Solve {
+  return {
+    ...solve,
+    resultVersion: 2,
+    inspectionPenalty: solve.inspectionPenalty ?? "none",
+    manualPenalty: solve.manualPenalty ?? "none",
+  };
 }
 export interface SolveRepository {
   list(): Promise<Solve[]>;
   put(solve: Solve): Promise<void>;
+  setManualPenalty(id: string, penalty: Penalty): Promise<Solve>;
   remove(id: string): Promise<void>;
   clear(): Promise<void>;
 }
@@ -65,11 +85,39 @@ export function createSolveRepository(name = "cubelab"): SolveRepository {
   return {
     async list() {
       const rows: unknown[] = await run("readonly", (store) => store.getAll());
-      return rows.filter(isSolve).sort((a, b) => b.completedAt - a.completedAt);
+      return rows
+        .filter(isSolve)
+        .map(normalizeSolve)
+        .sort((a, b) => b.completedAt - a.completedAt);
     },
     async put(solve) {
       if (!isSolve(solve)) throw new Error("Invalid solve");
-      await run("readwrite", (store) => store.put(solve));
+      await run("readwrite", (store) => store.put(normalizeSolve(solve)));
+    },
+    async setManualPenalty(id, penalty) {
+      if (!isPenalty(penalty)) throw new Error("Invalid penalty");
+      const db = await open();
+      return new Promise<Solve>((resolve, reject) => {
+        const tx = db.transaction("solves", "readwrite");
+        const store = tx.objectStore("solves");
+        const request = store.get(id);
+        let updated: Solve;
+        request.onsuccess = () => {
+          if (!isSolve(request.result)) {
+            tx.abort();
+            return;
+          }
+          updated = {
+            ...normalizeSolve(request.result),
+            manualPenalty: penalty,
+          };
+          store.put(updated);
+        };
+        tx.oncomplete = () => resolve(updated);
+        tx.onabort = () =>
+          reject(tx.error ?? new Error("Solve no longer available"));
+        tx.onerror = () => reject(tx.error);
+      });
     },
     async remove(id) {
       await run("readwrite", (store) => store.delete(id));
