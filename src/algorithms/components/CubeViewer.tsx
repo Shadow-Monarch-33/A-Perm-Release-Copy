@@ -5,10 +5,12 @@ import type { AlgorithmVariant } from "../types";
 export default function CubeViewer({
   variant,
   visible,
+  revealOnMount = false,
   completionLabel = "Solved · replay to watch again",
 }: {
   variant: AlgorithmVariant;
   visible: boolean;
+  revealOnMount?: boolean;
   completionLabel?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -22,6 +24,8 @@ export default function CubeViewer({
     let palette: ReturnType<typeof cfopPalette> | undefined;
     setStatus("Loading cube…");
     setError(false);
+    // The SDK initializes on intersection; reveal an explicitly requested offscreen player first.
+    if (revealOnMount) container.current?.scrollIntoView({ block: "center", behavior: "instant" });
     import("cubing/twisty")
       .then(async ({ TwistyPlayer }) => {
         if (disposed) return;
@@ -100,7 +104,7 @@ export default function CubeViewer({
       player.current?.remove();
       player.current = null;
     };
-  }, [variant, completionLabel]);
+  }, [variant, completionLabel, revealOnMount]);
   useEffect(() => {
     if (!visible) player.current?.pause();
   }, [visible]);

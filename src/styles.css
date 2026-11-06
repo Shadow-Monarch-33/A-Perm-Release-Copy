@@ -2116,3 +2116,79 @@ dialog {
 .sidebar-header .sidebar-toggle { position: absolute; top: 0; right: 0; color: var(--muted); }
 .sidebar-collapsed .sidebar-header .sidebar-toggle { top: 36px; left: 0; right: auto; }
 .sidebar-collapsed .sidebar-header .brand { padding-right: 0; }
+
+/* Practice inherits the quiet work surface; questions change instantly. */
+.practice-workspace { width: 100%; max-width: 960px; margin: 0 auto; }
+.practice-workspace > h1 { margin-bottom: 28px; }
+.practice-config { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; gap: 16px; }
+.practice-config label, .practice-group { display: grid; gap: 8px; font-size: 13px; color: var(--muted); }
+.practice-config select { width: 100%; }
+.practice-group { max-width: 300px; margin-top: 20px; }
+.practice-start { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 12px; }
+.practice-start span { color: var(--muted); font-size: 13px; }
+.practice-start button, .practice-next { background: var(--accent-soft); color: var(--accent); border: 0; }
+.practice-case-selection { border: 0; padding: 0; margin: 20px 0; }
+.practice-case-selection legend { font-size: 13px; margin-bottom: 8px; }
+.practice-case-selection > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-height: 264px; overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--line); }
+.practice-case-selection label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.practice-case-selection input { min-height: 20px; width: 18px; height: 18px; }
+.practice-question-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.practice-question-heading h1 { font-size: 16px; font-weight: 500; }
+.practice-question-heading p { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.practice-diagram { width: clamp(200px,28vw,280px); max-width: 100%; margin: 20px auto; }
+.practice-diagram .case-diagram { width: 100%; height: auto; }
+.practice-answers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; max-width: 560px; margin: 0 auto; }
+.practice-answers button { min-height: 52px; font-size: 15px; background: var(--subtle); }
+.practice-feedback { text-align: center; margin: 16px auto; line-height: 1.8; }
+.practice-feedback.correct h3 { color: var(--accent); }
+.practice-feedback.incorrect h3 { color: var(--danger); }
+.practice-feedback > p { font-size: 16px; }
+.practice-feedback > p.muted { font-size: 13px; }
+.practice-next { display: flex; margin: 20px auto 0; }
+.practice-solution { max-width: 640px; margin: 20px auto; }
+.practice-solution summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--accent); font-size: 14px; }
+.practice-solution > p { margin: 8px 0; }
+.practice-error { background: var(--subtle); color: var(--danger); font-size: 14px; line-height: 1.7; padding: 16px; margin-bottom: 20px; border-radius: var(--radius); }
+.practice-error button { margin-top: 12px; color: var(--ink); }
+.practice-timing-note { color: var(--muted); font-size: 12px; text-align: center; margin: 12px 0; }
+.practice-loading { min-height: 280px; display: grid; place-content: center; color: var(--muted); }
+.practice-summary { max-width: 640px; }
+.practice-summary h2 { font-size: 24px; font-weight: 500; }
+.practice-summary > p { color: var(--muted); margin: 16px 0; }
+@media(max-width:1100px){.practice-config { grid-template-columns: repeat(2,minmax(0,1fr)); }}
+@media(max-width:800px){
+ .mobile-navigation .nav-item { padding: 10px 12px; gap: 6px; font-size: 13px; }
+ .mobile-navigation { gap: 4px; }
+ .mobile-navigation > .icon-button { width: 40px; }
+ .practice-workspace > h1 { margin-bottom: 20px; }
+ .practice-diagram { width: 220px; margin: 12px auto; }
+ .practice-config { gap: 16px 12px; }
+ .practice-case-selection > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:390px){.mobile-navigation .nav-item { padding: 10px 8px; } .mobile-navigation { padding-left:16px; padding-right:16px; } }
+@media(max-width:800px) and (max-height:700px){ .practice-diagram { width: 176px; margin: 8px auto; } .practice-workspace > h1 { margin-bottom: 16px; } }
+.practice-case-title { text-align: center; font-size: 24px; margin-top: 20px; }
+.practice-recall-actions, .practice-assessment { text-align: center; }
+.practice-assessment > div { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.practice-assessment button { min-width: 100px; }
+.practice-source { color: var(--accent); font-size: 13px; display: inline-flex; align-items: center; min-height:44px; margin-right: 16px; text-decoration: underline; text-underline-offset: 3px; }
+.practice-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; padding: 24px 0; border-block: 1px solid var(--line); margin: 24px 0; font-variant-numeric: tabular-nums; }
+.practice-results dt { font-size: 13px; color: var(--muted); }
+.practice-results dd { margin: 6px 0 0; font-size: 24px; }
+.practice-missed { margin: 24px 0; }
+.practice-missed h3 { font-size: 15px; margin-bottom: 8px; }
+.practice-missed p { font-size: 14px; line-height: 1.8; }
+.practice-summary-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.collection-practice { display: flex; gap: 16px; align-items: center; font-size: 12px; color: var(--muted); }
+@media(max-width:480px){ .collection-practice { gap: 4px; } .practice-results { gap: 20px 12px; } }
+
+.practice-solution > h3 { font-size: 14px; font-weight: 500; margin-bottom: 12px; }
+.practice-solution .algorithm-notation { margin: 12px 0; }
+.practice-reference { margin-top: 16px; }
+@media(max-width:800px){ .recall-revealed .practice-diagram { width: 144px; margin: 8px auto; } .recall-revealed .practice-case-title { margin-top: 16px; } }
+
+.practice-reference-diagram { display: none; }
+@media(max-width:800px) and (max-height:700px){
+ .recall-revealed > .practice-diagram { display: none; }
+ .recall-revealed .practice-reference-diagram { display: block; width: 144px; margin: 12px auto; }
+}

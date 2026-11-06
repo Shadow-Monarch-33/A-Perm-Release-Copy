@@ -5,8 +5,8 @@ import { CaseDetail } from "./CaseDetail";
 import { CaseDiagram } from "./CaseDiagram";
 import { matchesCase } from "../browsing";
 import { algorithmCases } from "../data/cases";
-export function TwoLookCollection({family,query,favorites,favoritesOnly,toggle,visible,onDetail,resetFilters}: {
-  family:string; query:string; favorites:string[];favoritesOnly:boolean;toggle:(id:string)=>void;visible:boolean;onDetail:(detail:boolean)=>void;resetFilters:()=>void;
+export function TwoLookCollection({family,query,favorites,favoritesOnly,toggle,visible,onDetail,resetFilters,onPractice}: {
+  family:string; query:string; favorites:string[];favoritesOnly:boolean;toggle:(id:string)=>void;visible:boolean;onDetail:(detail:boolean)=>void;resetFilters:()=>void;onPractice:(id:string)=>void;
 }) {
   const [stageIndex,setStageIndex]=useState(0);
   const [selected,setSelected]=useState<string|null>(null);
@@ -33,7 +33,7 @@ export function TwoLookCollection({family,query,favorites,favoritesOnly,toggle,v
     favorite={favorites.includes(role.caseId)} toggle={()=>toggle(role.caseId)} back={()=>setSelected(null)}
     previous={index>0?()=>setSelected(found[index-1].caseId):null} next={index>=0&&index<found.length-1?()=>setSelected(found[index+1].caseId):null} visible={visible}/>;
   return <div className="two-look-collection">
-    <div className="library-section-heading"><div><h2 ref={heading} tabIndex={-1}>2-Look {family.toUpperCase()}</h2></div></div>
+    <div className="library-section-heading"><div><h2 ref={heading} tabIndex={-1}>2-Look {family.toUpperCase()}</h2></div><button className="text-button" onClick={()=>onPractice(stage.id)}>Practice {stage.name.toLowerCase()}</button></div>
     <nav className="stage-navigation" aria-label={`2-Look ${family.toUpperCase()} stages`}>
       {twoLookStages.filter(s=>s.familyId===family).map((s,i)=><button key={s.id} aria-pressed={stageIndex===i} onClick={()=>setStageIndex(i)}>{i+1}. {s.name}</button>)}
     </nav>

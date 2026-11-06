@@ -10,7 +10,7 @@ import { MethodExplorer } from "./components/MethodExplorer";
 import { CaseDiagram } from "./components/CaseDiagram";
 import { CaseDetail } from "./components/CaseDetail";
 const validIds = new Set(algorithmCases.map((c) => c.id));
-export default function Algorithms({ visible }: { visible: boolean }) {
+export default function Algorithms({ visible, onPractice }: { visible: boolean; onPractice: (id:string)=>void }) {
   const [collection, setCollection] = useState(false);
   const [methodQuery, setMethodQuery] = useState("");
   const [method, setMethod] = useState<string | null>(null);
@@ -247,14 +247,14 @@ export default function Algorithms({ visible }: { visible: boolean }) {
               </>
             )}
           </div>}
-          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection key={family} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
+          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection key={family} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onPractice={onPractice} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
           <div className="library-section-heading">
             <div>
               <h2>{currentFamily.name}</h2>
               <p>{currentFamily.description}</p>
             </div>
             {currentFamily.availability === "available" && (
-              <span>{found.length} cases</span>
+              <div className="collection-practice"><span>{found.length} cases</span><button className="text-button" onClick={()=>onPractice(`full-${family}`)}>Practice {currentFamily.name}</button></div>
             )}
           </div>
           {found.length === 0 ? (

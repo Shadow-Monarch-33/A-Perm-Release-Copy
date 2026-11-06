@@ -1,7 +1,7 @@
 import type { VisualCase } from "../types";
 import { caseStickers } from "../cube";
 import { referenceColors as colors } from "../colors";
-export function CaseDiagram({ entry, focus }: { entry: VisualCase; focus?: "eo" | "cp" }) {
+export function CaseDiagram({ entry, focus, label }: { entry: VisualCase; focus?: "eo" | "cp"; label?: string }) {
   const sides = caseStickers(entry);
   const fill = (color: string) =>
     entry.familyId === "oll"
@@ -14,7 +14,7 @@ export function CaseDiagram({ entry, focus }: { entry: VisualCase; focus?: "eo" 
       className="case-diagram"
       viewBox="0 0 120 120"
       role="img"
-      aria-label={`${entry.name}${entry.familyId === "pll" ? " PLL" : ""}, yellow up, white down, green front at the bottom`}
+      aria-label={label ?? `${entry.name}${entry.familyId === "pll" ? " PLL" : ""}, yellow up, white down, green front at the bottom`}
     >
       {Array.from({ length: 9 }, (_, i) => (
         <rect

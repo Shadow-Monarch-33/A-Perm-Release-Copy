@@ -1,6 +1,6 @@
-import { Box, Timer, BookOpen, Moon, Sun, Settings2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Box, Timer, BookOpen, Moon, Sun, Settings2, PanelLeftClose, PanelLeftOpen, ScanLine } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-type Destination = "timer" | "algorithms";
+type Destination = "timer" | "algorithms" | "practice";
 export function Shell({ children, theme, toggle, locked, openSettings, destination, navigate, collapsed, setCollapsed, renderHistory, scramble }: {
   children: ReactNode; theme: string; toggle: () => void; locked: boolean; openSettings: () => void;
   destination: Destination; navigate: (next: Destination) => void;
@@ -18,7 +18,7 @@ export function Shell({ children, theme, toggle, locked, openSettings, destinati
     return () => media.removeEventListener('change', change);
   }, []);
   const navigation = <>{([
-    ['timer', 'Timer', Timer], ['algorithms', 'Algorithms', BookOpen],
+    ['timer', 'Timer', Timer], ['algorithms', 'Algorithms', BookOpen], ['practice', 'Practice', ScanLine],
   ] as const).map(([id, label, Icon]) => <button key={id} className="nav-item" aria-label={label}
     aria-current={destination === id ? 'page' : undefined} disabled={locked && destination !== id}
     title={locked ? 'Finish or cancel the attempt to navigate.' : label} onClick={() => navigate(id)}>

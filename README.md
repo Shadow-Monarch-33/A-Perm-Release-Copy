@@ -1,6 +1,6 @@
-# CubeLab — Phase 4D
+# CubeLab — Phase 5A
 
-A focused, responsive 3×3 speedcubing timer and algorithm library, with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
+A focused, responsive 3×3 speedcubing timer, algorithm library and Recognition/Algorithm Recall practice tool, with optional inspection, independent penalties and shared settings. No account or backend. Solves and practice sessions stay in separate browser IndexedDB databases; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
 ## Run
 
@@ -51,9 +51,9 @@ The IndexedDB database remains `cubelab`, physical store version 1. No object st
 
 ## Interface and navigation
 
-The desktop sidebar keeps Timer → Algorithms → Settings in that order. Its accessible collapse control reveals an icons-only rail and returns the space to the workspace; the validated `sidebarCollapsed` preference survives refresh. Pointer-triggered layout reflow uses 220ms with the existing ease-out token; keyboard/reduced-motion changes are immediate. Navigation never resets a running attempt.
+The desktop sidebar keeps Timer → Algorithms → Practice → Settings in that order. Its accessible collapse control sits within the brand header and reveals an icons-only rail and returns the space to the workspace; the validated `sidebarCollapsed` preference survives refresh. Pointer-triggered layout reflow uses 220ms with the existing ease-out token; keyboard/reduced-motion changes are immediate. Navigation never resets a running attempt.
 
-Desktop recent history lives beneath navigation and scrolls independently; collapsed mode hides it. On phones it follows the timer. One History component preserves disclosure and confirmation state when its portal moves between hosts. The timer uses a full-width scramble header, central timing/statistics, and an optional lower-right preview (below the timer on mobile).
+Desktop recent history lives beneath navigation across Timer, Algorithms and Practice and scrolls independently; collapsed mode hides it. On phones it appears only below Timer. One History component preserves disclosure and confirmation state when its portal moves between hosts. The timer uses a full-width scramble header, central timing/statistics, and an optional lower-right preview (below the timer on mobile).
 
 Algorithms follows **Methods → Method → Collection → Case**. CFOP provides Full/2-Look OLL/PLL. Back returns to the originating collection or CFOP, preserving collection filters and case-grid scroll; two-look cases retain their stage. Existing internal view-state navigation remains—this phase adds no URL router or new browser-history contract. Returning from Timer keeps the library's last view. Method variants sit near the heading; source metadata and documentation retain the references removed from the visual panel. [All 15 method audit findings](outputs/phase4d/METHOD_AUDIT.md) explain Belt's unimplemented layer/parity prerequisites and the removed misleading links.
 
@@ -71,19 +71,30 @@ The optional 54-sticker cube net is derived from the actual scramble using cubin
 
 ## Algorithm library
 
-Timer and Algorithms share the existing shell. Switching sections is blocked during arming, inspection and running, with visible feedback; idle/stopped navigation preserves the displayed scramble, timer result and browsing filters. Timer Space shortcuts do not run while Algorithms is open. The cube pauses when returning to Timer.
+Timer, Algorithms and Practice share the existing shell. Switching sections is blocked during arming, inspection and running, with visible feedback; idle/stopped navigation preserves the displayed scramble, timer result and browsing filters. Timer Space shortcuts do not run while Algorithms or Practice is open. The cube pauses when returning to Timer.
 
 Algorithms opens directly to 15 documented solving methods and their ordered stages. Only explicitly validated CFOP OLL/PLL stages expose runnable collections. Other shared family relationships are explanatory overviews, not inherited case libraries. PLL supplies 21 verified cases and OLL supplies all 57 standard numbers, one primary algorithm each. Both use the same exact-state diagrams, copy, previous/next navigation, favorites and lazy interactive player. OLL previews mask permutation colors; playback reports orientation success with PLL remaining. Browse OLL by its documented 14 shape groups, sort by number/group, or search an exact number, OLL label, Sune/Antisune, family or group. Family switching remembers query/group/sort for the visit; returning from a case restores the grid position.
 
-CFOP OLL/PLL stages and the compact Full / 2-Look selector open the two-look variants: 3 edge + 7 corner orientation roles, and 2 corner + 4 edge permutation roles. All 16 roles share existing reference records and favorite IDs. Stage-specific diagrams, prerequisites, skips and partial completion labels explain each look; no training wizard is added. See [two-look coverage and proof](docs/TWO_LOOK_CONTENT.md).
+CFOP OLL/PLL stages and the compact Full / 2-Look selector open the two-look variants: 3 edge + 7 corner orientation roles, and 2 corner + 4 edge permutation roles. All 16 roles share existing reference records and favorite IDs. Stage-specific diagrams, prerequisites, skips and partial completion labels explain each look; the references remain compact; Practice is a separate workspace. See [two-look coverage and proof](docs/TWO_LOOK_CONTENT.md).
 
 Favorites use a separate validated `cubelab-algorithm-favorites` version-1 localStorage record; missing/unknown IDs are ignored. Failed writes retain current-visit changes with feedback. Bundled reference data is never modified. Phases 3/4A/4B make **no IndexedDB changes**; Phase 1/2 solve data and migration remain intact.
 
 See [content provenance, stages, sources and validation](docs/ALGORITHM_CONTENT.md). Lau/PseudoFOP is a documented experimental proposal, distinct from beginner LBL. PLL sequences retain their existing provenance. OLL primary move records are adapted from the MIT-licensed Alg-Trainer source with its notice preserved; independent numbered sticker fixtures and all legal orientation classes are checked. No proprietary website code, diagrams or bulk algorithm database is imported. The unmodified cubing.js dependency uses its MPL-2.0 option; notices/source links ship in `public/THIRD_PARTY_NOTICES.txt`.
 
+## Recognition and Algorithm Recall
+
+Practice opens with one compact Setup: Recognition, Full PLL, all 21 cases and 10 questions by default. Choose Full PLL (21), Full OLL (57), 2-Look OLL edge orientation (3) or corner orientation (7), or 2-Look PLL corner permutation (2) or edge permutation (4). These 16 two-look roles reuse the verified full-case records. Choose all, favorites, selected cases, or a Full OLL/PLL group; session lengths are 10, 20 or endless. Empty selections cannot start. Contextual Practice actions exist only on populated CFOP collections.
+
+Recognition shows an unnamed state-derived SVG and distinct same-collection answer choices (up to four, adapting to small stages). An acknowledged first answer reveals correctness and identity; Next is deliberate. Algorithm Recall shows the case name immediately, hides notation until Reveal, then offers Got it / Missed it as self-assessment. Required inverse AUF is shown separately before the unchanged verified notation. On short phones, revealed Recall keeps notation and assessment primary, moving the already-seen diagram into Holding & playback. Notation is selectable; native keyboard controls provide the keyboard workflow, with no added shortcuts or copy button.
+
+Navigation pauses practice without discarding saved progress. Leaving Practice, opening Settings or a history confirmation, blur/document hiding, and refresh exclude the current question's response duration. Recognition correctness can still be recorded. Timing starts after the prepared diagram renders, uses a monotonic clock and excludes loading. Completed prior attempts retain their valid timings. Recall never claims objectively verified physical execution.
+
+Summaries keep Recognition accuracy/mean valid response separate from self-reported Recall. Review missed cases starts a new session over the distinct missed IDs using the same mode, collection and length. End session leaves unanswered work unscored. The latest saved session/question or summary restores on refresh; older session rows remain stored without a history dashboard. Writes are acknowledged only after a transaction completes, with failed-save Retry and stale same-session revision protection. See [practice behavior, storage and exact mathematical domain](docs/PRACTICE.md).
+
 ## Structure
 
 - `src/algorithms/`: typed method/stage/family/case/variant content, lightweight SVG recognition diagrams, validated favorites, method explorer and case detail; cubing.js viewer loads only on case selection.
+- `src/practice/`: lazy-loaded setup, questions, balanced selection, AUF/classification, distinct result models, summaries and transactional practice repository.
 - `src/core/timer.ts`: explicit pure state machine and centisecond formatter.
 - `src/core/scramble.ts`: cubing.js integration and latest-request protection.
 - `src/data/preferences.ts`, `src/hooks/usePreferences.ts`: validated, versioned shared preferences.
@@ -108,7 +119,7 @@ The build preserves cubing.js module boundaries and disables page-only module-pr
 
 ## Limits
 
-PLL (21) and OLL (57) have verified case data; other algorithm families have descriptive stages and references. No trainers, statistics, sessions, accounts or social features. No custom cases or training progress in this phase. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists.
+PLL (21) and OLL (57) have verified case data; other algorithm families have descriptive stages and references. Practice supports reference-case recognition and self-reported recall sessions. Physical execution timing, alternative algorithms, new case datasets, spaced repetition, a Progress dashboard, accounts and social features remain deferred. Custom selection chooses existing cases; it does not author new cases or algorithms. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists. Practice rejects stale revisions of the same session instead of replacing acknowledged results.
 
 cubing.js includes a lazy-loaded ~671kB minified WebAssembly wrapper and ~511kB 3D-renderer chunk; Vite warns about its size. It is a dependency asset, not duplicated app logic. Avoid fetching algorithms or fonts remotely. The npm audit currently reports seven moderate development-tool advisories from one minimatch glob-amplification issue in typescript-eslint's dependency chain; no high/critical advisory. Not shipped in the static runtime, and lint uses only our fixed local file paths. Review by 2026-12-05 or before a public release; avoid npm's suggested forced downgrade across tooling versions.
 
@@ -128,3 +139,5 @@ Brief inspection informed interaction and hierarchy only. No competitor code or 
 See [Phase 4C verification](outputs/phase4c/VERIFICATION.md), [Phase 4B verification](outputs/phase4b/VERIFICATION.md), [two-look source/validation details](docs/TWO_LOOK_CONTENT.md), [Phase 4A verification](outputs/phase4a/VERIFICATION.md), [all OLL sources and validation](docs/OLL_CONTENT.md), [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.
 
 Phase 4D evidence: [verification](outputs/phase4d/VERIFICATION.md) · [independent review](outputs/phase4d/INDEPENDENT_REVIEW.md).
+
+Phase 5A evidence: [verification](outputs/phase5a/VERIFICATION.md) · [mathematics/data review](outputs/phase5a/MATH_AND_DATA_REVIEW.md) · [independent review](outputs/phase5a/INDEPENDENT_REVIEW.md) · [design documentation review](outputs/phase5a/DESIGN_REVIEW.md). Final executed totals and production/bundle results are recorded in the verification report. Real browser-tab visibility interruption was not established by the headed diagnostic (Chromium kept the document visible); emulated visibility and navigation/refresh/blur paths were checked. No physical-device, Safari or VoiceOver testing is claimed.

@@ -27,6 +27,7 @@ const Algorithms = lazy(() =>
     ),
   })),
 );
+const Practice = lazy(() => import("./practice/Practice").catch(() => ({default: () => <p role="alert">Practice could not load. Reload to try again.</p>})));
 export default function App() {
   const { preferences, update, error: preferencesError } = usePreferences();
   const theme = useTheme(preferences.theme);
@@ -39,9 +40,11 @@ export default function App() {
   const [completedSolveId, setCompletedSolveId] = useState<string | null>(null);
   const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
   const [active, setActive] = useState(false);
-  const [destination, setDestination] = useState<"timer" | "algorithms">(
+  const [destination, setDestination] = useState<"timer" | "algorithms" | "practice">(
     "timer",
   );
+  const [practiceLaunch,setPracticeLaunch] = useState<{id:string;serial:number}>();
+  const [practiceVisited,setPracticeVisited] = useState(false);
   const [libraryVisited, setLibraryVisited] = useState(false);
   const request = useRef(latestScrambleRequest());
   const refresh = useCallback(() => {
@@ -113,6 +116,7 @@ export default function App() {
         if (!active) {
           setDestination(next);
           if (next === "algorithms") setLibraryVisited(true);
+          if (next === "practice") setPracticeVisited(true);
         }
       }}
       toggle={() => update({ theme: theme === "light" ? "dark" : "light" })}
@@ -146,10 +150,11 @@ export default function App() {
       {libraryVisited && (
         <div hidden={destination !== "algorithms"}>
           <Suspense fallback={<p role="status">Loading algorithm library…</p>}>
-            <Algorithms visible={destination === "algorithms"} />
+            <Algorithms visible={destination === "algorithms"} onPractice={id=>{setPracticeLaunch(previous=>({id,serial:(previous?.serial??0)+1}));setPracticeVisited(true);setDestination("practice");}} />
           </Suspense>
         </div>
       )}
+      {practiceVisited && <div hidden={destination !== "practice"}><Suspense fallback={<p role="status">Loading practice…</p>}><Practice launch={practiceLaunch} visible={destination === "practice"} blocked={settingsOpen||dialogOpen}/></Suspense></div>}
       {(history.error || preferencesError) && (
         <div role="alert" className="error-banner">
           {history.error || preferencesError}
