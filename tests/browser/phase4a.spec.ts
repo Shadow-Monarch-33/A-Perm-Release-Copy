@@ -1,3 +1,4 @@
+import { openCollection } from "./library-helpers";
 import { test, expect, type Page } from "@playwright/test";
 import { ollCases } from "../../src/algorithms/data/oll";
 async function library(page: Page) {
@@ -11,7 +12,7 @@ async function library(page: Page) {
     .getByRole("button", { name: "Algorithms", exact: true })
     .first()
     .click();
-  await page.getByRole("button", { name: "Browse OLL" }).click();
+  await openCollection(page, "oll");
   await expect(page.locator(".case-tile")).toHaveCount(57);
 }
 const search = (page: Page) => page.getByRole("searchbox");
@@ -58,7 +59,7 @@ test("CFOP OLL link, numeric/nickname search, groups, sorting and family browsin
     .locator(".method-row")
     .filter({ has: page.getByText("CFOP", { exact: true }) })
     .click();
-  await page.getByRole("button", { name: "OLL 57 cases", exact: true }).click();
+  await page.getByRole("button", { name: "Full OLL 57 cases", exact: true }).click();
   await expect(page.locator(".case-tile")).toHaveCount(57);
   await expect(page.getByLabel("Algorithm family")).toHaveValue("oll");
   await page.getByLabel("Case subgroup").selectOption("Cross");
@@ -121,7 +122,7 @@ test("legacy PLL favorites survive OLL edits, refresh, empty filters and exact c
     .getByRole("button", { name: "Algorithms", exact: true })
     .first()
     .click();
-  await page.getByRole("button", { name: "Browse OLL" }).click();
+  await openCollection(page, "oll");
   await page.getByRole("button", { name: "Favorites", exact: true }).click();
   await expect(page.locator(".case-tile strong")).toHaveText("OLL 27");
   await open(page, 27);

@@ -89,3 +89,9 @@ it("normalizes a real version 1 database and edits penalties without altering le
   await expect(repo.setManualPenalty(legacy.id, "dnf")).rejects.toThrow();
   expect(await repo.list()).toEqual([]);
 });
+it('adds a validated sidebar preference without resetting legacy timer settings',()=>{
+  const legacy={version:1,holdMs:500,theme:'dark',inspectionEnabled:true};
+  expect(normalizePreferences(legacy)).toMatchObject({...legacy,sidebarCollapsed:false});
+  expect(normalizePreferences({...legacy,sidebarCollapsed:true}).sidebarCollapsed).toBe(true);
+  expect(normalizePreferences({...legacy,sidebarCollapsed:'yes'}).sidebarCollapsed).toBe(false);
+});

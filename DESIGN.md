@@ -219,18 +219,15 @@ IBM Plex Sans, with a sans-serif fallback, is used throughout. The timer and his
 
 ## Layout
 
-The desktop shell uses a 204px sidebar and a flexible workspace, with 8px frame padding on the right and bottom. A 76px top bar sits above the inset sheet. The sheet has 36px internal padding. The timer workspace splits into a flexible timer column and a 260px history column, with a 36px gap; history has a 28px left inset without a vertical divider. The sheet has no outer border. The Timer opens directly at its scramble and main interaction surface. Inspection is configured only in Settings; no duplicate timer heading, quick toggle or footer is shown.
+The desktop frame has a 280px sticky, viewport-height sidebar and one flexible work surface. Sidebar padding is 24px/16px/16px; navigation order remains Timer, Algorithms, Settings. Recent History uses the remaining height below navigation; only its list scrolls. A 76px icons-only rail replaces the expanded sidebar when collapsed, with no hidden-but-focusable history. At 801–1100px the expanded width is 248px. A 60px utility bar holds the sidebar control and theme action; the obsolete workspace breadcrumb is absent.
 
-- At 1600px and above, sheet padding becomes 48px, history becomes 290px, the timer column is capped at 1000px and timer digits use 160px.
-- At 1100px and below, the sidebar becomes 160px, sheet padding and column gap become 24px, history becomes 210px and digits use `clamp(68px, 10vw, 125px)`.
-- At 800px and below, the sidebar disappears, branding moves into a 60px top bar plus the top safe-area inset and history follows the timer with a top divider. The sheet uses 24px top and horizontal padding, with 24px plus the bottom safe-area inset below, and keeps rounded top corners. Digits use `clamp(80px, 19vw, 140px)`.
-- At 480px and below, sheet gutters become 20px, digits use `clamp(78px, 22vw, 100px)` and minute-length values use `clamp(44px, 14vw, 66px)` to fit. Safe-area padding is included at the bottom.
+On Timer, the real scramble occupies a full-width surface header, with 32px horizontal gutters, compact Copy/New controls, 19px notation and a fine bottom separator. The main sheet continues below it with 20px top/32px horizontal/24px bottom padding. The central timer dominates; contextual penalty choices and Ao5/Ao12/PB remain centered underneath. History no longer creates a separate workspace column. The optional 190px net sits at the lower-right, clear of digits and metrics. At desktop widths up to 1100px or heights up to 740px it enters normal flow below the timer to prevent overlap.
 
-At viewport heights of 740px or less on the stacked layout, timer digits use 80px, timer minimum height becomes 230px and surrounding spacing contracts.
+At 800px and below, compact mobile branding/navigation replaces the desktop sidebar. History follows the timer in the main content and keeps full-width rows. The scramble uses 20px gutters, 16px notation and responsive wrapping. Main timer padding contracts to 8px/20px, with safe-area-aware bottom spacing. Optional preview is a 220px disclosure below the primary workflow. For heights up to 700px the timer minimum becomes 174px and penalty space 48px; the primary workflow stays within short phone viewports. Text remains selectable and zoom is preserved; only the timer surface prevents touch scrolling.
 
-The algorithm library occupies the same sheet, centered at a maximum width of 1200px. Method groups use three text columns, two at 1100px and below, and one at 480px and below. Method details pair ordered stages with a narrower references column, stacking at 800px and below. Case tiles form an auto-filling grid with a 140px minimum column and 16px gaps; phones at 480px and below use exactly two equal columns with 12px gaps. Case detail uses two equal columns with a 48px gap (24px at 1100px and below); at 800px and below it stacks with the viewer first. The cube stage is 340px high, reducing to 300px on stacked layouts and 280px on phones. Search moves below the library heading and becomes full width on phones. The OLL phone toolbar puts Family on its own row; Subgroup shares the next row with a compact Number/Group sort select and a 44px icon-only Favorites control. The same responsive grid and detail layout serve all 57 OLL and 21 PLL cases.
+Algorithms shares the same work surface, with a 1200px maximum comfortable content width. Its landing is the methods list: three category columns, two at 1100px and one at 480px. Names lead and factual descriptions support. There are no overlapping Method Explorer/Case Library tabs or last-layer shortcut panels. Method detail places concise variants near the title and uses full-width ordered stages. Only validated CFOP stages expose Full/2-Look OLL/PLL actions; other family relationships are plain overview metadata. The prominent references column is removed; provenance remains in source and documentation.
 
-The timer is the primary touch surface: only it uses `touch-action: none`. Normal text remains selectable and browser zoom remains available. Buttons and native selects have a minimum height of 44px, except the 26px visual switch whose invisible hit area extends to 44px. Pointer capability selects touch or keyboard hints.
+Case grids retain lightweight previews, a 140px minimum tile and 16px gaps; narrow phones use two equal columns/12px gaps. Collection search, family/variant, subgroup, OLL sort and Favorites remain compact. Case detail retains its two-column diagram/notation/viewer layout, stacking below 800px. Full and two-look cases return to the originating collection/stage with filters and scroll context. No training destinations or placeholder navigation are present.
 
 ## Elevation & Depth
 
@@ -250,7 +247,7 @@ Compact, quiet controls use surface backgrounds, thin line borders and ink text.
 
 ### Navigation
 
-Timer and Algorithms share the desktop sidebar. The current destination uses the muted line fill and ink text; other destinations remain transparent with muted text. Each row pairs a Lucide icon with a text label. Settings is a secondary dialog action. At 800px and below, a compact navigation row beneath the brand/theme top bar holds Timer, Algorithms and a Settings icon action; gutters reduce from 24px to 20px on phones. Switching destinations is disabled during an active attempt, with an explicit status message. Library navigation uses Method explorer and Case library buttons with soft teal fill and accent text for the selected view.
+Timer and Algorithms share the desktop sidebar. The current destination uses the muted line fill and ink text; other destinations remain transparent with muted text. Each row pairs a Lucide icon with a text label. Settings is a secondary dialog action. At 800px and below, a compact navigation row beneath the brand/theme top bar holds Timer, Algorithms and a Settings icon action; gutters reduce from 24px to 20px on phones. Switching destinations is disabled during an active attempt, with an explicit status message. Library navigation follows Methods → Method → Collection → Case with contextual Back controls and plain overview text for unimplemented families.
 
 ### Library search and filters
 
@@ -258,7 +255,7 @@ Search is an unfilled field with a search icon, a thin bottom rule, and a 44px m
 
 ### Methods and case tiles
 
-Method groups are divided text rows, not filled cards: a name, a short muted description and a chevron. Ordered stages retain plain numbering, supporting descriptions and compact family links. Family links visibly distinguish populated case counts from “Overview only”; documented method or family descriptions must not imply available case data or playback.
+Method groups are divided text rows, not filled cards: a name, a short muted description and a chevron. Ordered stages retain plain numbering, supporting descriptions and compact family links. An explicit stage-applicability registry gates runnable collection actions. Only CFOP OLL/PLL show real counts and Full/2-Look links; other shared families are plain “overview only” text, without inherited counts or buttons.
 
 Case tiles use subtle surface fill, control-radius corners, a transparent border, a compact top-view diagram, a case name and muted subgroup text. On phones their padding contracts to 16px/4px. Diagrams are functional SVGs derived from case state. Both families use yellow U, white D, green F, blue B, red R and orange L; an explicit F marker sits below the front strip. Top stickers have a thin cube-outline stroke in both themes. OLL diagrams retain yellow upper-color stickers and theme-specific unoriented fills, with the same outline on every side-strip sticker. PLL uses full face colors. This reference-palette correction changes no algorithms, coordinates or orientation fixtures. Saved stars supplement the case label.
 
@@ -268,7 +265,7 @@ Case detail pairs a readable recognition diagram and selectable notation with on
 
 ### Cards / Containers
 
-The borderless inset sheet is the main container. The scramble rests directly on it with transparent background, 8px/0/20px padding and a minimum height of 128px on desktop, 120px on stacked layouts and 110px on short stacked viewports. History is separated by whitespace on desktop and a top rule below the timer on smaller screens. The confirmation dialog uses a thin border, 28px padding and the depth treatment above.
+The borderless inset sheet remains the main surface. A fine separator defines the scramble header; the preview alone uses a small subtle surface when expanded. History uses compact divided rows under desktop navigation or below the mobile timer. Its empty state is one short “No solves yet” line. Confirmation dialogs retain their established surface, padding and depth.
 
 ### Settings and inputs
 
@@ -286,7 +283,7 @@ After a completed solve, compact OK / +2 / DNF buttons appear below the timer, o
 
 ### Timer summaries and scramble preview
 
-Three restrained 12px labels and 21px tabular values show current Ao5, current Ao12 and all-history PB. Missing data uses a dash. They remain subordinate to the large timer. The timer uses up to 168px desktop digits, 21vw phone scaling capped at 140px, and narrower minute/hidden-time roles; a penalty suffix alone never changes the numeric role. The optional preview uses a 240px maximum-width original SVG net, collapsed by default, with actual state-derived stickers and the existing reference palette. No 3D viewer mounts for this tool. Timed input and digits change instantly without authored motion. Navigation lock is announced without shifting the timer's layout.
+Three restrained 12px labels and 21px tabular values show current Ao5, current Ao12 and all-history PB. Missing data uses a dash. They remain subordinate to the large timer. The timer uses up to 168px desktop digits, 21vw phone scaling capped at 140px, and narrower minute/hidden-time roles; a penalty suffix alone never changes the numeric role. The optional preview uses a 190px desktop / 220px mobile original SVG net, collapsed by default and placed lower-right on wide desktop layouts, with actual state-derived stickers and the existing reference palette. No 3D viewer mounts for this tool. Timed input and digits change instantly without authored motion. Navigation lock is announced without shifting the timer's layout.
 
 ### History
 
@@ -305,3 +302,11 @@ Solve times use 24px tabular numerals at weight 450. Rows use thin bottom divide
 - **Don't** add resting shadows to workspace surfaces.
 - **Don't** add decorative cube illustrations or speculative navigation.
 - **Don't** use color as the only timer-state signal.
+
+## Phase 4D motion and state ownership
+
+The only new authored layout motion is deliberate pointer-triggered sidebar reflow: 220ms `grid-template-columns` with the existing `--ease-out`. Layout-property animation is an explicit requirement here, rather than a decorative compositor effect. Retargeting the CSS transition supports rapid reversal without locking input; icons never scale, labels never wrap, and expanding labels wait until width is available. Keyboard-triggered collapse and reduced-motion mode change immediately. Timer digits, keyboard timing, scrambles and case browsing gain no decorative animation.
+
+Sidebar persistence extends the existing validated preferences model with an optional boolean defaulting to expanded. History remains one stateful component, portaled into the correct responsive host; expanded solve IDs are controlled and pruned when records disappear. Native confirmation state survives host changes. Data storage, favorites, mathematical datasets, palette and timing engine remain unchanged.
+
+The final mechanical detector reported advisories for prior responsive timer/type endpoints and scrim colors already explained in this document, plus the intentional 19px wide scramble notation. It reported no blocking structural finding. The old `.impeccable/design.json` sidecar remains stale; no unsolicited sidecar regeneration is performed.

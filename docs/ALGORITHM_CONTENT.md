@@ -1,6 +1,6 @@
 # CubeLab algorithm content — PLL and OLL
 
-Phase 4B retains **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. The CFOP two-look OLL/PLL routes supply 10/6 stage roles by sharing 16 existing records, with no added unique algorithms. See [two-look prerequisites, partial goals and proof](TWO_LOOK_CONTENT.md). Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
+Phase 4D retains **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. The CFOP two-look OLL/PLL routes supply 10/6 stage roles by sharing 16 existing records, with no added unique algorithms. See [two-look prerequisites, partial goals and proof](TWO_LOOK_CONTENT.md). Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
 
 ## Methods and documented routes
 
@@ -8,10 +8,10 @@ Phase 4B retains **15 documented method entries, 21 independently checked PLL ca
 | --- | --- | --- |
 | CFOP / Fridrich | Cross → F2L → OLL → PLL | [Wiki](https://www.speedsolving.com/wiki/index.php/CFOP_method), [J Perm](https://jperm.net/3x3/cfop) |
 | Roux | First block → Second block → CMLL → Last six edges (EO, UL/UR, M edges) | [Wiki](https://www.speedsolving.com/wiki/index.php/Roux_method) |
-| ZZ | EOLine/EOCross → F2L blocks → COLL → EPLL, a representative route; OLL/PLL and ZBLL are alternatives | [Wiki](https://www.speedsolving.com/wiki/index.php/ZZ_method) |
+| ZZ | EOLine/EOCross → F2L blocks → COLL → EPLL, a representative route; OCLL/PLL (already-oriented edges) and ZBLL are alternatives | [Wiki](https://www.speedsolving.com/wiki/index.php/ZZ_method) |
 | Beginner LBL | Cross → first corners → middle edges → last-layer orientation → last-layer permutation; teaching orders vary | [Wiki](https://www.speedsolving.com/wiki/index.php/Layer_by_layer) |
 | Petrus | 2×2×2 → 2×2×3 → EO → finish two layers → position corners → orient corners → position edges | [Lars Petrus](https://lar5.com/cube/) |
-| Belt / Equator first | E-slice belt → separate U/D → orient U/D → handle separation parity and permute U/D | [Wiki](https://www.speedsolving.com/wiki/index.php/Belt_Method) |
+| Belt / Equator first | E-slice belt → separate U/D → orient each layer with orientation/parity exceptions → correct permutation parity and permute U/D separately | [Wiki](https://www.speedsolving.com/wiki/index.php/Belt_Method) |
 | Mehta, 6CP route | First block → 3QB → EOLE → 6CO → 6CP → L5EP | [Wiki](https://www.speedsolving.com/wiki/index.php/Mehta) |
 | CFCE | Cross → F2L → CLL → ELL (CLL may change edge orientation; this is not COLL/EPLL) | [Wiki](https://www.speedsolving.com/wiki/index.php/CFCE) |
 | Waterman | Left layer minus LU → R corners → LU + two R edges → remaining R edges / M orientation → M permutation | [Wiki](https://www.speedsolving.com/wiki/index.php/Waterman_Method) |
@@ -60,3 +60,9 @@ This validates the modeled 3×3 transformations and named case equivalence. It i
 Methods, stages, reusable families, cases, variants and references are typed separately in `src/algorithms/types.ts`. Stable IDs and bundled content version 1 belong to reference data. Stage routes and alternate-route family links remain distinct. Favorites are a separate validated version-1 local preference containing only known case IDs; invalid or removed IDs are ignored. A blocked write retains the change for the current visit with a clear message. No solve schema, database version or migration is changed in Phases 3/4A/4B.
 
 Future phases may add F2L, CMLL and other collections only with the same case/state verification and provenance. No trainer, spaced repetition, progress tracking, account, backend or social feature is implemented here.
+
+## Phase 4D method applicability audit
+
+All fifteen ordered method records were checked against creator or reputable references. [The full audit](../outputs/phase4d/METHOD_AUDIT.md) records every source, distinction and unavailable creator-page fallback. Shared `familyIds`/variant references are descriptive; `collectionRoutes` separately permits the two validated CFOP OLL/PLL stage-family pairs with prerequisites. Belt and beginner LBL no longer inherit global OLL/PLL case buttons; unpopulated families have no fake overview action. Other methods retain informative stage descriptions and source metadata without runnable method-specific verification claims.
+
+Belt legitimately reuses ordinary OLL/PLL in documented variants, but its U/D setup, orientation exceptions, parity correction and two-layer workflow are not implemented or validated here. ZZ's finish is accurately called OCLL/PLL after EO-preserving F2L. Columns First clarifies three-piece column geometry. No algorithm sequence, case setup, fixture, favorite ID, license notice or verified OLL/PLL/two-look dataset changed. Method-page reference panels were removed visually; all attribution remains in source and this documentation.

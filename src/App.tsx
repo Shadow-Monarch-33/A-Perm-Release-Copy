@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { Shell } from "./components/Shell";
+import { Scramble, ScramblePreviewControl } from "./components/Scramble";
 import { History } from "./components/History";
 import { Settings } from "./components/Settings";
 import { Statistics } from "./components/Statistics";
@@ -92,6 +93,20 @@ export default function App() {
     !settingsOpen;
   return (
     <Shell
+      collapsed={preferences.sidebarCollapsed}
+      setCollapsed={sidebarCollapsed => update({sidebarCollapsed})}
+      renderHistory={host => (
+          <History host={host}
+            solves={history.solves}
+            loading={history.loading}
+            locked={locked}
+            remove={history.remove}
+            clear={history.clear}
+            onDialog={setDialogOpen}
+            setPenalty={history.setPenalty}
+          />
+      )}
+      scramble={<Scramble value={scramble} loading={loading} error={error} locked={active} refresh={refresh}/>}
       theme={theme}
       destination={destination}
       navigate={(next) => {
@@ -109,13 +124,10 @@ export default function App() {
           <div className="timer-stack">
             <TimerWorkspace
               scramble={scramble}
-              loading={loading}
-              error={error}
               enabled={enabled}
               preferences={preferences}
               onActive={(next)=>{setActive(next);if(next)setPenaltyTarget(null);}}
               complete={complete}
-              refresh={refresh}
               lastSolve={history.solves.find(s=>s.id===completedSolveId) ?? (history.unsaved?.id===completedSolveId ? history.unsaved : undefined)}
             />
             <div className="post-solve-slot">
@@ -127,16 +139,9 @@ export default function App() {
             <Statistics solves={history.solves}/>
 
           </div>
-          <History
-            solves={history.solves}
-            loading={history.loading}
-            locked={locked}
-            remove={history.remove}
-            clear={history.clear}
-            onDialog={setDialogOpen}
-            setPenalty={history.setPenalty}
-          />
+
         </div>
+        <ScramblePreviewControl value={scramble} loading={loading} error={error}/>
       </div>
       {libraryVisited && (
         <div hidden={destination !== "algorithms"}>

@@ -5,6 +5,7 @@ export type Preferences = {
   hideRunningTime: boolean;
   inspectionWarnings: boolean;
   warningSound: boolean;
+  sidebarCollapsed: boolean;
   theme: "system" | "light" | "dark";
 };
 export const defaultPreferences: Preferences = {
@@ -14,6 +15,7 @@ export const defaultPreferences: Preferences = {
   hideRunningTime: false,
   inspectionWarnings: true,
   warningSound: false,
+  sidebarCollapsed: false,
   theme: "system",
 };
 export const preferencesKey = "cubelab-preferences";
@@ -35,6 +37,7 @@ export function normalizePreferences(value: unknown): Preferences {
     inspectionWarnings:
       typeof p.inspectionWarnings === "boolean" ? p.inspectionWarnings : true,
     warningSound: typeof p.warningSound === "boolean" ? p.warningSound : false,
+    sidebarCollapsed: typeof p.sidebarCollapsed === "boolean" ? p.sidebarCollapsed : false,
     theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
   };
 }

@@ -1,7 +1,8 @@
+import { openCollection } from "./library-helpers";
 import { test, expect, type Page } from "@playwright/test";
 import { twoLookStages, roleCase } from "../../src/algorithms/twoLook";
 async function library(page:Page,family="oll"){
- await page.goto('/');await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.getByRole('button',{name:`Browse ${family.toUpperCase()}`}).click();await page.getByLabel('Learning variant').selectOption('two');
+ await page.goto('/');await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await openCollection(page, family as 'oll'|'pll');await page.getByLabel('Learning variant').selectOption('two');
 }
 async function cubeState(page:Page){return page.locator('twisty-player').evaluate(async(el)=>{
  const p=el as HTMLElement & {experimentalModel:{currentPattern:{get:()=>Promise<{patternData:Record<string,{pieces:number[];orientation:number[]}>;experimentalIsSolved:(opts:unknown)=>boolean}>};detailedTimelineInfo:{get:()=>Promise<{timestamp:number}>}}};const s=await p.experimentalModel.currentPattern.get();return {data:s.patternData,solved:s.experimentalIsSolved({ignorePuzzleOrientation:false,ignoreCenterOrientation:true}),time:(await p.experimentalModel.detailedTimelineInfo.get()).timestamp};
@@ -23,7 +24,7 @@ test('shared favorites preserve old IDs, EO clipboard and keyboard focus isolati
  await library(page);await page.getByRole('button',{name:'Open Line',exact:true}).click();await page.getByRole('button',{name:'Add OLL 45 to favorites'}).click();await page.getByRole('button',{name:'Copy algorithm'}).click();expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe("F R U R' U' F'");
  await page.getByRole('button',{name:'Copy algorithm'}).focus();await page.keyboard.press('Space');await expect(page.locator('.timer-area')).toHaveClass(/idle/);
  await page.getByRole('button',{name:'2-Look OLL · Orient edges',exact:true}).click();await page.getByLabel('Learning variant').selectOption('full');await page.getByRole('button',{name:'Favorites',exact:true}).click();await expect(page.locator('.case-tile')).toHaveCount(2);await page.reload();
- await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.getByRole('button',{name:'Browse OLL'}).click();await page.getByRole('button',{name:'Favorites',exact:true}).click();await expect(page.locator('.case-tile')).toHaveCount(2);
+ await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await openCollection(page, "oll");await page.getByRole('button',{name:'Favorites',exact:true}).click();await expect(page.locator('.case-tile')).toHaveCount(2);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('cubelab-algorithm-favorites')!).caseIds)).toEqual(['pll-t','oll-27','oll-45']);
 });
 test('all four stage viewers match case state and show the proper partial or final goal',async({page})=>{

@@ -1,4 +1,4 @@
-# CubeLab — Phase 4C
+# CubeLab — Phase 4D
 
 A focused, responsive 3×3 speedcubing timer and algorithm library, with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
@@ -11,7 +11,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open http://localhost:6001. The server also binds to your LAN for phone testing; use the Network URL printed in the terminal on the same Wi-Fi.
+Open http://localhost:6001. Vite uses `server.port = 6001` and `strictPort = true`; an occupied port is an error, never a silent fallback. The server also binds to your LAN for phone testing; use the Network URL printed in the terminal on the same Wi-Fi.
 
 ```sh
 npm run typecheck
@@ -23,11 +23,11 @@ npm run test:production
 npm run preview
 ```
 
-Browser tests use an installed Google Chrome via Playwright. Close any other test run before running them; the development server must already run at port 5173. Output screenshots go in `outputs/`. `test:production` requires a fresh production build and starts/reuses a local preview at port 4173; it enforces the intended CSP in Chrome and checks the worker, lazy viewer, solve/save and failed-viewer fallback. Dependency install scripts are disabled in `.npmrc`; no blanket script approval is needed. The platform-specific optional esbuild binary works without its postinstall script. Only npm's committed lockfile is authoritative.
+Browser tests use an installed Google Chrome via Playwright. Close any other test run before running them; the development server must already run at strict port 6001. Output screenshots go in `outputs/`. `test:production` requires a fresh production build and starts/reuses a local preview at port 4173; it enforces the intended CSP in Chrome and checks the worker, lazy viewer, solve/save and failed-viewer fallback. Dependency install scripts are disabled in `.npmrc`; no blanket script approval is needed. The platform-specific optional esbuild binary works without its postinstall script. Only npm's committed lockfile is authoritative.
 
 ## Controls and interruption policy
 
-With inspection off (default), hold Space or the main timer surface for the configured 200/300/500ms (default 300ms). The ready label appears; release to start. Press Space or the surface to stop. Releasing before ready cancels arming. Repeated keydown events and secondary pointers are ignored. A 300ms post-stop guard prevents a double tap from immediately arming the next attempt. Space shortcuts do not act on editable fields, links, buttons or dialogs.
+With inspection off (default), hold Space or the main timer surface for the configured 200/300/500ms (default 300ms). The ready label appears; release to start. Press Space or the surface to stop. Releasing before ready cancels arming. Repeated keydown events and secondary pointers are ignored. Normal timing accepts a deliberate next hold immediately; short taps cannot start a solve. Inspection retains its 300ms tap guard. Editable fields, native selects and dialogs retain their keyboard interaction; intentional Tab-focused links/buttons do too.
 
 Timing uses `performance.now()`; animation frames only redraw it. Raw milliseconds retain fractional precision; display floors to centiseconds and extends to minutes. Browser-tab hiding, focus loss, page departure and pointer cancellation cancel active attempts without recording a valid solve. Refresh discards an in-progress attempt. There is no background-timing guarantee or interrupted-attempt recovery. A stopped solve is saved immediately, but closing a tab before the IndexedDB transaction completes can still lose it.
 
@@ -35,7 +35,7 @@ Scrambles use `randomScrambleForEvent('333')` from cubing.js, not a random-move 
 
 ## Inspection, settings and penalties
 
-Inspection is off by default. Toggle it on the timer screen or in Settings. With inspection enabled, the first Space press/release or timer tap begins inspection and cannot also begin a solve, however long it is held. On touch devices you may also tap Start inspection. During inspection, hold the timer/Space until ready, then release to start solving. Cancel inspection or Escape discards the attempt. Focus/tab loss, pointer cancellation and refresh also discard it; no unstarted inspection is saved. Inspection remains cancellable after DNF, or you may finish a physical solve recorded as DNF.
+Inspection is off by default and configured only in Settings. With inspection enabled, the first Space press/release or timer tap begins inspection and cannot also begin a solve, however long it is held. During inspection, hold the timer/Space until ready, then release to start solving. Cancel inspection or Escape discards the attempt. Focus/tab loss, pointer cancellation and refresh also discard it; no unstarted inspection is saved. Inspection remains cancellable after DNF, or you may finish a physical solve recorded as DNF.
 
 The official [WCA Regulations A3b/A4d/A4e](https://www.worldcubeassociation.org/regulations/#A4d) define the modeled behavior: 8/12 second warning points, +2 at exactly 15.000 seconds, DNF at exactly 17.000 seconds, cumulative independent start penalties. Boundaries use unrounded monotonic timestamps at release, never displayed countdown digits. Visual updates can lag by one animation frame. This personal browser utility is not an official competition timing system.
 
@@ -48,6 +48,14 @@ Manual OK/+2/DNF controls appear below the timer for the last solve and inside e
 ## Legacy data normalization
 
 The IndexedDB database remains `cubelab`, physical store version 1. No object store is deleted or recreated. A versioned normalization (`resultVersion: 2`) interprets missing legacy inspection/manual penalties as `none` on read and writes normalized fields on the next write. Historical records keep their original IDs, raw durations, timestamps and scramble strings. `inspectionDuration` is optional. Manual penalty edits perform read/modify/write within one transaction, reject deleted records instead of resurrecting them, and update UI only after transaction completion. Failed edits keep the old result. Failed new solves retain Phase 1's retry mechanism.
+
+## Interface and navigation
+
+The desktop sidebar keeps Timer → Algorithms → Settings in that order. Its accessible collapse control reveals an icons-only rail and returns the space to the workspace; the validated `sidebarCollapsed` preference survives refresh. Pointer-triggered layout reflow uses 220ms with the existing ease-out token; keyboard/reduced-motion changes are immediate. Navigation never resets a running attempt.
+
+Desktop recent history lives beneath navigation and scrolls independently; collapsed mode hides it. On phones it follows the timer. One History component preserves disclosure and confirmation state when its portal moves between hosts. The timer uses a full-width scramble header, central timing/statistics, and an optional lower-right preview (below the timer on mobile).
+
+Algorithms follows **Methods → Method → Collection → Case**. CFOP provides Full/2-Look OLL/PLL. Back returns to the originating collection or CFOP, preserving collection filters and case-grid scroll; two-look cases retain their stage. Existing internal view-state navigation remains—this phase adds no URL router or new browser-history contract. Returning from Timer keeps the library's last view. Method variants sit near the heading; source metadata and documentation retain the references removed from the visual panel. [All 15 method audit findings](outputs/phase4d/METHOD_AUDIT.md) explain Belt's unimplemented layer/parity prerequisites and the removed misleading links.
 
 ## Timer experience
 
@@ -65,7 +73,7 @@ The optional 54-sticker cube net is derived from the actual scramble using cubin
 
 Timer and Algorithms share the existing shell. Switching sections is blocked during arming, inspection and running, with visible feedback; idle/stopped navigation preserves the displayed scramble, timer result and browsing filters. Timer Space shortcuts do not run while Algorithms is open. The cube pauses when returning to Timer.
 
-Explore 15 documented solving methods, ordered stages and linked family overviews. PLL supplies 21 verified cases and OLL supplies all 57 standard numbers, one primary algorithm each. Both use the same exact-state diagrams, copy, previous/next navigation, favorites and lazy interactive player. OLL previews mask permutation colors; playback reports orientation success with PLL remaining. Browse OLL by its documented 14 shape groups, sort by number/group, or search an exact number, OLL label, Sune/Antisune, family or group. Family switching remembers query/group/sort for the visit; returning from a case restores the grid position.
+Algorithms opens directly to 15 documented solving methods and their ordered stages. Only explicitly validated CFOP OLL/PLL stages expose runnable collections. Other shared family relationships are explanatory overviews, not inherited case libraries. PLL supplies 21 verified cases and OLL supplies all 57 standard numbers, one primary algorithm each. Both use the same exact-state diagrams, copy, previous/next navigation, favorites and lazy interactive player. OLL previews mask permutation colors; playback reports orientation success with PLL remaining. Browse OLL by its documented 14 shape groups, sort by number/group, or search an exact number, OLL label, Sune/Antisune, family or group. Family switching remembers query/group/sort for the visit; returning from a case restores the grid position.
 
 CFOP OLL/PLL stages and the compact Full / 2-Look selector open the two-look variants: 3 edge + 7 corner orientation roles, and 2 corner + 4 edge permutation roles. All 16 roles share existing reference records and favorite IDs. Stage-specific diagrams, prerequisites, skips and partial completion labels explain each look; no training wizard is added. See [two-look coverage and proof](docs/TWO_LOOK_CONTENT.md).
 
@@ -118,3 +126,5 @@ Brief inspection informed interaction and hierarchy only. No competitor code or 
 ## Verification
 
 See [Phase 4C verification](outputs/phase4c/VERIFICATION.md), [Phase 4B verification](outputs/phase4b/VERIFICATION.md), [two-look source/validation details](docs/TWO_LOOK_CONTENT.md), [Phase 4A verification](outputs/phase4a/VERIFICATION.md), [all OLL sources and validation](docs/OLL_CONTENT.md), [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.
+
+Phase 4D evidence: [verification](outputs/phase4d/VERIFICATION.md) · [independent review](outputs/phase4d/INDEPENDENT_REVIEW.md).

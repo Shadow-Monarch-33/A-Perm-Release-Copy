@@ -14,7 +14,6 @@ export const Scramble = memo(function Scramble({
   locked: boolean;
   refresh: () => void;
 }) {
-  const [previewOpen, setPreviewOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   async function copy() {
@@ -57,7 +56,6 @@ export const Scramble = memo(function Scramble({
             ? "Scramble unavailable. Retry to generate a valid 3×3 scramble."
             : value}
       </p>
-      {!loading && !error && value && <details className="scramble-preview-disclosure" onToggle={e=>setPreviewOpen(e.currentTarget.open)}><summary>Cube preview</summary>{previewOpen && <ScramblePreview key={value} scramble={value}/>}</details>}
       {copyError && (
         <p role="status" className="muted">
           Copy unavailable. You can select and copy the notation.
@@ -66,3 +64,11 @@ export const Scramble = memo(function Scramble({
     </section>
   );
 });
+
+export function ScramblePreviewControl({value, loading, error}: {value:string;loading:boolean;error:boolean}) {
+  const [open,setOpen] = useState(false);
+  return <details className="scramble-preview-disclosure" onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>Cube preview</summary>
+    {open && (loading ? <p role="status">Generating scramble…</p> : error ? <p role="status">Scramble unavailable.</p> : value && <ScramblePreview key={value} scramble={value}/>)}
+  </details>;
+}

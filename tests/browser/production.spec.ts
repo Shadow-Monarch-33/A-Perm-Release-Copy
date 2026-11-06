@@ -1,3 +1,4 @@
+import { openCollection } from "./library-helpers";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const policy = readFileSync("public/_headers", "utf8")
@@ -51,7 +52,7 @@ test("production worker, lazy viewer and complete solve work under the deploymen
     .getByRole("button", { name: "Algorithms", exact: true })
     .first()
     .click();
-  await page.getByRole("button", { name: "Browse PLL" }).click();
+  await openCollection(page, "pll");
   await expect(page.locator(".case-tile")).toHaveCount(21);
   expect(requests.some((url) => url.includes("twisty-dynamic-3d"))).toBe(false);
   await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
@@ -100,7 +101,7 @@ test("failed viewer chunk keeps the case diagram, notation and timer available",
     .getByRole("button", { name: "Algorithms", exact: true })
     .first()
     .click();
-  await page.getByRole("button", { name: "Browse PLL" }).click();
+  await openCollection(page, "pll");
   await page.getByRole("button", { name: "Open H PLL", exact: true }).click();
   await expect(page.locator(".viewer-loading")).toContainText(
     "Cube could not load",
@@ -139,7 +140,7 @@ test("production OLL data, family switching and oriented playback remain CSP-saf
     .getByRole("button", { name: "Algorithms", exact: true })
     .first()
     .click();
-  await page.getByRole("button", { name: "Browse OLL" }).click();
+  await openCollection(page, "oll");
   await expect(page.locator(".case-tile")).toHaveCount(57);
   expect(await page.locator("twisty-player").count()).toBe(0);
   await page.getByRole("searchbox").fill("27");
@@ -170,7 +171,7 @@ test("production two-look stages load lazily and preserve partial-goal playback 
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
   await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});
   expect(requests.some(url=>/Algorithms-|CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
-  await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.getByRole('button',{name:'Browse OLL'}).click();await page.getByLabel('Learning variant').selectOption('two');await expect(page.locator('.case-tile')).toHaveCount(3);await expect(page.locator('twisty-player')).toHaveCount(0);
+  await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await openCollection(page, "oll");await page.getByLabel('Learning variant').selectOption('two');await expect(page.locator('.case-tile')).toHaveCount(3);await expect(page.locator('twisty-player')).toHaveCount(0);
   await page.getByRole('button',{name:'Open Line',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await page.getByLabel('Playback speed').selectOption('2');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.viewer-status')).toHaveText('Edges oriented · corners may remain',{timeout:15000});
   await page.screenshot({path:'outputs/phase4b/production-yellow-cross.png',fullPage:true});
   await page.getByRole('button',{name:'2-Look OLL · Orient edges',exact:true}).click();await page.getByLabel('Algorithm family').selectOption('pll');await expect(page.locator('.case-tile')).toHaveCount(2);await page.getByRole('button',{name:'2. Permute edges'}).click();await expect(page.locator('.case-tile')).toHaveCount(4);expect(errors).toEqual([]);

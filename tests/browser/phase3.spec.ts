@@ -1,3 +1,4 @@
+import { openCollection, allMethods } from "./library-helpers";
 import {toggleInspection} from "./timer-helpers";
 import { test, expect, type Page } from "@playwright/test";
 async function openLibrary(page: Page) {
@@ -12,7 +13,7 @@ async function openLibrary(page: Page) {
   await expect(page.locator(".method-row")).toHaveCount(15);
 }
 async function openPLL(page: Page) {
-  await page.getByRole("button", { name: "Browse PLL" }).click();
+  await openCollection(page, "pll");
   await expect(page.locator(".case-tile")).toHaveCount(21);
 }
 test("safe navigation preserves scramble, timing, preferences and keyboard ownership", async ({
@@ -93,15 +94,15 @@ test("method stages, family overviews, searching, filters and case navigation", 
     .click();
   await expect(page.locator(".stage-list>li")).toHaveCount(4);
   await expect(page.locator(".stage-list")).toContainText("Last six edges");
-  await page.getByRole("button", { name: /CMLL.*Overview only/ }).click();
-  await expect(page.locator(".family-overview")).toContainText(
-    "Documented, not populated",
-  );
-  await page.getByLabel("Algorithm family").selectOption("pll");
+  await expect(page.locator(".stage-overview")).toContainText("CMLL — overview only");
+  await expect(page.getByRole("button", {name:/CMLL.*Overview only/})).toHaveCount(0);
+  await page.getByRole("button", {name:"All methods",exact:true}).click();
+  await page.getByRole("searchbox").fill("");
+  await openCollection(page,"pll");
   await expect(page.locator(".case-tile")).toHaveCount(21);
   await page.getByLabel("Case subgroup").selectOption("Edges only");
   await expect(page.locator(".case-tile")).toHaveCount(4);
-  await page.getByRole("searchbox").fill("zz");
+  await page.getByRole("searchbox").fill("CFOP");
   await expect(page.locator(".case-tile")).toHaveCount(4);
   await page.getByRole("searchbox").fill("nonesuch");
   await expect(page.locator(".library-empty")).toContainText(
@@ -252,9 +253,7 @@ test("responsive library, methods and viewer screenshots in both themes", async 
       await page.getByRole("button", { name: "Switch to dark theme" }).click();
     for (const width of [360, 390, 768, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page
-        .getByRole("button", { name: "Method explorer", exact: true })
-        .click();
+      await allMethods(page);
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(200);
@@ -267,7 +266,7 @@ test("responsive library, methods and viewer screenshots in both themes", async 
         path: `outputs/phase3/methods-${theme}-${width}.png`,
         fullPage: true,
       });
-      await page.getByRole("button", { name: "Browse PLL" }).click();
+      await openCollection(page, "pll");
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(200);
       expect(
@@ -348,9 +347,7 @@ test("responsive library, methods and viewer screenshots in both themes", async 
     fullPage: true,
   });
   await page.getByRole("searchbox").fill("");
-  await page
-    .getByRole("button", { name: "Method explorer", exact: true })
-    .click();
+  await allMethods(page);
   await page
     .locator(".method-row")
     .filter({ has: page.getByText("CFOP", { exact: true }) })
@@ -375,7 +372,7 @@ test("touch emulation browses and plays without triggering the timer", async ({
   });
   const page = await context.newPage();
   await openLibrary(page);
-  await page.getByRole("button", { name: "Browse PLL" }).tap();
+  await openCollection(page, "pll");
   await page.getByRole("button", { name: "Open Ua PLL", exact: true }).tap();
   await expect(
     page.getByRole("button", { name: "Play", exact: true }),

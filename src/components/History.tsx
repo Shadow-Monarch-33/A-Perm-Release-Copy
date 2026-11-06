@@ -1,10 +1,12 @@
-import { Trash2, Clock3 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { type Solve } from "../data/solves";
 import { formatTime } from "../core/timer";
 import { effectiveResult, type Penalty } from "../core/penalties";
 import { PenaltyControl } from "./PenaltyControl";
 export function History({
+  host,
   solves,
   loading,
   locked,
@@ -13,6 +15,7 @@ export function History({
   onDialog,
   setPenalty,
 }: {
+  host: HTMLDivElement | null;
   setPenalty: (id: string, penalty: Penalty) => Promise<unknown>;
   solves: Solve[];
   loading: boolean;
@@ -22,14 +25,20 @@ export function History({
   onDialog: (open: boolean) => void;
 }) {
   const [target, setTarget] = useState<Solve | "all" | null>(null);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (target) dialog.current?.showModal();
     else dialog.current?.close();
     onDialog(!!target);
-  }, [target, onDialog]);
+  }, [target, onDialog, host]);
+  useEffect(() => {
+    const valid = new Set(solves.map(s => s.id));
+    setExpanded(ids => ids.every(id => valid.has(id)) ? ids : ids.filter(id => valid.has(id)));
+  }, [solves]);
   const close = () => { dialog.current?.close(); onDialog(false); setTarget(null); };
-  return (
+  if (!host) return null;
+  return createPortal(
     <section className="history" aria-labelledby="history-title">
       <div className="section-line">
         <div className="history-heading">
@@ -47,11 +56,7 @@ export function History({
       {loading ? (
         <p className="empty">Loading local history…</p>
       ) : solves.length === 0 ? (
-        <div className="empty">
-          <Clock3 size={25} strokeWidth={1.4} />
-          <h3>No solves yet.</h3>
-          <p>Completed solves appear here.</p>
-        </div>
+        <p className="empty">No solves yet</p>
       ) : (
         <ol className="solve-list">
           {solves.slice(0, 20).map((s) => (
@@ -69,7 +74,10 @@ export function History({
                     day: "numeric",
                   })}
                 </time>
-                <details>
+                <details open={expanded.includes(s.id)} onToggle={event => {
+                  const open = event.currentTarget.open;
+                  setExpanded(ids => open === ids.includes(s.id) ? ids : open ? [...ids, s.id] : ids.filter(id => id !== s.id));
+                }}>
                   <summary>View scramble</summary>
                   <p>{s.scramble}</p>
                   <span className="solve-detail">
@@ -133,6 +141,6 @@ export function History({
           </button>
         </div>
       </dialog>
-    </section>
+    </section>, host
   );
 }

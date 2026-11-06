@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, Star, ArrowUpRight } from "lucide-react";
+import { Search, Star, ArrowLeft } from "lucide-react";
 import { algorithmCases } from "./data/cases";
 import { matchesCase, sortCases } from "./browsing";
 import { families } from "./data/families";
@@ -11,10 +11,10 @@ import { CaseDiagram } from "./components/CaseDiagram";
 import { CaseDetail } from "./components/CaseDetail";
 const validIds = new Set(algorithmCases.map((c) => c.id));
 export default function Algorithms({ visible }: { visible: boolean }) {
-  const [tab, setTab] = useState<"methods" | "cases">("methods");
+  const [collection, setCollection] = useState(false);
+  const [methodQuery, setMethodQuery] = useState("");
   const [method, setMethod] = useState<string | null>(null);
-  const [twoVisit, setTwoVisit] = useState(0);
-  const [twoDetail, setTwoDetail] = useState(false);
+    const [twoDetail, setTwoDetail] = useState(false);
   const [look, setLook] = useState<"full" | "two">("full");
   const [family, setFamily] = useState("pll");
   const [query, setQuery] = useState("");
@@ -43,12 +43,12 @@ export default function Algorithms({ visible }: { visible: boolean }) {
     if (selected !== lastSelection.current) {
       heading.current?.focus({ preventScroll: true });
       window.scrollTo({
-        top: selected || tab !== "cases" ? 0 : gridScroll.current,
+        top: selected || !collection ? 0 : gridScroll.current,
         behavior: "instant",
       });
       lastSelection.current = selected;
     }
-  }, [selected, tab]);
+  }, [selected, collection]);
   function toggle(id: string) {
     const next = favorites.includes(id)
       ? favorites.filter((value) => value !== id)
@@ -81,19 +81,15 @@ export default function Algorithms({ visible }: { visible: boolean }) {
   function openFamily(id: string, variant: "full" | "two" = "full") {
     setLook(variant);
     window.scrollTo({ top: 0, behavior: "instant" });
-    setFamily(id);
-    setTab("cases");
+    selectFamily(id);
+    setCollection(true);
     setSelected(null);
-    setQuery("");
-    setGroup("all");
-    setSort("number");
     setFavoritesOnly(false);
   }
   const currentFamily = families.find((f) => f.id === family)!;
   const relatedMethods = methods.filter(
     (m) =>
-      m.stages.some((s) => s.familyIds.includes(family)) ||
-      m.variantFamilyIds?.includes(family),
+      m.id === "cfop",
   );
   const methodContext = relatedMethods
     .flatMap((m) => [
@@ -124,75 +120,32 @@ export default function Algorithms({ visible }: { visible: boolean }) {
           <h1 ref={heading} tabIndex={-1}>
             Algorithms
           </h1>
-          <p>A method to explore. A case to understand.</p>
         </div>
-        {!entry && !twoDetail && (
+        {!entry && !twoDetail && (collection || !method) && (
           <label className="library-search">
             <Search size={17} />
             <input
               type="search"
-              aria-label="Search methods and cases"
-              placeholder="Method, family or case…"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setMethod(null);
-              }}
+              aria-label={collection ? "Search cases" : "Search methods"}
+              placeholder={collection ? "Case, number or group…" : "Find a method…"}
+              value={collection ? query : methodQuery}
+              onChange={(e) => collection ? setQuery(e.target.value) : setMethodQuery(e.target.value)}
               autoComplete="off"
             />
           </label>
         )}
       </div>
-      <nav className="library-tabs" aria-label="Algorithm library">
-        <button
-          aria-pressed={tab === "methods"}
-          onClick={() => {
-            setTab("methods");
-            setSelected(null);
-          }}
-        >
-          Method explorer
-        </button>
-        <button
-          aria-pressed={tab === "cases"}
-          onClick={() => {
-            setTab("cases");
-            setSelected(null);
-            setTwoVisit(value=>value+1);
-          }}
-        >
-          Case library
-        </button>
-        <span>21 PLL · 57 OLL · independently checked</span>
-      </nav>
       {notice && (
         <p role="status" className="library-note">
           {notice}
         </p>
       )}
-      {tab === "methods" ? (
+      {!collection ? (
         <>
-          <div className="available-collection">
-            <div>
-              <h2>Your last-layer library</h2>
-              <p>
-                57 orientations. 21 permutations. Accurate diagrams, verified
-                moves and interactive playback.
-              </p>
-            </div>
-            <div className="collection-actions">
-              <button onClick={() => openFamily("oll")}>
-                Browse OLL <ArrowUpRight size={16} />
-              </button>
-              <button onClick={() => openFamily("pll")}>
-                Browse PLL <ArrowUpRight size={16} />
-              </button>
-            </div>
-          </div>
           <MethodExplorer
-            query={query}
+            query={methodQuery}
             selected={method}
-            select={setMethod}
+            select={(id) => { setMethod(id); window.scrollTo({top:0,behavior:"instant"}); }}
             openFamily={openFamily}
           />
         </>
@@ -217,6 +170,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
         />
       ) : (
         <>
+          {!twoDetail && <button className="text-button back-control" onClick={() => {setCollection(false);setMethod("cfop");}}><ArrowLeft size={16}/>CFOP</button>}
           {!twoDetail && <div className={`case-toolbar ${look === "two" ? "two-look-toolbar" : ""}`}>
             <label>
               Family
@@ -227,7 +181,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
                   selectFamily(e.target.value);
                 }}
               >
-                {families.map((f) => (
+                {families.filter(f=>f.availability === "available").map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}
                     {look === "two" && f.availability === "available" ? "" : f.availability === "available"
@@ -293,7 +247,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
               </>
             )}
           </div>}
-          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection key={`${family}-${twoVisit}`} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
+          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection key={family} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
           <div className="library-section-heading">
             <div>
               <h2>{currentFamily.name}</h2>
@@ -303,32 +257,7 @@ export default function Algorithms({ visible }: { visible: boolean }) {
               <span>{found.length} cases</span>
             )}
           </div>
-          {currentFamily.availability === "documented" ? (
-            <div className="family-overview">
-              <h3>Documented, not populated</h3>
-              <p>
-                This family has a method overview. Its case data and playback
-                are not populated yet. PLL and OLL are the available
-                collections.
-              </p>
-              <h3>Explore related methods</h3>
-              <div>
-                {relatedMethods.map((m) => (
-                  <button
-                    className="text-button"
-                    key={m.id}
-                    onClick={() => {
-                      setTab("methods");
-                      setMethod(m.id);
-                    }}
-                  >
-                    {m.name}
-                    <ArrowUpRight size={14} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : found.length === 0 ? (
+          {found.length === 0 ? (
             <div className="library-empty">
               <h3>No matching cases</h3>
               <p>

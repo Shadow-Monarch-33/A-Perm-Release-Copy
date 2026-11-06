@@ -1,3 +1,4 @@
+import { openCollection } from "./library-helpers";
 import {test,expect} from '@playwright/test';
 test('pointer-focused Copy yields Space to timer; Tab-focused Copy performs its native action',async({page,context})=>{
  await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/');const timer=page.locator('.timer-area');await expect(timer).toHaveAttribute('aria-disabled','false',{timeout:30000});
@@ -57,5 +58,5 @@ test('New Scramble, Timer navigation and history modal return pointer Space owne
 });
 test('algorithm search accepts spaces and focused playback Space keeps timer idle',async({page})=>{
  await page.goto('/');await ready(page);await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.getByRole('searchbox').fill('R');await page.keyboard.press('Space');await page.keyboard.type('U');await expect(page.getByRole('searchbox')).toHaveValue('R U');
- await page.getByRole('searchbox').fill('');await page.getByRole('button',{name:'Browse OLL'}).click();await page.getByRole('button',{name:'Open OLL 27',exact:true}).click();const play=page.getByRole('button',{name:'Play',exact:true});await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await play.focus();await page.keyboard.press('Space');await expect(page.locator('.viewer-status')).toContainText('Playing');await expect(page.locator('.timer-area')).toHaveClass(/idle/);
+ await page.getByRole('searchbox').fill('');await openCollection(page, "oll");await page.getByRole('button',{name:'Open OLL 27',exact:true}).click();const play=page.getByRole('button',{name:'Play',exact:true});await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await play.focus();await page.keyboard.press('Space');await expect(page.locator('.viewer-status')).toContainText('Playing');await expect(page.locator('.timer-area')).toHaveClass(/idle/);
 });

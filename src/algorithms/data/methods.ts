@@ -119,7 +119,7 @@ export const methods: SolvingMethod[] = [
         ["epll"],
       ),
     ],
-    variants: ["ZZ-a: ZBLL last layer", "ZZ-CT", "OLL/PLL finish"],
+    variants: ["ZZ-a: ZBLL last layer", "ZZ-CT", "OCLL/PLL finish (edges already oriented)"],
     references: [wiki("ZZ_method")],
     availability: "documented",
     note: "This page shows the COLL/EPLL route. Last-layer stages vary between ZZ variants.",
@@ -237,14 +237,14 @@ export const methods: SolvingMethod[] = [
       stage(
         "orient",
         "Orient U and D",
-        "Orient each outer layer, handling the method’s orientation exceptions.",
+        "Orient U, then reorient the cube to finish D. Ordinary OLL can be shared, but orientation-parity exceptions need Belt-specific handling.",
         "algorithmic",
         ["oll"],
       ),
       stage(
         "permute",
         "Permute U and D",
-        "Handle the separation parity case, then permute each layer.",
+        "Correct permutation parity where required, then permute U and D separately using the appropriate layer setup.",
         "algorithmic",
         ["pll"],
       ),
@@ -252,7 +252,7 @@ export const methods: SolvingMethod[] = [
     variants: ["Two-/three-/four-look finishes", "EO-first belt variants"],
     references: [wiki("Belt_Method")],
     availability: "documented",
-    note: "The populated PLL collection covers ordinary PLL only. Belt-specific separation/parity procedures are documented here but not supplied as algorithms.",
+    note: "OLL and PLL can be shared after suitable layer setup and parity correction. CubeLab has not implemented or validated Belt-specific separation, orientation/parity handling or the two-layer workflow; these stages are overviews only.",
   },
   {
     id: "mehta",
@@ -552,7 +552,7 @@ export const methods: SolvingMethod[] = [
       stage(
         "columns",
         "Four columns",
-        "Build four columns from F2L pairs, leaving the cross unsolved.",
+        "Build four three-piece columns: two adjacent corners and their joining edge. The first-layer edges remain unsolved.",
         "mixed",
         ["f2l"],
       ),
