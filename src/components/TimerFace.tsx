@@ -91,7 +91,7 @@ export function TimerFace({
           : "Preparing your timer…"}
       </div>
       <div
-        className={`timer-digits ${value.length > 5 ? "minutes" : ""} ${value === "Solving" ? "hidden-time" : ""}`}
+        className={`timer-digits ${value.includes(":") ? "minutes" : ""} ${value === "Solving" ? "hidden-time" : ""}`}
         data-testid="timer-digits"
       >
         {value}

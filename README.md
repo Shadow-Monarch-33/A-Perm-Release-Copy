@@ -1,4 +1,4 @@
-# CubeLab — Phase 4B
+# CubeLab — Phase 4C
 
 A focused, responsive 3×3 speedcubing timer and algorithm library, with optional inspection, independent penalties and shared settings. No account or backend. All solves stay in your browser's IndexedDB; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
@@ -41,13 +41,25 @@ The official [WCA Regulations A3b/A4d/A4e](https://www.worldcubeassociation.org/
 
 Settings is a centered native dialog on desktop and a full-screen scrollable panel on mobile. It includes inspection, hold duration, hidden running time, warning indicators, optional muted-by-default 8/12 second tones, and Light/Dark/System appearance. Native dialog focus confinement and global shortcut exclusions keep form interaction safe. Timer configuration, scramble actions and penalty editing lock while arming, inspecting or running. Appearance still follows device changes in System mode. Keyboard shortcuts and measured data are not animated.
 
-The quick inspection toggle and Settings use one `Preferences` model in `cubelab-preferences` localStorage. Version 1 fields are validated individually; invalid JSON or an unknown version uses safe defaults. A saved Phase 1 `cubelab-theme` light/dark preference is read when the new record does not exist, and carried into the new record on the first preference change. System is the default. Storage write failures show a message and keep preferences for the current visit.
+Settings uses one `Preferences` model in `cubelab-preferences` localStorage. Version 1 fields are validated individually; invalid JSON or an unknown version uses safe defaults. A saved Phase 1 `cubelab-theme` light/dark preference is read when the new record does not exist, and carried into the new record on the first preference change. System is the default. Storage write failures show a message and keep preferences for the current visit.
 
 Manual OK/+2/DNF controls appear below the timer for the last solve and inside each recent solve's details. OK clears only the manual penalty; it never clears an automatic inspection penalty. Two independent +2 penalties add four seconds; any DNF wins. Raw measured duration, ID, timestamp and scramble are never modified by penalty editing. The last stopped timer result updates with its manual penalty, and details retain measured time.
 
 ## Legacy data normalization
 
 The IndexedDB database remains `cubelab`, physical store version 1. No object store is deleted or recreated. A versioned normalization (`resultVersion: 2`) interprets missing legacy inspection/manual penalties as `none` on read and writes normalized fields on the next write. Historical records keep their original IDs, raw durations, timestamps and scramble strings. `inspectionDuration` is optional. Manual penalty edits perform read/modify/write within one transaction, reject deleted records instead of resurrecting them, and update UI only after transaction completion. Failed edits keep the old result. Failed new solves retain Phase 1's retry mechanism.
+
+## Timer experience
+
+Pointer-used Timer controls hand Space back to timing; intentional Tab navigation keeps native button/summary behavior. Inputs, selects, dialogs and Algorithms own their normal keyboard interaction. Settings closes its native dialog before returning input, and timer options update before the next browser event. No per-button blur workaround is used.
+
+Inspection is configured only in Settings. Tap the main timer surface or press/release Space to inspect, then hold/release to solve. The separate Start Inspection control is removed. Normal timing accepts a deliberate next hold immediately after stopping; short taps still cannot start a solve. Inspection retains its tap guard and all hold durations/penalty thresholds remain unchanged.
+
+A completed solve saves immediately. Contextual OK / +2 / DNF choices target its stable ID and disappear after a successful edit or the next attempt. Failed edits retain the choices and a retry message. Older penalties remain editable in expanded History. Raw duration and automatic inspection penalties remain independent.
+
+Ao5, Ao12 and PB derive from the entire loaded persisted history, not just the 20 rendered rows. The averages trim one best and one worst effective time; two DNFs produce DNF. Ao12 is a practice statistic. Raw milliseconds are averaged without intermediate rounding; display truncates to centiseconds like the timer. PB excludes DNF. Failed saves/edits do not alter the metrics.
+
+The optional 54-sticker cube net is derived from the actual scramble using cubing.js. It defaults collapsed, retains yellow U / white D and loads no 3D player. The original net renderer uses an SDK-derived facelet map; attribution is in `src/core/cubeGeometry.LICENSE`. Memoized scramble content does not redraw on timer frames.
 
 ## Algorithm library
 
@@ -105,4 +117,4 @@ Brief inspection informed interaction and hierarchy only. No competitor code or 
 
 ## Verification
 
-See [Phase 4B verification](outputs/phase4b/VERIFICATION.md), [two-look source/validation details](docs/TWO_LOOK_CONTENT.md), [Phase 4A verification](outputs/phase4a/VERIFICATION.md), [all OLL sources and validation](docs/OLL_CONTENT.md), [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.
+See [Phase 4C verification](outputs/phase4c/VERIFICATION.md), [Phase 4B verification](outputs/phase4b/VERIFICATION.md), [two-look source/validation details](docs/TWO_LOOK_CONTENT.md), [Phase 4A verification](outputs/phase4a/VERIFICATION.md), [all OLL sources and validation](docs/OLL_CONTENT.md), [Phase 3 verification](outputs/phase3/VERIFICATION.md), [content sources](docs/ALGORITHM_CONTENT.md), and the retained Phase 1/2 reports under `outputs/`. Screenshots show actual Chrome output. Phone interactions use touch emulation, not physical-device or Safari testing.

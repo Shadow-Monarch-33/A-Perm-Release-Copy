@@ -6,11 +6,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { Settings2 } from "lucide-react";
 import { Shell } from "./components/Shell";
 import { History } from "./components/History";
 import { Settings } from "./components/Settings";
-import { PenaltyControl } from "./components/PenaltyControl";
+import { Statistics } from "./components/Statistics";
 import { TimerWorkspace } from "./components/TimerWorkspace";
 import { useTheme } from "./hooks/useTheme";
 import { usePreferences } from "./hooks/usePreferences";
@@ -36,6 +35,8 @@ export default function App() {
   const [error, setError] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [completedSolveId, setCompletedSolveId] = useState<string | null>(null);
+  const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
   const [active, setActive] = useState(false);
   const [destination, setDestination] = useState<"timer" | "algorithms">(
     "timer",
@@ -63,8 +64,11 @@ export default function App() {
     inspectionPenalty: Penalty,
     inspectionDuration?: number,
   ) => {
+    const id = crypto.randomUUID();
+    setCompletedSolveId(id);
+    setPenaltyTarget(id);
     void history.save({
-      id: crypto.randomUUID(),
+      id,
       duration,
       scramble: exactScramble,
       completedAt: Date.now(),
@@ -101,35 +105,6 @@ export default function App() {
       openSettings={() => setSettingsOpen(true)}
     >
       <div className="timer-page" hidden={destination !== "timer"}>
-        <div className="page-heading">
-          <div>
-            <h1>3×3 timer</h1>
-            <p>A little focus. A better solve.</p>
-          </div>
-          <div className="quick-controls">
-            <button
-              className="inspection-toggle"
-              aria-label="Toggle inspection"
-              aria-pressed={preferences.inspectionEnabled}
-              disabled={locked}
-              onClick={() =>
-                update({ inspectionEnabled: !preferences.inspectionEnabled })
-              }
-            >
-              <span className="status-dot" />
-              Inspection{" "}
-              <strong>{preferences.inspectionEnabled ? "On" : "Off"}</strong>
-            </button>
-            <button
-              className="icon-button"
-              aria-label="Open settings"
-              disabled={locked}
-              onClick={() => setSettingsOpen(true)}
-            >
-              <Settings2 size={19} />
-            </button>
-          </div>
-        </div>
         <div className="timer-layout">
           <div className="timer-stack">
             <TimerWorkspace
@@ -138,19 +113,19 @@ export default function App() {
               error={error}
               enabled={enabled}
               preferences={preferences}
-              onActive={setActive}
+              onActive={(next)=>{setActive(next);if(next)setPenaltyTarget(null);}}
               complete={complete}
               refresh={refresh}
-              lastSolve={history.solves[0]}
+              lastSolve={history.solves.find(s=>s.id===completedSolveId) ?? (history.unsaved?.id===completedSolveId ? history.unsaved : undefined)}
             />
-            {history.solves[0] && (
-              <PenaltyControl
-                solve={history.solves[0]}
-                locked={locked}
-                change={history.setPenalty}
-                compact
-              />
-            )}
+            <div className="post-solve-slot">
+              {penaltyTarget && history.solves.some(s=>s.id===penaltyTarget) && !active && <div className="post-solve-actions" aria-label="Result penalty">
+                {([['none','OK'],['+2','+2'],['dnf','DNF']] as const).map(([value,label])=><button key={value} className={`result-${value}`} disabled={locked} onClick={async()=>{const id=penaltyTarget;if(await history.setPenalty(id,value))setPenaltyTarget(current=>current===id?null:current);}}>{label}</button>)}
+                {history.solves.find(s=>s.id===penaltyTarget)?.inspectionPenalty !== 'none' && <span>Inspection penalty retained</span>}
+              </div>}
+            </div>
+            <Statistics solves={history.solves}/>
+
           </div>
           <History
             solves={history.solves}

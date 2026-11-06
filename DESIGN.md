@@ -219,7 +219,7 @@ IBM Plex Sans, with a sans-serif fallback, is used throughout. The timer and his
 
 ## Layout
 
-The desktop shell uses a 204px sidebar and a flexible workspace, with 8px frame padding on the right and bottom. A 76px top bar sits above the inset sheet. The sheet has 36px internal padding. The timer workspace splits into a flexible timer column and a 260px history column, with a 36px gap; history has a 28px left inset without a vertical divider. The sheet has no outer border. The heading pairs the title with one compact inspection/settings row; there is no repeated page footer.
+The desktop shell uses a 204px sidebar and a flexible workspace, with 8px frame padding on the right and bottom. A 76px top bar sits above the inset sheet. The sheet has 36px internal padding. The timer workspace splits into a flexible timer column and a 260px history column, with a 36px gap; history has a 28px left inset without a vertical divider. The sheet has no outer border. The Timer opens directly at its scramble and main interaction surface. Inspection is configured only in Settings; no duplicate timer heading, quick toggle or footer is shown.
 
 - At 1600px and above, sheet padding becomes 48px, history becomes 290px, the timer column is capped at 1000px and timer digits use 160px.
 - At 1100px and below, the sidebar becomes 160px, sheet padding and column gap become 24px, history becomes 210px and digits use `clamp(68px, 10vw, 125px)`.
@@ -274,7 +274,7 @@ The borderless inset sheet is the main container. The scramble rests directly on
 
 Settings is a native modal dialog, centered by automatic margins on desktop, with an opaque surface, a maximum width of 540px and maximum height of the viewport minus 64px. Its fixed heading uses 28px/28px/20px padding; the inner body uses 28px side and bottom padding and scrolls independently. At 800px and below it fills the viewport, removes its border and radius, includes safe areas and keeps the heading above the scrolling body. Side gutters reduce from 24px to 20px on narrow phones. Closing restores focus to the opener.
 
-Native selects preserve browser interaction and arrows, with surface fill, line border, control radius, 44px minimum height and a 2px accent focus outline offset by 3px. Settings rows pair 15px labels and 13px descriptions with their controls. Switches are semantic switch buttons with 44px by 26px tracks, 20px circular thumbs and 3px padding; checked state moves the thumb right and uses accent, while off uses muted ink. Disabled controls retain the shared 45% opacity. Inspection uses an explicit On/Off label beside its status dot and a soft teal pressed state.
+Native selects preserve browser interaction and arrows, with surface fill, line border, control radius, 44px minimum height and a 2px accent focus outline offset by 3px. Settings rows pair 15px labels and 13px descriptions with their controls. Switches are semantic switch buttons with 44px by 26px tracks, 20px circular thumbs and 3px padding; checked state moves the thumb right and uses accent, while off uses muted ink. Disabled controls retain the shared 45% opacity. Inspection configuration exists only in Settings. The timer surface itself begins inspection.
 
 ### Timer
 
@@ -282,7 +282,11 @@ The timer is a centered interactive surface with a text status, a small status d
 
 ### Penalty result
 
-The last-solve penalty control sits below and outside the timer interaction surface, separated by one top rule. It pairs a muted label with an independent tabular effective result and a native OK/+2/DNF select. Inspection penalties remain visible in supporting text when present. The same control appears within expanded history details, with a full-width label and no extra card.
+After a completed solve, compact OK / +2 / DNF buttons appear below the timer, outside its interaction surface. Existing accent/warning/danger tokens carry restrained text color on the subtle surface. Each button is at least 64×44px. A 64px slot (56px on phones) avoids a sudden layout jump. Choices dismiss after a successful write or new attempt, with no arbitrary timeout. Historical edits use a native select only inside expanded History details.
+
+### Timer summaries and scramble preview
+
+Three restrained 12px labels and 21px tabular values show current Ao5, current Ao12 and all-history PB. Missing data uses a dash. They remain subordinate to the large timer. The timer uses up to 168px desktop digits, 21vw phone scaling capped at 140px, and narrower minute/hidden-time roles; a penalty suffix alone never changes the numeric role. The optional preview uses a 240px maximum-width original SVG net, collapsed by default, with actual state-derived stickers and the existing reference palette. No 3D viewer mounts for this tool. Timed input and digits change instantly without authored motion. Navigation lock is announced without shifting the timer's layout.
 
 ### History
 

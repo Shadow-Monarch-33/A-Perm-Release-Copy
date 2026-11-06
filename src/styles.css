@@ -1965,3 +1965,46 @@ dialog {
     grid-column: span 2;
   }
 }
+/* Timer workspace: one primary result, quiet history and compact summaries. */
+.timer-page .timer-layout { align-items: start; }
+.timer-page .timer-stack { min-height: min(720px, calc(100dvh - 160px)); }
+.timer-page .timer-area { min-height: 340px; padding: 24px 4px 8px; }
+.timer-page .timer-digits { font-size: clamp(84px, 11vw, 168px); font-weight: 450; }
+.timer-page .timer-status { font-size: 12px; }
+.timer-page .timer-hint { margin-top: 12px; }
+.timer-page .interruption:empty { display: none; }
+.timer-page .timer-area.running .timer-hint,
+.timer-page .timer-area.stopped .timer-hint { visibility: hidden; }
+.post-solve-slot { min-height: 64px; display: flex; justify-content: center; align-items: center; }
+.post-solve-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.post-solve-actions button { min-width: 64px; border: 0; background: var(--subtle); font-size: 14px; font-weight: 500; }
+.post-solve-actions .result-none { color: var(--accent); }
+.post-solve-actions .result-\+2 { color: var(--warning); }
+.post-solve-actions .result-dnf { color: var(--danger); }
+.post-solve-actions span { font-size: 12px; color: var(--muted); }
+.timer-statistics { display: flex; justify-content: center; gap: clamp(28px,5vw,64px); margin: 8px 0 24px; font-variant-numeric: tabular-nums; }
+.timer-statistics div { text-align: center; min-width: 64px; }
+.timer-statistics dt { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.timer-statistics dd { margin: 0; font-size: 21px; font-weight: 450; }
+.scramble-preview-disclosure { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.scramble-preview-disclosure summary { cursor: pointer; width: fit-content; padding: 10px 0; min-height: 44px; }
+.scramble-preview { width: 240px; max-width: 100%; display: block; margin: 8px auto 0; }
+.cancel-inspection { align-self: center; }
+@media (max-width:800px) {
+ .timer-page .timer-stack { min-height: 0; }
+ .timer-page .timer-column { flex: none; }
+ .timer-page .timer-area { min-height: clamp(230px,35dvh,340px); padding: 12px 0 0; }
+ .timer-page .timer-digits { font-size: clamp(80px,21vw,140px); }
+ .timer-page .scramble-panel { min-height: 0; padding: 0; }
+ .timer-page .scramble-text { margin-top: 8px; line-height: 1.65; }
+ .timer-page .timer-statistics { margin-bottom: 8px; }
+ .timer-page .post-solve-slot { min-height: 56px; }
+ .timer-page .history { padding-top: 20px; }
+}
+.timer-page .timer-digits.minutes { font-size: clamp(44px, 7vw, 112px); }
+.timer-page .timer-digits.hidden-time { font-size: clamp(60px, 7vw, 104px); }
+/* Navigation remains disabled with its tooltip; announce the lock without moving the timer. */
+.navigation-lock { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media(max-width:800px) {
+ .timer-page .timer-digits.minutes { font-size: clamp(44px, 14vw, 66px); }
+}

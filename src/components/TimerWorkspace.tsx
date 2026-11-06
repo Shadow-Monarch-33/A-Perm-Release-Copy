@@ -57,28 +57,8 @@ export function TimerWorkspace({
             : undefined
         }
       />
-      <div className="timer-footer">
-        <span>
-          {preferences.holdMs} ms hold
-          {preferences.hideRunningTime ? " · running time hidden" : ""}
-        </span>
-        {isInspecting(timer.state) ||
-        timer.state.phase === "inspection-start" ? (
-          <button className="text-button" onClick={timer.controls.cancel}>
-            Cancel inspection
-          </button>
-        ) : preferences.inspectionEnabled && !active ? (
-          <button
-            className="text-button"
-            disabled={!enabled}
-            onClick={timer.controls.inspect}
-          >
-            Start inspection
-          </button>
-        ) : (
-          <span>Local first. Always yours.</span>
-        )}
-      </div>
+      {(isInspecting(timer.state) || timer.state.phase === "inspection-start") && <button className="text-button cancel-inspection" onClick={timer.controls.cancel}>Cancel inspection</button>}
+
     </div>
   );
 }

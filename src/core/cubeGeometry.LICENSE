@@ -1,0 +1,10 @@
+The piece/facelet mapping in cubeGeometry.json is derived from the 3x3x3 SVG
+geometry distributed with cubing.js 0.63.8, copyright its contributors.
+This mapping is made available under the Mozilla Public License 2.0.
+https://www.mozilla.org/MPL/2.0/
+Corresponding upstream source revision:
+https://github.com/cubing/cubing.js/tree/d02c02fc90f3410e612315141072a47af03feb97
+
+The application draws its own rect-based net, uses no upstream SVG image/code
+at runtime, and does not modify the installed cubing.js package. The mapping's
+source form is the adjacent cubeGeometry.json file.

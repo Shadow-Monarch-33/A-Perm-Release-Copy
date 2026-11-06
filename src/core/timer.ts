@@ -48,7 +48,7 @@ export function transition(
         elapsed: Math.max(0, now - s.startedAt),
         stoppedAt: now,
       };
-    if (resting && now - s.stoppedAt >= 300)
+    if (resting && (!config.inspectionEnabled || now - s.stoppedAt >= 300))
       return {
         ...s,
         phase: config.inspectionEnabled ? "inspection-start" : "arming",

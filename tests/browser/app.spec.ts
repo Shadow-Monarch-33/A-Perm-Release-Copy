@@ -23,8 +23,8 @@ test("keyboard timer, repeat protection, persistence, exact scramble, theme and 
   await page.keyboard.down("Space");
   await page.keyboard.up("Space");
   await expect(page.locator(".solve-list>li")).toHaveCount(1);
-  await page.locator("summary").click();
-  await expect(page.locator("details p")).toHaveText(scramble!);
+  await page.locator(".solve-list summary").click();
+  await expect(page.locator(".solve-list details p")).toHaveText(scramble!);
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -39,7 +39,7 @@ test("keyboard timer, repeat protection, persistence, exact scramble, theme and 
     .click();
   await expect(page.locator(".solve-list>li")).toHaveCount(0);
   await page.reload();
-  await expect(page.locator(".empty")).toContainText("A fresh start");
+  await expect(page.locator(".empty")).toContainText("No solves yet");
   expect(errors).toEqual([]);
 });
 test("pointer hold, cancellation, focus interruption, fast taps and history clear", async ({
@@ -126,7 +126,7 @@ test("refreshing a running attempt never creates a valid solve", async ({
   await page.keyboard.up("Space");
   await expect(page.locator(".timer-area")).toHaveClass(/running/);
   await page.reload();
-  await expect(page.locator(".empty")).toContainText("A fresh start");
+  await expect(page.locator(".empty")).toContainText("No solves yet");
   await expect(page.locator(".timer-area")).toHaveClass(/idle/);
 });
 test("emulated touch input and mobile instruction", async ({ browser }) => {
@@ -196,8 +196,8 @@ test("Space operates history disclosures without arming the timer", async ({
   await page.waitForTimeout(50);
   await page.keyboard.press("Space");
   await expect(page.locator(".solve-list>li")).toHaveCount(1);
-  await page.locator("summary").focus();
+  await page.locator(".solve-list summary").focus();
   await page.keyboard.press("Space");
-  await expect(page.locator("details")).toHaveAttribute("open", "");
+  await expect(page.locator(".solve-list details")).toHaveAttribute("open", "");
   await expect(page.locator(".timer-area")).toHaveClass(/stopped/);
 });

@@ -4,7 +4,6 @@ import {
   BookOpen,
   Moon,
   Sun,
-  HardDrive,
   Settings2,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -74,14 +73,7 @@ export function Shell({
             Settings
           </button>
         </nav>
-        <div className="sidebar-note">
-          <HardDrive size={17} />
-          <span>
-            Your cube. Your pace.
-            <br />
-            <span>Stored on this device.</span>
-          </span>
-        </div>
+
       </aside>
       <div className="workspace">
         <header className="topbar">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   initialTimer,
   transition,
@@ -32,7 +32,7 @@ export function useTimer(
     preferences,
     onActive,
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     options.current = { scramble, enabled, complete, preferences, onActive };
   });
   const activeScramble = useRef("");
@@ -131,18 +131,32 @@ export function useTimer(
       frame = requestAnimationFrame(update);
     }
     frame = requestAnimationFrame(update);
+    let pointerFocus = false;
+    let pointerTarget: Element | null = null;
+    const pointer = (e: PointerEvent) => {
+      pointerFocus = true;
+      pointerTarget = e.target instanceof Element ? e.target.closest('button, a, summary, [role="button"]') : null;
+    };
+    const focus = (e: FocusEvent) => {
+      if (e.target !== pointerTarget) {
+        pointerFocus = pointerFocus && !!pointerTarget?.closest('dialog');
+        pointerTarget = e.target instanceof Element ? e.target : null;
+      }
+    };
     const interactive = (target: EventTarget | null) =>
       target instanceof HTMLElement &&
       !!target.closest(
         'input, textarea, select, button, a, summary, [contenteditable], dialog, [data-timer-shortcuts="off"]',
       );
     function down(e: KeyboardEvent) {
+      if (e.key === "Tab") pointerFocus = false;
       if (!options.current.enabled && !isActive(current.current)) return;
       if (e.code === "Escape") {
         controls.cancel();
         return;
       }
-      if (e.code !== "Space" || interactive(e.target)) return;
+      const protectedControl = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], dialog, [data-timer-shortcuts="off"]');
+      if (e.code !== "Space" || protectedControl || (interactive(e.target) && !pointerFocus)) return;
       e.preventDefault();
       if (!e.repeat) controls.press("keyboard");
     }
@@ -155,13 +169,15 @@ export function useTimer(
       )
         return;
       if (e.code === "Space") {
-        if (!interactive(e.target)) e.preventDefault();
+        if (owner.current === "keyboard" || !interactive(e.target)) e.preventDefault();
         controls.release("keyboard");
       }
     }
     const visibility = () => {
       if (document.hidden) controls.cancel();
     };
+    document.addEventListener("pointerdown", pointer, true);
+    document.addEventListener("focusin", focus, true);
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", controls.cancel);
@@ -169,6 +185,8 @@ export function useTimer(
     document.addEventListener("visibilitychange", visibility);
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", pointer, true);
+      document.removeEventListener("focusin", focus, true);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", controls.cancel);

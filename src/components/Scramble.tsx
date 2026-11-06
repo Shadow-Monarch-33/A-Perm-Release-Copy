@@ -1,6 +1,7 @@
 import { Copy, RefreshCw, Check } from "lucide-react";
-import { useState } from "react";
-export function Scramble({
+import { ScramblePreview } from "./ScramblePreview";
+import { memo, useState } from "react";
+export const Scramble = memo(function Scramble({
   value,
   loading,
   error,
@@ -13,6 +14,7 @@ export function Scramble({
   locked: boolean;
   refresh: () => void;
 }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   async function copy() {
@@ -55,6 +57,7 @@ export function Scramble({
             ? "Scramble unavailable. Retry to generate a valid 3×3 scramble."
             : value}
       </p>
+      {!loading && !error && value && <details className="scramble-preview-disclosure" onToggle={e=>setPreviewOpen(e.currentTarget.open)}><summary>Cube preview</summary>{previewOpen && <ScramblePreview key={value} scramble={value}/>}</details>}
       {copyError && (
         <p role="status" className="muted">
           Copy unavailable. You can select and copy the notation.
@@ -62,4 +65,4 @@ export function Scramble({
       )}
     </section>
   );
-}
+});

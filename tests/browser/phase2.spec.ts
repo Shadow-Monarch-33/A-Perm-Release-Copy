@@ -1,3 +1,4 @@
+import {toggleInspection, lastPenalty} from "./timer-helpers";
 import { test, expect, type Page } from "@playwright/test";
 async function ready(page: Page) {
   await page.goto("/");
@@ -26,11 +27,9 @@ test("shared settings, persisted preferences, legacy theme, form shortcuts and m
   });
   await ready(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(
-    page.getByRole("button", { name: "Toggle inspection" }),
-  ).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "Toggle inspection" }).click();
-  await page.getByRole("button", { name: "Open settings" }).click();
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("cubelab-preferences")??"{}").inspectionEnabled??false)).toBe(false);
+  await toggleInspection(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = page.getByRole("dialog");
   await expect(
     settings.getByRole("switch", { name: "Inspection enabled", exact: true }),
@@ -38,9 +37,7 @@ test("shared settings, persisted preferences, legacy theme, form shortcuts and m
   await settings
     .getByRole("switch", { name: "Inspection enabled", exact: true })
     .click();
-  await expect(
-    page.getByRole("button", { name: "Toggle inspection" }),
-  ).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("cubelab-preferences")??"{}").inspectionEnabled??false)).toBe(false);
   await settings.getByLabel("Hold to start").selectOption("200");
   await settings
     .getByRole("switch", { name: "Hide running time", exact: true })
@@ -57,7 +54,7 @@ test("shared settings, persisted preferences, legacy theme, form shortcuts and m
   await settings.getByRole("button", { name: "Close settings" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("button", { name: "Open settings" }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByLabel("Hold to start")).toHaveValue("200");
   await expect(
     settings.getByRole("switch", { name: "Hide running time", exact: true }),
@@ -66,24 +63,22 @@ test("shared settings, persisted preferences, legacy theme, form shortcuts and m
   await start(page, 250);
   await expect(page.getByTestId("timer-digits")).toHaveText("Solving");
   await expect(
-    page.getByRole("button", { name: "Open settings" }),
+    page.getByRole("button", { name: "Settings", exact: true }),
   ).toBeDisabled();
   await stop(page);
   const raw = await page.getByTestId("timer-digits").textContent();
-  await page
-    .getByLabel("Last solve manual penalty", { exact: true })
+  await (await lastPenalty(page))
     .selectOption("+2");
   await expect(page.locator(".solve-list strong")).toContainText("+");
   await expect(page.getByTestId("timer-digits")).toContainText("+");
   await page.reload();
   await expect(
-    page.getByLabel("Last solve manual penalty", { exact: true }),
+    (await lastPenalty(page)),
   ).toHaveValue("+2");
-  await page
-    .getByLabel("Last solve manual penalty", { exact: true })
+  await (await lastPenalty(page))
     .selectOption("dnf");
   await expect(page.locator(".solve-list strong")).toHaveText("DNF");
-  await page.locator("summary").click();
+  await page.locator(".solve-list summary").click();
   await expect(page.locator(".solve-detail")).toContainText(`Measured ${raw}`);
 });
 test("inspection countdown, cumulative penalties, exact scramble, cancel and continue after DNF", async ({
@@ -92,7 +87,7 @@ test("inspection countdown, cumulative penalties, exact scramble, cancel and con
   await page.clock.install();
   await page.clock.pauseAt(new Date());
   await ready(page);
-  await page.getByRole("button", { name: "Toggle inspection" }).click();
+  await toggleInspection(page);
   const scramble = await page.locator(".scramble-text").textContent();
   await page.locator(".timer-area").focus();
   await page.keyboard.press("Space");
@@ -113,17 +108,15 @@ test("inspection countdown, cumulative penalties, exact scramble, cancel and con
   await page.clock.runFor(1234);
   await stop(page);
   await expect(page.locator(".solve-list strong")).toHaveText("3.23+");
-  await page.locator("summary").click();
-  await expect(page.locator("details p")).toHaveText(scramble!);
+  await page.locator(".solve-list summary").click();
+  await expect(page.locator(".solve-list details p")).toHaveText(scramble!);
   await expect(page.locator(".solve-detail")).toContainText(
     "Inspection 15.000s",
   );
-  await page
-    .getByLabel("Last solve manual penalty", { exact: true })
+  await (await lastPenalty(page))
     .selectOption("+2");
   await expect(page.locator(".solve-list strong")).toHaveText("5.23+");
-  await page
-    .getByLabel("Last solve manual penalty", { exact: true })
+  await (await lastPenalty(page))
     .selectOption("none");
   await expect(page.locator(".solve-list strong")).toHaveText("3.23+");
   await page.clock.runFor(400);
@@ -166,14 +159,12 @@ test("inspection interruption paths never save a solve and invalid settings fall
     ),
   );
   await ready(page);
-  await page
-    .getByRole("button", { name: "Start inspection", exact: true })
+  await page.locator(".timer-area")
     .click();
   await page.locator(".timer-area").dispatchEvent("pointercancel");
   await expect(page.locator(".timer-area")).toHaveClass(/idle/);
   await expect(page.locator(".solve-list>li")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Start inspection", exact: true })
+  await page.locator(".timer-area")
     .click();
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
@@ -185,8 +176,7 @@ test("inspection interruption paths never save a solve and invalid settings fall
   await expect(page.locator(".timer-area")).toHaveClass(/idle/);
   await expect(page.locator(".solve-list>li")).toHaveCount(0);
   await page.reload();
-  await page
-    .getByRole("button", { name: "Start inspection", exact: true })
+  await page.locator(".timer-area")
     .click();
   await page.reload();
   await expect(page.locator(".timer-area")).toHaveClass(/idle/);
@@ -217,13 +207,14 @@ test("version 1 database survives a browser upgrade and penalty editing", async 
   });
   await page.reload();
   await expect(page.locator(".solve-list strong")).toHaveText("12.34");
-  await page
-    .getByLabel("Last solve manual penalty", { exact: true })
+  await (await lastPenalty(page))
     .selectOption("+2");
+  // The repository publishes the result only after the IndexedDB transaction commits.
+  await expect(page.locator(".solve-list strong")).toHaveText("14.34+");
   await page.reload();
   await expect(page.locator(".solve-list strong")).toHaveText("14.34+");
-  await page.locator("summary").click();
-  await expect(page.locator("details p")).toHaveText("R U R' U'");
+  await page.locator(".solve-list summary").click();
+  await expect(page.locator(".solve-list details p")).toHaveText("R U R' U'");
   await expect(page.locator(".solve-detail")).toContainText("Measured 12.34");
 });
 test("touch inspection entry, pointer cancellation, and hold to solve", async ({
@@ -236,16 +227,14 @@ test("touch inspection entry, pointer cancellation, and hold to solve", async ({
   });
   const page = await context.newPage();
   await ready(page);
-  await page.getByRole("button", { name: "Toggle inspection" }).tap();
-  await page
-    .getByRole("button", { name: "Start inspection", exact: true })
+  await toggleInspection(page);
+  await page.locator(".timer-area")
     .tap();
   const timer = page.locator(".timer-area");
   await expect(timer).toHaveClass(/inspecting/);
   await timer.dispatchEvent("pointercancel");
   await expect(timer).toHaveClass(/idle/);
-  await page
-    .getByRole("button", { name: "Start inspection", exact: true })
+  await page.locator(".timer-area")
     .tap();
   const rect = (await timer.boundingBox())!;
   const cdp = await context.newCDPSession(page);
@@ -283,14 +272,14 @@ test("responsive visual matrix and timer states in both themes", async ({
     ).toBeTruthy();
   };
   for (const theme of ["light", "dark"]) {
-    await page.getByRole("button", { name: "Open settings" }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByLabel("Theme", { exact: true }).selectOption(theme);
     await page.getByRole("button", { name: "Close settings" }).click();
     for (const width of [360, 390, 768, 1280, 1440]) {
       await page.setViewportSize({ width, height: width < 500 ? 780 : 900 });
       await page.waitForTimeout(32);
       await capture(`${theme}-${width}`);
-      await page.getByRole("button", { name: "Open settings" }).click();
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.waitForTimeout(32);
       await capture(`settings-${theme}-${width}`);
       await page.getByRole("button", { name: "Close settings" }).click();
@@ -305,16 +294,15 @@ test("responsive visual matrix and timer states in both themes", async ({
   await page.waitForTimeout(4321);
   await capture("running-desktop");
   await stop(page);
-  await page
-    .getByLabel("Last solve manual penalty", { exact: true })
+  await (await lastPenalty(page))
     .selectOption("+2");
-  await page.locator("summary").click();
+  await page.locator(".solve-list summary").click();
   await capture("stopped-desktop");
   await page.waitForTimeout(400);
   await expect(
     page.getByRole("button", { name: "Copy scramble", exact: true }),
   ).toBeEnabled();
-  await page.getByRole("button", { name: "Toggle inspection" }).click();
+  await toggleInspection(page);
   await page.locator(".timer-area").focus();
   await page.keyboard.press("Space");
   await page.waitForTimeout(12016);
@@ -361,7 +349,7 @@ test("unavailable optional audio falls back to visual warnings", async ({
 test('failed manual edit preserves the saved penalty and raw result',async({page})=>{
  await ready(page);await start(page);await stop(page);const result=await page.locator('.solve-list strong').textContent();
  await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;Object.assign(window,{restorePut:()=>{IDBObjectStore.prototype.put=original;}});IDBObjectStore.prototype.put=function(){throw new DOMException('Quota exceeded','QuotaExceededError');};});
- await page.getByLabel('Last solve manual penalty',{exact:true}).selectOption('+2');await expect(page.getByRole('alert')).toContainText('Could not update the penalty');await expect(page.getByLabel('Last solve manual penalty',{exact:true})).toHaveValue('none');await expect(page.locator('.solve-list strong')).toHaveText(result!);
+ await (await lastPenalty(page)).selectOption('+2');await expect(page.getByRole('alert')).toContainText('Could not update the penalty');await expect((await lastPenalty(page))).toHaveValue('none');await expect(page.locator('.solve-list strong')).toHaveText(result!);
  await page.reload();await expect(page.locator('.solve-list strong')).toHaveText(result!);
 });
 test('captures arming without advancing into ready',async({page})=>{

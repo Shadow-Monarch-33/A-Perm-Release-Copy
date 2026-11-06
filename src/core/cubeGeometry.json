@@ -1,0 +1,434 @@
+[
+  {
+    "orbit": "CORNERS",
+    "location": 0,
+    "orientation": 0,
+    "face": "U",
+    "row": 2,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 0,
+    "orientation": 1,
+    "face": "R",
+    "row": 0,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 0,
+    "orientation": 2,
+    "face": "F",
+    "row": 0,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 1,
+    "orientation": 0,
+    "face": "U",
+    "row": 0,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 1,
+    "orientation": 1,
+    "face": "B",
+    "row": 0,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 1,
+    "orientation": 2,
+    "face": "R",
+    "row": 0,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 2,
+    "orientation": 0,
+    "face": "U",
+    "row": 0,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 2,
+    "orientation": 1,
+    "face": "L",
+    "row": 0,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 2,
+    "orientation": 2,
+    "face": "B",
+    "row": 0,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 3,
+    "orientation": 0,
+    "face": "U",
+    "row": 2,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 3,
+    "orientation": 1,
+    "face": "F",
+    "row": 0,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 3,
+    "orientation": 2,
+    "face": "L",
+    "row": 0,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 4,
+    "orientation": 0,
+    "face": "D",
+    "row": 0,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 4,
+    "orientation": 1,
+    "face": "F",
+    "row": 2,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 4,
+    "orientation": 2,
+    "face": "R",
+    "row": 2,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 5,
+    "orientation": 0,
+    "face": "D",
+    "row": 0,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 5,
+    "orientation": 1,
+    "face": "L",
+    "row": 2,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 5,
+    "orientation": 2,
+    "face": "F",
+    "row": 2,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 6,
+    "orientation": 0,
+    "face": "D",
+    "row": 2,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 6,
+    "orientation": 1,
+    "face": "B",
+    "row": 2,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 6,
+    "orientation": 2,
+    "face": "L",
+    "row": 2,
+    "col": 0
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 7,
+    "orientation": 0,
+    "face": "D",
+    "row": 2,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 7,
+    "orientation": 1,
+    "face": "R",
+    "row": 2,
+    "col": 2
+  },
+  {
+    "orbit": "CORNERS",
+    "location": 7,
+    "orientation": 2,
+    "face": "B",
+    "row": 2,
+    "col": 0
+  },
+  {
+    "orbit": "EDGES",
+    "location": 0,
+    "orientation": 0,
+    "face": "U",
+    "row": 2,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 0,
+    "orientation": 1,
+    "face": "F",
+    "row": 0,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 1,
+    "orientation": 0,
+    "face": "U",
+    "row": 1,
+    "col": 2
+  },
+  {
+    "orbit": "EDGES",
+    "location": 1,
+    "orientation": 1,
+    "face": "R",
+    "row": 0,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 2,
+    "orientation": 0,
+    "face": "U",
+    "row": 0,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 2,
+    "orientation": 1,
+    "face": "B",
+    "row": 0,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 3,
+    "orientation": 0,
+    "face": "U",
+    "row": 1,
+    "col": 0
+  },
+  {
+    "orbit": "EDGES",
+    "location": 3,
+    "orientation": 1,
+    "face": "L",
+    "row": 0,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 4,
+    "orientation": 0,
+    "face": "D",
+    "row": 0,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 4,
+    "orientation": 1,
+    "face": "F",
+    "row": 2,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 5,
+    "orientation": 0,
+    "face": "D",
+    "row": 1,
+    "col": 2
+  },
+  {
+    "orbit": "EDGES",
+    "location": 5,
+    "orientation": 1,
+    "face": "R",
+    "row": 2,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 6,
+    "orientation": 0,
+    "face": "D",
+    "row": 2,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 6,
+    "orientation": 1,
+    "face": "B",
+    "row": 2,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 7,
+    "orientation": 0,
+    "face": "D",
+    "row": 1,
+    "col": 0
+  },
+  {
+    "orbit": "EDGES",
+    "location": 7,
+    "orientation": 1,
+    "face": "L",
+    "row": 2,
+    "col": 1
+  },
+  {
+    "orbit": "EDGES",
+    "location": 8,
+    "orientation": 0,
+    "face": "F",
+    "row": 1,
+    "col": 2
+  },
+  {
+    "orbit": "EDGES",
+    "location": 8,
+    "orientation": 1,
+    "face": "R",
+    "row": 1,
+    "col": 0
+  },
+  {
+    "orbit": "EDGES",
+    "location": 9,
+    "orientation": 0,
+    "face": "F",
+    "row": 1,
+    "col": 0
+  },
+  {
+    "orbit": "EDGES",
+    "location": 9,
+    "orientation": 1,
+    "face": "L",
+    "row": 1,
+    "col": 2
+  },
+  {
+    "orbit": "EDGES",
+    "location": 10,
+    "orientation": 0,
+    "face": "B",
+    "row": 1,
+    "col": 0
+  },
+  {
+    "orbit": "EDGES",
+    "location": 10,
+    "orientation": 1,
+    "face": "R",
+    "row": 1,
+    "col": 2
+  },
+  {
+    "orbit": "EDGES",
+    "location": 11,
+    "orientation": 0,
+    "face": "B",
+    "row": 1,
+    "col": 2
+  },
+  {
+    "orbit": "EDGES",
+    "location": 11,
+    "orientation": 1,
+    "face": "L",
+    "row": 1,
+    "col": 0
+  },
+  {
+    "orbit": "CENTERS",
+    "location": 0,
+    "orientation": 0,
+    "face": "U",
+    "row": 1,
+    "col": 1
+  },
+  {
+    "orbit": "CENTERS",
+    "location": 1,
+    "orientation": 0,
+    "face": "L",
+    "row": 1,
+    "col": 1
+  },
+  {
+    "orbit": "CENTERS",
+    "location": 2,
+    "orientation": 0,
+    "face": "F",
+    "row": 1,
+    "col": 1
+  },
+  {
+    "orbit": "CENTERS",
+    "location": 3,
+    "orientation": 0,
+    "face": "R",
+    "row": 1,
+    "col": 1
+  },
+  {
+    "orbit": "CENTERS",
+    "location": 4,
+    "orientation": 0,
+    "face": "B",
+    "row": 1,
+    "col": 1
+  },
+  {
+    "orbit": "CENTERS",
+    "location": 5,
+    "orientation": 0,
+    "face": "D",
+    "row": 1,
+    "col": 1
+  }
+]

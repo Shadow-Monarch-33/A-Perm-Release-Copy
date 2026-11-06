@@ -39,8 +39,10 @@ export function useSolves() {
       const updated = await repo.setManualPenalty(id, penalty);
       setSolves((rows) => rows.map((row) => (row.id === id ? updated : row)));
       setError("");
+      return true;
     } catch {
       setError("Could not update the penalty. Your saved result is unchanged.");
+      return false;
     } finally {
       setPending(false);
     }

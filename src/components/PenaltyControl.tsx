@@ -1,29 +1,16 @@
-import { effectiveResult, type Penalty } from "../core/penalties";
+import { type Penalty } from "../core/penalties";
 import type { Solve } from "../data/solves";
-export function PenaltyControl({
-  solve,
-  locked,
-  change,
-  compact = false,
-}: {
+export function PenaltyControl({ solve, locked, change }: {
   solve: Solve;
   locked: boolean;
-  change: (id: string, penalty: Penalty) => Promise<void>;
-  compact?: boolean;
+  change: (id: string, penalty: Penalty) => Promise<unknown>;
 }) {
   return (
-    <div className={`penalty-control ${compact ? "compact" : ""}`}>
-      <label htmlFor={`penalty-${compact ? "quick-" : ""}${solve.id}`}>
-        {compact ? "Last solve" : "Manual penalty"}
-        {compact && <strong>{effectiveResult(solve).label}</strong>}
-      </label>
+    <div className="penalty-control">
+      <label htmlFor={`penalty-${solve.id}`}>Manual penalty</label>
       <select
-        id={`penalty-${compact ? "quick-" : ""}${solve.id}`}
-        aria-label={
-          compact
-            ? "Last solve manual penalty"
-            : `Manual penalty for solve ${new Date(solve.completedAt).toLocaleTimeString()}`
-        }
+        id={`penalty-${solve.id}`}
+        aria-label={`Manual penalty for solve ${new Date(solve.completedAt).toLocaleTimeString()}`}
         disabled={locked}
         value={solve.manualPenalty ?? "none"}
         onChange={(e) => void change(solve.id, e.target.value as Penalty)}
@@ -34,8 +21,7 @@ export function PenaltyControl({
       </select>
       {solve.inspectionPenalty && solve.inspectionPenalty !== "none" && (
         <span className="penalty-note">
-          Inspection {solve.inspectionPenalty === "dnf" ? "DNF" : "+2"} retained
-          {compact ? "" : ". Manual +2 is additional."}
+          Inspection {solve.inspectionPenalty === "dnf" ? "DNF" : "+2"} retained. Manual +2 is additional.
         </span>
       )}
     </div>

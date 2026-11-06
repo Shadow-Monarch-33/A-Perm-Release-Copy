@@ -14,7 +14,9 @@ describe("timer", () => {
     s = t(s, "press", 1234.567);
     expect(s.elapsed).toBeCloseTo(909.567);
     expect(t(s, "release", 1240)).toEqual(s);
-    expect(t(s, "press", 1250)).toEqual(s);
+    const nextHold = t(s, "press", 1250);
+    expect(nextHold.phase).toBe("arming");
+    expect(t(nextHold, "release", 1260)).toMatchObject({phase: "stopped", elapsed: s.elapsed, startedAt: s.startedAt, stoppedAt: s.stoppedAt});
     expect(t(s, "press", 1600).phase).toBe("arming");
   });
   it("handles release before a readiness frame and cancels interruptions", () => {

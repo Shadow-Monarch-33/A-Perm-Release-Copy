@@ -18,26 +18,27 @@ export function Settings({
     if (open) ref.current?.showModal();
     else ref.current?.close();
   }, [open]);
+  const dismiss = () => { ref.current?.close(); close(); };
   const p = preferences;
   return (
     <dialog
       ref={ref}
       className="settings-dialog"
       aria-labelledby="settings-title"
-      onCancel={close}
+      onCancel={dismiss}
       onClose={close}
       data-timer-shortcuts="off"
     >
       <header className="settings-heading">
         <div>
           <h2 id="settings-title">Settings</h2>
-          <p>Make room for your rhythm.</p>
+
         </div>
         <button
           autoFocus
           className="icon-button"
           aria-label="Close settings"
-          onClick={close}
+          onClick={dismiss}
         >
           <X size={20} />
         </button>

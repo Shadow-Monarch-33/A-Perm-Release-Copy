@@ -1,3 +1,4 @@
+import {toggleInspection} from "./timer-helpers";
 import { test, expect, type Page } from "@playwright/test";
 async function openLibrary(page: Page) {
   await page.goto("/");
@@ -62,7 +63,7 @@ test("safe navigation preserves scramble, timing, preferences and keyboard owner
   await expect(page.locator(".scramble-text")).toHaveText(nextScramble!);
   await expect(page.getByTestId("timer-digits")).toHaveText(time!);
   await expect(page.locator(".solve-list>li")).toHaveCount(1);
-  await page.getByRole("button", { name: "Toggle inspection" }).click();
+  await toggleInspection(page);
   await page.locator(".timer-area").focus();
   await page.keyboard.press("Space");
   await expect(page.locator(".timer-area")).toHaveClass(/inspecting/);
@@ -78,9 +79,7 @@ test("safe navigation preserves scramble, timing, preferences and keyboard owner
     .getByRole("button", { name: "Timer", exact: true })
     .first()
     .click();
-  await expect(
-    page.getByRole("button", { name: "Toggle inspection" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("cubelab-preferences")??"{}").inspectionEnabled??false)).toBe(true);
 });
 test("method stages, family overviews, searching, filters and case navigation", async ({
   page,

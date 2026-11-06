@@ -13,7 +13,7 @@ export function History({
   onDialog,
   setPenalty,
 }: {
-  setPenalty: (id: string, penalty: Penalty) => Promise<void>;
+  setPenalty: (id: string, penalty: Penalty) => Promise<unknown>;
   solves: Solve[];
   loading: boolean;
   locked: boolean;
@@ -28,7 +28,7 @@ export function History({
     else dialog.current?.close();
     onDialog(!!target);
   }, [target, onDialog]);
-  const close = () => setTarget(null);
+  const close = () => { dialog.current?.close(); onDialog(false); setTarget(null); };
   return (
     <section className="history" aria-labelledby="history-title">
       <div className="section-line">
@@ -49,12 +49,8 @@ export function History({
       ) : solves.length === 0 ? (
         <div className="empty">
           <Clock3 size={25} strokeWidth={1.4} />
-          <h3>A fresh start.</h3>
-          <p>
-            Your first solve belongs here.
-            <br />
-            Pick up your cube and make it count.
-          </p>
+          <h3>No solves yet.</h3>
+          <p>Completed solves appear here.</p>
         </div>
       ) : (
         <ol className="solve-list">
