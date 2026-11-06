@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import {
   initialTimer,
   transition,
@@ -21,6 +21,7 @@ export function useTimer(
   ) => void,
   preferences: Preferences,
   onActive: (active: boolean) => void,
+  shortcutScope?: RefObject<HTMLElement | null>,
 ) {
   const [state, setState] = useState(initialTimer);
   const [notice, setNotice] = useState("");
@@ -143,19 +144,22 @@ export function useTimer(
         pointerTarget = e.target instanceof Element ? e.target : null;
       }
     };
-    const interactive = (target: EventTarget | null) =>
-      target instanceof HTMLElement &&
-      !!target.closest(
-        'input, textarea, select, button, a, summary, [contenteditable], dialog, [data-timer-shortcuts="off"]',
-      );
+    const protectedTarget = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return false;
+      const off=target.closest('[data-timer-shortcuts="off"]');
+      return !!target.closest('input, textarea, select, [contenteditable], dialog') || !!off && (!shortcutScope || !!shortcutScope.current?.contains(off));
+    };
+    const interactive = (target: EventTarget | null) => protectedTarget(target) || target instanceof Element && !!target.closest('button, a, summary');
     function down(e: KeyboardEvent) {
+      if (shortcutScope && e.code === "Escape" && isActive(current.current)) { controls.cancel(); return; }
+      if (shortcutScope && !(e.target instanceof Node && shortcutScope.current?.contains(e.target))) return;
       if (e.key === "Tab") pointerFocus = false;
       if (!options.current.enabled && !isActive(current.current)) return;
       if (e.code === "Escape") {
         controls.cancel();
         return;
       }
-      const protectedControl = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], dialog, [data-timer-shortcuts="off"]');
+      const protectedControl = protectedTarget(e.target);
       if (e.code !== "Space" || protectedControl || (interactive(e.target) && !pointerFocus)) return;
       e.preventDefault();
       if (!e.repeat) controls.press("keyboard");

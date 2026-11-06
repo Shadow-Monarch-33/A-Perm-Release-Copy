@@ -9,9 +9,10 @@ import { TwoLookCollection } from "./components/TwoLookCollection";
 import { MethodExplorer } from "./components/MethodExplorer";
 import { CaseDiagram } from "./components/CaseDiagram";
 import { CaseDetail } from "./components/CaseDetail";
+import type {ExecutionTarget} from "../execution/exercises";
 const ImportedCollection=lazy(()=>import("../imports/ImportedCollection"));
 const validIds = new Set(algorithmCases.map((c) => c.id));
-export default function Algorithms({ visible, onPractice }: { visible: boolean; onPractice: (id:string)=>void }) {
+export default function Algorithms({ visible, onPractice, onExecution, viewerAllowed = true }: { visible: boolean; onPractice: (id:string)=>void; onExecution:(target:ExecutionTarget)=>void;viewerAllowed?:boolean }) {
   const [imported,setImported]=useState<string|null>(null);
   const [collection, setCollection] = useState(false);
   const [methodQuery, setMethodQuery] = useState("");
@@ -143,7 +144,7 @@ export default function Algorithms({ visible, onPractice }: { visible: boolean; 
           {notice}
         </p>
       )}
-      {imported ? <Suspense fallback={<p role="status">Loading collection…</p>}><ImportedCollection key={imported} family={imported} visible={visible} back={()=>setImported(null)}/></Suspense> : !collection ? (
+      {imported ? <Suspense fallback={<p role="status">Loading collection…</p>}><ImportedCollection viewerAllowed={viewerAllowed} onExecution={onExecution} key={imported} family={imported} visible={visible} back={()=>setImported(null)}/></Suspense> : !collection ? (
         <>
           <MethodExplorer
             query={methodQuery}
@@ -154,6 +155,8 @@ export default function Algorithms({ visible, onPractice }: { visible: boolean; 
         </>
       ) : entry ? (
         <CaseDetail
+          viewerAllowed={viewerAllowed}
+          onExecution={onExecution}
           key={entry.id}
           entry={entry}
           favorite={favorites.includes(entry.id)}
@@ -250,7 +253,7 @@ export default function Algorithms({ visible, onPractice }: { visible: boolean; 
               </>
             )}
           </div>}
-          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection key={family} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onPractice={onPractice} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
+          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection viewerAllowed={viewerAllowed} key={family} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onPractice={onPractice} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
           <div className="library-section-heading">
             <div>
               <h2>{currentFamily.name}</h2>

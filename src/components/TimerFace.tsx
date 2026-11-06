@@ -23,6 +23,7 @@ export type TimerControls = {
 };
 export function TimerFace({
   state,
+  kind = "solve",
   enabled,
   controls,
   notice,
@@ -32,6 +33,7 @@ export function TimerFace({
   stoppedResult,
 }: {
   state: TimerState;
+  kind?: "solve" | "execution";
   enabled: boolean;
   controls: TimerControls;
   notice: string;
@@ -66,11 +68,11 @@ export function TimerFace({
         : formatTime(state.elapsed);
   return (
     <div
-      id="timer"
+      id={kind === "execution" ? "execution-timer" : "timer"}
       className={`timer-area ${state.phase} ${inspecting ? "inspection" : ""} ${inspecting ? penalty : ""}`}
       role="button"
       tabIndex={0}
-      aria-label="Solve timer. Hold Space or press and hold here, release when ready, then press to stop."
+      aria-label={`${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or press and hold here, release when ready, then press to stop.`}
       aria-disabled={!enabled && state.phase !== "running"}
       onPointerDown={(e) => {
         if (!e.isPrimary || e.button !== 0) return;
@@ -87,7 +89,7 @@ export function TimerFace({
         {enabled || state.phase === "running"
           ? state.phase === "idle" && inspectionEnabled
             ? "Tap or press Space to inspect"
-            : labels[state.phase]
+            : kind === "execution" ? labels[state.phase].replace("Solving", "Executing").replace("solve", "execution") : labels[state.phase]
           : "Preparing your timer…"}
       </div>
       <div

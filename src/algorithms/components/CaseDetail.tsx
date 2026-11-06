@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { loadImported, asVariant } from "../../imports/runtime";
 import type { AlgorithmVariant } from "../types";
 import { CaseDiagram } from "./CaseDiagram";
+import type {ExecutionTarget} from "../../execution/exercises";
 const CubeViewer = lazy(() =>
   import("./CubeViewer").catch(() => ({
     default: () => (
@@ -35,6 +36,8 @@ export function CaseDetail({
   visible,
   stage,
   role,
+  onExecution,
+  viewerAllowed = true,
 }: {
   entry: VisualCase;
   favorite: boolean;
@@ -45,6 +48,8 @@ export function CaseDetail({
   visible: boolean;
   stage?: TwoLookStage;
   role?: StageRole;
+  onExecution?:(target:ExecutionTarget)=>void;
+  viewerAllowed?:boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -147,6 +152,7 @@ export function CaseDetail({
             </p>
           )}
           <p className="library-note">{variant.orientation}</p>
+          {!stage&&onExecution&&<button className="text-button" onClick={()=>onExecution({family:entry.familyId,caseId:entry.id,variantId:variant.id})}>Practice Execution</button>}
           <details className="case-conventions">
             <summary>Setup & verification</summary>
             <p>Apply this setup to a solved cube:</p>
@@ -170,7 +176,7 @@ export function CaseDetail({
             ))}
           </div>
         </div>
-        <Suspense
+        {viewerAllowed&&<Suspense
           fallback={
             <p className="viewer-loading" role="status">
               Loading interactive cube…
@@ -187,7 +193,7 @@ export function CaseDetail({
                 : undefined
             }
           />
-        </Suspense>
+        </Suspense>}
       </div>
     </article>
   );

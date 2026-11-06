@@ -5,8 +5,8 @@ import { CaseDetail } from "./CaseDetail";
 import { CaseDiagram } from "./CaseDiagram";
 import { matchesCase } from "../browsing";
 import { algorithmCases } from "../data/cases";
-export function TwoLookCollection({family,query,favorites,favoritesOnly,toggle,visible,onDetail,resetFilters,onPractice}: {
-  family:string; query:string; favorites:string[];favoritesOnly:boolean;toggle:(id:string)=>void;visible:boolean;onDetail:(detail:boolean)=>void;resetFilters:()=>void;onPractice:(id:string)=>void;
+export function TwoLookCollection({family,query,favorites,favoritesOnly,toggle,visible,onDetail,resetFilters,onPractice,viewerAllowed=true}: {
+  family:string; query:string; favorites:string[];favoritesOnly:boolean;toggle:(id:string)=>void;visible:boolean;onDetail:(detail:boolean)=>void;resetFilters:()=>void;onPractice:(id:string)=>void;viewerAllowed?:boolean;
 }) {
   const [stageIndex,setStageIndex]=useState(0);
   const [selected,setSelected]=useState<string|null>(null);
@@ -29,7 +29,7 @@ export function TwoLookCollection({family,query,favorites,favoritesOnly,toggle,v
     window.scrollTo({top:selected?0:scroll.current,behavior:"instant"});
     return ()=>onDetail(false);
   },[selected,onDetail]);
-  if(role && entry) return <CaseDetail key={`${stage.id}-${role.caseId}`} entry={entry} stage={stage} role={role}
+  if(role && entry) return <CaseDetail viewerAllowed={viewerAllowed} key={`${stage.id}-${role.caseId}`} entry={entry} stage={stage} role={role}
     favorite={favorites.includes(role.caseId)} toggle={()=>toggle(role.caseId)} back={()=>setSelected(null)}
     previous={index>0?()=>setSelected(found[index-1].caseId):null} next={index>=0&&index<found.length-1?()=>setSelected(found[index+1].caseId):null} visible={visible}/>;
   return <div className="two-look-collection">

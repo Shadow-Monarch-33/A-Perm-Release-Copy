@@ -1,6 +1,6 @@
-# CubeLab — Phase 5A
+# CubeLab — Phase 5B
 
-A focused, responsive 3×3 speedcubing timer, algorithm library and Recognition/Algorithm Recall practice tool, with optional inspection, independent penalties and shared settings. No account or backend. Solves and practice sessions stay in separate browser IndexedDB databases; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
+A focused, responsive 3×3 speedcubing timer, algorithm library and Recognition, Algorithm Recall and physical Execution practice tool, with optional inspection, independent penalties and shared settings. No account or backend. Solves and practice sessions stay in separate browser IndexedDB databases; versioned preferences stay in localStorage. No telemetry or runtime requests to external services.
 
 ## Run
 
@@ -119,7 +119,7 @@ The build preserves cubing.js module boundaries and disables page-only module-pr
 
 ## Limits
 
-PLL (21) and OLL (57) have verified case data; other algorithm families have descriptive stages and references. Practice supports reference-case recognition and self-reported recall sessions. Physical execution timing, alternative algorithms, new case datasets, spaced repetition, a Progress dashboard, accounts and social features remain deferred. Custom selection chooses existing cases; it does not author new cases or algorithms. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists. Practice rejects stale revisions of the same session instead of replacing acknowledged results.
+PLL (21) and OLL (57) have verified case data; other algorithm families have descriptive stages and references. Practice supports reference-case recognition and self-reported recall sessions. Smart-cube execution detection, new case datasets, spaced repetition, a Progress dashboard, accounts and social features remain deferred. Custom selection chooses existing cases; it does not author new cases or algorithms. History renders the latest 20 solves; all completed solves remain saved. Data belongs to this browser/profile and may be erased by browser cleanup; backup/export is a later feature. Concurrent tabs are not live-synchronized; reload to refresh their lists. Practice rejects stale revisions of the same session instead of replacing acknowledged results.
 
 cubing.js includes a lazy-loaded ~671kB minified WebAssembly wrapper and ~511kB 3D-renderer chunk; Vite warns about its size. It is a dependency asset, not duplicated app logic. Avoid fetching algorithms or fonts remotely. The npm audit currently reports seven moderate development-tool advisories from one minimatch glob-amplification issue in typescript-eslint's dependency chain; no high/critical advisory. Not shipped in the static runtime, and lint uses only our fixed local file paths. Review by 2026-12-05 or before a public release; avoid npm's suggested forced downgrade across tooling versions.
 
@@ -145,3 +145,11 @@ Phase 5A evidence: [verification](outputs/phase5a/VERIFICATION.md) · [mathemati
 ## Curated batch imports
 
 The library now also exposes checked F2L (36 FR cases), CMLL (23 cases) and COLL (42 cases), plus imported OLL/PLL alternatives. Coverage is partial where reported; the original 78 reference cases and Practice primaries are unchanged. Run `npm run import:fetch`, then `npm run import:algs` for pinned, deterministic regeneration. [Pipeline, coverage and limits](docs/ALGORITHM_IMPORTS.md) · [source/license review](data/imports/SOURCE_REVIEW.md).
+
+## Execution practice
+
+Choose Execution in Practice, or Practice Execution on a full algorithm case to retain its selected variant. All 78 primaries and 612 accepted imported variants have checked physical setups. F2L FR (36 cases) and CMLL (23 cases) remain subsets; COLL has 42 source cases. Hold Space/timer to arm, release to start, press/tap to stop; inspection is disabled only here. Setup is outside the measured interval; the app does not detect physical completion.
+
+Each variant has separate PB/Ao5/Ao12, mean valid time, attempt count and recent records. OK/+2/DNF retain measured milliseconds; deletion is confirmed. The separate version-1 `cubelab-execution` IndexedDB stores case/variant IDs, a notation-content key, setup hash and complete reference snapshots. A changed notation gets a separate history; missing variants retain a read-only Saved variant histories view. Failed writes retain a retryable draft while this page remains open. Refresh before acknowledgement can lose an unsaved draft; active interrupted/refresh attempts are not saved. No execution data enters ordinary solves or Recognition/Recall sessions.
+
+[Phase 5B verification and screenshots](outputs/phase5b/VERIFICATION.md). Your local Vite edit remains unchanged; `npm run dev -- --port 6001` uses the requested port.

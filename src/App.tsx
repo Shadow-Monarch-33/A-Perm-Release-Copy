@@ -17,6 +17,7 @@ import { usePreferences } from "./hooks/usePreferences";
 import { useSolves } from "./hooks/useSolves";
 import { latestScrambleRequest } from "./core/scramble";
 import type { Penalty } from "./core/penalties";
+import type {ExecutionTarget} from "./execution/exercises";
 const Algorithms = lazy(() =>
   import("./algorithms/Algorithms").catch(() => ({
     default: () => (
@@ -43,7 +44,7 @@ export default function App() {
   const [destination, setDestination] = useState<"timer" | "algorithms" | "practice">(
     "timer",
   );
-  const [practiceLaunch,setPracticeLaunch] = useState<{id:string;serial:number}>();
+  const [practiceLaunch,setPracticeLaunch] = useState<{id?:string;serial:number;execution?:ExecutionTarget}>();
   const [practiceVisited,setPracticeVisited] = useState(false);
   const [libraryVisited, setLibraryVisited] = useState(false);
   const request = useRef(latestScrambleRequest());
@@ -150,11 +151,11 @@ export default function App() {
       {libraryVisited && (
         <div hidden={destination !== "algorithms"}>
           <Suspense fallback={<p role="status">Loading algorithm library…</p>}>
-            <Algorithms visible={destination === "algorithms"} onPractice={id=>{setPracticeLaunch(previous=>({id,serial:(previous?.serial??0)+1}));setPracticeVisited(true);setDestination("practice");}} />
+            <Algorithms viewerAllowed={destination !== "practice"} onExecution={target=>{setPracticeLaunch(previous=>({execution:target,serial:(previous?.serial??0)+1}));setPracticeVisited(true);setDestination("practice");}} visible={destination === "algorithms"} onPractice={id=>{setPracticeLaunch(previous=>({id,serial:(previous?.serial??0)+1}));setPracticeVisited(true);setDestination("practice");}} />
           </Suspense>
         </div>
       )}
-      {practiceVisited && <div hidden={destination !== "practice"}><Suspense fallback={<p role="status">Loading practice…</p>}><Practice launch={practiceLaunch} visible={destination === "practice"} blocked={settingsOpen||dialogOpen}/></Suspense></div>}
+      {practiceVisited && <div hidden={destination !== "practice"}><Suspense fallback={<p role="status">Loading practice…</p>}><Practice preferences={preferences} onActive={setActive} launch={practiceLaunch} visible={destination === "practice"} blocked={settingsOpen||dialogOpen}/></Suspense></div>}
       {(history.error || preferencesError) && (
         <div role="alert" className="error-banner">
           {history.error || preferencesError}
