@@ -11,7 +11,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open http://localhost:5173. The server also binds to your LAN for phone testing; use the Network URL printed in the terminal on the same Wi-Fi.
+Open http://localhost:6001. The server also binds to your LAN for phone testing; use the Network URL printed in the terminal on the same Wi-Fi.
 
 ```sh
 npm run typecheck

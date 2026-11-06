@@ -136,7 +136,7 @@ test("emulated touch input and mobile instruction", async ({ browser }) => {
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto("http://localhost:5173/");
+  await page.goto("http://localhost:6001/");
   await expect(
     page.getByRole("button", { name: "Copy scramble", exact: true }),
   ).toBeEnabled({ timeout: 30000 });
