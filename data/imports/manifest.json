@@ -1,0 +1,2302 @@
+{
+  "version": 1,
+  "provenance": {
+    "version": 1,
+    "source": {
+      "root": "work/bulk/logiqx/cubing-algs-master",
+      "url": "https://github.com/Logiqx/cubing-algs",
+      "revision": "24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6",
+      "license": "GPL-3.0-only",
+      "role": "redistributed curated literal data"
+    },
+    "secondary": [
+      {
+        "root": "work/bulk/tao/Alg-Trainer-master",
+        "url": "https://github.com/tao-yu/Alg-Trainer",
+        "revision": "cb95945c3e4839ee1e4b058d4a79bc022615b220",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      },
+      {
+        "root": "work/bulk/moishy/moishy-cubing-main",
+        "url": "https://github.com/moishy-r/moishy-cubing",
+        "revision": "8b37b707ee2403a0feb503027d9ae009e07b2ca8",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      }
+    ],
+    "files": {
+      "tao:js/alg_list.js": "ea9741bf4adc83b1a66ddd1a5207b66a2492898c31cccd0cc106035e3b4beb6e",
+      "moishy:packages/algsets/src/f2l/index.ts": "2eee6f88ac349b11dc60a8c9f00ec29e8fe16879e3f282cbebf19ca1e5290744",
+      "logiqx:data/f2l.js": "bacf7c596ecaf5dd5305f93f43e5e43770d3c11b9fe13379753a4da2ba6d2062",
+      "logiqx:data/cmll.js": "c73f93281634f85b25bdc61ffd24eefbce9f17861b6c3a8865909d2f74b80d29",
+      "logiqx:data/coll.js": "2889c4cb16074408e45902a5f26551fd55143b7ac1c36bc5dfc61e818c2b1f30",
+      "logiqx:data/oll.js": "267d8351f786cb3bc4631c9f6c702892abd2dbdfa7bc379758afa47c60bbdb75",
+      "logiqx:data/pll.js": "26ce1c7e4bdd51eab52bec00088c5178faa969aa622a9c9b5c33dc33644ae7c7"
+    }
+  },
+  "families": {
+    "f2l": {
+      "acceptedCases": 36,
+      "acceptedVariants": 201,
+      "unresolved": 6,
+      "rejected": 2,
+      "duplicates": 0,
+      "equivalent": 119
+    },
+    "cmll": {
+      "acceptedCases": 23,
+      "acceptedVariants": 47,
+      "unresolved": 20,
+      "rejected": 13,
+      "duplicates": 1,
+      "equivalent": 19
+    },
+    "coll": {
+      "acceptedCases": 42,
+      "acceptedVariants": 110,
+      "unresolved": 1,
+      "rejected": 6,
+      "duplicates": 1,
+      "equivalent": 52
+    },
+    "oll": {
+      "acceptedCases": 56,
+      "acceptedVariants": 182,
+      "unresolved": 1,
+      "rejected": 6,
+      "duplicates": 10,
+      "equivalent": 72
+    },
+    "pll": {
+      "acceptedCases": 21,
+      "acceptedVariants": 72,
+      "unresolved": 1,
+      "rejected": 0,
+      "duplicates": 6,
+      "equivalent": 34
+    }
+  },
+  "issues": [
+    {
+      "family": "f2l",
+      "sourceId": "1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-1-52df883a20f13c5c; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-1-62b6cf970110b554; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-2-9ef2b41be2c3d959; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-2-72ea92e4b497f904; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-2-d77fb122e5725ee4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-2-f5218f9d752f5aee; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-2-4e968c16925d37e6; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-3-2a6571efd39f247e; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-3-fbbfce7c4f326d40; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-4-c2b0d833f4eb3574; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-5-11a6f070c9e6e42c; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-5-b40d8d62fbc08196; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-6-3bff55c155fda403; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-6-e4f33d9d7c84a0d5; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-6-93e31f042083cd06; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-6-7e458be926ac1ba4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "7",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-7-e5361fe247d8feb0; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "7",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-7-9ccd8b20bcdaf21f; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "8",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-8-d44746091cf25e0b; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "8",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-8-f91f6eae3728f61f; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "8",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-8-d814818b7729333e; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "8",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-8-8b347b5238ae98d1; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-9-b2eabf3dbe973a5d; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-9-f701e6670be4223d; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-9-6a89621f4d110f11; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-9-3ba5a75fc7514017; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-9-331a81617de55722; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-9-321d75c95f4f6d34; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-9-7259d208e112442e; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "10",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-10-1a0f1ff6aa4b6d63; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "11",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-11-8509b53f0403c40e; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "11",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-11-3282303ab52c7c68; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "11",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-11-9a9aec34c06d72f4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "11",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-11-db2614a114a9e912; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "11",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-11-2dbb3ce4946aca86; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-d6ec123149461091; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-e6e6e898a3517461; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-bae0225763fc8435; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "rejected",
+      "reason": "Stage goal not reached"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-841350ce0fa6142f; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-a66ce072afb868cc; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-6160f2c51fa56887; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-ce110defb395b518; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-12-19a9435e1054036a; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "13",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-13-d50f4db20705c79f; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "13",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-13-87bcb7aba4605608; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "14",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-14-96c53598659cdd45; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "15",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-15-af7d67bfa2c1d1d7; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "15",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-15-f1b817768e4ce0ca; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "15",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-15-9d0deba14673ed0d; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "15",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-15-bbc6fa266c341205; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "16",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-16-2af2e81f5d2955a3; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "16",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-16-c75e3d80bd4bf258; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "16",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-16-a39993ada06129b2; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "17",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-17-76835e5c2f6e67b5; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "18",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-18-0f5657f081d03e7a; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "19",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-19-17c3dd10787935bb; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "20",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-20-945a14281bc4bb50; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "20",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-20-3840b63ea1650c67; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "21",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-21-33cdb55acd5f13c9; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "21",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-21-475eb24bc20c0748; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "22",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-22-36a399a6516ef431; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "23",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-23-5484b1983a87d42b; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "23",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-23-72e742eaf5ac0785; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-24-243fea79953b88e4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-24-11e4590bbd202016; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-24-33fb485008b94998; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-24-69fdf08ab6756600; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-24-9ff0f4ac602acd5b; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-25-4cf7cd78c6c9baee; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-25-4acd4cd27b4e3d74; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-25-d5747e0610852fe4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-25-5ae8aeffe21b5ec0; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-25-d8f1471ec5457af2; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-25-8438e5d5394bcbbc; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-25-0b8b572e6f4f674c; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "26",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-26-6612d8289fef7d72; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "26",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-26-ee75ad22f4428ec9; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "26",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-26-82c1801c1ec816e7; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "27",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-27-d3f3edd26abc94a6; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "28",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-28-4fce180729c1e927; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "28",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-28-6532b4381ebb0ca9; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "28",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-28-f685c992dd7d8597; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "28",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-28-c6ab696be6ea5c3a; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "28",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-28-46ac4492f49228b9; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "28",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-28-6ed14b4e2fab03ce; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "29",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-29-4b55022f514a6427; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "30",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-30-384fa4d2708dc217; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-418d0ff90da92c53; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-63b1248ce952c2a2; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-bc425e81061de425; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-0fa6f92a11d5415a; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-a015826633aa4f76; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-f3085735e2b21a75; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-8a2b3823fc121b85; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "31",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-31-44e10d7a3be96f3a; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "32",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-32-2e75fe179ffc79e8; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "32",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-32-45d291b920a0697d; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "32",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-32-067a6011873a2ee3; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "32",
+      "status": "rejected",
+      "reason": "Stage goal not reached"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "32",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-32-1ad8eb07f0810a46; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "33",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-33-03b94c42e2465fdb; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "33",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-33-456dd0313194d742; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-34-39e7ae0f6332caf4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-34-f1e16cfa295dd00b; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-34-e36c84295fff2a4a; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-34-3adb9fd8ceb1c134; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-34-e0bc3c19d505774e; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-678454465d316a2e; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-86a00d2e17be3252; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-12d70fb7c527099e; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-d8ccd30da2129511; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-c93ff8a3a8f43954; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-d9a388580f9d7a82; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-914e9ce608661462; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-35-7171c68437847ca6; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "36",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-36-ea061ae9238a9513; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "36",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-36-5f7bc1b407c1e5d2; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "36",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-36-a139681cd74d356d; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "36",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-36-29f5269782d767b2; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "36",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-36-29e02a20e50c33d3; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "38",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "39",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "40",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "41",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "42",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "A1",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-A3-28a215a66349eaff; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-A3-9ac5fd238959c9a1; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "B1",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "B2",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "B3",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "B4",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "B5",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "B6",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "C1",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "C2",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "C3",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "C4",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "C5",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "C6",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "D1",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "D2",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "D3",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "D4",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "D5",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "D6",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-E1-e454f5a9d3bf44d8; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-E1-b645e25dd7897005; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E2",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-E3-0e1fcd650c71ef8e; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-E4-2362212ca3edd3d9; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-E5-1f973a8c28f1f2de; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E6",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "E6",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-F1-78bd5065c57d69e0; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-F1-96bc669d075a0844; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F2",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-F3-4fe7270952527782; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F3",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-F4-093bc49b0dc5c33c; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-F5-3a07639ee2b9faf0; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F5",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F5",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "F6",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-G1-992eab137ac13932; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G1",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G1",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-G2-b7777b5ce73e6f8e; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G2",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-G3-3d4d2bcea91b2403; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G3",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-G4-333b2a02f7233b55; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G4",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "G6",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "H1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-H1-6c9a4aa885c66ab1; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "H1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-H1-4979265599c48a9f; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "H2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-cmll-H2-30a8065d8b621d7c; distinct execution retained"
+    },
+    {
+      "family": "cmll",
+      "sourceId": "H2",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A1",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A3-28a215a66349eaff; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A3-9ac5fd238959c9a1; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A3-9a767d850d7f2f51; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A3-2d6e77a39cecd0f1; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A3-db282bc2c597291c; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A3-1bc51e62e9be2542; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A6-ef813073e835a4de; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A6-099515b13aaa800b; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "A6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-A6-bd40a42736581508; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "B5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-B5-e71b84625345dd12; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "B5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-B5-d0e5bec33411baad; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "B5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-B5-cf52e9bce08cebb0; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "B6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-B6-0eeec68d691fdc23; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "C5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-C5-0d2a2968606cb800; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "C5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-C5-ead7f7f23e69aba0; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "C5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-C5-a997455eb4041450; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "C6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-C6-d6c32fac4a66fe4e; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D1",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D1",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D1-7de81da166823719; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D2-5458988c8edcd15c; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D3-78b6ba0b61a584f5; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D4-6186587ca7f2dcd6; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D4",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D4-0826496d48aae83a; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D5-8420b7c33391eca0; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D5",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D5-e23123b0832a76cd; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "D6",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-D6-34099101c3aeaff3; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "E1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-E1-e454f5a9d3bf44d8; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "E1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-E1-b645e25dd7897005; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "E2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-E2-204e68d2a453df8e; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "E2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-E2-53cde11adee872c9; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "E3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-E3-0e1fcd650c71ef8e; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "E4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-E4-2362212ca3edd3d9; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "E5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-E5-1f973a8c28f1f2de; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-F1-78bd5065c57d69e0; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-F1-96bc669d075a0844; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F2",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-F3-4fe7270952527782; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F3",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-F3-40260ff0260102c4; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-F4-093bc49b0dc5c33c; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-F5-3a07639ee2b9faf0; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F5",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "coll",
+      "sourceId": "F5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-F5-b212754681d5aa51; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G1-992eab137ac13932; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G1-be14872f2353f2c1; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G2-b7777b5ce73e6f8e; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G2-80b5cdf3a5b6dcff; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G3-3d4d2bcea91b2403; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G4-333b2a02f7233b55; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G4-f1a8a5fe3b6e0f4c; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "G5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-G5-98400e283ea82800; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "H1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-H1-6c9a4aa885c66ab1; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "H1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-H1-4979265599c48a9f; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "H2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-H2-30a8065d8b621d7c; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "H5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-H5-9cc588fa6c00367c; distinct execution retained"
+    },
+    {
+      "family": "coll",
+      "sourceId": "H5",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-coll-H5-e1237f7a5c4749dd; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "1",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-1-f3def3e4224841dc; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "2",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-2-9ea3085fa2e9035f; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "2",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-3-eaa7ba2f76de4128; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "3",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-3-e97a1a1270a10d0e; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "3",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-4-ae174193a6c2154c; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "4",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-4-d543dee9827db22c; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-9-bce71439de52db84; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "9",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-9-e34374f8ab11bd78; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "10",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-10-4825fd891583de54; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "11",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-11-bd829737fb121524; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "11",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-11-3d9870ccc949a2c4; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-12-854b54815fdd9d1e; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "12",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-12-ad3a6ffa0e2d82e3; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "13",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-13-21e3d6b5715fc0d5; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "14",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-14-c31a4a41650ec802; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "17",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-17-28a2e63bc879828b; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "18",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-18-c5f2e644ea6ac64c; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "18",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-18-e3b6ae6c6c3f7c18; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "18",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-18-c24595f016cc9142; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "19",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-19-037ad5605ce0bf62; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "19",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-19-eab6bebd4211df8e; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "19",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-19-01e5d35c7b0dd7c1; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "20",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-20-4e8bc3326c48ea19; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "20",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-20-307139c94de90d67; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "20",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-20-62b17656c18a7e83; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "20",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-20-7076ab1c7ab4d533; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "21",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "21",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-21-4979265599c48a9f; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "22",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-22-992eab137ac13932; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "22",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-22-be14872f2353f2c1; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "22",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-22-1d5e14dc60eac53c; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "23",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-23-0e1fcd650c71ef8e; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "23",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-23-1f973a8c28f1f2de; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "23",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-23-e454f5a9d3bf44d8; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "23",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-23-b645e25dd7897005; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-24-3a07639ee2b9faf0; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "24",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "oll",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-24-4fe7270952527782; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "24",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "oll",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-24-b212754681d5aa51; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-24-78bd5065c57d69e0; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "24",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-24-96bc669d075a0844; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-25-8420b7c33391eca0; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-25-6186587ca7f2dcd6; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "rejected",
+      "reason": "Unexpected character: ]"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-25-e23123b0832a76cd; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-25-5458988c8edcd15c; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-25-78b6ba0b61a584f5; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "oll",
+      "sourceId": "25",
+      "status": "rejected",
+      "reason": "Unexpected character: *"
+    },
+    {
+      "family": "oll",
+      "sourceId": "26",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "28",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-28-f57ca969ac27d713; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "29",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-29-56a801c056a87f7d; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "30",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-30-f37de56d387dc7ba; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "30",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-30-1b3620a133c1b0c6; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "32",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-32-5a972d45a89ed570; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-34-21438a2827747fea; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-34-d4ecf3aea89513ff; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-34-4975924735ecf21f; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "34",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-34-93a958e9c9c07ae9; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "35",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-35-b9c3d9034d6eb79d; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "36",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-36-645e04dcc3d6b387; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "36",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-36-c859c77714fea9ae; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "38",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-38-ed383220bc6036b5; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "39",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-39-86ebfed2b4f12d5b; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "40",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "43",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-43-769e71b67898e5ae; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "47",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-47-2c25d08f7e96f729; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "48",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "49",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-49-ac34a64024943f19; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "50",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "50",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-50-0981e290f663fabc; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "51",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "52",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-52-8cfa2d71d06e5c1f; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "52",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-52-c251164d1f30928b; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "52",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-52-84b66f7900cb28b2; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "52",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-52-9d25cf832f48b1bf; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "53",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "53",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-53-4b0b2d03e31fdd14; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "54",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-54-263c4c8ceb6fe6aa; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "54",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-54-baf0928356f54bce; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "55",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-55-ac68275b8a9d6d56; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "56",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "oll",
+      "sourceId": "57",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-57-7e27a565f86f30b2; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "57",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-oll-57-00e9f9f7bf59abf7; distinct execution retained"
+    },
+    {
+      "family": "oll",
+      "sourceId": "Skip",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Aa",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Aa-db282bc2c597291c; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Aa",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Aa-1bc51e62e9be2542; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Aa",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Aa-38ab4aa264eb2142; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ab",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ab-002cab56e7173aa9; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ab",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ab-474c3cd4293d760a; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "E",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "pll",
+      "sourceId": "E",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-E-bd40a42736581508; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "E",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-E-0f5b35138af53eb1; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "E",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-E-831fc8561964d888; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "E",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-E-417b862ff80d79b0; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "F",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "pll",
+      "sourceId": "F",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-F-6a411ff0f747a8c3; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "F",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-F-ee6e56f5034c96eb; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ga",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ga-1d3f3223c5637679; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "H",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-H-bfc8050d3ecc3ab8; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ja",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ja-7f0d494a7e3135e9; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ja",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ja-0b2bdb2062a324a2; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Jb",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Jb-9ac5fd238959c9a1; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Jb",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Jb-9a767d850d7f2f51; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Jb",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Jb-2d6e77a39cecd0f1; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Na",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Na",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Na-014f97aa88cdf832; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Nb",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ra",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ra-bb81776c89687d7e; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Rb",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Rb-742efefb74b4f095; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "T",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ua",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ua-f439a4ae56c4cd19; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ua",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ua-dd9978e0bad3d352; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ua",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ua-76234e7a86457ad1; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ua",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ua-a377c2a532a3021c; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ua",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ua-ba9a6867de1b9145; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ub",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ub-2304fbc779188a93; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ub",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ub-fc854471f1fa6f30; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ub",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ub-ff581b8fd9a4ce80; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ub",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ub-5b9773f7c52ea27a; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ub",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ub-b63639e9e3c77d4a; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Ub",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Ub-7755f45049b346af; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Y",
+      "status": "duplicate",
+      "reason": "Exact normalized sequence"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Z",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Z-c65283e382e1e7ab; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Z",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-pll-Z-dae01aa4af64585f; distinct execution retained"
+    },
+    {
+      "family": "pll",
+      "sourceId": "Skip",
+      "status": "unresolved",
+      "reason": "No independently matching case fixture with supported prerequisites"
+    }
+  ]
+}

@@ -10,6 +10,10 @@ import {
 } from "lucide-react";
 import type { VisualCase } from "../types";
 import type { StageRole, TwoLookStage } from "../twoLook";
+import { ScramblePreview } from "../../components/ScramblePreview";
+import { useEffect } from "react";
+import { loadImported, asVariant } from "../../imports/runtime";
+import type { AlgorithmVariant } from "../types";
 import { CaseDiagram } from "./CaseDiagram";
 const CubeViewer = lazy(() =>
   import("./CubeViewer").catch(() => ({
@@ -44,7 +48,11 @@ export function CaseDetail({
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const variant = entry.variants[0];
+  const [extras,setExtras]=useState<AlgorithmVariant[]>([]);
+  const [selection,setSelection]=useState(entry.variants[0].id);
+  useEffect(()=>{let stale=false;if(!stage&&(entry.familyId==='oll'||entry.familyId==='pll'))void loadImported(entry.familyId).then(rows=>{if(!stale)setExtras(rows.find(r=>r.id===entry.id)?.variants.map(asVariant)??[]);}).catch(()=>{});return()=>{stale=true;};},[entry.id,entry.familyId,stage]);
+  const variants=[...entry.variants,...extras];
+  const variant = variants.find(v=>v.id===selection)??variants[0];
   async function copy() {
     try {
       await navigator.clipboard.writeText(variant.notation);
@@ -104,9 +112,9 @@ export function CaseDetail({
       <div className="case-detail-layout">
         <div className="case-information">
           <div className="recognition-diagram">
-            <CaseDiagram entry={entry} focus={stage?.id === "eo" || stage?.id === "cp" ? stage.id : undefined} />
+            {entry.familyId === "oll" || entry.familyId === "pll" ? <CaseDiagram entry={entry} focus={stage?.id === "eo" || stage?.id === "cp" ? stage.id : undefined} /> : <ScramblePreview scramble={variant.setup}/>}
             <p>
-              Top view · front at bottom
+              {entry.familyId === "oll" || entry.familyId === "pll" ? "Top view · front at bottom" : "Cube net · U above F"}
               <br />
               Yellow U · white D · green F · red R
               {entry.familyId === "oll" && (
@@ -119,7 +127,7 @@ export function CaseDetail({
           </div>
           {stage && role && (<div className="stage-guidance"><p>{stage.prerequisite}</p><p>{role.recognition}</p><p>Goal: {stage.goal}. Shared {entry.name}{entry.familyId === "pll" ? " PLL" : ""} algorithm.</p></div>)}
           <div className="algorithm-heading">
-            <h3>Recommended algorithm</h3>
+            <h3>{variants.length>1 ? "Algorithm" : "Recommended algorithm"}</h3>
             <button
               className="text-button"
               onClick={() => void copy()}
@@ -129,6 +137,7 @@ export function CaseDetail({
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
+          {variants.length>1&&<label>Alternative<select aria-label="Algorithm alternative" value={variant.id} onChange={e=>{setSelection(e.target.value);setCopied(false);}}>{variants.map((v,i)=><option key={v.id} value={v.id}>{i===0?"Primary":`Alternative ${i}`} · {v.notation}</option>)}</select></label>}
           <p className="algorithm-notation" data-testid="algorithm-notation">
             {variant.notation}
           </p>
@@ -143,7 +152,7 @@ export function CaseDetail({
             <p>Apply this setup to a solved cube:</p>
             <p className="setup-notation">{variant.setup}</p>
             <p>
-              {stage ? `Stage-specific recognition fixtures and goals are validated. ${stage.goal}. Align U as shown before execution; permutation stages may need a final AUF.` : entry.familyId === "oll"
+              {!["oll","pll"].includes(entry.familyId) ? "The source case signature matches a second collection. Stage prerequisites, AUF and declared partial goal are checked by the import pipeline. This is cross-source checking with cubing.js, not independent simulator verification." : stage ? `Stage-specific recognition fixtures and goals are validated. ${stage.goal}. Align U as shown before execution; permutation stages may need a final AUF.` : entry.familyId === "oll"
                 ? "The numbered orientation pattern is checked against independent sticker fixtures. F2L stays solved; the algorithm orients the last layer, with PLL remaining."
                 : "The resulting state is checked against an explicit piece permutation and a second named PLL reference, including AUF and rotations. Every lower-layer piece and last-layer orientation is preserved."}
             </p>
@@ -169,11 +178,11 @@ export function CaseDetail({
           }
         >
           <CubeViewer
-            key={entry.id}
+            key={variant.id}
             variant={variant}
             visible={visible}
             completionLabel={
-              stage ? stage.goal : entry.familyId === "oll"
+              !["oll","pll"].includes(entry.familyId) ? (entry.familyId === "f2l" ? "Pair inserted · cross and other slots preserved" : "Corners solved · edges may remain") : stage ? stage.goal : entry.familyId === "oll"
                 ? "Last layer oriented · PLL remains"
                 : undefined
             }

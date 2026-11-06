@@ -1,0 +1,2476 @@
+{
+  "version": 1,
+  "provenance": {
+    "version": 1,
+    "source": {
+      "root": "work/bulk/logiqx/cubing-algs-master",
+      "url": "https://github.com/Logiqx/cubing-algs",
+      "revision": "24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6",
+      "license": "GPL-3.0-only",
+      "role": "redistributed curated literal data"
+    },
+    "secondary": [
+      {
+        "root": "work/bulk/tao/Alg-Trainer-master",
+        "url": "https://github.com/tao-yu/Alg-Trainer",
+        "revision": "cb95945c3e4839ee1e4b058d4a79bc022615b220",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      },
+      {
+        "root": "work/bulk/moishy/moishy-cubing-main",
+        "url": "https://github.com/moishy-r/moishy-cubing",
+        "revision": "8b37b707ee2403a0feb503027d9ae009e07b2ca8",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      }
+    ],
+    "files": {
+      "tao:js/alg_list.js": "ea9741bf4adc83b1a66ddd1a5207b66a2492898c31cccd0cc106035e3b4beb6e",
+      "moishy:packages/algsets/src/f2l/index.ts": "2eee6f88ac349b11dc60a8c9f00ec29e8fe16879e3f282cbebf19ca1e5290744",
+      "logiqx:data/f2l.js": "bacf7c596ecaf5dd5305f93f43e5e43770d3c11b9fe13379753a4da2ba6d2062",
+      "logiqx:data/cmll.js": "c73f93281634f85b25bdc61ffd24eefbce9f17861b6c3a8865909d2f74b80d29",
+      "logiqx:data/coll.js": "2889c4cb16074408e45902a5f26551fd55143b7ac1c36bc5dfc61e818c2b1f30",
+      "logiqx:data/oll.js": "267d8351f786cb3bc4631c9f6c702892abd2dbdfa7bc379758afa47c60bbdb75",
+      "logiqx:data/pll.js": "26ce1c7e4bdd51eab52bec00088c5178faa969aa622a9c9b5c33dc33644ae7c7"
+    }
+  },
+  "cases": [
+    {
+      "id": "oll-1",
+      "sourceId": "1",
+      "sourceName": "No Edges - Runway",
+      "name": "OLL 1",
+      "family": "oll",
+      "group": "No Edges - Runway",
+      "signature": "12121111",
+      "variants": [
+        {
+          "id": "logiqx-oll-1-f3def3e4224841dc",
+          "notation": "R U2 R' R' F R F' U2 R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U2' F R' F' R2 U2' R'",
+          "sourceNotation": "R U2 R' (R' F R F') U2 (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#1/0",
+          "status": "independently-cross-checked",
+          "transformation": "564f6d46c6a0780be0c28b75d4463c121b66ebd58eb379ac80a0fe8b489deb82"
+        },
+        {
+          "id": "logiqx-oll-1-69c12769f91bc046",
+          "notation": "R U2' R2' F R F' U2 R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U2' F R' F' R2 U2' R'",
+          "sourceNotation": "R U2' (R2' F R F') U2 (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#1/1",
+          "status": "independently-cross-checked",
+          "transformation": "564f6d46c6a0780be0c28b75d4463c121b66ebd58eb379ac80a0fe8b489deb82"
+        },
+        {
+          "id": "logiqx-oll-1-1e7ad992e9f56c82",
+          "notation": "r' U' R U' R' U2' r U r U2' R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U2' F R' F' R2 U2' R'",
+          "sourceNotation": "(r' U' R U' R' U2' r) U (r U2' R' U' R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#1/2",
+          "status": "independently-cross-checked",
+          "transformation": "162e9847deb36ec20fd2d961f46ff0c9395f301ef0670be0c547bbc92c997119"
+        }
+      ]
+    },
+    {
+      "id": "oll-10",
+      "sourceId": "10",
+      "sourceName": "Fish Shape - Anti-Kite",
+      "name": "OLL 10",
+      "family": "oll",
+      "group": "Fish Shape - Anti-Kite",
+      "signature": "02221100",
+      "variants": [
+        {
+          "id": "logiqx-oll-10-2d96f41b344f0a2b",
+          "notation": "U2 U2 R U R' U R' F R F' R U2' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R' F R' F' R U' R U' R'",
+          "sourceNotation": "U2 R U R' U (R' F R F') R U2' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#10/0",
+          "status": "independently-cross-checked",
+          "transformation": "6eaba0d3c7f8d15d951ac8805643e42cf2fff7c0ec4893db4cc8fc445e6c1bc2"
+        },
+        {
+          "id": "logiqx-oll-10-4825fd891583de54",
+          "notation": "U2 U' M' R' U2' R U R' U R U M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R' F R' F' R U' R U' R'",
+          "sourceNotation": "U' M' (R' U2' R U R' U R) U M",
+          "holding": "",
+          "sourcePath": "data/oll.js#10/1",
+          "status": "independently-cross-checked",
+          "transformation": "1d70dcab743110d29d03d9c3ddd048e1eb8243465fec7be9a7728f813075a454"
+        },
+        {
+          "id": "logiqx-oll-10-fd5828e568c0ca21",
+          "notation": "U2 U' r R2 U2' R U R' U R U r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R' F R' F' R U' R U' R'",
+          "sourceNotation": "U' r (R2 U2' R U R' U R) U r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#10/2",
+          "status": "independently-cross-checked",
+          "transformation": "1d70dcab743110d29d03d9c3ddd048e1eb8243465fec7be9a7728f813075a454"
+        }
+      ]
+    },
+    {
+      "id": "oll-11",
+      "sourceId": "11",
+      "sourceName": "Small Lightning Bolt",
+      "name": "OLL 11",
+      "family": "oll",
+      "group": "Small Lightning Bolt",
+      "signature": "02221001",
+      "variants": [
+        {
+          "id": "logiqx-oll-11-bd829737fb121524",
+          "notation": "M R U R' U R U2' R' U M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M U' R U2' R' U' R U' R2' r",
+          "sourceNotation": "M (R U R' U R U2' R') U M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#11/0",
+          "status": "independently-cross-checked",
+          "transformation": "eaa03e25a6566e77f4e730fa60d3b7e9befa17bde101bc7d01ebce6640e34852"
+        },
+        {
+          "id": "logiqx-oll-11-3d9870ccc949a2c4",
+          "notation": "r' R2 U R' U R U2' R' U M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M U' R U2' R' U' R U' R2' r",
+          "sourceNotation": "r' (R2 U R' U R U2' R') U M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#11/1",
+          "status": "independently-cross-checked",
+          "transformation": "eaa03e25a6566e77f4e730fa60d3b7e9befa17bde101bc7d01ebce6640e34852"
+        },
+        {
+          "id": "logiqx-oll-11-038ffcc18eaa6910",
+          "notation": "r' R2 U R' U R U2' R' U r R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M U' R U2' R' U' R U' R2' r",
+          "sourceNotation": "r' (R2 U R' U R U2' R') U r R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#11/2",
+          "status": "independently-cross-checked",
+          "transformation": "eaa03e25a6566e77f4e730fa60d3b7e9befa17bde101bc7d01ebce6640e34852"
+        }
+      ]
+    },
+    {
+      "id": "oll-12",
+      "sourceId": "12",
+      "sourceName": "Small Lightning Bolt",
+      "name": "OLL 12",
+      "family": "oll",
+      "group": "Small Lightning Bolt",
+      "signature": "01110110",
+      "variants": [
+        {
+          "id": "logiqx-oll-12-854b54815fdd9d1e",
+          "notation": "U' M' R' U' R U' R' U2 R U' M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' F U R U' R' F'",
+          "sourceNotation": "M' (R' U' R U' R' U2 R) U' M",
+          "holding": "",
+          "sourcePath": "data/oll.js#12/0",
+          "status": "independently-cross-checked",
+          "transformation": "8edd8eb85675dd806c536b6296623b4cca346ce04fd44cdc8e3d3ed6d26e455c"
+        },
+        {
+          "id": "logiqx-oll-12-ad3a6ffa0e2d82e3",
+          "notation": "U' M' R' U' R U' R' U2 R U' r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' F U R U' R' F'",
+          "sourceNotation": "M' (R' U' R U' R' U2 R) U' r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#12/1",
+          "status": "independently-cross-checked",
+          "transformation": "8edd8eb85675dd806c536b6296623b4cca346ce04fd44cdc8e3d3ed6d26e455c"
+        },
+        {
+          "id": "logiqx-oll-12-c94d87f0ea07ea78",
+          "notation": "U' r R2 U' R U' R' U2' R U' r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' F U R U' R' F'",
+          "sourceNotation": "r (R2 U' R U' R' U2' R) U' r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#12/2",
+          "status": "independently-cross-checked",
+          "transformation": "8edd8eb85675dd806c536b6296623b4cca346ce04fd44cdc8e3d3ed6d26e455c"
+        }
+      ]
+    },
+    {
+      "id": "oll-13",
+      "sourceId": "13",
+      "sourceName": "Knight Move - Gun",
+      "name": "OLL 13",
+      "family": "oll",
+      "group": "Knight Move - Gun",
+      "signature": "02220101",
+      "variants": [
+        {
+          "id": "logiqx-oll-13-21e3d6b5715fc0d5",
+          "notation": "F U R U' R' F' F R U' R' U' R U R' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' U' F r U' r' U r U r'",
+          "sourceNotation": "F (U R U' R') F' F R U' (R' U' R U) R' F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#13/0",
+          "status": "independently-cross-checked",
+          "transformation": "d427cf9d8d9f034528b7ac4b07f51de5ace3b30ba3f4e7a107c3270b6e64223f"
+        },
+        {
+          "id": "logiqx-oll-13-f8b5b36527e34a95",
+          "notation": "F U R U2 R' U' R U R' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' U' F r U' r' U r U r'",
+          "sourceNotation": "F U R U2 R' U' R U R' F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#13/1",
+          "status": "independently-cross-checked",
+          "transformation": "d427cf9d8d9f034528b7ac4b07f51de5ace3b30ba3f4e7a107c3270b6e64223f"
+        },
+        {
+          "id": "logiqx-oll-13-1df0267b767a54a3",
+          "notation": "r U' r' U' r U r' y' R' U R y",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' U' F r U' r' U r U r'",
+          "sourceNotation": "(r U' r' U' r U r') y' R' U R",
+          "holding": "",
+          "sourcePath": "data/oll.js#13/2",
+          "status": "independently-cross-checked",
+          "transformation": "bf8476fe2e44ca256b132eb1ff2532bf76eb6d510170df0e96280746ea6a815e"
+        }
+      ]
+    },
+    {
+      "id": "oll-14",
+      "sourceId": "14",
+      "sourceName": "Knight Move - Anti-Gun",
+      "name": "OLL 14",
+      "family": "oll",
+      "group": "Knight Move - Anti-Gun",
+      "signature": "01111010",
+      "variants": [
+        {
+          "id": "logiqx-oll-14-c31a4a41650ec802",
+          "notation": "U2 U2 R' F R U R' F' R U' U F U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U F' R' F R U' R' F' R",
+          "sourceNotation": "U2 (R' F R U) (R' F' R U') (U F U' F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#14/0",
+          "status": "independently-cross-checked",
+          "transformation": "81c2caecb083a8e5da37212a7d1cb4d561fe9c6e96f94d9d281c01ec2d570846"
+        },
+        {
+          "id": "logiqx-oll-14-006bdddae01a1b8e",
+          "notation": "U2 U2 R' F R U R' F' R F U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U F' R' F R U' R' F' R",
+          "sourceNotation": "U2 (R' F R U R' F' R) (F U' F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#14/1",
+          "status": "independently-cross-checked",
+          "transformation": "81c2caecb083a8e5da37212a7d1cb4d561fe9c6e96f94d9d281c01ec2d570846"
+        },
+        {
+          "id": "logiqx-oll-14-6e68778ebb2cb5c4",
+          "notation": "U2 r' U r U r' U' r y R U' R' y y y",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U F' R' F R U' R' F' R",
+          "sourceNotation": "(r' U r U r' U' r) y R U' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#14/2",
+          "status": "independently-cross-checked",
+          "transformation": "e236f47658ab956266e6025775b7413e4e71795adea0b4dc4886ef99e6600e27"
+        }
+      ]
+    },
+    {
+      "id": "oll-15",
+      "sourceId": "15",
+      "sourceName": "Knight Move - Squeegee",
+      "name": "OLL 15",
+      "family": "oll",
+      "group": "Knight Move - Squeegee",
+      "signature": "02221010",
+      "variants": [
+        {
+          "id": "logiqx-oll-15-70d47e37c8c4ca3b",
+          "notation": "U U' r' U' r R' U' R U r' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' l' U' l U' L' U L l' U l U2'",
+          "sourceNotation": "U' r' U' r (R' U' R U) r' U r",
+          "holding": "",
+          "sourcePath": "data/oll.js#15/0",
+          "status": "independently-cross-checked",
+          "transformation": "74820d7cf95df878d5c600d6a899b8d8aeb9c7b249ba665ee4b20a7de517ae7d"
+        }
+      ]
+    },
+    {
+      "id": "oll-16",
+      "sourceId": "16",
+      "sourceName": "Knight Move - Anti-Squeegee",
+      "name": "OLL 16",
+      "family": "oll",
+      "group": "Knight Move - Anti-Squeegee",
+      "signature": "01110101",
+      "variants": [
+        {
+          "id": "logiqx-oll-16-718f7498ce5a6b30",
+          "notation": "U' U r U r' R U R' U' r U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U r' U R U' R' r U' r'",
+          "sourceNotation": "U r U r' (R U R' U') r U' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#16/0",
+          "status": "independently-cross-checked",
+          "transformation": "56814f0edff83f8e5bf8d7ad93b676332f84328bee3f7d7158129f0db50c309d"
+        }
+      ]
+    },
+    {
+      "id": "oll-17",
+      "sourceId": "17",
+      "sourceName": "No Edges - Slash",
+      "name": "OLL 17",
+      "family": "oll",
+      "group": "No Edges - Slash",
+      "signature": "01021111",
+      "variants": [
+        {
+          "id": "logiqx-oll-17-28a2e63bc879828b",
+          "notation": "U' U R U R' U' U2 R' F R F' U2 R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U2' F R' F' R U' R U' R'",
+          "sourceNotation": "U (R U R' U') U2 (R' F R F') U2 (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#17/0",
+          "status": "independently-cross-checked",
+          "transformation": "bcf7851ffd3eef3c67c95f18f6f641075a2fdca7568757d8a84d75e69022d604"
+        },
+        {
+          "id": "logiqx-oll-17-3b401169a549ab3d",
+          "notation": "U' U R U R' U R' F R F' U2 R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U2' F R' F' R U' R U' R'",
+          "sourceNotation": "U (R U R' U) (R' F R F') U2 (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#17/1",
+          "status": "independently-cross-checked",
+          "transformation": "bcf7851ffd3eef3c67c95f18f6f641075a2fdca7568757d8a84d75e69022d604"
+        },
+        {
+          "id": "logiqx-oll-17-f51c8d092a87d59d",
+          "notation": "U' U' r U2' R' U' R U' r' U2' r U R' U R U2' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U2' F R' F' R U' R U' R'",
+          "sourceNotation": "U' (r U2' R' U' R U' r') U2' (r U R' U R U2' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#17/2",
+          "status": "independently-cross-checked",
+          "transformation": "f3218783351816cefcff54691c5303277856f9f0bd528276445f818d877e571f"
+        }
+      ]
+    },
+    {
+      "id": "oll-18",
+      "sourceId": "18",
+      "sourceName": "No Edges - Crown",
+      "name": "OLL 18",
+      "family": "oll",
+      "group": "No Edges - Crown",
+      "signature": "00121111",
+      "variants": [
+        {
+          "id": "logiqx-oll-18-c5f2e644ea6ac64c",
+          "notation": "U2 U' R U2' R' R' F R F' U2 M' U R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r2' U2' R' U' R U' r'",
+          "sourceNotation": "U' R U2' R' (R' F R F') U2 M' (U R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#18/0",
+          "status": "independently-cross-checked",
+          "transformation": "6a03c0b9416db3f96ad9b2f367b38070c440f1d654a897b5d7dbd5ecf8ec2ce1"
+        },
+        {
+          "id": "logiqx-oll-18-b520c88ad889da94",
+          "notation": "U2 U' R U2' R2' F R F' U2 M' U R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r2' U2' R' U' R U' r'",
+          "sourceNotation": "U' R U2' (R2' F R F') U2 M' (U R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#18/1",
+          "status": "independently-cross-checked",
+          "transformation": "6a03c0b9416db3f96ad9b2f367b38070c440f1d654a897b5d7dbd5ecf8ec2ce1"
+        },
+        {
+          "id": "logiqx-oll-18-e3b6ae6c6c3f7c18",
+          "notation": "U2 U2 r U R' U R U2' r' r' U' R U' R' U2 r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r2' U2' R' U' R U' r'",
+          "sourceNotation": "U2 (r U R' U R U2' r') (r' U' R U' R' U2 r)",
+          "holding": "",
+          "sourcePath": "data/oll.js#18/2",
+          "status": "independently-cross-checked",
+          "transformation": "55bca0d1ecc15979147ea47ab7c4aae97c6b827d5ec1707eceecf9f621d46e8d"
+        },
+        {
+          "id": "logiqx-oll-18-84b83362b2c5cdec",
+          "notation": "U2 U2 r U R' U R U2' r2 U' R U' R' U2' r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r2' U2' R' U' R U' r'",
+          "sourceNotation": "U2 r U R' U R U2' r2 U' R U' R' U2' r",
+          "holding": "",
+          "sourcePath": "data/oll.js#18/3",
+          "status": "independently-cross-checked",
+          "transformation": "55bca0d1ecc15979147ea47ab7c4aae97c6b827d5ec1707eceecf9f621d46e8d"
+        },
+        {
+          "id": "logiqx-oll-18-c24595f016cc9142",
+          "notation": "U2 r' U' R U' R' U2 r r U R' U R U2' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r2' U2' R' U' R U' r'",
+          "sourceNotation": "(r' U' R U' R' U2 r) (r U R' U R U2' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#18/4",
+          "status": "independently-cross-checked",
+          "transformation": "bfc37f180059bbff6b76a4c1f5f3b36cb83ee4b8b5d56e1c428821cb133de266"
+        },
+        {
+          "id": "logiqx-oll-18-8d4599af22f4092d",
+          "notation": "U2 r' U' R U' R' U2' r2 U R' U R U2' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r2' U2' R' U' R U' r'",
+          "sourceNotation": "r' U' R U' R' U2' r2 U R' U R U2' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#18/5",
+          "status": "independently-cross-checked",
+          "transformation": "bfc37f180059bbff6b76a4c1f5f3b36cb83ee4b8b5d56e1c428821cb133de266"
+        }
+      ]
+    },
+    {
+      "id": "oll-19",
+      "sourceId": "19",
+      "sourceName": "No Edges - Bunny / Mickey",
+      "name": "OLL 19",
+      "family": "oll",
+      "group": "No Edges - Bunny / Mickey",
+      "signature": "00211111",
+      "variants": [
+        {
+          "id": "logiqx-oll-19-037ad5605ce0bf62",
+          "notation": "U2 U2 M U R U R' U' M' R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R M U R U' R' U' M'",
+          "sourceNotation": "U2 M U (R U R' U') M' (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#19/0",
+          "status": "independently-cross-checked",
+          "transformation": "6e47bc02c1f08626146005d230b6916d522e9ef0ffb5a96977a1c7e50e34bdef"
+        },
+        {
+          "id": "logiqx-oll-19-a42aa73a26a22629",
+          "notation": "U2 U2 r' R U R U R' U' M' R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R M U R U' R' U' M'",
+          "sourceNotation": "U2 r' R U (R U R' U') M' (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#19/1",
+          "status": "independently-cross-checked",
+          "transformation": "6e47bc02c1f08626146005d230b6916d522e9ef0ffb5a96977a1c7e50e34bdef"
+        },
+        {
+          "id": "logiqx-oll-19-eab6bebd4211df8e",
+          "notation": "U2 U2 r' U2' R U R' U r r U2 R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R M U R U' R' U' M'",
+          "sourceNotation": "U2 (r' U2' R U R' U r) (r U2 R' U' R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#19/2",
+          "status": "independently-cross-checked",
+          "transformation": "eb8b73f3371150ed240a32376b2e06230bfde74a94d9519c091f0a4193027afe"
+        },
+        {
+          "id": "logiqx-oll-19-ad2e8a790303ab75",
+          "notation": "U2 U2 r' U2' R U R' U r2 U2' R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R M U R U' R' U' M'",
+          "sourceNotation": "U2 r' U2' R U R' U r2 U2' R' U' R U' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#19/3",
+          "status": "independently-cross-checked",
+          "transformation": "eb8b73f3371150ed240a32376b2e06230bfde74a94d9519c091f0a4193027afe"
+        },
+        {
+          "id": "logiqx-oll-19-01e5d35c7b0dd7c1",
+          "notation": "U2 r U2 R' U' R U' r' r' U2' R U R' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R M U R U' R' U' M'",
+          "sourceNotation": "(r U2 R' U' R U' r') (r' U2' R U R' U r)",
+          "holding": "",
+          "sourcePath": "data/oll.js#19/4",
+          "status": "independently-cross-checked",
+          "transformation": "5d29fe726d40ce1f89d8334bd90035f61b524ebc5f85a45a4c7f05ef5b055260"
+        },
+        {
+          "id": "logiqx-oll-19-c3c1b19aae3f2190",
+          "notation": "U2 r U2' R' U' R U' r2 U2' R U R' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R M U R U' R' U' M'",
+          "sourceNotation": "r U2' R' U' R U' r2 U2' R U R' U r",
+          "holding": "",
+          "sourcePath": "data/oll.js#19/5",
+          "status": "independently-cross-checked",
+          "transformation": "5d29fe726d40ce1f89d8334bd90035f61b524ebc5f85a45a4c7f05ef5b055260"
+        }
+      ]
+    },
+    {
+      "id": "oll-2",
+      "sourceId": "2",
+      "sourceName": "No Edges - Zamboni",
+      "name": "OLL 2",
+      "family": "oll",
+      "group": "No Edges - Zamboni",
+      "signature": "11221111",
+      "variants": [
+        {
+          "id": "logiqx-oll-2-70cee77ef129dfe3",
+          "notation": "R' U2 r U' r' U2 r U r' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "R' U2 (r U' r') U2 (r U r') U2 R",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/0",
+          "status": "independently-cross-checked",
+          "transformation": "8909b3f63ee8dc5a5cc81e5c3ee2bbdf7094a3b853d7d39153264739db6756f0"
+        },
+        {
+          "id": "logiqx-oll-2-9ea3085fa2e9035f",
+          "notation": "U r U r' U2' R U2' R' U2' r U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "U (r U r') U2' (R U2' R') U2' (r U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/1",
+          "status": "independently-cross-checked",
+          "transformation": "fe9830dd444f0539837997083454d4a2fbc8985aae10d11f4342e9c96831d1ef"
+        },
+        {
+          "id": "logiqx-oll-2-5ec88856d24e8560",
+          "notation": "r U2 R' U' R U' r' U' r U2 R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "(r U2 R' U' R U' r') U' (r U2 R' U' R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/2",
+          "status": "independently-cross-checked",
+          "transformation": "fe9830dd444f0539837997083454d4a2fbc8985aae10d11f4342e9c96831d1ef"
+        },
+        {
+          "id": "logiqx-oll-2-da10194856faf77b",
+          "notation": "F R U R' U' S R U R' U' f'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "F (R U R' U') S (R U R' U') f'",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/4",
+          "status": "independently-cross-checked",
+          "transformation": "107a8d3b60b65b68b0bd8f03f5d420bd91d7718a0e624e88fb5ca43f7df2b5e0"
+        }
+      ]
+    },
+    {
+      "id": "oll-20",
+      "sourceId": "20",
+      "sourceName": "No Edges - X / Checkers",
+      "name": "OLL 20",
+      "family": "oll",
+      "group": "No Edges - X / Checkers",
+      "signature": "00001111",
+      "variants": [
+        {
+          "id": "logiqx-oll-20-4e8bc3326c48ea19",
+          "notation": "M' R U R' U' M2 U R U' R' U' M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M2' U R U' R' U' M'",
+          "sourceNotation": "M' (R U R' U') M2 (U R U' R') U' M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#20/0",
+          "status": "independently-cross-checked",
+          "transformation": "0f42d270ec998df28c9e77ac7209eb523bea296dc57155672b6bf5fc554b19d1"
+        },
+        {
+          "id": "logiqx-oll-20-307139c94de90d67",
+          "notation": "r U R' U' M2' U R U' R' U' M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M2' U R U' R' U' M'",
+          "sourceNotation": "(r U R' U') M2' (U R U' R') U' M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#20/1",
+          "status": "independently-cross-checked",
+          "transformation": "0f42d270ec998df28c9e77ac7209eb523bea296dc57155672b6bf5fc554b19d1"
+        },
+        {
+          "id": "logiqx-oll-20-d79c5edad359d641",
+          "notation": "r U R' U' r2 R2 U R U' R' U' r R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M2' U R U' R' U' M'",
+          "sourceNotation": "(r U R' U') r2 R2 (U R U' R') U' r R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#20/2",
+          "status": "independently-cross-checked",
+          "transformation": "0f42d270ec998df28c9e77ac7209eb523bea296dc57155672b6bf5fc554b19d1"
+        },
+        {
+          "id": "logiqx-oll-20-62b17656c18a7e83",
+          "notation": "M U R U R' U' M2' U R U' R' M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M2' U R U' R' U' M'",
+          "sourceNotation": "M U (R U R' U') M2' (U R U' R') M",
+          "holding": "",
+          "sourcePath": "data/oll.js#20/3",
+          "status": "independently-cross-checked",
+          "transformation": "93a5a5791cbf5de48944e7b1833f31efcd2072d8afd706b2bc28e94cdf994e78"
+        },
+        {
+          "id": "logiqx-oll-20-7076ab1c7ab4d533",
+          "notation": "r' R U R U R' U' M2' U R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M2' U R U' R' U' M'",
+          "sourceNotation": "r' R U (R U R' U') M2' (U R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#20/4",
+          "status": "independently-cross-checked",
+          "transformation": "93a5a5791cbf5de48944e7b1833f31efcd2072d8afd706b2bc28e94cdf994e78"
+        },
+        {
+          "id": "logiqx-oll-20-37201d865234edb0",
+          "notation": "r' R U R U R' U' r2 R2 U R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M2' U R U' R' U' M'",
+          "sourceNotation": "r' R U (R U R' U') r2 R2 (U R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#20/5",
+          "status": "independently-cross-checked",
+          "transformation": "93a5a5791cbf5de48944e7b1833f31efcd2072d8afd706b2bc28e94cdf994e78"
+        }
+      ]
+    },
+    {
+      "id": "oll-21",
+      "sourceId": "21",
+      "sourceName": "H / Double Sune",
+      "name": "OLL 21",
+      "family": "oll",
+      "group": "H / Double Sune",
+      "signature": "12120000",
+      "variants": [
+        {
+          "id": "logiqx-oll-21-6c9a4aa885c66ab1",
+          "notation": "U R U2 R' U' R U' R' R U2 R' U' R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U R U' R' U R U2' R' U'",
+          "sourceNotation": "U (R U2 R' U' R U' R') (R U2 R' U' R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#21/0",
+          "status": "independently-cross-checked",
+          "transformation": "c63937a871980d791c9f8255ee5ec4492f947bfaca2781e1d7134a138fa6285f"
+        },
+        {
+          "id": "logiqx-oll-21-4979265599c48a9f",
+          "notation": "R' U' R U' R' U2 R R' U' R U' R' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U R U' R' U R U2' R' U'",
+          "sourceNotation": "(R' U' R U' R' U2 R) (R' U' R U' R' U2 R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#21/2",
+          "status": "independently-cross-checked",
+          "transformation": "f1bba4a11c2b54c6856b6ac42cff81334d2791a11f39b3ee2b6e547851973b0e"
+        },
+        {
+          "id": "logiqx-oll-21-9f98be2f78fbdd9a",
+          "notation": "R' U' R U' R' U R U' R' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U R U' R' U R U2' R' U'",
+          "sourceNotation": "R' U' R (U' R' U R) U' R' U2 R",
+          "holding": "",
+          "sourcePath": "data/oll.js#21/3",
+          "status": "independently-cross-checked",
+          "transformation": "f1bba4a11c2b54c6856b6ac42cff81334d2791a11f39b3ee2b6e547851973b0e"
+        },
+        {
+          "id": "logiqx-oll-21-a278f3e6f94b25aa",
+          "notation": "U F R U R' U' R U R' U' R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U R U' R' U R U2' R' U'",
+          "sourceNotation": "U F (R U R' U') (R U R' U') (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#21/4",
+          "status": "independently-cross-checked",
+          "transformation": "486a51e839b94e96de4f97870cf1faf05e7f806471ac557c054724aab44b6918"
+        }
+      ]
+    },
+    {
+      "id": "oll-22",
+      "sourceId": "22",
+      "sourceName": "Pi / Bruno",
+      "name": "OLL 22",
+      "family": "oll",
+      "group": "Pi / Bruno",
+      "signature": "11220000",
+      "variants": [
+        {
+          "id": "logiqx-oll-22-992eab137ac13932",
+          "notation": "R U2' R' R' U' R R U' R' R' U2' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U2' R2' U R2' U R2' U2' R'",
+          "sourceNotation": "(R U2' R') (R' U' R) (R U' R') (R' U2' R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#22/0",
+          "status": "independently-cross-checked",
+          "transformation": "9e3d58d0d429e213958e6e6042e949ff69bf04a185e78590d9b8940f7299636e"
+        },
+        {
+          "id": "logiqx-oll-22-53500cb6213bb5fc",
+          "notation": "R U2' R2' U' R2 U' R2' U2' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U2' R2' U R2' U R2' U2' R'",
+          "sourceNotation": "R U2' R2' U' R2 U' R2' U2' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#22/1",
+          "status": "independently-cross-checked",
+          "transformation": "9e3d58d0d429e213958e6e6042e949ff69bf04a185e78590d9b8940f7299636e"
+        },
+        {
+          "id": "logiqx-oll-22-be14872f2353f2c1",
+          "notation": "R' U2 R R U R' R' U R R U2 R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U2' R2' U R2' U R2' U2' R'",
+          "sourceNotation": "(R' U2 R) (R U R') (R' U R) (R U2 R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#22/2",
+          "status": "independently-cross-checked",
+          "transformation": "abc84e9a74705890a6df92e461cb8c943e4672179acdbb8b88f945f0146428d5"
+        },
+        {
+          "id": "logiqx-oll-22-f2cabaaee86206cb",
+          "notation": "R' U2 R2 U R2' U R2 U2 R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U2' R2' U R2' U R2' U2' R'",
+          "sourceNotation": "R' U2 R2 U R2' U R2 U2 R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#22/3",
+          "status": "independently-cross-checked",
+          "transformation": "abc84e9a74705890a6df92e461cb8c943e4672179acdbb8b88f945f0146428d5"
+        },
+        {
+          "id": "logiqx-oll-22-18ee0ac6c12ef36e",
+          "notation": "R U2 R' U' R U' R' U' R U2 R' U' R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U2' R2' U R2' U R2' U2' R'",
+          "sourceNotation": "(R U2 R' U' R U' R') U' (R U2 R' U' R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#22/4",
+          "status": "independently-cross-checked",
+          "transformation": "b15489e999b6607a2735332498c388521bbcb52e22d30a9a44a8db5269cbca83"
+        },
+        {
+          "id": "logiqx-oll-22-1d5e14dc60eac53c",
+          "notation": "f R U R' U' f' F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U2' R2' U R2' U R2' U2' R'",
+          "sourceNotation": "f (R U R' U') f' F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#22/5",
+          "status": "independently-cross-checked",
+          "transformation": "a6afc69c8c6ef217b74d5adac7c1b2710c897d53ded628ce9653b160485ceff8"
+        },
+        {
+          "id": "logiqx-oll-22-9e764500c6e19050",
+          "notation": "f R U R' U' S' R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U2' R2' U R2' U R2' U2' R'",
+          "sourceNotation": "f (R U R' U') S' (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#22/6",
+          "status": "independently-cross-checked",
+          "transformation": "a6afc69c8c6ef217b74d5adac7c1b2710c897d53ded628ce9653b160485ceff8"
+        }
+      ]
+    },
+    {
+      "id": "oll-23",
+      "sourceId": "23",
+      "sourceName": "U / Headlights",
+      "name": "OLL 23",
+      "family": "oll",
+      "group": "U / Headlights",
+      "signature": "00120000",
+      "variants": [
+        {
+          "id": "logiqx-oll-23-0e1fcd650c71ef8e",
+          "notation": "U2 U2 R2 D R' U2 R D' R' U2 R R2'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "U2 R2 (D R' U2 R) (D' R' U2 R) R2'",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/0",
+          "status": "independently-cross-checked",
+          "transformation": "3046f040433366c630ceea3f44ac41ca8292f11d1f5398aa67409c2baab83e31"
+        },
+        {
+          "id": "logiqx-oll-23-bebe31593c986941",
+          "notation": "U2 U2 R2 D R' U2 R D' R' U2 R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "U2 R2 D R' U2 R D' R' U2 R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/1",
+          "status": "independently-cross-checked",
+          "transformation": "3046f040433366c630ceea3f44ac41ca8292f11d1f5398aa67409c2baab83e31"
+        },
+        {
+          "id": "logiqx-oll-23-1f973a8c28f1f2de",
+          "notation": "U2 R2 D' R U2 R' D R U2 R' R2'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "R2 (D' R U2 R') (D R U2 R') R2'",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/2",
+          "status": "independently-cross-checked",
+          "transformation": "e18526d1dd729c74d4ad46542bd68d94a31bd5a9e3c8f7111312356bf7f21c23"
+        },
+        {
+          "id": "logiqx-oll-23-1f46f9dc33d0fc70",
+          "notation": "U2 R2' D' R U2 R' D R U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "R2' D' R U2 R' D R U2 R",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/3",
+          "status": "independently-cross-checked",
+          "transformation": "e18526d1dd729c74d4ad46542bd68d94a31bd5a9e3c8f7111312356bf7f21c23"
+        },
+        {
+          "id": "logiqx-oll-23-e454f5a9d3bf44d8",
+          "notation": "U2 U2 R U R' U R U2' R' R' U' R U' R' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "U2 (R U R' U R U2' R') (R' U' R U' R' U2 R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/4",
+          "status": "independently-cross-checked",
+          "transformation": "62f409ac8982189dfb2a20f38fe3d21ac70f76a68451fbb22c55cd08ad1f075d"
+        },
+        {
+          "id": "logiqx-oll-23-60d6afc9acf027a5",
+          "notation": "U2 U2 R U R' U R U2' R2' U' R U' R' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "U2 R U R' U R U2' R2' U' R U' R' U2 R",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/5",
+          "status": "independently-cross-checked",
+          "transformation": "62f409ac8982189dfb2a20f38fe3d21ac70f76a68451fbb22c55cd08ad1f075d"
+        },
+        {
+          "id": "logiqx-oll-23-b645e25dd7897005",
+          "notation": "U2 R' U' R U' R' U2 R R U R' U R U2' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "(R' U' R U' R' U2 R) (R U R' U R U2' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/6",
+          "status": "independently-cross-checked",
+          "transformation": "7cc30a9621a7c834e0ab3198d7dc1f5d64d5819c7f8c521606da7a2ac9af68b6"
+        },
+        {
+          "id": "logiqx-oll-23-a47b86ab4196c8f6",
+          "notation": "U2 R' U' R U' R' U2 R2 U R' U R U2' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R D R' U2' R D' R2'",
+          "sourceNotation": "R' U' R U' R' U2 R2 U R' U R U2' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#23/7",
+          "status": "independently-cross-checked",
+          "transformation": "7cc30a9621a7c834e0ab3198d7dc1f5d64d5819c7f8c521606da7a2ac9af68b6"
+        }
+      ]
+    },
+    {
+      "id": "oll-24",
+      "sourceId": "24",
+      "sourceName": "T / Chameleon",
+      "name": "OLL 24",
+      "family": "oll",
+      "group": "T / Chameleon",
+      "signature": "00210000",
+      "variants": [
+        {
+          "id": "logiqx-oll-24-3a07639ee2b9faf0",
+          "notation": "U U' L F R' F' L' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U' (L F R' F') (L' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/0",
+          "status": "independently-cross-checked",
+          "transformation": "33b6c7785593f7e38871375be3c653878bab14c11547a059275c64bd2fc9759c"
+        },
+        {
+          "id": "logiqx-oll-24-b212754681d5aa51",
+          "notation": "U U' r U R' U' r' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U' (r U R' U') (r' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/1",
+          "status": "independently-cross-checked",
+          "transformation": "33b6c7785593f7e38871375be3c653878bab14c11547a059275c64bd2fc9759c"
+        },
+        {
+          "id": "logiqx-oll-24-4fe7270952527782",
+          "notation": "U U2 x' R U R' D R U' R' D' x",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U2 x' (R U R' D) (R U' R' D') x",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/3",
+          "status": "independently-cross-checked",
+          "transformation": "a60de531a58a715576ad05852e574cb5b9ca225a1478073ed9bacbf087a5bf9b"
+        },
+        {
+          "id": "logiqx-oll-24-40260ff0260102c4",
+          "notation": "U U2 l U R' D R U' R' D' x",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U2 (l U R' D) (R U' R' D') x",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/4",
+          "status": "independently-cross-checked",
+          "transformation": "a60de531a58a715576ad05852e574cb5b9ca225a1478073ed9bacbf087a5bf9b"
+        },
+        {
+          "id": "logiqx-oll-24-1722407e0e7966a8",
+          "notation": "U U' R U R' U' L' U R U' R' L",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U' (R U R' U') L' (U R U' R') L",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/6",
+          "status": "independently-cross-checked",
+          "transformation": "33b6c7785593f7e38871375be3c653878bab14c11547a059275c64bd2fc9759c"
+        },
+        {
+          "id": "logiqx-oll-24-c579ab7f74915fcd",
+          "notation": "U U L' U' L U R U' L' U L R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U (L' U' L U) R (U' L' U L) R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/7",
+          "status": "independently-cross-checked",
+          "transformation": "e6ec9c0871e1f027effca1403a1b3d09e2fc9aca0f2742e67ec7fbc9ede464e6"
+        },
+        {
+          "id": "logiqx-oll-24-78bd5065c57d69e0",
+          "notation": "U R U2 R' U' R U' R' R' U2' R U R' U R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "(R U2 R' U' R U' R') (R' U2' R U R' U R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/8",
+          "status": "independently-cross-checked",
+          "transformation": "4fc53c2044494db3582e5d8a2da890d3c3829defc107dee4ff8a86d86f91a97a"
+        },
+        {
+          "id": "logiqx-oll-24-c450ae68cfdba8ad",
+          "notation": "U R U2 R' U' R U' R2' U2' R U R' U R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "R U2 R' U' R U' R2' U2' R U R' U R",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/9",
+          "status": "independently-cross-checked",
+          "transformation": "4fc53c2044494db3582e5d8a2da890d3c3829defc107dee4ff8a86d86f91a97a"
+        },
+        {
+          "id": "logiqx-oll-24-96bc669d075a0844",
+          "notation": "U U2 R' U2' R U R' U R R U2 R' U' R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U2 (R' U2' R U R' U R) (R U2 R' U' R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/10",
+          "status": "independently-cross-checked",
+          "transformation": "003931259cb010e6bbd04013b8c864b8b3e752c3cd21921a32b29bf978916182"
+        },
+        {
+          "id": "logiqx-oll-24-baa1c5f157d7ebb8",
+          "notation": "U U2 R' U2' R U R' U R2 U2 R' U' R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' r U R U' r'",
+          "sourceNotation": "U2 R' U2' R U R' U R2 U2 R' U' R U' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#24/11",
+          "status": "independently-cross-checked",
+          "transformation": "003931259cb010e6bbd04013b8c864b8b3e752c3cd21921a32b29bf978916182"
+        }
+      ]
+    },
+    {
+      "id": "oll-25",
+      "sourceId": "25",
+      "sourceName": "L / Bowtie",
+      "name": "OLL 25",
+      "family": "oll",
+      "group": "L / Bowtie",
+      "signature": "01020000",
+      "variants": [
+        {
+          "id": "logiqx-oll-25-8420b7c33391eca0",
+          "notation": "U F' L F R' F' L' F R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "(F' L F R') (F' L' F R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/0",
+          "status": "independently-cross-checked",
+          "transformation": "56b92731e82e0db05ac970207ef8f561366cfc6346faf03b6fc0f7f89b168673"
+        },
+        {
+          "id": "logiqx-oll-25-e23123b0832a76cd",
+          "notation": "U F' r U R' U' r' F R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "F' (r U R' U') r' F R",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/1",
+          "status": "independently-cross-checked",
+          "transformation": "56b92731e82e0db05ac970207ef8f561366cfc6346faf03b6fc0f7f89b168673"
+        },
+        {
+          "id": "logiqx-oll-25-6186587ca7f2dcd6",
+          "notation": "U U2 x' R U' R' D R U R' D' x",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U2 x' (R U' R' D) (R U R' D') x",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/3",
+          "status": "independently-cross-checked",
+          "transformation": "5d3041c6c482870a61e25d716d745e63c755bfde0b34b7daa46a75212198cd13"
+        },
+        {
+          "id": "logiqx-oll-25-0826496d48aae83a",
+          "notation": "U U2 l U' R' D R U R' D' x",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U2 (l U' R' D) (R U R' D') x",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/4",
+          "status": "independently-cross-checked",
+          "transformation": "5d3041c6c482870a61e25d716d745e63c755bfde0b34b7daa46a75212198cd13"
+        },
+        {
+          "id": "logiqx-oll-25-3f3e6bda90bbc581",
+          "notation": "U R L' U' L U R' U' L' U L",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "R (L' U' L U) R' (U' L' U L)",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/6",
+          "status": "independently-cross-checked",
+          "transformation": "56b92731e82e0db05ac970207ef8f561366cfc6346faf03b6fc0f7f89b168673"
+        },
+        {
+          "id": "logiqx-oll-25-5ce1bf9a459ebd2f",
+          "notation": "U U' L' R U R' U' L U R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U' L' (R U R' U') L (U R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/7",
+          "status": "independently-cross-checked",
+          "transformation": "1f1c0ba0d431e20f4ebb90bd6a6f42cffd3c8f045030dd66e3f6043bc55eec9b"
+        },
+        {
+          "id": "logiqx-oll-25-5458988c8edcd15c",
+          "notation": "U U2 R2 R U2 R' D' R U2 R' D R2'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U2 R2 (R U2 R' D') (R U2 R' D) R2'",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/8",
+          "status": "independently-cross-checked",
+          "transformation": "5e7a9bcbe47ad20000190c864f806bb6e5924989ae2062188c9247b4e83efa67"
+        },
+        {
+          "id": "logiqx-oll-25-2514921aad5ec15e",
+          "notation": "U U2 R' U2 R' D' R U2 R' D R2",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U2 R' U2 R' D' R U2 R' D R2",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/9",
+          "status": "independently-cross-checked",
+          "transformation": "5e7a9bcbe47ad20000190c864f806bb6e5924989ae2062188c9247b4e83efa67"
+        },
+        {
+          "id": "logiqx-oll-25-78b6ba0b61a584f5",
+          "notation": "U U' R2 R' U2 R D R' U2 R D' R2'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U' R2 (R' U2 R D) (R' U2 R D') R2'",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/10",
+          "status": "independently-cross-checked",
+          "transformation": "45da5dc025c54f4e33c3ee9a03ff273c0a8ee1b428aaa783faec32277f2e5486"
+        },
+        {
+          "id": "logiqx-oll-25-ee2f7c7d74ad64df",
+          "notation": "U U' R U2 R D R' U2 R D' R2'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U' R U2 R D R' U2 R D' R2'",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/11",
+          "status": "independently-cross-checked",
+          "transformation": "45da5dc025c54f4e33c3ee9a03ff273c0a8ee1b428aaa783faec32277f2e5486"
+        },
+        {
+          "id": "logiqx-oll-25-7de81da166823719",
+          "notation": "U U R U2 R' U' R U R' U' R U R' U' R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "U R U2 R' U' (R U R' U') (R U R' U') R U' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/13",
+          "status": "independently-cross-checked",
+          "transformation": "b9807bdddc8ac737bef9aaf0b4a0400dbfdd294626656a14423483837dd0801f"
+        },
+        {
+          "id": "logiqx-oll-25-05eebcc49f7480d5",
+          "notation": "U R' U' R U' R' U R U' R' U R U' R' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F' r U R U' r' F U'",
+          "sourceNotation": "R' U' R (U' R' U R) (U' R' U R) U' R' U2 R",
+          "holding": "",
+          "sourcePath": "data/oll.js#25/15",
+          "status": "independently-cross-checked",
+          "transformation": "78892bec635dcd84ebc818a5b2376834ae04bff00344b5c1433642b4f5240b34"
+        }
+      ]
+    },
+    {
+      "id": "oll-26",
+      "sourceId": "26",
+      "sourceName": "AS / Anti-Sune",
+      "name": "OLL 26",
+      "family": "oll",
+      "group": "AS / Anti-Sune",
+      "signature": "01110000",
+      "variants": [
+        {
+          "id": "logiqx-oll-26-d62bbc35470eef1b",
+          "notation": "R' U' R U' R' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U R U2' R' U'",
+          "sourceNotation": "R' U' R U' R' U2 R",
+          "holding": "",
+          "sourcePath": "data/oll.js#26/1",
+          "status": "independently-cross-checked",
+          "transformation": "688b18f3304e26f494d26036772ab073caa120bd2db1c81a866559f6c9637d4e"
+        }
+      ]
+    },
+    {
+      "id": "oll-27",
+      "sourceId": "27",
+      "sourceName": "S / Sune",
+      "name": "OLL 27",
+      "family": "oll",
+      "group": "S / Sune",
+      "signature": "02220000",
+      "variants": [
+        {
+          "id": "logiqx-oll-27-ad0a7bfd7b67bd39",
+          "notation": "R U R' U R U2' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R' U' R U' R'",
+          "sourceNotation": "R U R' U R U2' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#27/0",
+          "status": "independently-cross-checked",
+          "transformation": "31b5079effbc99dbd0fb1d469a7c277a0db1e8640eb6a7de917bd99ee9c11f67"
+        },
+        {
+          "id": "logiqx-oll-27-d32f72dd56c0ca26",
+          "notation": "U' R' U2' R U R' U R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R' U' R U' R'",
+          "sourceNotation": "U' R' U2' R U R' U R",
+          "holding": "",
+          "sourcePath": "data/oll.js#27/1",
+          "status": "independently-cross-checked",
+          "transformation": "387aa9ff68c855757c14d413210b46accbf63c71326c3b6ebd6767d241285598"
+        }
+      ]
+    },
+    {
+      "id": "oll-28",
+      "sourceId": "28",
+      "sourceName": "Stealth / Angel Fish",
+      "name": "OLL 28",
+      "family": "oll",
+      "group": "Stealth / Angel Fish",
+      "signature": "00000011",
+      "variants": [
+        {
+          "id": "logiqx-oll-28-f57ca969ac27d713",
+          "notation": "U2 U2 M' R U R' U' M U R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U' M' U R U' r'",
+          "sourceNotation": "U2 M' (R U R' U') M (U R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#28/0",
+          "status": "independently-cross-checked",
+          "transformation": "8ed2c963def8176a86e0689cc1dd12bdbdfc7c7736c66963a506083e29f52a1c"
+        },
+        {
+          "id": "logiqx-oll-28-59834bb128acf66a",
+          "notation": "U2 U2 r U R' U' r' R U R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U' M' U R U' r'",
+          "sourceNotation": "U2 (r U R' U') r' R (U R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#28/1",
+          "status": "independently-cross-checked",
+          "transformation": "8ed2c963def8176a86e0689cc1dd12bdbdfc7c7736c66963a506083e29f52a1c"
+        },
+        {
+          "id": "logiqx-oll-28-e39d5c739fcca80c",
+          "notation": "U2 U M' U' M U2' M' U' M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U R' U' M' U R U' r'",
+          "sourceNotation": "U (M' U' M) U2' (M' U' M)",
+          "holding": "",
+          "sourcePath": "data/oll.js#28/2",
+          "status": "independently-cross-checked",
+          "transformation": "9392a323702ed37c2290b22975a95522a939005520b363ff8bf31f0aee70ffbe"
+        }
+      ]
+    },
+    {
+      "id": "oll-29",
+      "sourceId": "29",
+      "sourceName": "Awkward Shape",
+      "name": "OLL 29",
+      "family": "oll",
+      "group": "Awkward Shape",
+      "signature": "00211100",
+      "variants": [
+        {
+          "id": "logiqx-oll-29-e090776b8c4f50bb",
+          "notation": "U2 U' R U R' U' R U' R' F' U' F R U R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M F R' F' R U R U' R' U' M'",
+          "sourceNotation": "U' (R U R' U') (R U' R') (F' U' F) (R U R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#29/0",
+          "status": "independently-cross-checked",
+          "transformation": "7c77505a21afa584d9ebb98e6c34d0b9cb9f56a567e7c77a8abeda01a12725ef"
+        },
+        {
+          "id": "logiqx-oll-29-db0cb14267f57120",
+          "notation": "U2 U2 B' U' R' U2 R U R' U2 R U B",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M F R' F' R U R U' R' U' M'",
+          "sourceNotation": "U2 B' U' (R' U2 R) U (R' U2 R) U B",
+          "holding": "",
+          "sourcePath": "data/oll.js#29/1",
+          "status": "independently-cross-checked",
+          "transformation": "d0fedac7514b79a5abe650a493bd3ce5283646ee1a65c45c6d464ef1392e8654"
+        },
+        {
+          "id": "logiqx-oll-29-56a801c056a87f7d",
+          "notation": "U2 U2 M U R U R' U' R' F R F' M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M F R' F' R U R U' R' U' M'",
+          "sourceNotation": "U2 M U (R U R' U') (R' F R F') M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#29/2",
+          "status": "independently-cross-checked",
+          "transformation": "e79714b4f68d3f5fe49b108854b1313ef4e917f2aafb5cc659df25ee17d286d0"
+        },
+        {
+          "id": "logiqx-oll-29-eda526a89d8d9f17",
+          "notation": "U2 U2 r' R U R U R' U' R' F R F' M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M F R' F' R U R U' R' U' M'",
+          "sourceNotation": "U2 r' R U (R U R' U') (R' F R F') M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#29/3",
+          "status": "independently-cross-checked",
+          "transformation": "e79714b4f68d3f5fe49b108854b1313ef4e917f2aafb5cc659df25ee17d286d0"
+        },
+        {
+          "id": "logiqx-oll-29-ca149b5266c76cfb",
+          "notation": "U2 r U2 R' U' R U' r' R' U2' R U R' U R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' M F R' F' R U R U' R' U' M'",
+          "sourceNotation": "(r U2 R' U' R U' r') (R' U2' R U R' U R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#29/4",
+          "status": "independently-cross-checked",
+          "transformation": "9e4d4b4fbb767a76f84b95266fa34b0faea6c50b6bc005716f8048bec7eca272"
+        }
+      ]
+    },
+    {
+      "id": "oll-3",
+      "sourceId": "3",
+      "sourceName": "No Edges - Anti-Mouse",
+      "name": "OLL 3",
+      "family": "oll",
+      "group": "No Edges - Anti-Mouse",
+      "signature": "02221111",
+      "variants": [
+        {
+          "id": "logiqx-oll-3-eaa7ba2f76de4128",
+          "notation": "M R U R' U r U2' r' U M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
+          "sourceNotation": "M (R U R' U r U2' r') U M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#3/0",
+          "status": "independently-cross-checked",
+          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
+        },
+        {
+          "id": "logiqx-oll-3-e97a1a1270a10d0e",
+          "notation": "r' R2 U R' U r U2' r' U M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
+          "sourceNotation": "r' (R2 U R' U r U2' r') U M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#3/1",
+          "status": "independently-cross-checked",
+          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
+        },
+        {
+          "id": "logiqx-oll-3-1e12f4e4b3907608",
+          "notation": "r' R2 U R' U r U2' r' U r R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
+          "sourceNotation": "r' (R2 U R' U r U2' r') U r R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#3/2",
+          "status": "independently-cross-checked",
+          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
+        }
+      ]
+    },
+    {
+      "id": "oll-30",
+      "sourceId": "30",
+      "sourceName": "Awkward Shape",
+      "name": "OLL 30",
+      "family": "oll",
+      "group": "Awkward Shape",
+      "signature": "00210110",
+      "variants": [
+        {
+          "id": "logiqx-oll-30-cc1ef799cec4453d",
+          "notation": "U2 F U R U2 R' U' R U2 R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r' U' r U r2' D' r U r' D r U",
+          "sourceNotation": "F U (R U2 R') U' (R U2 R') U' F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#30/0",
+          "status": "independently-cross-checked",
+          "transformation": "cf862f14393bfd8dd941b43adb01878fd351db668f1380d6104b170f817b91a5"
+        },
+        {
+          "id": "logiqx-oll-30-f37de56d387dc7ba",
+          "notation": "U2 M' U' R' U' R U R B' R' B M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r' U' r U r2' D' r U r' D r U",
+          "sourceNotation": "M' U' (R' U' R U) (R B' R' B) M",
+          "holding": "",
+          "sourcePath": "data/oll.js#30/1",
+          "status": "independently-cross-checked",
+          "transformation": "7fd1a89b0d509330b16a4169ac836fba8ca4c4eac7ea1107e246a5c9ff59adb6"
+        },
+        {
+          "id": "logiqx-oll-30-1b3620a133c1b0c6",
+          "notation": "U2 M' U' R' U' R U R B' R' B r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r' U' r U r2' D' r U r' D r U",
+          "sourceNotation": "M' U' (R' U' R U) (R B' R' B) r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#30/2",
+          "status": "independently-cross-checked",
+          "transformation": "7fd1a89b0d509330b16a4169ac836fba8ca4c4eac7ea1107e246a5c9ff59adb6"
+        },
+        {
+          "id": "logiqx-oll-30-5977429776738dd2",
+          "notation": "U2 r R' U' R' U' R U x' R U' R' U x r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r' U' r U r2' D' r U r' D r U",
+          "sourceNotation": "r R' U' (R' U' R U) (x' R U' R' U x) r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#30/3",
+          "status": "independently-cross-checked",
+          "transformation": "7fd1a89b0d509330b16a4169ac836fba8ca4c4eac7ea1107e246a5c9ff59adb6"
+        },
+        {
+          "id": "logiqx-oll-30-574cbd34c8aa9ad5",
+          "notation": "U2 U2 r' U2' R U R' U r R U2 R' U' R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r' U' r U r2' D' r U r' D r U",
+          "sourceNotation": "U2 (r' U2' R U R' U r) (R U2 R' U' R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#30/4",
+          "status": "independently-cross-checked",
+          "transformation": "49a64c73085f4fa66237404b0877aeaf553ba6fc1879d05fd0d99d9acc97574c"
+        }
+      ]
+    },
+    {
+      "id": "oll-31",
+      "sourceId": "31",
+      "sourceName": "P Shape - Little \"q\"",
+      "name": "OLL 31",
+      "family": "oll",
+      "group": "P Shape - Little \"q\"",
+      "signature": "00211001",
+      "variants": [
+        {
+          "id": "logiqx-oll-31-5fab4c8f5efcf3bd",
+          "notation": "U U' R' U' F U R U' R' F' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' F R U R' U' F' U R",
+          "sourceNotation": "U' R' U' F (U R U' R') F' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#31/0",
+          "status": "independently-cross-checked",
+          "transformation": "0d304ea69769b6723ae0512a3a5af666b8edcb8f5e931edac689e69d99a1dfd4"
+        }
+      ]
+    },
+    {
+      "id": "oll-32",
+      "sourceId": "32",
+      "sourceName": "P Shape - Little \"d\"",
+      "name": "OLL 32",
+      "family": "oll",
+      "group": "P Shape - Little \"d\"",
+      "signature": "00210011",
+      "variants": [
+        {
+          "id": "logiqx-oll-32-5a972d45a89ed570",
+          "notation": "U U' R U2 R' U' F' U F R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f R' F' R U R U' R' S'",
+          "sourceNotation": "U' R U2 R' U' (F' U F) R U' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#32/0",
+          "status": "independently-cross-checked",
+          "transformation": "b2c535ea59979809b4b6a4c5a3601d26eef42b6a91b72b5b025daf40f01fd6a5"
+        },
+        {
+          "id": "logiqx-oll-32-6f59d3eb4bdf5a5a",
+          "notation": "U U' R U B' U' R' U R B R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f R' F' R U R U' R' S'",
+          "sourceNotation": "U' R U B' (U' R' U R) B R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#32/1",
+          "status": "independently-cross-checked",
+          "transformation": "b2c535ea59979809b4b6a4c5a3601d26eef42b6a91b72b5b025daf40f01fd6a5"
+        }
+      ]
+    },
+    {
+      "id": "oll-33",
+      "sourceId": "33",
+      "sourceName": "T Shape - Key",
+      "name": "OLL 33",
+      "family": "oll",
+      "group": "T Shape - Key",
+      "signature": "00211010",
+      "variants": [
+        {
+          "id": "logiqx-oll-33-46fbfb2202828d65",
+          "notation": "U U' R U R' U' R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U R U' R'",
+          "sourceNotation": "U' (R U R' U') (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#33/0",
+          "status": "independently-cross-checked",
+          "transformation": "88d2d45b8c99ceb5ae6e0c55ddb9594ae4b2735041184e01010c309aef848d59"
+        }
+      ]
+    },
+    {
+      "id": "oll-34",
+      "sourceId": "34",
+      "sourceName": "C Shape - City (C and T)",
+      "name": "OLL 34",
+      "family": "oll",
+      "group": "C Shape - City (C and T)",
+      "signature": "00210101",
+      "variants": [
+        {
+          "id": "logiqx-oll-34-21438a2827747fea",
+          "notation": "U2 R U R2' U' R' F R U R U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' B' F R' F' R B U R U' R' U2'",
+          "sourceNotation": "R U R2' U' R' F R U R U' F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#34/0",
+          "status": "independently-cross-checked",
+          "transformation": "77e65cf552d670a76442c65a8525a1052b2fca7524a263c6b75e6c050f2d292c"
+        },
+        {
+          "id": "logiqx-oll-34-d4ecf3aea89513ff",
+          "notation": "U2 R U R' U' B' R' F R F' B",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' B' F R' F' R B U R U' R' U2'",
+          "sourceNotation": "(R U R' U') B' (R' F R F') B",
+          "holding": "",
+          "sourcePath": "data/oll.js#34/1",
+          "status": "independently-cross-checked",
+          "transformation": "77e65cf552d670a76442c65a8525a1052b2fca7524a263c6b75e6c050f2d292c"
+        },
+        {
+          "id": "logiqx-oll-34-4975924735ecf21f",
+          "notation": "U2 R U R' U' x D' R' U R U' D x'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' B' F R' F' R B U R U' R' U2'",
+          "sourceNotation": "(R U R' U') x D' (R' U R U') D x'",
+          "holding": "",
+          "sourcePath": "data/oll.js#34/2",
+          "status": "independently-cross-checked",
+          "transformation": "77e65cf552d670a76442c65a8525a1052b2fca7524a263c6b75e6c050f2d292c"
+        },
+        {
+          "id": "logiqx-oll-34-93a958e9c9c07ae9",
+          "notation": "U2 R U R' U' y' r' U' R U M' y",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' B' F R' F' R B U R U' R' U2'",
+          "sourceNotation": "(R U R' U') y' (r' U' R U M')",
+          "holding": "",
+          "sourcePath": "data/oll.js#34/3",
+          "status": "independently-cross-checked",
+          "transformation": "77e65cf552d670a76442c65a8525a1052b2fca7524a263c6b75e6c050f2d292c"
+        },
+        {
+          "id": "logiqx-oll-34-aa31d883f72ac1e5",
+          "notation": "U2 R U R' U' y' r' U' R U r R' y",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' B' F R' F' R B U R U' R' U2'",
+          "sourceNotation": "(R U R' U') y' (r' U' R U r R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#34/4",
+          "status": "independently-cross-checked",
+          "transformation": "77e65cf552d670a76442c65a8525a1052b2fca7524a263c6b75e6c050f2d292c"
+        }
+      ]
+    },
+    {
+      "id": "oll-35",
+      "sourceId": "35",
+      "sourceName": "Fish Shape - Fish Salad",
+      "name": "OLL 35",
+      "family": "oll",
+      "group": "Fish Shape - Fish Salad",
+      "signature": "01021100",
+      "variants": [
+        {
+          "id": "logiqx-oll-35-b9c3d9034d6eb79d",
+          "notation": "U U' R U2 R' R' F R F' R U2 R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R' F R' F' R2 U2' R'",
+          "sourceNotation": "U' R U2 R' (R' F R F') R U2 R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#35/0",
+          "status": "independently-cross-checked",
+          "transformation": "3073285b6e1e0588ba1cb3db59c279c2b56eb694e7009765b914cecfb904d596"
+        },
+        {
+          "id": "logiqx-oll-35-1aff8744769fb62a",
+          "notation": "U U' R U2' R2' F R F' R U2' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R U2' R' F R' F' R2 U2' R'",
+          "sourceNotation": "U' R U2' (R2' F R F') R U2' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#35/1",
+          "status": "independently-cross-checked",
+          "transformation": "3073285b6e1e0588ba1cb3db59c279c2b56eb694e7009765b914cecfb904d596"
+        }
+      ]
+    },
+    {
+      "id": "oll-36",
+      "sourceId": "36",
+      "sourceName": "W Shape - Wario",
+      "name": "OLL 36",
+      "family": "oll",
+      "group": "W Shape - Wario",
+      "signature": "01021001",
+      "variants": [
+        {
+          "id": "logiqx-oll-36-645e04dcc3d6b387",
+          "notation": "U U' R' U' R U' R' U2 R R' U' R U R B' R' B",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' L F L' U' L' U' L U L' U L U2'",
+          "sourceNotation": "U' (R' U' R U' R' U2 R) (R' U' R U) (R B' R' B)",
+          "holding": "",
+          "sourcePath": "data/oll.js#36/0",
+          "status": "independently-cross-checked",
+          "transformation": "17813934f32745283ee2f92d6275246c91d9507d401b46fa3eb2ac661310c873"
+        },
+        {
+          "id": "logiqx-oll-36-c859c77714fea9ae",
+          "notation": "U U' R' U' R U' R' U R U l U' R' U x",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' L F L' U' L' U' L U L' U L U2'",
+          "sourceNotation": "U' (R' U' R U') (R' U R U) (l U' R' U x)",
+          "holding": "",
+          "sourcePath": "data/oll.js#36/1",
+          "status": "independently-cross-checked",
+          "transformation": "17813934f32745283ee2f92d6275246c91d9507d401b46fa3eb2ac661310c873"
+        },
+        {
+          "id": "logiqx-oll-36-a2f8869857efeb7f",
+          "notation": "U U' R' U' R U' R' U R U x' R U' R' U x",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' L F L' U' L' U' L U L' U L U2'",
+          "sourceNotation": "U' (R' U' R U') (R' U R U) (x' R U' R' U x)",
+          "holding": "",
+          "sourcePath": "data/oll.js#36/2",
+          "status": "independently-cross-checked",
+          "transformation": "17813934f32745283ee2f92d6275246c91d9507d401b46fa3eb2ac661310c873"
+        }
+      ]
+    },
+    {
+      "id": "oll-37",
+      "sourceId": "37",
+      "sourceName": "Fish Shape - Mounted Fish",
+      "name": "OLL 37",
+      "family": "oll",
+      "group": "Fish Shape - Mounted Fish",
+      "signature": "01020011",
+      "variants": [
+        {
+          "id": "logiqx-oll-37-b46bdb209318bd0d",
+          "notation": "U U' F R U' R' U' R U R' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R U' R' U R U R' F'",
+          "sourceNotation": "U' F R U' (R' U' R U) R' F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#37/0",
+          "status": "independently-cross-checked",
+          "transformation": "4ec1a330e56892f3ccef375c59edb6ea97e31409da6f75113006f25d4fdcd7db"
+        },
+        {
+          "id": "logiqx-oll-37-24b16b44f4cb02b1",
+          "notation": "U U' F R' F' R U R U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R U' R' U R U R' F'",
+          "sourceNotation": "U' (F R' F' R) (U R U' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#37/1",
+          "status": "independently-cross-checked",
+          "transformation": "afd203b2a9d31d953079587039925a2263b26783855aaf6081eebbe3a426eca1"
+        }
+      ]
+    },
+    {
+      "id": "oll-38",
+      "sourceId": "38",
+      "sourceName": "W Shape - Mario",
+      "name": "OLL 38",
+      "family": "oll",
+      "group": "W Shape - Mario",
+      "signature": "01020110",
+      "variants": [
+        {
+          "id": "logiqx-oll-38-ed383220bc6036b5",
+          "notation": "U2 U2 R U R' U R U2' R' R U R' U' R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U R U R' U' R U' R'",
+          "sourceNotation": "U2 (R U R' U R U2' R') (R U R' U') (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#38/0",
+          "status": "independently-cross-checked",
+          "transformation": "b12cb7fba42de0b94fbcffe1aa3e6d6c2972ae93ed02502815eff39a52c2298a"
+        },
+        {
+          "id": "logiqx-oll-38-f99e33d3f2690842",
+          "notation": "U2 U2 R U R' U R U' R' U' R' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' R U R U R' U' R U' R'",
+          "sourceNotation": "U2 (R U R' U) (R U' R' U') (R' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#38/1",
+          "status": "independently-cross-checked",
+          "transformation": "b12cb7fba42de0b94fbcffe1aa3e6d6c2972ae93ed02502815eff39a52c2298a"
+        }
+      ]
+    },
+    {
+      "id": "oll-39",
+      "sourceId": "39",
+      "sourceName": "Big Lightning Bolt",
+      "name": "OLL 39",
+      "family": "oll",
+      "group": "Big Lightning Bolt",
+      "signature": "01020101",
+      "variants": [
+        {
+          "id": "logiqx-oll-39-86ebfed2b4f12d5b",
+          "notation": "U' R U R' F' U' F U R U2 R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' L U F' U' L' U L F L' U'",
+          "sourceNotation": "R U R' (F' U' F) U R U2 R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#39/0",
+          "status": "independently-cross-checked",
+          "transformation": "95f0ca9665c481e913a0cd4a4d0c16411289ce8c889d2ec8fa44ce484d524a77"
+        },
+        {
+          "id": "logiqx-oll-39-f11d3ce2ee63f130",
+          "notation": "U' U2 F R U R' U' F' R' U' R U' R' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' L U F' U' L' U L F L' U'",
+          "sourceNotation": "U2 F (R U R' U') F' (R' U' R U' R' U2 R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#39/1",
+          "status": "independently-cross-checked",
+          "transformation": "76991a4c26e91ab5909ddd8b5bac8e24c4c0a07796544178fcb2ae015f429641"
+        },
+        {
+          "id": "logiqx-oll-39-9b0ef2a8b0537af4",
+          "notation": "U' R B' R' U' R U B U' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' L U F' U' L' U L F L' U'",
+          "sourceNotation": "R B' (R' U' R U) B U' R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#39/2",
+          "status": "independently-cross-checked",
+          "transformation": "95f0ca9665c481e913a0cd4a4d0c16411289ce8c889d2ec8fa44ce484d524a77"
+        }
+      ]
+    },
+    {
+      "id": "oll-4",
+      "sourceId": "4",
+      "sourceName": "No Edges - Mouse",
+      "name": "OLL 4",
+      "family": "oll",
+      "group": "No Edges - Mouse",
+      "signature": "01111111",
+      "variants": [
+        {
+          "id": "logiqx-oll-4-ae174193a6c2154c",
+          "notation": "U2 M' R' U' R U' r' U2 r U' M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "M' (R' U' R U' r' U2 r) U' M",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/0",
+          "status": "independently-cross-checked",
+          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
+        },
+        {
+          "id": "logiqx-oll-4-d543dee9827db22c",
+          "notation": "U2 M' R' U' R U' r' U2 r U' r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "M' (R' U' R U' r' U2 r) U' r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/1",
+          "status": "independently-cross-checked",
+          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
+        },
+        {
+          "id": "logiqx-oll-4-a30dd79a636ac522",
+          "notation": "U2 r R2 U' R U' r' U2' r U' r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "r (R2 U' R U' r' U2' r) U' r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/2",
+          "status": "independently-cross-checked",
+          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
+        },
+        {
+          "id": "logiqx-oll-4-a9390464dff9533d",
+          "notation": "U2 U f R U R' U' f' U F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "U f (R U R' U') f' U F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/3",
+          "status": "independently-cross-checked",
+          "transformation": "af27f5ca8b6ff9710b61e737ace4c4646d83fd42b0f02b9a82f80b0d4f32f199"
+        }
+      ]
+    },
+    {
+      "id": "oll-41",
+      "sourceId": "41",
+      "sourceName": "Awkward Shape",
+      "name": "OLL 41",
+      "family": "oll",
+      "group": "Awkward Shape",
+      "signature": "00120110",
+      "variants": [
+        {
+          "id": "logiqx-oll-41-6d682b73011da892",
+          "notation": "U2 R U R' U R U2' R' F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' R U2 R' U' R U' R' U2'",
+          "sourceNotation": "(R U R' U R U2' R') F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#41/0",
+          "status": "independently-cross-checked",
+          "transformation": "26c4067c6a658c6a884573818f22fd3a875da81518b747fd60458a5fa7e0b984"
+        }
+      ]
+    },
+    {
+      "id": "oll-42",
+      "sourceId": "42",
+      "sourceName": "Awkward Shape",
+      "name": "OLL 42",
+      "family": "oll",
+      "group": "Awkward Shape",
+      "signature": "00121100",
+      "variants": [
+        {
+          "id": "logiqx-oll-42-309d9e83607c3322",
+          "notation": "U2 U2 R' U' R U' R' U2 R F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' R' U2' R U R' U R",
+          "sourceNotation": "U2 (R' U' R U' R' U2 R) F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#42/0",
+          "status": "independently-cross-checked",
+          "transformation": "9919bae726ad43a8d271a362c45e86491221b71ea777dfa2ff7b29de9228b239"
+        }
+      ]
+    },
+    {
+      "id": "oll-43",
+      "sourceId": "43",
+      "sourceName": "P Shape - Little \"b\"",
+      "name": "OLL 43",
+      "family": "oll",
+      "group": "P Shape - Little \"b\"",
+      "signature": "00121001",
+      "variants": [
+        {
+          "id": "logiqx-oll-43-8e6e321b4454435a",
+          "notation": "U' U2 R' U' F' U F R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f' U' L' U L f",
+          "sourceNotation": "U2 R' (U' F' U F) R",
+          "holding": "",
+          "sourcePath": "data/oll.js#43/0",
+          "status": "independently-cross-checked",
+          "transformation": "11b6f638dfe27df98e74061ab7f381f854e9183a7e80b20b1d1efd03383033bf"
+        },
+        {
+          "id": "logiqx-oll-43-59762f250ec67ee5",
+          "notation": "U' U' F' U' L' U L F",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f' U' L' U L f",
+          "sourceNotation": "U' F' (U' L' U L) F",
+          "holding": "",
+          "sourcePath": "data/oll.js#43/1",
+          "status": "independently-cross-checked",
+          "transformation": "292786dbba533614dbdafa1a62578e65beb72cf44167c217eac0ad31d1dffe20"
+        },
+        {
+          "id": "logiqx-oll-43-769e71b67898e5ae",
+          "notation": "U' U f' L' U' L U f",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f' U' L' U L f",
+          "sourceNotation": "U f' (L' U' L U) f",
+          "holding": "",
+          "sourcePath": "data/oll.js#43/2",
+          "status": "independently-cross-checked",
+          "transformation": "fe12b262cbc1a50c6362aa17555214cce2580a83a11e963a6415ef471f399d00"
+        },
+        {
+          "id": "logiqx-oll-43-c9a339c62577b51d",
+          "notation": "U' U B' U' R' U R B",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f' U' L' U L f",
+          "sourceNotation": "U B' (U' R' U R) B",
+          "holding": "",
+          "sourcePath": "data/oll.js#43/3",
+          "status": "independently-cross-checked",
+          "transformation": "fe12b262cbc1a50c6362aa17555214cce2580a83a11e963a6415ef471f399d00"
+        }
+      ]
+    },
+    {
+      "id": "oll-44",
+      "sourceId": "44",
+      "sourceName": "P Shape - Little \"p\"",
+      "name": "OLL 44",
+      "family": "oll",
+      "group": "P Shape - Little \"p\"",
+      "signature": "00120011",
+      "variants": [
+        {
+          "id": "logiqx-oll-44-d6f2445a374b76f8",
+          "notation": "U U F U R U' R' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f'",
+          "sourceNotation": "U F (U R U' R') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#44/0",
+          "status": "independently-cross-checked",
+          "transformation": "a2080540bae96e3e929f8389d6b6e975b511cd6632e002c3e3cdf14b27be7a40"
+        },
+        {
+          "id": "logiqx-oll-44-9aa519f64b40e71d",
+          "notation": "U U' f R U R' U' f'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f'",
+          "sourceNotation": "U' f (R U R' U') f'",
+          "holding": "",
+          "sourcePath": "data/oll.js#44/1",
+          "status": "independently-cross-checked",
+          "transformation": "f0c2f9564afbabbc2d3e25971e73010c725d346c1f54e8030f187fdd23aabfc9"
+        }
+      ]
+    },
+    {
+      "id": "oll-45",
+      "sourceId": "45",
+      "sourceName": "T Shape - Suit Up",
+      "name": "OLL 45",
+      "family": "oll",
+      "group": "T Shape - Suit Up",
+      "signature": "00121010",
+      "variants": [
+        {
+          "id": "logiqx-oll-45-fce2f7cd5d28d375",
+          "notation": "U U' F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F'",
+          "sourceNotation": "U' F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#45/0",
+          "status": "independently-cross-checked",
+          "transformation": "522645e0a1b22c13109dffebecbccf97c1cfd2c21cf8f81c7367a97b24228aaf"
+        },
+        {
+          "id": "logiqx-oll-45-15a0ceec9924c848",
+          "notation": "U U f U R U' R' f'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F'",
+          "sourceNotation": "U f (U R U' R') f'",
+          "holding": "",
+          "sourcePath": "data/oll.js#45/1",
+          "status": "independently-cross-checked",
+          "transformation": "f46c0e3ee9075510d48600e9274ea530e5a1029b8ee335c2a985b9a5bbe80756"
+        },
+        {
+          "id": "logiqx-oll-45-2168bc82d9b27d41",
+          "notation": "U R' F' U' F U R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F'",
+          "sourceNotation": "R' (F' U' F U) R",
+          "holding": "",
+          "sourcePath": "data/oll.js#45/2",
+          "status": "independently-cross-checked",
+          "transformation": "ba0f4a0acef92e9b8950d340b5d873bd9fc759d84184770fd35191bb64b62550"
+        }
+      ]
+    },
+    {
+      "id": "oll-46",
+      "sourceId": "46",
+      "sourceName": "C Shape - Seein' Headlights",
+      "name": "OLL 46",
+      "family": "oll",
+      "group": "C Shape - Seein' Headlights",
+      "signature": "00120101",
+      "variants": [
+        {
+          "id": "logiqx-oll-46-c765cfd36276ed55",
+          "notation": "U' U R' U' R' F R F' U R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' R' U' F R' F' R U R",
+          "sourceNotation": "U R' U' (R' F R F') U R",
+          "holding": "",
+          "sourcePath": "data/oll.js#46/0",
+          "status": "independently-cross-checked",
+          "transformation": "eebce73f9247fee38827ee672d7feab0c577f3732926e2957e237830c31eab4c"
+        }
+      ]
+    },
+    {
+      "id": "oll-47",
+      "sourceId": "47",
+      "sourceName": "L Shape - Anti-Breakneck",
+      "name": "OLL 47",
+      "family": "oll",
+      "group": "L Shape - Anti-Breakneck",
+      "signature": "11221100",
+      "variants": [
+        {
+          "id": "logiqx-oll-47-36f3efed13f5e75b",
+          "notation": "U2 U F R' F' R U2 R U' R' U R U2' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' U' L' U L U' L' U L F",
+          "sourceNotation": "U (F R' F' R) U2 (R U' R' U R U2' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#47/0",
+          "status": "independently-cross-checked",
+          "transformation": "e010c8a56b31e7b845eb542cc23343dcda86d7e8d505196829e5045b6717ab4a"
+        },
+        {
+          "id": "logiqx-oll-47-ad50be5b3e2762f7",
+          "notation": "U2 U2 F' L' U' L U L' U' L U F",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' U' L' U L U' L' U L F",
+          "sourceNotation": "U2 F' (L' U' L U) (L' U' L U) F",
+          "holding": "",
+          "sourcePath": "data/oll.js#47/1",
+          "status": "independently-cross-checked",
+          "transformation": "37d7cc65dd59b5a77562049eab2ce34dc9670a9d6a0a139e8b446efadcb97d25"
+        },
+        {
+          "id": "logiqx-oll-47-2c25d08f7e96f729",
+          "notation": "U2 f' U' L' U L U' L' U L f",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' U' L' U L U' L' U L F",
+          "sourceNotation": "f' (U' L' U L) (U' L' U L) f",
+          "holding": "",
+          "sourcePath": "data/oll.js#47/2",
+          "status": "independently-cross-checked",
+          "transformation": "5788daf21b4e7588f066194609dca13eb6a0809ffadaea6e781da88cf5ce6158"
+        },
+        {
+          "id": "logiqx-oll-47-c5d0a66e0daa9651",
+          "notation": "U2 B' R' U' R U R' U' R U B",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F' U' L' U L U' L' U L F",
+          "sourceNotation": "B' (R' U' R U) (R' U' R U) B",
+          "holding": "",
+          "sourcePath": "data/oll.js#47/3",
+          "status": "independently-cross-checked",
+          "transformation": "5788daf21b4e7588f066194609dca13eb6a0809ffadaea6e781da88cf5ce6158"
+        }
+      ]
+    },
+    {
+      "id": "oll-48",
+      "sourceId": "48",
+      "sourceName": "L Shape - Breakneck",
+      "name": "OLL 48",
+      "family": "oll",
+      "group": "L Shape - Breakneck",
+      "signature": "11221001",
+      "variants": [
+        {
+          "id": "logiqx-oll-48-52693740a4459a7a",
+          "notation": "U2 f U R U' R' U R U' R' f'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' U R U' R' F'",
+          "sourceNotation": "U2 f (U R U' R') (U R U' R') f'",
+          "holding": "",
+          "sourcePath": "data/oll.js#48/1",
+          "status": "independently-cross-checked",
+          "transformation": "158fe328bf0410332aa3e3a58d5310da8a66cbbd1f01c1afe8369cdc4df9012c"
+        }
+      ]
+    },
+    {
+      "id": "oll-49",
+      "sourceId": "49",
+      "sourceName": "L Shape - RB Squeezy",
+      "name": "OLL 49",
+      "family": "oll",
+      "group": "L Shape - RB Squeezy",
+      "signature": "11220011",
+      "variants": [
+        {
+          "id": "logiqx-oll-49-ac34a64024943f19",
+          "notation": "U2 r U' r' r' U r r U r' r' U' r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U r2' U' r2' U' r2' U r' U2'",
+          "sourceNotation": "(r U' r') (r' U r) (r U r') (r' U' r)",
+          "holding": "",
+          "sourcePath": "data/oll.js#49/0",
+          "status": "independently-cross-checked",
+          "transformation": "4e5b5c4e6388e9c5bab1f4cb5acc25905a501dee3d45820e86dfd99536232f0b"
+        },
+        {
+          "id": "logiqx-oll-49-750bff31cadb7cf3",
+          "notation": "U2 r U' r2' U r2 U r2' U' r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U r2' U' r2' U' r2' U r' U2'",
+          "sourceNotation": "r U' r2' U r2 U r2' U' r",
+          "holding": "",
+          "sourcePath": "data/oll.js#49/1",
+          "status": "independently-cross-checked",
+          "transformation": "4e5b5c4e6388e9c5bab1f4cb5acc25905a501dee3d45820e86dfd99536232f0b"
+        }
+      ]
+    },
+    {
+      "id": "oll-5",
+      "sourceId": "5",
+      "sourceName": "Square Shape - RBWAS",
+      "name": "OLL 5",
+      "family": "oll",
+      "group": "Square Shape - RBWAS",
+      "signature": "02220011",
+      "variants": [
+        {
+          "id": "logiqx-oll-5-6798951cfde95e98",
+          "notation": "U U' r' U2' R U R' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U' R U' R' U2' r",
+          "sourceNotation": "U' r' U2' R U R' U r",
+          "holding": "",
+          "sourcePath": "data/oll.js#5/0",
+          "status": "independently-cross-checked",
+          "transformation": "f3b9d4e5b057cd39b05307380520cdc4b1a4bb219c7769b83fe6108b6f91f138"
+        }
+      ]
+    },
+    {
+      "id": "oll-50",
+      "sourceId": "50",
+      "sourceName": "L Shape - RF Squeezy",
+      "name": "OLL 50",
+      "family": "oll",
+      "group": "L Shape - RF Squeezy",
+      "signature": "11220110",
+      "variants": [
+        {
+          "id": "logiqx-oll-50-a76441b6d5129a1e",
+          "notation": "r' U r r U' r' r' U' r r U r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r2' U r2 U r2' U' r",
+          "sourceNotation": "(r' U r) (r U' r') (r' U' r) (r U r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#50/0",
+          "status": "independently-cross-checked",
+          "transformation": "d4e59181562f16b75c2027ced3c70c4e202b7746af9e3a8e958d7ca8ff972f60"
+        },
+        {
+          "id": "logiqx-oll-50-0981e290f663fabc",
+          "notation": "U' R U2 R' U' R U' R' F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r2' U r2 U r2' U' r",
+          "sourceNotation": "U' (R U2 R' U' R U' R') F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#50/2",
+          "status": "independently-cross-checked",
+          "transformation": "abbfb98c70182cbc3c0fba6dc8504c17f9773edd253a9375dfdf32430c4497c0"
+        },
+        {
+          "id": "logiqx-oll-50-05a6cfcca66ae9d8",
+          "notation": "U' R U2' R' U' R U' R' F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U' r2' U r2 U r2' U' r",
+          "sourceNotation": "U' (R U2' R' U' R U' R') F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#50/3",
+          "status": "independently-cross-checked",
+          "transformation": "abbfb98c70182cbc3c0fba6dc8504c17f9773edd253a9375dfdf32430c4497c0"
+        }
+      ]
+    },
+    {
+      "id": "oll-51",
+      "sourceId": "51",
+      "sourceName": "I Shape - Ant / Bottle Cap",
+      "name": "OLL 51",
+      "family": "oll",
+      "group": "I Shape - Ant / Bottle Cap",
+      "signature": "11220101",
+      "variants": [
+        {
+          "id": "logiqx-oll-51-436872d59ec37b9b",
+          "notation": "U2 F U R U' R' U R U' R' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' U R U' R' f'",
+          "sourceNotation": "U2 F (U R U' R') (U R U' R') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#51/0",
+          "status": "independently-cross-checked",
+          "transformation": "fe6de1a187cf24be1234a8db6883baeba54d86be538fda6655ccf0e6d2a82190"
+        }
+      ]
+    },
+    {
+      "id": "oll-52",
+      "sourceId": "52",
+      "sourceName": "I Shape - Rice Cooker",
+      "name": "OLL 52",
+      "family": "oll",
+      "group": "I Shape - Rice Cooker",
+      "signature": "11221010",
+      "variants": [
+        {
+          "id": "logiqx-oll-52-8cfa2d71d06e5c1f",
+          "notation": "U2 U2 R U R' U R U2' R' y F U R U' R' F' y y y",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' y F R U R' d R' U' R U' R'",
+          "sourceNotation": "U2 (R U R' U R U2' R') y F (U R U' R') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#52/0",
+          "status": "independently-cross-checked",
+          "transformation": "23f302318d06cf6192b65e569dd966a3a56656f639678ba30898b3407ff0d4eb"
+        },
+        {
+          "id": "logiqx-oll-52-c251164d1f30928b",
+          "notation": "U2 U2 R U R' U R U' y R U' R' F' y y y",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' y F R U R' d R' U' R U' R'",
+          "sourceNotation": "U2 (R U R' U R U') y (R U' R' F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#52/1",
+          "status": "independently-cross-checked",
+          "transformation": "23f302318d06cf6192b65e569dd966a3a56656f639678ba30898b3407ff0d4eb"
+        },
+        {
+          "id": "logiqx-oll-52-84b66f7900cb28b2",
+          "notation": "U2 U2 R U R' U R U' B U' B' R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' y F R U R' d R' U' R U' R'",
+          "sourceNotation": "U2 (R U R' U R U') (B U' B' R')",
+          "holding": "",
+          "sourcePath": "data/oll.js#52/2",
+          "status": "independently-cross-checked",
+          "transformation": "23f302318d06cf6192b65e569dd966a3a56656f639678ba30898b3407ff0d4eb"
+        },
+        {
+          "id": "logiqx-oll-52-9d25cf832f48b1bf",
+          "notation": "U2 U2 R' U' R U' R' U2 R R' U' F' U F R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' y F R U R' d R' U' R U' R'",
+          "sourceNotation": "U2 (R' U' R U' R' U2 R) R' (U' F' U F) R",
+          "holding": "",
+          "sourcePath": "data/oll.js#52/3",
+          "status": "independently-cross-checked",
+          "transformation": "23f302318d06cf6192b65e569dd966a3a56656f639678ba30898b3407ff0d4eb"
+        },
+        {
+          "id": "logiqx-oll-52-236459d32ab076bd",
+          "notation": "U2 U2 R' U' R U' R' U F' U F R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' y F R U R' d R' U' R U' R'",
+          "sourceNotation": "U2 (R' U' R U' R' U) (F' U F R)",
+          "holding": "",
+          "sourcePath": "data/oll.js#52/4",
+          "status": "independently-cross-checked",
+          "transformation": "23f302318d06cf6192b65e569dd966a3a56656f639678ba30898b3407ff0d4eb"
+        }
+      ]
+    },
+    {
+      "id": "oll-53",
+      "sourceId": "53",
+      "sourceName": "L Shape - Frying Pan",
+      "name": "OLL 53",
+      "family": "oll",
+      "group": "L Shape - Frying Pan",
+      "signature": "12120011",
+      "variants": [
+        {
+          "id": "logiqx-oll-53-a5a4a7a6c0777507",
+          "notation": "r' U' R U' R' U2 r r' U' R U' R' U2 r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U' R U R' U r",
+          "sourceNotation": "(r' U' R U' R' U2 r) (r' U' R U' R' U2 r)",
+          "holding": "",
+          "sourcePath": "data/oll.js#53/0",
+          "status": "independently-cross-checked",
+          "transformation": "51fc74cda92f246d9bb9718d97dfed61bfe85659a9e5132e05b838fdcbba8134"
+        },
+        {
+          "id": "logiqx-oll-53-4b0b2d03e31fdd14",
+          "notation": "U r' U2' R U R' U r r' U2' R U R' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U' R U R' U r",
+          "sourceNotation": "U (r' U2' R U R' U r) (r' U2' R U R' U r)",
+          "holding": "",
+          "sourcePath": "data/oll.js#53/2",
+          "status": "independently-cross-checked",
+          "transformation": "a0d82d69d48f42853c270ae5fdb8be8bde100f213c902f8ca246bfb6442afe1a"
+        },
+        {
+          "id": "logiqx-oll-53-9808ac35fba15ed2",
+          "notation": "U r' U2' R U R' U' R U R' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U' R U R' U r",
+          "sourceNotation": "U r' U2' R U (R' U' R U) R' U r",
+          "holding": "",
+          "sourcePath": "data/oll.js#53/3",
+          "status": "independently-cross-checked",
+          "transformation": "a0d82d69d48f42853c270ae5fdb8be8bde100f213c902f8ca246bfb6442afe1a"
+        }
+      ]
+    },
+    {
+      "id": "oll-54",
+      "sourceId": "54",
+      "sourceName": "L Shape - Anti-Frying Pan",
+      "name": "OLL 54",
+      "family": "oll",
+      "group": "L Shape - Anti-Frying Pan",
+      "signature": "12120110",
+      "variants": [
+        {
+          "id": "logiqx-oll-54-263c4c8ceb6fe6aa",
+          "notation": "r U R' U R U2' r' r U R' U R U2' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U2' R' U' R U R' U' R U' r'",
+          "sourceNotation": "(r U R' U R U2' r') (r U R' U R U2' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#54/0",
+          "status": "independently-cross-checked",
+          "transformation": "3256dee76ba499ec5e7d994c7372e24b13db1bec779f71f4526c6ab90b0ac1be"
+        },
+        {
+          "id": "logiqx-oll-54-fa9a8a8920a553fc",
+          "notation": "r U R' U R U' R' U R U2' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U2' R' U' R U R' U' R U' r'",
+          "sourceNotation": "r U R' (U R U' R') U R U2' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#54/1",
+          "status": "independently-cross-checked",
+          "transformation": "3256dee76ba499ec5e7d994c7372e24b13db1bec779f71f4526c6ab90b0ac1be"
+        },
+        {
+          "id": "logiqx-oll-54-baf0928356f54bce",
+          "notation": "U' r U2 R' U' R U' r' r U2 R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U2' R' U' R U R' U' R U' r'",
+          "sourceNotation": "U' (r U2 R' U' R U' r') (r U2 R' U' R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#54/2",
+          "status": "independently-cross-checked",
+          "transformation": "4a8858a52bcc66bdf5b17aa96d904973cbe10319a1dfb0a4be221d1792213e45"
+        },
+        {
+          "id": "logiqx-oll-54-62b10091a5463f4b",
+          "notation": "U' r U2 R' U' R U R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U2' R' U' R U R' U' R U' r'",
+          "sourceNotation": "U' r U2 R' U' (R U R' U') R U' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#54/3",
+          "status": "independently-cross-checked",
+          "transformation": "4a8858a52bcc66bdf5b17aa96d904973cbe10319a1dfb0a4be221d1792213e45"
+        }
+      ]
+    },
+    {
+      "id": "oll-55",
+      "sourceId": "55",
+      "sourceName": "I Shape - Highway",
+      "name": "OLL 55",
+      "family": "oll",
+      "group": "I Shape - Highway",
+      "signature": "12120101",
+      "variants": [
+        {
+          "id": "logiqx-oll-55-7ab529f3ce33fe59",
+          "notation": "U R' F R U R U' R2' F' R2 U' R' U R U R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' U2' R U R' U R2' U2' R'",
+          "sourceNotation": "U R' F R U R U' R2' F' R2 U' R' U R U R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#55/0",
+          "status": "independently-cross-checked",
+          "transformation": "bafeff40b80a2c218bac8da531d5a2d379b9be59d5a98314287d77deaca6f9fd"
+        },
+        {
+          "id": "logiqx-oll-55-ac68275b8a9d6d56",
+          "notation": "U r U2' R' U' R U' r' r U r' R U R' U' r U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' U2' R U R' U R2' U2' R'",
+          "sourceNotation": "U (r U2' R' U' R U' r') (r U r' R U R' U' r U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#55/1",
+          "status": "independently-cross-checked",
+          "transformation": "636f0e46310e51c0a4b3f1bec631df80eefdaa28157a83537b6427906e67325c"
+        },
+        {
+          "id": "logiqx-oll-55-7b33075e517f57d2",
+          "notation": "U r U2' R' U' R2 r' U R' U' r U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' U2' R U R' U R2' U2' R'",
+          "sourceNotation": "U r U2' R' U' R2 r' U R' U' r U' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#55/2",
+          "status": "independently-cross-checked",
+          "transformation": "636f0e46310e51c0a4b3f1bec631df80eefdaa28157a83537b6427906e67325c"
+        },
+        {
+          "id": "logiqx-oll-55-53183337461ea511",
+          "notation": "U U R U2' R2' U' R U' R' U2' F R F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' U2' R U R' U R2' U2' R'",
+          "sourceNotation": "U (R U2' R2' U' R) U' (R' U2' F R F')",
+          "holding": "",
+          "sourcePath": "data/oll.js#55/3",
+          "status": "independently-cross-checked",
+          "transformation": "cebc6a74c2b3ce42c116b73ea8fd37bf2e2924f6f84ea19a4ba62810f46653f9"
+        },
+        {
+          "id": "logiqx-oll-55-a94a08d077f53611",
+          "notation": "U R U2' R' U' R U' R' U' r' U' R U' R' U2' r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F R' F' U2' R U R' U R2' U2' R'",
+          "sourceNotation": "U (R U2' R' U' R U' R') U' (r' U' R U' R' U2' r)",
+          "holding": "",
+          "sourcePath": "data/oll.js#55/4",
+          "status": "independently-cross-checked",
+          "transformation": "a4b6de78a0edc602d8088b7e2d8104f9f161597b9dbd30c9694c1184721cadd9"
+        }
+      ]
+    },
+    {
+      "id": "oll-56",
+      "sourceId": "56",
+      "sourceName": "I Shape - Street Lights",
+      "name": "OLL 56",
+      "family": "oll",
+      "group": "I Shape - Street Lights",
+      "signature": "12121010",
+      "variants": [
+        {
+          "id": "logiqx-oll-56-eb09d042d755d65e",
+          "notation": "r' U' r U' R' U R U' R' U R r' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U r' R U R' U' R U R' U' r U' r'",
+          "sourceNotation": "r' U' r (U' R' U R) (U' R' U R) r' U r",
+          "holding": "",
+          "sourcePath": "data/oll.js#56/1",
+          "status": "independently-cross-checked",
+          "transformation": "b0d2c796554e34cb7ea6d0c13581bff180d335df257aed6ae01127de954062a2"
+        }
+      ]
+    },
+    {
+      "id": "oll-57",
+      "sourceId": "57",
+      "sourceName": "H / I",
+      "name": "OLL 57",
+      "family": "oll",
+      "group": "H / I",
+      "signature": "00000101",
+      "variants": [
+        {
+          "id": "logiqx-oll-57-7e27a565f86f30b2",
+          "notation": "U U R U R' U' M' U R U' R' M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M U R U' R'",
+          "sourceNotation": "U (R U R' U') M' (U R U' R') M",
+          "holding": "",
+          "sourcePath": "data/oll.js#57/0",
+          "status": "independently-cross-checked",
+          "transformation": "23c4c8b99f6f9de5403f9c9c3027173ce51d16ea0865fa50ea7631b9aa7ca759"
+        },
+        {
+          "id": "logiqx-oll-57-00e9f9f7bf59abf7",
+          "notation": "U U R U R' U' M' U R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M U R U' R'",
+          "sourceNotation": "U (R U R' U') M' (U R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#57/1",
+          "status": "independently-cross-checked",
+          "transformation": "23c4c8b99f6f9de5403f9c9c3027173ce51d16ea0865fa50ea7631b9aa7ca759"
+        },
+        {
+          "id": "logiqx-oll-57-27272a203eaf36b2",
+          "notation": "U U R U R' U' r R' U R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U' M U R U' R'",
+          "sourceNotation": "U (R U R' U') r R' (U R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#57/2",
+          "status": "independently-cross-checked",
+          "transformation": "23c4c8b99f6f9de5403f9c9c3027173ce51d16ea0865fa50ea7631b9aa7ca759"
+        }
+      ]
+    },
+    {
+      "id": "oll-6",
+      "sourceId": "6",
+      "sourceName": "Square Shape - RFWAS",
+      "name": "OLL 6",
+      "family": "oll",
+      "group": "Square Shape - RFWAS",
+      "signature": "01110011",
+      "variants": [
+        {
+          "id": "logiqx-oll-6-76a685d99163ccb1",
+          "notation": "U' U r U2 R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U R U2' r'",
+          "sourceNotation": "U r U2 R' U' R U' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#6/0",
+          "status": "independently-cross-checked",
+          "transformation": "064d34aa002b416c2b16b5bc430ef68497e5cecbc13a2acf4ae891a9e8224e2e"
+        }
+      ]
+    },
+    {
+      "id": "oll-7",
+      "sourceId": "7",
+      "sourceName": "Small Lightning Bolt - RFWS",
+      "name": "OLL 7",
+      "family": "oll",
+      "group": "Small Lightning Bolt - RFWS",
+      "signature": "02220110",
+      "variants": [
+        {
+          "id": "logiqx-oll-7-48a8f305a96a198e",
+          "notation": "r U R' U R U2' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U2' R' U' R U' r'",
+          "sourceNotation": "r U R' U R U2' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#7/0",
+          "status": "independently-cross-checked",
+          "transformation": "ab3227362a47c4d1e8ca2a414f5dccd3386f9cadc362d12b3c0c3eef05eec4fb"
+        }
+      ]
+    },
+    {
+      "id": "oll-8",
+      "sourceId": "8",
+      "sourceName": "Small Lightning Bolt - RBWS",
+      "name": "OLL 8",
+      "family": "oll",
+      "group": "Small Lightning Bolt - RBWS",
+      "signature": "01111001",
+      "variants": [
+        {
+          "id": "logiqx-oll-8-a99b46b698cfba59",
+          "notation": "U2 r' U' R U' R' U2 r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r U2'",
+          "sourceNotation": "r' U' R U' R' U2 r",
+          "holding": "",
+          "sourcePath": "data/oll.js#8/0",
+          "status": "independently-cross-checked",
+          "transformation": "27e79c02a282b9444d08661536e052c3d66786f42c37788ec3a7fffb7124835e"
+        }
+      ]
+    },
+    {
+      "id": "oll-9",
+      "sourceId": "9",
+      "sourceName": "Fish Shape - Kite",
+      "name": "OLL 9",
+      "family": "oll",
+      "group": "Fish Shape - Kite",
+      "signature": "01111100",
+      "variants": [
+        {
+          "id": "logiqx-oll-9-bce71439de52db84",
+          "notation": "U' U2 R U R' U' R' F R F' F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U2 (R U R' U') (R' F R F') F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/0",
+          "status": "independently-cross-checked",
+          "transformation": "37ac79d2e89cc5b6743c59193d7f04d0028a8ccee953c9b22d12cc8483c38381"
+        },
+        {
+          "id": "logiqx-oll-9-412713def288e2e4",
+          "notation": "U' U2 R U R' U' R' F R2 U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U2 (R U R' U') R' F R2 U R' U' F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/1",
+          "status": "independently-cross-checked",
+          "transformation": "37ac79d2e89cc5b6743c59193d7f04d0028a8ccee953c9b22d12cc8483c38381"
+        },
+        {
+          "id": "logiqx-oll-9-e34374f8ab11bd78",
+          "notation": "U' U M R U2 R' U' R U' R' U' M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U M (R U2 R' U' R U' R') U' M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/2",
+          "status": "independently-cross-checked",
+          "transformation": "b73959adf110e55c5e72b060c3bda97cdd8570816526700698fc52f41bc4452f"
+        },
+        {
+          "id": "logiqx-oll-9-f411c85aed03cd7c",
+          "notation": "U' U r' R2 U2' R' U' R U' R' U' r R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U r' (R2 U2' R' U' R U' R') U' r R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/3",
+          "status": "independently-cross-checked",
+          "transformation": "b73959adf110e55c5e72b060c3bda97cdd8570816526700698fc52f41bc4452f"
+        }
+      ]
+    }
+  ]
+}

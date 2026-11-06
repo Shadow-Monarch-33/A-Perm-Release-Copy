@@ -2192,3 +2192,8 @@ dialog {
  .recall-revealed > .practice-diagram { display: none; }
  .recall-revealed .practice-reference-diagram { display: block; width: 144px; margin: 12px auto; }
 }
+
+/* Long source notation belongs inside the compact selector, not in the page width. */
+.case-information label { display: grid; gap: 6px; max-width: 100%; }
+.case-information select { width: 100%; min-width: 0; font-size: 1rem; }
+.case-tile .scramble-preview { width: 160px; max-width: 100%; }

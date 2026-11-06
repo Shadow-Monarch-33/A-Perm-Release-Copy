@@ -1,0 +1,763 @@
+{
+  "version": 1,
+  "provenance": {
+    "version": 1,
+    "source": {
+      "root": "work/bulk/logiqx/cubing-algs-master",
+      "url": "https://github.com/Logiqx/cubing-algs",
+      "revision": "24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6",
+      "license": "GPL-3.0-only",
+      "role": "redistributed curated literal data"
+    },
+    "secondary": [
+      {
+        "root": "work/bulk/tao/Alg-Trainer-master",
+        "url": "https://github.com/tao-yu/Alg-Trainer",
+        "revision": "cb95945c3e4839ee1e4b058d4a79bc022615b220",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      },
+      {
+        "root": "work/bulk/moishy/moishy-cubing-main",
+        "url": "https://github.com/moishy-r/moishy-cubing",
+        "revision": "8b37b707ee2403a0feb503027d9ae009e07b2ca8",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      }
+    ],
+    "files": {
+      "tao:js/alg_list.js": "ea9741bf4adc83b1a66ddd1a5207b66a2492898c31cccd0cc106035e3b4beb6e",
+      "moishy:packages/algsets/src/f2l/index.ts": "2eee6f88ac349b11dc60a8c9f00ec29e8fe16879e3f282cbebf19ca1e5290744",
+      "logiqx:data/f2l.js": "bacf7c596ecaf5dd5305f93f43e5e43770d3c11b9fe13379753a4da2ba6d2062",
+      "logiqx:data/cmll.js": "c73f93281634f85b25bdc61ffd24eefbce9f17861b6c3a8865909d2f74b80d29",
+      "logiqx:data/coll.js": "2889c4cb16074408e45902a5f26551fd55143b7ac1c36bc5dfc61e818c2b1f30",
+      "logiqx:data/oll.js": "267d8351f786cb3bc4631c9f6c702892abd2dbdfa7bc379758afa47c60bbdb75",
+      "logiqx:data/pll.js": "26ce1c7e4bdd51eab52bec00088c5178faa969aa622a9c9b5c33dc33644ae7c7"
+    }
+  },
+  "cases": [
+    {
+      "id": "import-logiqx-cmll-A3",
+      "sourceId": "A3",
+      "sourceName": "O Adjacent",
+      "name": "CMLL A3",
+      "family": "cmll",
+      "group": "O Adjacent",
+      "signature": "0,1,3,2,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-cmll-A3-28a215a66349eaff",
+          "notation": "R U R' U' R' F R F' F R U' R' U' R U R' F'",
+          "setup": "F R U' R' U R U R' F' F R' F' R U R U' R'",
+          "sourceNotation": "(R U R' U' R' F R F') (F R U' R' U' R U R' F')",
+          "holding": "T-Perm",
+          "sourcePath": "data/cmll.js#A3/0",
+          "status": "independently-cross-checked",
+          "transformation": "6ba72c25ace5ba1adefc0871ad8af379713013a1ae862ab53953d9f73e906bba"
+        },
+        {
+          "id": "logiqx-cmll-A3-f9f87f8f518f2277",
+          "notation": "R U R' U' R' F R2 U' R' U' R U R' F'",
+          "setup": "F R U' R' U R U R' F' F R' F' R U R U' R'",
+          "sourceNotation": "R U R' U' R' F R2 U' R' U' R U R' F'",
+          "holding": "T-Perm",
+          "sourcePath": "data/cmll.js#A3/1",
+          "status": "independently-cross-checked",
+          "transformation": "6ba72c25ace5ba1adefc0871ad8af379713013a1ae862ab53953d9f73e906bba"
+        },
+        {
+          "id": "logiqx-cmll-A3-9ac5fd238959c9a1",
+          "notation": "R U R' F' R U R' U' R' F R2 U' R' U' R U R' F' F R U' R'",
+          "setup": "F R U' R' U R U R' F' F R' F' R U R U' R'",
+          "sourceNotation": "R U R' F' (R U R' U' R' F R2 U' R' U' R U R' F') F R U' R'",
+          "holding": "Jb-Perm",
+          "sourcePath": "data/cmll.js#A3/2",
+          "status": "independently-cross-checked",
+          "transformation": "27a793f0b13229187488886bbb6670b8efe2dbb5e5b4618415b30fbcbc9694f9"
+        },
+        {
+          "id": "logiqx-cmll-A3-9a767d850d7f2f51",
+          "notation": "R U R' F' R U R' U' R' F R2 U' R'  U'",
+          "setup": "F R U' R' U R U R' F' F R' F' R U R U' R'",
+          "sourceNotation": "R U R' F' R U R' U' R' F R2 U' R'",
+          "holding": "Jb-Perm",
+          "sourcePath": "data/cmll.js#A3/3",
+          "status": "independently-cross-checked",
+          "transformation": "27a793f0b13229187488886bbb6670b8efe2dbb5e5b4618415b30fbcbc9694f9"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-A6",
+      "sourceId": "A6",
+      "sourceName": "O Diagonal",
+      "name": "CMLL A6",
+      "family": "cmll",
+      "group": "O Diagonal",
+      "signature": "0,3,2,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-cmll-A6-ef813073e835a4de",
+          "notation": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+          "setup": "F R' F' R U R U' R' F R U' R' U R U R' F'",
+          "sourceNotation": "(F R U' R' U' R U R' F') (R U R' U' R' F R F')",
+          "holding": "Y-Perm (2H)",
+          "sourcePath": "data/cmll.js#A6/0",
+          "status": "independently-cross-checked",
+          "transformation": "0948458f5c4af4bfcdc6af660cf626cbd924e9c1050aeb3fdedf7dc6c4f8f6be"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-E1",
+      "sourceId": "E1",
+      "sourceName": "U Front Row",
+      "name": "CMLL E1",
+      "family": "cmll",
+      "group": "U Front Row",
+      "signature": "0,1,2,3,0,0,1,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-E1-e454f5a9d3bf44d8",
+          "notation": "U2 R U R' U R U2' R' R' U' R U' R' U2 R",
+          "setup": "R' U2' R U R' U R R U2 R' U' R U' R' U2'",
+          "sourceNotation": "U2 (R U R' U R U2' R') (R' U' R U' R' U2 R)",
+          "holding": "Preserve EO #1",
+          "sourcePath": "data/cmll.js#E1/0",
+          "status": "independently-cross-checked",
+          "transformation": "ebe6b1e02c58e83ab70f23c661278c43e6a929741f81a5ae725e17fb0e8b2053"
+        },
+        {
+          "id": "logiqx-cmll-E1-60d6afc9acf027a5",
+          "notation": "U2 R U R' U R U2' R2' U' R U' R' U2 R",
+          "setup": "R' U2' R U R' U R R U2 R' U' R U' R' U2'",
+          "sourceNotation": "U2 R U R' U R U2' R2' U' R U' R' U2 R",
+          "holding": "Preserve EO #1",
+          "sourcePath": "data/cmll.js#E1/1",
+          "status": "independently-cross-checked",
+          "transformation": "ebe6b1e02c58e83ab70f23c661278c43e6a929741f81a5ae725e17fb0e8b2053"
+        },
+        {
+          "id": "logiqx-cmll-E1-b645e25dd7897005",
+          "notation": "R' U' R U' R' U2 R R U R' U R U2' R'  U2",
+          "setup": "R' U2' R U R' U R R U2 R' U' R U' R' U2'",
+          "sourceNotation": "(R' U' R U' R' U2 R) (R U R' U R U2' R')",
+          "holding": "Preserve EO #2",
+          "sourcePath": "data/cmll.js#E1/2",
+          "status": "independently-cross-checked",
+          "transformation": "110c77324508dc56d5fe9baa3942d621689fa334f760e63eb2fe0e9f14f54582"
+        },
+        {
+          "id": "logiqx-cmll-E1-a47b86ab4196c8f6",
+          "notation": "R' U' R U' R' U2 R2 U R' U R U2' R'  U2",
+          "setup": "R' U2' R U R' U R R U2 R' U' R U' R' U2'",
+          "sourceNotation": "R' U' R U' R' U2 R2 U R' U R U2' R'",
+          "holding": "Preserve EO #2",
+          "sourcePath": "data/cmll.js#E1/3",
+          "status": "independently-cross-checked",
+          "transformation": "110c77324508dc56d5fe9baa3942d621689fa334f760e63eb2fe0e9f14f54582"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-E2",
+      "sourceId": "E2",
+      "sourceName": "U Rows",
+      "name": "CMLL E2",
+      "family": "cmll",
+      "group": "U Rows",
+      "signature": "0,1,3,2,0,0,1,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-E2-204e68d2a453df8e",
+          "notation": "R' F R U' R' U' R U R' F' R U R' U' R' F R F' R",
+          "setup": "R' F R' F' R U R U' R' F R U' R' U R U R' F' R",
+          "sourceNotation": "R' (F R U' R' U' R U R' F' R U R' U' R' F R F') R",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E2/0",
+          "status": "independently-cross-checked",
+          "transformation": "09f2d78fbcb8c9267dd83276c008cda17dc9565b24c94182f3747b1fdd0b8d12"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-E3",
+      "sourceId": "E3",
+      "sourceName": "U Forward Slash",
+      "name": "CMLL E3",
+      "family": "cmll",
+      "group": "U Forward Slash",
+      "signature": "0,1,3,2,2,0,0,1",
+      "variants": [
+        {
+          "id": "logiqx-cmll-E3-0e1fcd650c71ef8e",
+          "notation": "U2 R2 D R' U2 R D' R' U2 R R2'",
+          "setup": "R2 R' U2' R D R' U2' R D' R2' U2'",
+          "sourceNotation": "U2 R2 (D R' U2 R) (D' R' U2 R) R2'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E3/0",
+          "status": "independently-cross-checked",
+          "transformation": "cfe187b4581f8fcaa10692ab904d04ec53cc904b59c96d37a7485c6ac90db11e"
+        },
+        {
+          "id": "logiqx-cmll-E3-bebe31593c986941",
+          "notation": "U2 R2 D R' U2 R D' R' U2 R'",
+          "setup": "R2 R' U2' R D R' U2' R D' R2' U2'",
+          "sourceNotation": "U2 R2 D R' U2 R D' R' U2 R'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E3/1",
+          "status": "independently-cross-checked",
+          "transformation": "cfe187b4581f8fcaa10692ab904d04ec53cc904b59c96d37a7485c6ac90db11e"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-E4",
+      "sourceId": "E4",
+      "sourceName": "U Checkboard",
+      "name": "CMLL E4",
+      "family": "cmll",
+      "group": "U Checkboard",
+      "signature": "0,1,3,2,1,2,0,0",
+      "variants": [
+        {
+          "id": "logiqx-cmll-E4-2362212ca3edd3d9",
+          "notation": "F R U' R' U R U R' F' F U R U' R' F'",
+          "setup": "F R U R' U' F' F R U' R' U' R U R' F'",
+          "sourceNotation": "F (R U' R' U R U R') F' F (U R U' R') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E4/0",
+          "status": "independently-cross-checked",
+          "transformation": "738cdec8205474f1e6affb3be84c967b4a1f1974ce99351306cad9ff83cddb1c"
+        },
+        {
+          "id": "logiqx-cmll-E4-3ddfe068a39cb767",
+          "notation": "F R U' R' U R U R' U R U' R' F'",
+          "setup": "F R U R' U' F' F R U' R' U' R U R' F'",
+          "sourceNotation": "F (R U' R' U R U R' U R U' R') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E4/1",
+          "status": "independently-cross-checked",
+          "transformation": "738cdec8205474f1e6affb3be84c967b4a1f1974ce99351306cad9ff83cddb1c"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-E5",
+      "sourceId": "E5",
+      "sourceName": "U Back Slash",
+      "name": "CMLL E5",
+      "family": "cmll",
+      "group": "U Back Slash",
+      "signature": "0,1,3,2,0,1,2,0",
+      "variants": [
+        {
+          "id": "logiqx-cmll-E5-1f973a8c28f1f2de",
+          "notation": "R2 D' R U2 R' D R U2 R' R2'",
+          "setup": "R2 R U2' R' D' R U2' R' D R2'",
+          "sourceNotation": "R2 (D' R U2 R') (D R U2 R') R2'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E5/0",
+          "status": "independently-cross-checked",
+          "transformation": "f9e52eccf9ba6b2407e80a72d38028acf2ac8364970deb19fa4f97059a774125"
+        },
+        {
+          "id": "logiqx-cmll-E5-1f46f9dc33d0fc70",
+          "notation": "R2' D' R U2 R' D R U2 R",
+          "setup": "R2 R U2' R' D' R U2' R' D R2'",
+          "sourceNotation": "R2' D' R U2 R' D R U2 R",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E5/1",
+          "status": "independently-cross-checked",
+          "transformation": "f9e52eccf9ba6b2407e80a72d38028acf2ac8364970deb19fa4f97059a774125"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-E6",
+      "sourceId": "E6",
+      "sourceName": "U Back Row",
+      "name": "CMLL E6",
+      "family": "cmll",
+      "group": "U Back Row",
+      "signature": "0,3,2,1,0,0,1,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-E6-e6d209007555ab84",
+          "notation": "R' U2 R F U' R' U' R U F'",
+          "setup": "F U' R' U R U F' R' U2' R",
+          "sourceNotation": "R' U2 R F U' R' U' R U F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#E6/0",
+          "status": "independently-cross-checked",
+          "transformation": "fa3697b384970523ecd4a7a4a559083681d0ab4b8e6e595b35e0dbfd3d1f4870"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-F1",
+      "sourceId": "F1",
+      "sourceName": "T Rows",
+      "name": "CMLL F1",
+      "family": "cmll",
+      "group": "T Rows",
+      "signature": "0,1,2,3,0,0,2,1",
+      "variants": [
+        {
+          "id": "logiqx-cmll-F1-78bd5065c57d69e0",
+          "notation": "R U2 R' U' R U' R' R' U2' R U R' U R",
+          "setup": "R' U' R U' R' U2 R R U R' U R U2' R'",
+          "sourceNotation": "(R U2 R' U' R U' R') (R' U2' R U R' U R)",
+          "holding": "Preserve EO #1",
+          "sourcePath": "data/cmll.js#F1/0",
+          "status": "independently-cross-checked",
+          "transformation": "10ab67daedb8395ccb580beed3b5f7ab5585075038e78ffb90f25028d66929d5"
+        },
+        {
+          "id": "logiqx-cmll-F1-c450ae68cfdba8ad",
+          "notation": "R U2 R' U' R U' R2' U2' R U R' U R",
+          "setup": "R' U' R U' R' U2 R R U R' U R U2' R'",
+          "sourceNotation": "R U2 R' U' R U' R2' U2' R U R' U R",
+          "holding": "Preserve EO #1",
+          "sourcePath": "data/cmll.js#F1/1",
+          "status": "independently-cross-checked",
+          "transformation": "10ab67daedb8395ccb580beed3b5f7ab5585075038e78ffb90f25028d66929d5"
+        },
+        {
+          "id": "logiqx-cmll-F1-96bc669d075a0844",
+          "notation": "U2 R' U2' R U R' U R R U2 R' U' R U' R'  U2",
+          "setup": "R' U' R U' R' U2 R R U R' U R U2' R'",
+          "sourceNotation": "U2 (R' U2' R U R' U R) (R U2 R' U' R U' R')",
+          "holding": "Preserve EO #2",
+          "sourcePath": "data/cmll.js#F1/2",
+          "status": "independently-cross-checked",
+          "transformation": "9d54f09d0974a3585f44c80dd7b52d143ebfdbe702dbe9184d5bc1098d14dd97"
+        },
+        {
+          "id": "logiqx-cmll-F1-baa1c5f157d7ebb8",
+          "notation": "U2 R' U2' R U R' U R2 U2 R' U' R U' R'  U2",
+          "setup": "R' U' R U' R' U2 R R U R' U R U2' R'",
+          "sourceNotation": "U2 R' U2' R U R' U R2 U2 R' U' R U' R'",
+          "holding": "Preserve EO #2",
+          "sourcePath": "data/cmll.js#F1/3",
+          "status": "independently-cross-checked",
+          "transformation": "9d54f09d0974a3585f44c80dd7b52d143ebfdbe702dbe9184d5bc1098d14dd97"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-F3",
+      "sourceId": "F3",
+      "sourceName": "T Right Bar",
+      "name": "CMLL F3",
+      "family": "cmll",
+      "group": "T Right Bar",
+      "signature": "0,1,3,2,1,0,0,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-F3-4fe7270952527782",
+          "notation": "U2 x' R U R' D R U' R' D' x",
+          "setup": "x' D R U R' D' R U' R' x U2'",
+          "sourceNotation": "U2 x' (R U R' D) (R U' R' D') x",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#F3/0",
+          "status": "independently-cross-checked",
+          "transformation": "888f0a5c04b41a8409069e45a2bb26acce12f662d4666aa6417ab86c589da64f"
+        },
+        {
+          "id": "logiqx-cmll-F3-40260ff0260102c4",
+          "notation": "U2 l U R' D R U' R' D' x",
+          "setup": "x' D R U R' D' R U' R' x U2'",
+          "sourceNotation": "U2 (l U R' D) (R U' R' D') x",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#F3/1",
+          "status": "independently-cross-checked",
+          "transformation": "888f0a5c04b41a8409069e45a2bb26acce12f662d4666aa6417ab86c589da64f"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-F4",
+      "sourceId": "F4",
+      "sourceName": "T Back Row",
+      "name": "CMLL F4",
+      "family": "cmll",
+      "group": "T Back Row",
+      "signature": "0,1,3,2,2,1,0,0",
+      "variants": [
+        {
+          "id": "logiqx-cmll-F4-093bc49b0dc5c33c",
+          "notation": "U2 F R U R' U' F' F R U' R' U' R U R' F'",
+          "setup": "F R U' R' U R U R' F' F U R U' R' F' U2'",
+          "sourceNotation": "U2 F (R U R' U') F' F (R U' R' U' R U R') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#F4/0",
+          "status": "independently-cross-checked",
+          "transformation": "7af4a3ae2e649698c341a5c630293a6159e956b9dfcbe39e97000bc6e6a5a3b2"
+        },
+        {
+          "id": "logiqx-cmll-F4-740088c9e410bca7",
+          "notation": "U2 F R U R' U' R U' R' U' R U R' F'",
+          "setup": "F R U' R' U R U R' F' F U R U' R' F' U2'",
+          "sourceNotation": "U2 F (R U R' U' R U' R' U' R U R') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#F4/1",
+          "status": "independently-cross-checked",
+          "transformation": "7af4a3ae2e649698c341a5c630293a6159e956b9dfcbe39e97000bc6e6a5a3b2"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-F5",
+      "sourceId": "F5",
+      "sourceName": "T Left Bar",
+      "name": "CMLL F5",
+      "family": "cmll",
+      "group": "T Left Bar",
+      "signature": "0,1,3,2,0,2,1,0",
+      "variants": [
+        {
+          "id": "logiqx-cmll-F5-3a07639ee2b9faf0",
+          "notation": "U' L F R' F' L' F R F'",
+          "setup": "F R' F' L F R F' L' U",
+          "sourceNotation": "U' (L F R' F') (L' F R F')",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#F5/0",
+          "status": "independently-cross-checked",
+          "transformation": "dc90d6c25d4b1b783235ec3dba1ee2aa373d180cb7409f698b86ebd9c884e8fa"
+        },
+        {
+          "id": "logiqx-cmll-F5-b212754681d5aa51",
+          "notation": "U' r U R' U' r' F R F'",
+          "setup": "F R' F' L F R F' L' U",
+          "sourceNotation": "U' (r U R' U') (r' F R F')",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#F5/1",
+          "status": "independently-cross-checked",
+          "transformation": "dc90d6c25d4b1b783235ec3dba1ee2aa373d180cb7409f698b86ebd9c884e8fa"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-F6",
+      "sourceId": "F6",
+      "sourceName": "T Columns",
+      "name": "CMLL F6",
+      "family": "cmll",
+      "group": "T Columns",
+      "signature": "0,3,2,1,0,0,2,1",
+      "variants": [
+        {
+          "id": "logiqx-cmll-F6-cf6c94a58377cd69",
+          "notation": "U2 R U' R2' D' r U2 r' D R2 U R'",
+          "setup": "R U' R2' D' r U2' r' D R2 U R' U2'",
+          "sourceNotation": "U2 R U' R2' D' r U2 r' D R2 U R'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#F6/0",
+          "status": "independently-cross-checked",
+          "transformation": "93d3f73819d75e90943691b6b1e6216ecdfa29bdc12679430d452e0d4fce04e9"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-G1",
+      "sourceId": "G1",
+      "sourceName": "Pi Right Bar",
+      "name": "CMLL G1",
+      "family": "cmll",
+      "group": "Pi Right Bar",
+      "signature": "0,1,2,3,1,1,2,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-G1-992eab137ac13932",
+          "notation": "R U2' R' R' U' R R U' R' R' U2' R",
+          "setup": "R' U2 R R U R' R' U R R U2 R'",
+          "sourceNotation": "(R U2' R') (R' U' R) (R U' R') (R' U2' R)",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G1/0",
+          "status": "independently-cross-checked",
+          "transformation": "9e3d58d0d429e213958e6e6042e949ff69bf04a185e78590d9b8940f7299636e"
+        },
+        {
+          "id": "logiqx-cmll-G1-53500cb6213bb5fc",
+          "notation": "R U2' R2' U' R2 U' R2' U2' R",
+          "setup": "R' U2 R R U R' R' U R R U2 R'",
+          "sourceNotation": "R U2' R2' U' R2 U' R2' U2' R",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G1/1",
+          "status": "independently-cross-checked",
+          "transformation": "9e3d58d0d429e213958e6e6042e949ff69bf04a185e78590d9b8940f7299636e"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-G2",
+      "sourceId": "G2",
+      "sourceName": "Pi Back Slash",
+      "name": "CMLL G2",
+      "family": "cmll",
+      "group": "Pi Back Slash",
+      "signature": "0,1,3,2,2,2,1,1",
+      "variants": [
+        {
+          "id": "logiqx-cmll-G2-b7777b5ce73e6f8e",
+          "notation": "U F U R U' R' U R U' R' F' F R' F' R U R U' R'",
+          "setup": "R U R' U' R' F R F' F R U R' U' R U R' U' F' U'",
+          "sourceNotation": "U F (U R U' R') (U R U' R') F' (F R' F' R) (U R U' R')",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G2/0",
+          "status": "independently-cross-checked",
+          "transformation": "ef5574499cd2a8fffb25a8e68b5b85afd0bfc95bee365aa835f89752a2e4c590"
+        },
+        {
+          "id": "logiqx-cmll-G2-ab3c156b2f6deba7",
+          "notation": "U F U R U' R' U R U' R2' F' R U R U' R'",
+          "setup": "R U R' U' R' F R F' F R U R' U' R U R' U' F' U'",
+          "sourceNotation": "U F (U R U' R') (U R U' R2') F' R (U R U' R')",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G2/1",
+          "status": "independently-cross-checked",
+          "transformation": "ef5574499cd2a8fffb25a8e68b5b85afd0bfc95bee365aa835f89752a2e4c590"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-G3",
+      "sourceId": "G3",
+      "sourceName": "Pi Checkerboard",
+      "name": "CMLL G3",
+      "family": "cmll",
+      "group": "Pi Checkerboard",
+      "signature": "0,1,3,2,1,2,2,1",
+      "variants": [
+        {
+          "id": "logiqx-cmll-G3-3d4d2bcea91b2403",
+          "notation": "U F U R U' R' F' F U R U2 R' U' R U R' F'",
+          "setup": "F R U' R' U R U2' R' U' F' F R U R' U' F' U'",
+          "sourceNotation": "U F (U R U' R') F' F (U R U2 R' U' R U R') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G3/0",
+          "status": "independently-cross-checked",
+          "transformation": "83c097767b9ac425d5fa534ba14ad023e0576cb4b28358dee25c626d0924572e"
+        },
+        {
+          "id": "logiqx-cmll-G3-343d2c867087f353",
+          "notation": "U F U R U' R' U R U2 R' U' R U R' F'",
+          "setup": "F R U' R' U R U2' R' U' F' F R U R' U' F' U'",
+          "sourceNotation": "U F (U R U' R' U R U2 R' U' R U R') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G3/1",
+          "status": "independently-cross-checked",
+          "transformation": "83c097767b9ac425d5fa534ba14ad023e0576cb4b28358dee25c626d0924572e"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-G4",
+      "sourceId": "G4",
+      "sourceName": "Pi Forward Slash",
+      "name": "CMLL G4",
+      "family": "cmll",
+      "group": "Pi Forward Slash",
+      "signature": "0,1,3,2,1,1,2,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-G4-333b2a02f7233b55",
+          "notation": "R U R' U' R' F R F' F R U R' U' R U R' U' F'",
+          "setup": "F U R U' R' U R U' R' F' F R' F' R U R U' R'",
+          "sourceNotation": "(R U R' U') (R' F R F') F (R U R' U') (R U R' U') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G4/0",
+          "status": "independently-cross-checked",
+          "transformation": "09f4fa06f3a2f592e9436f830c37a940a8746147b4675d04fdc618f1096bd842"
+        },
+        {
+          "id": "logiqx-cmll-G4-d16aba60dc490c6d",
+          "notation": "R U R' U' R' F R2 U R' U' R U R' U' F'",
+          "setup": "F U R U' R' U R U' R' F' F R' F' R U R U' R'",
+          "sourceNotation": "(R U R' U') R' F (R2 U R' U') (R U R' U') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G4/1",
+          "status": "independently-cross-checked",
+          "transformation": "09f4fa06f3a2f592e9436f830c37a940a8746147b4675d04fdc618f1096bd842"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-G5",
+      "sourceId": "G5",
+      "sourceName": "Pi Columns",
+      "name": "CMLL G5",
+      "family": "cmll",
+      "group": "Pi Columns",
+      "signature": "0,1,3,2,2,1,1,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-G5-886c2173f536b202",
+          "notation": "U' R U R' U F' R U2' R' U2 R' F R",
+          "setup": "R' F' R U2' R U2 R' F U' R U' R' U",
+          "sourceNotation": "U' (R U R' U) (F' R U2' R' U2 R' F R)",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G5/0",
+          "status": "independently-cross-checked",
+          "transformation": "161164f1d1ebfd36f0c776b818247181441960d2c0ec7138e824904ee09db42b"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-G6",
+      "sourceId": "G6",
+      "sourceName": "Pi Left Bar",
+      "name": "CMLL G6",
+      "family": "cmll",
+      "group": "Pi Left Bar",
+      "signature": "0,3,2,1,1,1,2,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-G6-449422d12e6ff740",
+          "notation": "U R U2 R' U' F' R U2 R' U' R U' R' F R U' R'",
+          "setup": "R U R' F' R U R' U R U2' R' F U R U2' R' U'",
+          "sourceNotation": "U R U2 R' U' F' (R U2 R' U' R U' R') F R U' R'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#G6/0",
+          "status": "independently-cross-checked",
+          "transformation": "c3b5f26d4ad990471e4d84f79f4f5255425da06e0ae720c835ea29d6cdc73001"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-H1",
+      "sourceId": "H1",
+      "sourceName": "H Columns",
+      "name": "CMLL H1",
+      "family": "cmll",
+      "group": "H Columns",
+      "signature": "0,1,2,3,1,2,1,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-H1-6c9a4aa885c66ab1",
+          "notation": "U R U2 R' U' R U' R' R U2 R' U' R U' R'",
+          "setup": "R U R' U R U2' R' R U R' U R U2' R' U'",
+          "sourceNotation": "U (R U2 R' U' R U' R') (R U2 R' U' R U' R')",
+          "holding": "Preserve EO #1",
+          "sourcePath": "data/cmll.js#H1/0",
+          "status": "independently-cross-checked",
+          "transformation": "c63937a871980d791c9f8255ee5ec4492f947bfaca2781e1d7134a138fa6285f"
+        },
+        {
+          "id": "logiqx-cmll-H1-1a7aae467b833fef",
+          "notation": "U R U2 R' U' R U R' U' R U' R'",
+          "setup": "R U R' U R U2' R' R U R' U R U2' R' U'",
+          "sourceNotation": "U R U2 R' U' (R U R' U') R U' R'",
+          "holding": "Preserve EO #1",
+          "sourcePath": "data/cmll.js#H1/1",
+          "status": "independently-cross-checked",
+          "transformation": "c63937a871980d791c9f8255ee5ec4492f947bfaca2781e1d7134a138fa6285f"
+        },
+        {
+          "id": "logiqx-cmll-H1-4979265599c48a9f",
+          "notation": "R' U' R U' R' U2 R R' U' R U' R' U2 R  U",
+          "setup": "R U R' U R U2' R' R U R' U R U2' R' U'",
+          "sourceNotation": "(R' U' R U' R' U2 R) (R' U' R U' R' U2 R)",
+          "holding": "Preserve EO #2",
+          "sourcePath": "data/cmll.js#H1/2",
+          "status": "independently-cross-checked",
+          "transformation": "3eb10daa4999ed23637bcac4b56c8ced30e495796ead4932250637afaefa677f"
+        },
+        {
+          "id": "logiqx-cmll-H1-9f98be2f78fbdd9a",
+          "notation": "R' U' R U' R' U R U' R' U2 R  U",
+          "setup": "R U R' U R U2' R' R U R' U R U2' R' U'",
+          "sourceNotation": "R' U' R (U' R' U R) U' R' U2 R",
+          "holding": "Preserve EO #2",
+          "sourcePath": "data/cmll.js#H1/3",
+          "status": "independently-cross-checked",
+          "transformation": "3eb10daa4999ed23637bcac4b56c8ced30e495796ead4932250637afaefa677f"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-H2",
+      "sourceId": "H2",
+      "sourceName": "H Column",
+      "name": "CMLL H2",
+      "family": "cmll",
+      "group": "H Column",
+      "signature": "0,1,3,2,2,1,2,1",
+      "variants": [
+        {
+          "id": "logiqx-cmll-H2-30a8065d8b621d7c",
+          "notation": "F R U' R' U R U2 R' U' F' F R U R' U' F'",
+          "setup": "F U R U' R' F' F U R U2' R' U' R U R' F'",
+          "sourceNotation": "F (R U' R' U R U2 R' U') F' F (R U R' U') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#H2/0",
+          "status": "independently-cross-checked",
+          "transformation": "6f09b356d88a7c7d50a8c0dcd8f1ee0e7f2e2700c3c0992609412f8a653ef883"
+        },
+        {
+          "id": "logiqx-cmll-H2-b8221816f4fad5d6",
+          "notation": "F R U' R' U R U2 R' U' R U R' U' F'",
+          "setup": "F U R U' R' F' F U R U2' R' U' R U R' F'",
+          "sourceNotation": "F (R U' R' U R U2 R' U' R U R' U') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#H2/1",
+          "status": "independently-cross-checked",
+          "transformation": "6f09b356d88a7c7d50a8c0dcd8f1ee0e7f2e2700c3c0992609412f8a653ef883"
+        },
+        {
+          "id": "logiqx-cmll-H2-e41b7ab6c5d34d3f",
+          "notation": "R U2' R' R' F R F' U2 R' F R F'  U'",
+          "setup": "F U R U' R' F' F U R U2' R' U' R U R' F'",
+          "sourceNotation": "R U2' R' (R' F R F') U2 (R' F R F')",
+          "holding": "Faster - Flip Edges",
+          "sourcePath": "data/cmll.js#H2/2",
+          "status": "independently-cross-checked",
+          "transformation": "a34be2bc067aaaa8110da0daad6c614bddf4799e3fb4c539b1e690a3736341e8"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-H5",
+      "sourceId": "H5",
+      "sourceName": "H Row",
+      "name": "CMLL H5",
+      "family": "cmll",
+      "group": "H Row",
+      "signature": "0,1,3,2,1,2,1,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-H5-9cc588fa6c00367c",
+          "notation": "U2 R' F' R U2 R U2' R' F U' R U' R'",
+          "setup": "R U R' U F' R U2 R' U2' R' F R U2'",
+          "sourceNotation": "U2 (R' F' R U2 R U2' R' F) (U' R U' R')",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#H5/0",
+          "status": "independently-cross-checked",
+          "transformation": "32551ceb78c49e8716e8b292ddb2953fafb8d2429d0070daeffa38b2875a548f"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-cmll-H6",
+      "sourceId": "H6",
+      "sourceName": "H Rows",
+      "name": "CMLL H6",
+      "family": "cmll",
+      "group": "H Rows",
+      "signature": "0,3,2,1,1,2,1,2",
+      "variants": [
+        {
+          "id": "logiqx-cmll-H6-a278f3e6f94b25aa",
+          "notation": "U F R U R' U' R U R' U' R U R' U' F'",
+          "setup": "F U R U' R' U R U' R' U R U' R' F' U'",
+          "sourceNotation": "U F (R U R' U') (R U R' U') (R U R' U') F'",
+          "holding": "Preserve EO",
+          "sourcePath": "data/cmll.js#H6/0",
+          "status": "independently-cross-checked",
+          "transformation": "486a51e839b94e96de4f97870cf1faf05e7f806471ac557c054724aab44b6918"
+        }
+      ]
+    }
+  ]
+}

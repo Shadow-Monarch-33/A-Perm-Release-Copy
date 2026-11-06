@@ -141,3 +141,7 @@ See [Phase 4C verification](outputs/phase4c/VERIFICATION.md), [Phase 4B verifica
 Phase 4D evidence: [verification](outputs/phase4d/VERIFICATION.md) · [independent review](outputs/phase4d/INDEPENDENT_REVIEW.md).
 
 Phase 5A evidence: [verification](outputs/phase5a/VERIFICATION.md) · [mathematics/data review](outputs/phase5a/MATH_AND_DATA_REVIEW.md) · [independent review](outputs/phase5a/INDEPENDENT_REVIEW.md) · [design documentation review](outputs/phase5a/DESIGN_REVIEW.md). Final executed totals and production/bundle results are recorded in the verification report. Real browser-tab visibility interruption was not established by the headed diagnostic (Chromium kept the document visible); emulated visibility and navigation/refresh/blur paths were checked. No physical-device, Safari or VoiceOver testing is claimed.
+
+## Curated batch imports
+
+The library now also exposes checked F2L (36 FR cases), CMLL (23 cases) and COLL (42 cases), plus imported OLL/PLL alternatives. Coverage is partial where reported; the original 78 reference cases and Practice primaries are unchanged. Run `npm run import:fetch`, then `npm run import:algs` for pinned, deterministic regeneration. [Pipeline, coverage and limits](docs/ALGORITHM_IMPORTS.md) · [source/license review](data/imports/SOURCE_REVIEW.md).

@@ -1,0 +1,991 @@
+{
+  "version": 1,
+  "provenance": {
+    "version": 1,
+    "source": {
+      "root": "work/bulk/logiqx/cubing-algs-master",
+      "url": "https://github.com/Logiqx/cubing-algs",
+      "revision": "24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6",
+      "license": "GPL-3.0-only",
+      "role": "redistributed curated literal data"
+    },
+    "secondary": [
+      {
+        "root": "work/bulk/tao/Alg-Trainer-master",
+        "url": "https://github.com/tao-yu/Alg-Trainer",
+        "revision": "cb95945c3e4839ee1e4b058d4a79bc022615b220",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      },
+      {
+        "root": "work/bulk/moishy/moishy-cubing-main",
+        "url": "https://github.com/moishy-r/moishy-cubing",
+        "revision": "8b37b707ee2403a0feb503027d9ae009e07b2ca8",
+        "license": "MIT",
+        "role": "cross-check only; third-party data redistribution not cleared"
+      }
+    ],
+    "files": {
+      "tao:js/alg_list.js": "ea9741bf4adc83b1a66ddd1a5207b66a2492898c31cccd0cc106035e3b4beb6e",
+      "moishy:packages/algsets/src/f2l/index.ts": "2eee6f88ac349b11dc60a8c9f00ec29e8fe16879e3f282cbebf19ca1e5290744",
+      "logiqx:data/f2l.js": "bacf7c596ecaf5dd5305f93f43e5e43770d3c11b9fe13379753a4da2ba6d2062",
+      "logiqx:data/cmll.js": "c73f93281634f85b25bdc61ffd24eefbce9f17861b6c3a8865909d2f74b80d29",
+      "logiqx:data/coll.js": "2889c4cb16074408e45902a5f26551fd55143b7ac1c36bc5dfc61e818c2b1f30",
+      "logiqx:data/oll.js": "267d8351f786cb3bc4631c9f6c702892abd2dbdfa7bc379758afa47c60bbdb75",
+      "logiqx:data/pll.js": "26ce1c7e4bdd51eab52bec00088c5178faa969aa622a9c9b5c33dc33644ae7c7"
+    }
+  },
+  "cases": [
+    {
+      "id": "pll-aa",
+      "sourceId": "Aa",
+      "sourceName": "Aa-Perm",
+      "name": "Aa",
+      "family": "pll",
+      "group": "Aa-Perm",
+      "signature": "0,1,3,2,0,0,0,0,1,2,3,0,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Aa-db282bc2c597291c",
+          "notation": "U' U x R2 R U R' D2 R U' R' D2 R2' x'",
+          "setup": "x R2' D2' R U R' D2' R U' R x'",
+          "sourceNotation": "U x R2 (R U R' D2) (R U' R' D2) R2' x'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Aa/0",
+          "status": "independently-cross-checked",
+          "transformation": "fd7b8f3521e4c467ff9365e88269f29cea91c07468c812c228310d6ebf297abc"
+        },
+        {
+          "id": "logiqx-pll-Aa-1bc51e62e9be2542",
+          "notation": "U' U l' U R' D2 R U' R' D2 R2 x'",
+          "setup": "x R2' D2' R U R' D2' R U' R x'",
+          "sourceNotation": "U l' U R' D2 R U' R' D2 R2 x'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Aa/1",
+          "status": "independently-cross-checked",
+          "transformation": "fd7b8f3521e4c467ff9365e88269f29cea91c07468c812c228310d6ebf297abc"
+        },
+        {
+          "id": "logiqx-pll-Aa-38ab4aa264eb2142",
+          "notation": "U' U x R' U R' D2 R U' R' D2 R2 x'",
+          "setup": "x R2' D2' R U R' D2' R U' R x'",
+          "sourceNotation": "U x R' U R' D2 R U' R' D2 R2 x'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Aa/2",
+          "status": "independently-cross-checked",
+          "transformation": "fd7b8f3521e4c467ff9365e88269f29cea91c07468c812c228310d6ebf297abc"
+        },
+        {
+          "id": "logiqx-pll-Aa-5d4b22afc7543bb5",
+          "notation": "U' R U R' F' r U R' U' r' F R2 U' R'  U",
+          "setup": "x R2' D2' R U R' D2' R U' R x'",
+          "sourceNotation": "R U R' F' r U R' U' r' F R2 U' R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Aa/3",
+          "status": "independently-cross-checked",
+          "transformation": "fd7b8f3521e4c467ff9365e88269f29cea91c07468c812c228310d6ebf297abc"
+        }
+      ]
+    },
+    {
+      "id": "pll-ab",
+      "sourceId": "Ab",
+      "sourceName": "Ab-Perm",
+      "name": "Ab",
+      "family": "pll",
+      "group": "Ab-Perm",
+      "signature": "0,3,1,2,0,0,0,0,2,3,0,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Ab-002cab56e7173aa9",
+          "notation": "U2 U2 x R2 D2 R U R' D2 R U' R' R2 x'",
+          "setup": "x R' U R' D2' R U' R' D2' R2' x'",
+          "sourceNotation": "U2 x R2 (D2 R U R') (D2 R U' R') R2 x'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ab/0",
+          "status": "independently-cross-checked",
+          "transformation": "656caf733a14b23813d00d48c4d50e3a2b1224c4561f30ffc94cae8de663b404"
+        },
+        {
+          "id": "logiqx-pll-Ab-474c3cd4293d760a",
+          "notation": "U2 U2 l' R' D2 R U R' D2 R U' R x'",
+          "setup": "x R' U R' D2' R U' R' D2' R2' x'",
+          "sourceNotation": "U2 l' R' D2 R U R' D2 R U' R x'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ab/1",
+          "status": "independently-cross-checked",
+          "transformation": "656caf733a14b23813d00d48c4d50e3a2b1224c4561f30ffc94cae8de663b404"
+        },
+        {
+          "id": "logiqx-pll-Ab-3dba9c10b5631b4a",
+          "notation": "U2 U2 x R2 D2 R U R' D2 R U' R x'",
+          "setup": "x R' U R' D2' R U' R' D2' R2' x'",
+          "sourceNotation": "U2 x R2 D2 R U R' D2 R U' R x'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ab/2",
+          "status": "independently-cross-checked",
+          "transformation": "656caf733a14b23813d00d48c4d50e3a2b1224c4561f30ffc94cae8de663b404"
+        }
+      ]
+    },
+    {
+      "id": "pll-e",
+      "sourceId": "E",
+      "sourceName": "E-Perm",
+      "name": "E",
+      "family": "pll",
+      "group": "E-Perm",
+      "signature": "0,3,2,1,0,0,0,0,1,2,3,0,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-E-bd40a42736581508",
+          "notation": "l U' R' D R U R' D' R U R' D R U' R' D' x",
+          "setup": "x' D R U R' D' R U' R' D R U' R' D' R U R' x",
+          "sourceNotation": "(l U' R' D R U R' D') (R U R' D R U' R' D') x",
+          "holding": "",
+          "sourcePath": "data/pll.js#E/1",
+          "status": "independently-cross-checked",
+          "transformation": "991ae1084545cbe189a161936e345fc7520a7205bc3f06ebf2b1242b43ba8e45"
+        },
+        {
+          "id": "logiqx-pll-E-0f5b35138af53eb1",
+          "notation": "x' R U' R' D R U R' D' R U R' D R U' R' u' y x",
+          "setup": "x' D R U R' D' R U' R' D R U' R' D' R U R' x",
+          "sourceNotation": "x' (R U' R' D R U R' D') (R U R' D R U' R' u')",
+          "holding": "",
+          "sourcePath": "data/pll.js#E/2",
+          "status": "independently-cross-checked",
+          "transformation": "991ae1084545cbe189a161936e345fc7520a7205bc3f06ebf2b1242b43ba8e45"
+        },
+        {
+          "id": "logiqx-pll-E-831fc8561964d888",
+          "notation": "U R R U R' U' y R U R' U' R U R' U' R U R' y' R U' R' R'  U'",
+          "setup": "x' D R U R' D' R U' R' D R U' R' D' R U R' x",
+          "sourceNotation": "U R (R U R' U') y (R U R' U') (R U R' U') (R U R') y' (R U' R') R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#E/3",
+          "status": "independently-cross-checked",
+          "transformation": "991ae1084545cbe189a161936e345fc7520a7205bc3f06ebf2b1242b43ba8e45"
+        },
+        {
+          "id": "logiqx-pll-E-417b862ff80d79b0",
+          "notation": "U R2 U R' U' y R U R' U' R U R' U' R U R' y' R U' R2'  U'",
+          "setup": "x' D R U R' D' R U' R' D R U' R' D' R U R' x",
+          "sourceNotation": "U (R2 U R' U') y (R U R' U') (R U R' U') (R U R') y' (R U' R2')",
+          "holding": "",
+          "sourcePath": "data/pll.js#E/4",
+          "status": "independently-cross-checked",
+          "transformation": "991ae1084545cbe189a161936e345fc7520a7205bc3f06ebf2b1242b43ba8e45"
+        },
+        {
+          "id": "logiqx-pll-E-6b6c974f8b7063a8",
+          "notation": "U z U2 R2' F R U R' U' R U R' U' R U R' U' F' R2 U2' z z z U'",
+          "setup": "x' D R U R' D' R U' R' D R U' R' D' R U R' x",
+          "sourceNotation": "U z U2 R2' F (R U R' U') (R U R' U') (R U R' U') F' R2 U2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#E/5",
+          "status": "independently-cross-checked",
+          "transformation": "991ae1084545cbe189a161936e345fc7520a7205bc3f06ebf2b1242b43ba8e45"
+        }
+      ]
+    },
+    {
+      "id": "pll-f",
+      "sourceId": "F",
+      "sourceName": "F-Perm",
+      "name": "F",
+      "family": "pll",
+      "group": "F-Perm",
+      "signature": "0,2,3,1,0,0,0,0,1,0,3,2,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-F-d66f96fb10d2ced1",
+          "notation": "R' U' F' R U R' U' R' F R2 U' R' U' R U R' F' F U R",
+          "setup": "R' U' R U' R' U R U R2' F' R U R U' R' F U R",
+          "sourceNotation": "R' U' F' (R U R' U' R' F R2 U' R' U' R U R' F') F U R",
+          "holding": "",
+          "sourcePath": "data/pll.js#F/0",
+          "status": "independently-cross-checked",
+          "transformation": "2d1967a64b93efbaebd5576abf8412bfc2e1fbdb6db76c4e21e9ceed61e74396"
+        },
+        {
+          "id": "logiqx-pll-F-6a411ff0f747a8c3",
+          "notation": "U' R U R' U' R' U R U2' L' R' U R U' L U2' U R U' R'  U",
+          "setup": "R' U' R U' R' U R U R2' F' R U R U' R' F U R",
+          "sourceNotation": "U' (R U R' U') (R' U R U2') L' (R' U R U') L U2' (U R U' R')",
+          "holding": "",
+          "sourcePath": "data/pll.js#F/2",
+          "status": "independently-cross-checked",
+          "transformation": "114e033b0be351aafce640961760a71a9af66b22c11d349576f9469162b7258a"
+        },
+        {
+          "id": "logiqx-pll-F-5e4feeeb3eeb7eb3",
+          "notation": "U' R U R' U' R' U R U2' L' R' U R U' L U' R U' R'  U",
+          "setup": "R' U' R U' R' U R U R2' F' R U R U' R' F U R",
+          "sourceNotation": "U' (R U R' U') (R' U R U2' L' R' U R U' L) (U' R U' R')",
+          "holding": "",
+          "sourcePath": "data/pll.js#F/3",
+          "status": "independently-cross-checked",
+          "transformation": "114e033b0be351aafce640961760a71a9af66b22c11d349576f9469162b7258a"
+        },
+        {
+          "id": "logiqx-pll-F-ee6e56f5034c96eb",
+          "notation": "L R2 U R U R2 U' R' U' R2 U' R U2' L' U R'  U'",
+          "setup": "R' U' R U' R' U R U R2' F' R U R U' R' F U R",
+          "sourceNotation": "L R2 U R U R2 U' R' U' R2 U' R U2' L' U R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#F/4",
+          "status": "independently-cross-checked",
+          "transformation": "f7c532be8634bfc99685daaee964c7447ffaa3af8a7371b0d1df3e202b0e0b2d"
+        },
+        {
+          "id": "logiqx-pll-F-37a09041a959b3c3",
+          "notation": "L R2 U R U R2 U' R' U' R2 U' R U2' z U' R u' x x x y U'",
+          "setup": "R' U' R U' R' U R U R2' F' R U R U' R' F U R",
+          "sourceNotation": "L R2 U R U R2 U' R' U' R2 U' R U2' z U' R u'",
+          "holding": "",
+          "sourcePath": "data/pll.js#F/5",
+          "status": "independently-cross-checked",
+          "transformation": "f7c532be8634bfc99685daaee964c7447ffaa3af8a7371b0d1df3e202b0e0b2d"
+        }
+      ]
+    },
+    {
+      "id": "pll-ga",
+      "sourceId": "Ga",
+      "sourceName": "Ga-Perm",
+      "name": "Ga",
+      "family": "pll",
+      "group": "Ga-Perm",
+      "signature": "0,2,3,1,0,0,0,0,3,0,2,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Ga-1d3f3223c5637679",
+          "notation": "R2 u R' U R' U' R u' R2 y' R' U R y U'",
+          "setup": "D R' U' R U D' R2' U R' U R U' R U' R2'",
+          "sourceNotation": "R2 u R' U R' U' R u' R2 y' R' U R",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ga/0",
+          "status": "independently-cross-checked",
+          "transformation": "d4d7cdd73c7e2f8f262fff37c7f394c03eaa50d69da925e142a63b679bf700c4"
+        },
+        {
+          "id": "logiqx-pll-Ga-ecce957c39a2ba9f",
+          "notation": "R2 u R' U R' U' R u' R2 y L' U L y y y U'",
+          "setup": "D R' U' R U D' R2' U R' U R U' R U' R2'",
+          "sourceNotation": "R2 u R' U R' U' R u' R2 y L' U L",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ga/1",
+          "status": "independently-cross-checked",
+          "transformation": "d4d7cdd73c7e2f8f262fff37c7f394c03eaa50d69da925e142a63b679bf700c4"
+        }
+      ]
+    },
+    {
+      "id": "pll-gb",
+      "sourceId": "Gb",
+      "sourceName": "Gb-Perm",
+      "name": "Gb",
+      "family": "pll",
+      "group": "Gb-Perm",
+      "signature": "0,2,3,1,0,0,0,0,0,3,1,2,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Gb-03635de893e4ad08",
+          "notation": "R' U' R y R2 u R' U R U' R u' R2 y y y U",
+          "setup": "D' R2' U R' U R' U' R U' R2' D U' R' U R",
+          "sourceNotation": "R' U' R y R2 u R' U R U' R u' R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Gb/0",
+          "status": "independently-cross-checked",
+          "transformation": "715392e7e0c85fea30cad5a08ca967b8c46092d3c6c491ae382a4ae53380d935"
+        },
+        {
+          "id": "logiqx-pll-Gb-72061711453f140e",
+          "notation": "U2 U' F' U' F R2 u R' U R U' R u' R2",
+          "setup": "D' R2' U R' U R' U' R U' R2' D U' R' U R",
+          "sourceNotation": "U' F' U' F R2 u R' U R U' R u' R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Gb/1",
+          "status": "independently-cross-checked",
+          "transformation": "4e1c092fbcbfaae44c0b493e119ebcc645fa4dc8a9dbc27cf4412a6c0340c3bf"
+        }
+      ]
+    },
+    {
+      "id": "pll-gc",
+      "sourceId": "Gc",
+      "sourceName": "Gc-Perm",
+      "name": "Gc",
+      "family": "pll",
+      "group": "Gc-Perm",
+      "signature": "0,2,3,1,0,0,0,0,3,1,0,2,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Gc-73567d97d0293260",
+          "notation": "U2 R2' F2 R U2 R U2' R' F R U R' U' R' F R2  U'",
+          "setup": "D' R U R' U' D R2' U' R U' R' U R' U R2'",
+          "sourceNotation": "U2 R2' F2 R U2 R U2' R' F R U R' U' R' F R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Gc/0",
+          "status": "independently-cross-checked",
+          "transformation": "9f923555c86ffea0ea4bd5419c3cfb3ebbb065bd4b71a55b8b393e2fcaa940ae"
+        },
+        {
+          "id": "logiqx-pll-Gc-614902deda5fa755",
+          "notation": "R2 u' R U' R U R' u R2 y R U' R' y y y U",
+          "setup": "D' R U R' U' D R2' U' R U' R' U R' U R2'",
+          "sourceNotation": "R2 u' R U' R U R' u R2 y R U' R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Gc/1",
+          "status": "independently-cross-checked",
+          "transformation": "7462c8da6c6cb34ca1be5a79d8e5e2d9565e5db1e2dd0be1c7bc91a3ef079b9d"
+        }
+      ]
+    },
+    {
+      "id": "pll-gd",
+      "sourceId": "Gd",
+      "sourceName": "Gd-Perm",
+      "name": "Gd",
+      "family": "pll",
+      "group": "Gd-Perm",
+      "signature": "0,2,3,1,0,0,0,0,2,0,1,3,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Gd-3e835f3510a26574",
+          "notation": "U R2' F' R U R U' R' F' R U2' R' U2 R' F2 R2  U2",
+          "setup": "D R2' U' R U' R U R' U R2' D' U R U' R'",
+          "sourceNotation": "U R2' F' R U R U' R' F' R U2' R' U2 R' F2 R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Gd/0",
+          "status": "independently-cross-checked",
+          "transformation": "8f486f8f354a5138cf676c2869ec4bfe596f741c0527c855badd5ee958fcd450"
+        },
+        {
+          "id": "logiqx-pll-Gd-533725c02b85f30c",
+          "notation": "R U R' y' R2 u' R U' R' U R' u R2 y U'",
+          "setup": "D R2' U' R U' R U R' U R2' D' U R U' R'",
+          "sourceNotation": "R U R' y' R2 u' R U' R' U R' u R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Gd/1",
+          "status": "independently-cross-checked",
+          "transformation": "c02d4a4cd58bd14c9d77f8b1fee0b7e2c815d123e2786ff0041a2006f0dbf0e5"
+        }
+      ]
+    },
+    {
+      "id": "pll-h",
+      "sourceId": "H",
+      "sourceName": "H-Perm / X-Perm",
+      "name": "H",
+      "family": "pll",
+      "group": "H-Perm / X-Perm",
+      "signature": "0,1,2,3,0,0,0,0,2,3,0,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-H-bfc8050d3ecc3ab8",
+          "notation": "M2 U' M2 U2 M2' U2' U M2'",
+          "setup": "M2' U' M2' U2' M2' U' M2'",
+          "sourceNotation": "M2 U' (M2 U2 M2' U2') U M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#H/0",
+          "status": "independently-cross-checked",
+          "transformation": "fbdf0f989cd35331bf401d8c5ce323231e441fc154535c13b1d50a8649415888"
+        },
+        {
+          "id": "logiqx-pll-H-6ad59effc70a9857",
+          "notation": "M2' U' M2' U2' M2' U' M2'",
+          "setup": "M2' U' M2' U2' M2' U' M2'",
+          "sourceNotation": "M2' U' M2' U2' M2' U' M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#H/1",
+          "status": "independently-cross-checked",
+          "transformation": "fbdf0f989cd35331bf401d8c5ce323231e441fc154535c13b1d50a8649415888"
+        },
+        {
+          "id": "logiqx-pll-H-fd5624b5ca999c73",
+          "notation": "R2 U2' R U2' R2 U2' R2 U2' R U2' R2",
+          "setup": "M2' U' M2' U2' M2' U' M2'",
+          "sourceNotation": "(R2 U2' R U2' R2) U2' (R2 U2' R U2' R2)",
+          "holding": "",
+          "sourcePath": "data/pll.js#H/2",
+          "status": "independently-cross-checked",
+          "transformation": "6e9760552bed37cc24e76bcae5a490e436431c1de35f2e1d3d0112d3efe076b9"
+        }
+      ]
+    },
+    {
+      "id": "pll-ja",
+      "sourceId": "Ja",
+      "sourceName": "Ja-Perm",
+      "name": "Ja",
+      "family": "pll",
+      "group": "Ja-Perm",
+      "signature": "0,1,3,2,0,0,0,0,3,1,2,0,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Ja-7f0d494a7e3135e9",
+          "notation": "U2 U' R' U L' U2' R U' L L' R' U2 R L  U2",
+          "setup": "U' L' U' L2' F L' U' L' U L F' L' U L",
+          "sourceNotation": "U' (R' U L' U2' R U' L) (L' R' U2 R L)",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ja/0",
+          "status": "independently-cross-checked",
+          "transformation": "3c84c7e65a3427f0c3c9a24c54426920ee0e0f569d8a8f5722f87de89af19c0e"
+        },
+        {
+          "id": "logiqx-pll-Ja-30dd5c02a53e9f98",
+          "notation": "U2 U' R' U L' U2 R U' R' U2 R L  U2",
+          "setup": "U' L' U' L2' F L' U' L' U L F' L' U L",
+          "sourceNotation": "U' R' U L' U2 R U' R' U2 R L",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ja/1",
+          "status": "independently-cross-checked",
+          "transformation": "3c84c7e65a3427f0c3c9a24c54426920ee0e0f569d8a8f5722f87de89af19c0e"
+        },
+        {
+          "id": "logiqx-pll-Ja-0b2bdb2062a324a2",
+          "notation": "U2 R' U2' R U R' U R R' U L U' R U L'  U2",
+          "setup": "U' L' U' L2' F L' U' L' U L F' L' U L",
+          "sourceNotation": "(R' U2' R U R' U R) (R' U L U' R U L')",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ja/2",
+          "status": "independently-cross-checked",
+          "transformation": "b3834107c92d04206a27f5def98685a1885728cd569119410fc3400408fecdb9"
+        },
+        {
+          "id": "logiqx-pll-Ja-56692d26bb2f44be",
+          "notation": "U2 R' U2' R U R' U2' L U' R U L'  U2",
+          "setup": "U' L' U' L2' F L' U' L' U L F' L' U L",
+          "sourceNotation": "R' U2' R U R' U2' L U' R U L'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ja/3",
+          "status": "independently-cross-checked",
+          "transformation": "b3834107c92d04206a27f5def98685a1885728cd569119410fc3400408fecdb9"
+        }
+      ]
+    },
+    {
+      "id": "pll-jb",
+      "sourceId": "Jb",
+      "sourceName": "Jb-Perm",
+      "name": "Jb",
+      "family": "pll",
+      "group": "Jb-Perm",
+      "signature": "0,2,3,1,0,0,0,0,0,2,3,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Jb-9ac5fd238959c9a1",
+          "notation": "R U R' F' R U R' U' R' F R2 U' R' U' R U R' F' F R U' R'",
+          "setup": "U R U R2' F' R U R U' R' F R U' R'",
+          "sourceNotation": "R U R' F' (R U R' U' R' F R2 U' R' U' R U R' F') F R U' R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Jb/0",
+          "status": "independently-cross-checked",
+          "transformation": "27a793f0b13229187488886bbb6670b8efe2dbb5e5b4618415b30fbcbc9694f9"
+        },
+        {
+          "id": "logiqx-pll-Jb-9a767d850d7f2f51",
+          "notation": "R U R' F' R U R' U' R' F R2 U' R'  U'",
+          "setup": "U R U R2' F' R U R U' R' F R U' R'",
+          "sourceNotation": "R U R' F' R U R' U' R' F R2 U' R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Jb/1",
+          "status": "independently-cross-checked",
+          "transformation": "27a793f0b13229187488886bbb6670b8efe2dbb5e5b4618415b30fbcbc9694f9"
+        },
+        {
+          "id": "logiqx-pll-Jb-2d6e77a39cecd0f1",
+          "notation": "R U2 R' U' R U' R' R U' L' U R' U' L",
+          "setup": "U R U R2' F' R U R U' R' F R U' R'",
+          "sourceNotation": "(R U2 R' U' R U' R') (R U' L' U R' U' L)",
+          "holding": "",
+          "sourcePath": "data/pll.js#Jb/2",
+          "status": "independently-cross-checked",
+          "transformation": "27a793f0b13229187488886bbb6670b8efe2dbb5e5b4618415b30fbcbc9694f9"
+        },
+        {
+          "id": "logiqx-pll-Jb-3e4bb427eb934986",
+          "notation": "R U2 R' U' R U2 L' U R' U' L",
+          "setup": "U R U R2' F' R U R U' R' F R U' R'",
+          "sourceNotation": "R U2 R' U' R U2 L' U R' U' L",
+          "holding": "",
+          "sourcePath": "data/pll.js#Jb/3",
+          "status": "independently-cross-checked",
+          "transformation": "27a793f0b13229187488886bbb6670b8efe2dbb5e5b4618415b30fbcbc9694f9"
+        }
+      ]
+    },
+    {
+      "id": "pll-na",
+      "sourceId": "Na",
+      "sourceName": "Na-Perm",
+      "name": "Na",
+      "family": "pll",
+      "group": "Na-Perm",
+      "signature": "0,3,2,1,0,0,0,0,0,3,2,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Na-014f97aa88cdf832",
+          "notation": "R U R' U R U R' F' R U R' U' R' F R2 U' R' U' U' R U' R'",
+          "setup": "R U R' U2' R U R2' F' R U R U' R' F R U' R' U' R U' R'",
+          "sourceNotation": "R U R' U (R U R' F' R U R' U' R' F R2 U' R' U’) U’ R U’ R’",
+          "holding": "",
+          "sourcePath": "data/pll.js#Na/0",
+          "status": "independently-cross-checked",
+          "transformation": "9e95c3f606063e5b4495e7e2988dabbb45a5b972680faa079e253fafe30555d1"
+        },
+        {
+          "id": "logiqx-pll-Na-21203b239b7548fa",
+          "notation": "R U' L U2' R' U L' R U' L U2' R' U L'  U'",
+          "setup": "R U R' U2' R U R2' F' R U R U' R' F R U' R' U' R U' R'",
+          "sourceNotation": "(R U' L U2' R' U L') (R U' L U2' R' U L')",
+          "holding": "",
+          "sourcePath": "data/pll.js#Na/2",
+          "status": "independently-cross-checked",
+          "transformation": "9e95c3f606063e5b4495e7e2988dabbb45a5b972680faa079e253fafe30555d1"
+        }
+      ]
+    },
+    {
+      "id": "pll-nb",
+      "sourceId": "Nb",
+      "sourceName": "Nb-Perm",
+      "name": "Nb",
+      "family": "pll",
+      "group": "Nb-Perm",
+      "signature": "0,3,2,1,0,0,0,0,2,1,0,3,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Nb-0cf627ebc046607d",
+          "notation": "R' U L' U2' R U' L R' U L' U2' R U' L  U",
+          "setup": "R' U R' F R F' R U' R' F' U F R U R' U' R",
+          "sourceNotation": "(R' U L' U2' R U' L) (R' U L' U2' R U' L)",
+          "holding": "",
+          "sourcePath": "data/pll.js#Nb/1",
+          "status": "independently-cross-checked",
+          "transformation": "31b2508ba0e8910d23228673f6d57e79a07e667854711a643ea73e735c1c406d"
+        }
+      ]
+    },
+    {
+      "id": "pll-ra",
+      "sourceId": "Ra",
+      "sourceName": "Ra-Perm",
+      "name": "Ra",
+      "family": "pll",
+      "group": "Ra-Perm",
+      "signature": "0,2,3,1,0,0,0,0,1,3,2,0,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Ra-bb81776c89687d7e",
+          "notation": "R U R' F' R U2' R' U2 R' F R U R U2' R'  U'",
+          "setup": "U R U2' R D R' U R D' R' U' R' U R U R'",
+          "sourceNotation": "R U R' F' R U2' R' U2 R' F R U R U2' R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ra/0",
+          "status": "independently-cross-checked",
+          "transformation": "4d88c05ac7abb6ae4a2d8f147b30bc785780c88a4d403d9c369dd6f91f8c4a14"
+        },
+        {
+          "id": "logiqx-pll-Ra-87a67c863a99fdae",
+          "notation": "R U' R' U' R U R D R' U' R D' R' U2' R'  U'",
+          "setup": "U R U2' R D R' U R D' R' U' R' U R U R'",
+          "sourceNotation": "R U' R' U' R (U R D R' U' R D' R') U2' R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ra/1",
+          "status": "independently-cross-checked",
+          "transformation": "4d88c05ac7abb6ae4a2d8f147b30bc785780c88a4d403d9c369dd6f91f8c4a14"
+        }
+      ]
+    },
+    {
+      "id": "pll-rb",
+      "sourceId": "Rb",
+      "sourceName": "Rb-Perm",
+      "name": "Rb",
+      "family": "pll",
+      "group": "Rb-Perm",
+      "signature": "0,2,3,1,0,0,0,0,1,2,0,3,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Rb-742efefb74b4f095",
+          "notation": "U' R' U2 R U2' R' F R U R' U' R' F' R2",
+          "setup": "U' R' U2' R U2' R' F R U R' U' R' F' R2'",
+          "sourceNotation": "U' R' U2 R U2' R' F R U R' U' R' F' R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Rb/0",
+          "status": "independently-cross-checked",
+          "transformation": "f5e0d18ad8ae6321d049dfc5f95e7726bbbdac18641d85c47854e966b8b65bae"
+        },
+        {
+          "id": "logiqx-pll-Rb-3cf8202bd519b313",
+          "notation": "U' R' U2 R' D' R U' R' D R U R U' R' U' R",
+          "setup": "U' R' U2' R U2' R' F R U R' U' R' F' R2'",
+          "sourceNotation": "U' R' U2 (R' D' R U' R' D R U) R U' R' U' R",
+          "holding": "",
+          "sourcePath": "data/pll.js#Rb/1",
+          "status": "independently-cross-checked",
+          "transformation": "f5e0d18ad8ae6321d049dfc5f95e7726bbbdac18641d85c47854e966b8b65bae"
+        }
+      ]
+    },
+    {
+      "id": "pll-t",
+      "sourceId": "T",
+      "sourceName": "T-Perm",
+      "name": "T",
+      "family": "pll",
+      "group": "T-Perm",
+      "signature": "0,2,3,1,0,0,0,0,3,2,1,0,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-T-28a215a66349eaff",
+          "notation": "R U R' U' R' F R F' F R U' R' U' R U R' F'",
+          "setup": "F R U' R' U R U R2' F' R U R U' R'",
+          "sourceNotation": "(R U R' U' R' F R F') (F R U' R' U' R U R' F')",
+          "holding": "",
+          "sourcePath": "data/pll.js#T/0",
+          "status": "independently-cross-checked",
+          "transformation": "6ba72c25ace5ba1adefc0871ad8af379713013a1ae862ab53953d9f73e906bba"
+        }
+      ]
+    },
+    {
+      "id": "pll-ua",
+      "sourceId": "Ua",
+      "sourceName": "Ua-Perm",
+      "name": "Ua",
+      "family": "pll",
+      "group": "Ua-Perm",
+      "signature": "0,1,2,3,0,0,0,0,1,3,2,0,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Ua-f439a4ae56c4cd19",
+          "notation": "U' U M2 U M U2 M' U2' U' M2'",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U M2 U (M U2 M' U2') U' M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/0",
+          "status": "independently-cross-checked",
+          "transformation": "8abd41b705ae61a30c0634b60739301ee4ef8b243b1f5bc1bcc2865ae5175f74"
+        },
+        {
+          "id": "logiqx-pll-Ua-fc7f5e7f42dda45a",
+          "notation": "U' U M2' U M U2' M' U M2'",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U M2' U M U2' M' U M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/1",
+          "status": "independently-cross-checked",
+          "transformation": "8abd41b705ae61a30c0634b60739301ee4ef8b243b1f5bc1bcc2865ae5175f74"
+        },
+        {
+          "id": "logiqx-pll-Ua-dd9978e0bad3d352",
+          "notation": "U' U' M2 U M' U2 M U2' U' M2'  U2",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U' M2 U (M' U2 M U2') U' M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/2",
+          "status": "independently-cross-checked",
+          "transformation": "d1eea870af5d777b6dc705b1e9f8313971f0fc1119a3469753c4b4c9ff40ff87"
+        },
+        {
+          "id": "logiqx-pll-Ua-5460207599181e3d",
+          "notation": "U' U' M2' U M' U2' M U M2'  U2",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U' M2' U M' U2' M U M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/3",
+          "status": "independently-cross-checked",
+          "transformation": "d1eea870af5d777b6dc705b1e9f8313971f0fc1119a3469753c4b4c9ff40ff87"
+        },
+        {
+          "id": "logiqx-pll-Ua-76234e7a86457ad1",
+          "notation": "U' U R U' R U R U R U' R' U' R' U' U R'",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U R U' (R U R U R U' R' U' R' U') U R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/4",
+          "status": "independently-cross-checked",
+          "transformation": "be4f8d9e3828d98f7160b7ec6352e8909f98e9a3f1f2e4acf6bafe629497cc57"
+        },
+        {
+          "id": "logiqx-pll-Ua-a377c2a532a3021c",
+          "notation": "U' U R U' R U R U R U' R' U' R2",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U R U' R U R U R U' R' U' R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/5",
+          "status": "independently-cross-checked",
+          "transformation": "be4f8d9e3828d98f7160b7ec6352e8909f98e9a3f1f2e4acf6bafe629497cc57"
+        },
+        {
+          "id": "logiqx-pll-Ua-ba9a6867de1b9145",
+          "notation": "U' U' R' U U' R' U' R' U' R U R U R U' R  U2",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U' R' U (U' R' U' R' U' R U R U R) U' R",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/6",
+          "status": "independently-cross-checked",
+          "transformation": "be4f8d9e3828d98f7160b7ec6352e8909f98e9a3f1f2e4acf6bafe629497cc57"
+        },
+        {
+          "id": "logiqx-pll-Ua-7f82960500eaa505",
+          "notation": "U' U' R2 U' R' U' R U R U R U' R  U2",
+          "setup": "M2' U' M U2' M' U' M2'",
+          "sourceNotation": "U' R2 U' R' U' R U R U R U' R",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ua/7",
+          "status": "independently-cross-checked",
+          "transformation": "be4f8d9e3828d98f7160b7ec6352e8909f98e9a3f1f2e4acf6bafe629497cc57"
+        }
+      ]
+    },
+    {
+      "id": "pll-ub",
+      "sourceId": "Ub",
+      "sourceName": "Ub-Perm",
+      "name": "Ub",
+      "family": "pll",
+      "group": "Ub-Perm",
+      "signature": "0,1,2,3,0,0,0,0,3,0,2,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Ub-2304fbc779188a93",
+          "notation": "U' U M2 U' M U2 M' U2' U M2'",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U M2 U' (M U2 M' U2') U M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/0",
+          "status": "independently-cross-checked",
+          "transformation": "7aee30128f9be372bfa56c98c408373c47ec37337a9567487f3352b93edf4381"
+        },
+        {
+          "id": "logiqx-pll-Ub-a866adecb036c77a",
+          "notation": "U' U M2' U' M U2' M' U' M2'",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U M2' U' M U2' M' U' M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/1",
+          "status": "independently-cross-checked",
+          "transformation": "7aee30128f9be372bfa56c98c408373c47ec37337a9567487f3352b93edf4381"
+        },
+        {
+          "id": "logiqx-pll-Ub-fc854471f1fa6f30",
+          "notation": "U' U' M2 U' M' U2 M U2' U M2'  U2",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U' M2 U' (M' U2 M U2') U M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/2",
+          "status": "independently-cross-checked",
+          "transformation": "172673d3cc63b8e97338167dd39ff8d20989cf17a0d4cbf2c817775786ca8fad"
+        },
+        {
+          "id": "logiqx-pll-Ub-503922369315ac39",
+          "notation": "U' U' M2' U' M' U2' M U' M2'  U2",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U' M2' U' M' U2' M U' M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/3",
+          "status": "independently-cross-checked",
+          "transformation": "172673d3cc63b8e97338167dd39ff8d20989cf17a0d4cbf2c817775786ca8fad"
+        },
+        {
+          "id": "logiqx-pll-Ub-ff581b8fd9a4ce80",
+          "notation": "U' U R U' U R U R U R' U' R' U' R' U R'",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U R U' (U R U R U R' U' R' U' R') U R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/4",
+          "status": "independently-cross-checked",
+          "transformation": "83466f5d181d46bf7a8a85be66ea25a9638de32892a65eecd2c633061f62fdc4"
+        },
+        {
+          "id": "logiqx-pll-Ub-5b9773f7c52ea27a",
+          "notation": "U' U R2 U R U R' U' R' U' R' U R'",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U R2 U R U R' U' R' U' R' U R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/5",
+          "status": "independently-cross-checked",
+          "transformation": "83466f5d181d46bf7a8a85be66ea25a9638de32892a65eecd2c633061f62fdc4"
+        },
+        {
+          "id": "logiqx-pll-Ub-7755f45049b346af",
+          "notation": "U' U' z U2' R U R U' R' U' R' U' R U' z z z U2",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U' z U2' R U R U' R' U' R' U' R U'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/6",
+          "status": "independently-cross-checked",
+          "transformation": "886707c975f27013cf2b1a2240828712f789e318bd9a0f2ac72411c2a0810c53"
+        },
+        {
+          "id": "logiqx-pll-Ub-b63639e9e3c77d4a",
+          "notation": "U' U' R' U R' U' R' U' R' U R U R U U' R  U2",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U' R' U (R' U' R' U' R' U R U R U) U' R",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/7",
+          "status": "independently-cross-checked",
+          "transformation": "83466f5d181d46bf7a8a85be66ea25a9638de32892a65eecd2c633061f62fdc4"
+        },
+        {
+          "id": "logiqx-pll-Ub-3850b4c62c7ac7c8",
+          "notation": "U' U' R' U R' U' R' U' R' U R U R2  U2",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U' R' U R' U' R' U' R' U R U R2",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/8",
+          "status": "independently-cross-checked",
+          "transformation": "83466f5d181d46bf7a8a85be66ea25a9638de32892a65eecd2c633061f62fdc4"
+        },
+        {
+          "id": "logiqx-pll-Ub-3d7967d942344ae6",
+          "notation": "U' U z U' R U' R' U' R' U' R U R U2' z z z",
+          "setup": "M2' U M U2' M' U M2'",
+          "sourceNotation": "U z U' R U' R' U' R' U' R U R U2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Ub/9",
+          "status": "independently-cross-checked",
+          "transformation": "886707c975f27013cf2b1a2240828712f789e318bd9a0f2ac72411c2a0810c53"
+        }
+      ]
+    },
+    {
+      "id": "pll-v",
+      "sourceId": "V",
+      "sourceName": "V-Perm",
+      "name": "V",
+      "family": "pll",
+      "group": "V-Perm",
+      "signature": "0,3,2,1,0,0,0,0,1,3,0,2,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-V-886f3ccbdb3992e3",
+          "notation": "R' U R' d' R' F' R2 U' R' U R' F R F y y y",
+          "setup": "R2' D' R2' U R2' D U' R D' R D R' U R U' R",
+          "sourceNotation": "R' U R' d' R' F' R2 U' R' U R' F R F",
+          "holding": "",
+          "sourcePath": "data/pll.js#V/0",
+          "status": "independently-cross-checked",
+          "transformation": "380e566070eeb4de0acedefd034bb75709e7475711cc86ede1483dc1a4c18806"
+        },
+        {
+          "id": "logiqx-pll-V-a05adf2e39fc8868",
+          "notation": "R' U R U' x' U R U2' R' U' R U' R' U2 R U R' U' x",
+          "setup": "R2' D' R2' U R2' D U' R D' R D R' U R U' R",
+          "sourceNotation": "R' U R U' x' U (R U2' R' U' R U' R') U2 (R U R' U')",
+          "holding": "",
+          "sourcePath": "data/pll.js#V/1",
+          "status": "independently-cross-checked",
+          "transformation": "2f2cd7b5eafdd362ca5c0e1eb3d34905d72ee37733aae3ee112e000849849695"
+        },
+        {
+          "id": "logiqx-pll-V-e49fc9628c401989",
+          "notation": "R' U2' R U2' L U' R' U L' U L U' R U L'",
+          "setup": "R2' D' R2' U R2' D U' R D' R D R' U R U' R",
+          "sourceNotation": "R' U2' R U2' L U' R' U L' U L U' R U L'",
+          "holding": "",
+          "sourcePath": "data/pll.js#V/2",
+          "status": "independently-cross-checked",
+          "transformation": "8463daaf3cf8b8c83a9883a4d763985f20d22effa81f05e70a92d392bc20c0a8"
+        }
+      ]
+    },
+    {
+      "id": "pll-y",
+      "sourceId": "Y",
+      "sourceName": "Y-Perm",
+      "name": "Y",
+      "family": "pll",
+      "group": "Y-Perm",
+      "signature": "0,3,2,1,0,0,0,0,3,2,0,1,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Y-b8371342910d0e60",
+          "notation": "R2 U' R' U R U' x' U' R' D R' D' R' U R x",
+          "setup": "F R' F' R U R U' R' F R U' R' U R U R' F'",
+          "sourceNotation": "R2 U' R' U R U' x' U' R' D R' D' R' U R",
+          "holding": "",
+          "sourcePath": "data/pll.js#Y/1",
+          "status": "independently-cross-checked",
+          "transformation": "0948458f5c4af4bfcdc6af660cf626cbd924e9c1050aeb3fdedf7dc6c4f8f6be"
+        }
+      ]
+    },
+    {
+      "id": "pll-z",
+      "sourceId": "Z",
+      "sourceName": "Z-Perm",
+      "name": "Z",
+      "family": "pll",
+      "group": "Z-Perm",
+      "signature": "0,1,2,3,0,0,0,0,3,2,1,0,0,0,0,0",
+      "variants": [
+        {
+          "id": "logiqx-pll-Z-c65283e382e1e7ab",
+          "notation": "U M' U' M2' U' M2' U' M M2 U2' M2'",
+          "setup": "U M2' U2' M U' M2' U' M2' U' M",
+          "sourceNotation": "(M' U' M2' U' M2' U' M) (M2 U2' M2')",
+          "holding": "",
+          "sourcePath": "data/pll.js#Z/0",
+          "status": "independently-cross-checked",
+          "transformation": "94b908ef75357a7c850d1194914719a0308825a2a530d64df5eac7a0b137c3a7"
+        },
+        {
+          "id": "logiqx-pll-Z-f4264235456f0010",
+          "notation": "U M' U' M2' U' M2' U' M' U2' M2'",
+          "setup": "U M2' U2' M U' M2' U' M2' U' M",
+          "sourceNotation": "M' U' M2' U' M2' U' M' U2' M2'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Z/1",
+          "status": "independently-cross-checked",
+          "transformation": "94b908ef75357a7c850d1194914719a0308825a2a530d64df5eac7a0b137c3a7"
+        },
+        {
+          "id": "logiqx-pll-Z-dae01aa4af64585f",
+          "notation": "U U M2 U' M2 U' M' U2' M2 U2' M'",
+          "setup": "U M2' U2' M U' M2' U' M2' U' M",
+          "sourceNotation": "U (M2 U' M2 U') (M' U2' M2 U2' M')",
+          "holding": "",
+          "sourcePath": "data/pll.js#Z/2",
+          "status": "independently-cross-checked",
+          "transformation": "d87954867b0a90146181879c4ab5c6900b4383347df38da82c034e5fb2eaef3b"
+        },
+        {
+          "id": "logiqx-pll-Z-25317d3f6f9d8d92",
+          "notation": "U U M2' U' M2' U' M' U2' M2' U2' M'",
+          "setup": "U M2' U2' M U' M2' U' M2' U' M",
+          "sourceNotation": "U M2' U' M2' U' M' U2' M2' U2' M'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Z/3",
+          "status": "independently-cross-checked",
+          "transformation": "d87954867b0a90146181879c4ab5c6900b4383347df38da82c034e5fb2eaef3b"
+        },
+        {
+          "id": "logiqx-pll-Z-69307f5e95842847",
+          "notation": "U U R' U' R U' R U R U' R' U R U R2 U' R'",
+          "setup": "U M2' U2' M U' M2' U' M2' U' M",
+          "sourceNotation": "U R' U' R U' R U R U' R' U R U R2 U' R'",
+          "holding": "",
+          "sourcePath": "data/pll.js#Z/4",
+          "status": "independently-cross-checked",
+          "transformation": "38c1c2c71f436618e014786726f0f4441e5aec533f22c6ee33eefa9227ccc7c2"
+        },
+        {
+          "id": "logiqx-pll-Z-065c3c56295b5f8c",
+          "notation": "U R U R' U R' U' R' U R U' R' U' R2 U R  U",
+          "setup": "U M2' U2' M U' M2' U' M2' U' M",
+          "sourceNotation": "R U R' U R' U' R' U R U' R' U' R2 U R",
+          "holding": "",
+          "sourcePath": "data/pll.js#Z/5",
+          "status": "independently-cross-checked",
+          "transformation": "7dfb8eb1a1e4f79e00b01f2ded95e013db475bcff06408dd8378e1458d45b3c2"
+        }
+      ]
+    }
+  ]
+}

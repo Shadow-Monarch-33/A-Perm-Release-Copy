@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Search, Star, ArrowLeft } from "lucide-react";
 import { algorithmCases } from "./data/cases";
 import { matchesCase, sortCases } from "./browsing";
@@ -9,8 +9,10 @@ import { TwoLookCollection } from "./components/TwoLookCollection";
 import { MethodExplorer } from "./components/MethodExplorer";
 import { CaseDiagram } from "./components/CaseDiagram";
 import { CaseDetail } from "./components/CaseDetail";
+const ImportedCollection=lazy(()=>import("../imports/ImportedCollection"));
 const validIds = new Set(algorithmCases.map((c) => c.id));
 export default function Algorithms({ visible, onPractice }: { visible: boolean; onPractice: (id:string)=>void }) {
+  const [imported,setImported]=useState<string|null>(null);
   const [collection, setCollection] = useState(false);
   const [methodQuery, setMethodQuery] = useState("");
   const [method, setMethod] = useState<string | null>(null);
@@ -79,6 +81,7 @@ export default function Algorithms({ visible, onPractice }: { visible: boolean; 
     setSort(saved.sort);
   }
   function openFamily(id: string, variant: "full" | "two" = "full") {
+    if(["f2l","cmll","coll"].includes(id)){setImported(id);return;}
     setLook(variant);
     window.scrollTo({ top: 0, behavior: "instant" });
     selectFamily(id);
@@ -140,7 +143,7 @@ export default function Algorithms({ visible, onPractice }: { visible: boolean; 
           {notice}
         </p>
       )}
-      {!collection ? (
+      {imported ? <Suspense fallback={<p role="status">Loading collection…</p>}><ImportedCollection key={imported} family={imported} visible={visible} back={()=>setImported(null)}/></Suspense> : !collection ? (
         <>
           <MethodExplorer
             query={methodQuery}

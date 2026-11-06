@@ -82,7 +82,7 @@ export type AlgorithmCase = PllCase | OllCase;
 
 // Shared rendering shape; partial-stage references are not full OLL/PLL cases.
 export type VisualCase = CaseBase & {
-  familyId: "oll" | "pll";
+  familyId: string;
   subgroup: string;
   number?: number;
   nickname?: string;

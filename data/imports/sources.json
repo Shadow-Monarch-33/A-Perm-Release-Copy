@@ -1,0 +1,23 @@
+{
+  "logiqx": {
+    "root": "work/bulk/logiqx/cubing-algs-master",
+    "url": "https://github.com/Logiqx/cubing-algs",
+    "revision": "24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6",
+    "license": "GPL-3.0-only",
+    "role": "redistributed curated literal data"
+  },
+  "tao": {
+    "root": "work/bulk/tao/Alg-Trainer-master",
+    "url": "https://github.com/tao-yu/Alg-Trainer",
+    "revision": "cb95945c3e4839ee1e4b058d4a79bc022615b220",
+    "license": "MIT",
+    "role": "cross-check only; third-party data redistribution not cleared"
+  },
+  "moishy": {
+    "root": "work/bulk/moishy/moishy-cubing-main",
+    "url": "https://github.com/moishy-r/moishy-cubing",
+    "revision": "8b37b707ee2403a0feb503027d9ae009e07b2ca8",
+    "license": "MIT",
+    "role": "cross-check only; third-party data redistribution not cleared"
+  }
+}

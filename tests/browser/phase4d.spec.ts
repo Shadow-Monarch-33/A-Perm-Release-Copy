@@ -31,7 +31,7 @@ test('all method overviews preserve ordered stages without unsupported collectio
   const title=await page.locator('.method-row strong').nth(i).textContent();await page.locator('.method-row').nth(i).click();
   expect(await page.locator('.stage-list>li').count()).toBeGreaterThan(0);
   await expect(page.getByRole('heading',{name:'References',exact:true})).toHaveCount(0);
-  await expect(page.locator('.stage-list button')).toHaveCount(title==='CFOP'?4:0);
+  await expect(page.locator('.stage-list button')).toHaveCount(title==='CFOP'?5:title==='Roux'||title==='ZZ'?1:0);
   await page.getByRole('button',{name:'All methods',exact:true}).click();
  }
 });

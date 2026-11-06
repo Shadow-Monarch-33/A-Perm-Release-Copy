@@ -1,3 +1,4 @@
+import { importedRoutes, importedCounts } from "../../imports/runtime";
 import { ChevronRight, ArrowLeft } from "lucide-react";
 import { methods } from "../data/methods";
 import { families } from "../data/families";
@@ -39,13 +40,14 @@ function MethodDetail({ method, back, openFamily }: {
         return <li key={s.id}>
           <div className="stage-title"><h3>{s.name}</h3><span>{s.approach}</span></div>
           <p>{s.description}</p>
+          {importedRoutes.filter(r=>r.method===method.id&&r.stage===s.id).map(r=><button key={r.family} className="text-button" onClick={()=>openFamily(r.family)}>{r.label} · {importedCounts[r.family]} checked cases<ChevronRight size={14}/></button>)}
           {routes.length > 0 ? <div className="stage-families">{routes.map(route => {
             const family = families.find(f => f.id === route.familyId)!;
             return <span key={route.familyId}>
               <button className="text-button" onClick={() => openFamily(route.familyId)}>Full {family.name}<span>{family.caseIds.length} cases</span><ChevronRight size={14}/></button>
               <button className="text-button" onClick={() => openFamily(route.familyId, "two")}>2-Look {family.name}<ChevronRight size={14}/></button>
             </span>;
-          })}</div> : s.familyIds.length > 0 && <p className="stage-overview">{s.familyIds.map(id => families.find(f => f.id === id)!.name).join(" · ")} — overview only</p>}
+          })}</div> : !importedRoutes.some(r=>r.method===method.id&&r.stage===s.id)&&s.familyIds.length > 0 && <p className="stage-overview">{s.familyIds.map(id => families.find(f => f.id === id)!.name).join(" · ")} — overview only</p>}
         </li>;
       })}</ol>
     </section>
