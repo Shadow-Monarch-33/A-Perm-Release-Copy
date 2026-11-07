@@ -24,24 +24,28 @@ for(const c of (moishy.CASES??[]) as {id:string;algs:{fr:string[]}}[]){try{f2lFi
 for(const family of ['f2l','cmll','coll','oll','pll'] as ImportFamily[]){
  const data=await source(config.logiqx.root,`data/${family}.js`),set=data.algSet as {cases:{id:string;name:string;algs:{alg:string;name?:string;vars?:{alg:string}[]}[]}[]};
  for(const c of set.cases){
-  const id=family==='oll'?`oll-${c.id}`:family==='pll'?`pll-${c.id.toLowerCase()}`:`import-logiqx-${family}-${c.id}`;
+  if(family==='f2l'&&c.id==='37')continue;
+  const f2lNum=family==='f2l'?(parseInt(c.id,10)<=36?c.id:String(parseInt(c.id,10)-1)):c.id;
+  const id=family==='oll'?`oll-${c.id}`:family==='pll'?`pll-${c.id.toLowerCase()}`:`import-logiqx-${family}-${f2lNum}`;
   const existing=algorithmCases.find(e=>e.id===id);
   const candidates=c.algs.flatMap(a=>[{raw:a.alg,label:a.name??''},...(a.vars??[]).map(v=>({raw:v.alg,label:a.name??''}))]);
   let start=existing?casePattern(kp,existing):null,setup=existing?.variants[0].setup??'',sig=start?signature(family,start):'';
-  if(!start){for(const a of candidates){try{const ref=referenceStart(kp,normalize(a.raw),frames);if(!prerequisite(family,ref.pattern))continue;const k=signature(family,ref.pattern);if(family==='f2l'?f2lFixtures.get(`f2l-${c.id}`)!==k:!fixtures[family]?.has(k))continue;start=ref.pattern;setup=ref.setup;sig=k;break;}catch{/* Try another source variant. */}}}
-  if(!start){issues.push({family,sourceId:c.id,status:'unresolved',reason:'No independently matching case fixture with supported prerequisites'});continue;}
-  const entry:ImportedCase={id,sourceId:c.id,sourceName:c.name,name:existing?.name??`${family.toUpperCase()} ${c.id}`,family,group:family==='f2l'?'Front-right slot':c.name.replace(/\s*#\d+.*$/,'')||family.toUpperCase(),signature:sig,variants:[]};
+  if(!start){for(const a of candidates){try{const ref=referenceStart(kp,normalize(a.raw),frames);if(!prerequisite(family,ref.pattern))continue;const k=signature(family,ref.pattern);if(family==='f2l'?f2lFixtures.get(`f2l-${f2lNum}`)!==k:!fixtures[family]?.has(k))continue;start=ref.pattern;setup=ref.setup;sig=k;break;}catch{/* Try another source variant. */}}}
+  if(!start){issues.push({family,sourceId:f2lNum,status:'unresolved',reason:'No independently matching case fixture with supported prerequisites'});continue;}
+  const num=parseInt(f2lNum,10);
+  const f2lCategory=num<=4?'Basic cases':(num<=8||num===15||num===16)?'Same colour on top':num<=14?'Different colours on top':num<=24?'White facing up':num<=30?'Corner in slot':num<=36?'Edge in slot':'Both pieces in slot';
+  const entry:ImportedCase={id,sourceId:f2lNum,sourceName:c.name,name:existing?.name??`${family.toUpperCase()} ${f2lNum}`,family,group:family==='f2l'?f2lCategory:c.name.replace(/\s*#\d+.*$/,'')||family.toUpperCase(),signature:sig,variants:[]};
   const exact=new Set(existing?.variants.map(v=>normalize(v.notation))??[]),transforms=new Map<string,string>();
   for(const [i,a] of candidates.entries())try{
-   const n=normalize(a.raw);if(exact.has(n)){issues.push({family,sourceId:c.id,status:'duplicate',reason:'Exact normalized sequence'});continue;}exact.add(n);
+   const n=normalize(a.raw);if(exact.has(n)){issues.push({family,sourceId:f2lNum,status:'duplicate',reason:'Exact normalized sequence'});continue;}exact.add(n);
    const notation=validateVariant(family,start,n,frames),transformation=hash(JSON.stringify(kp.algToTransformation(notation).transformationData));
-   const v={id:`logiqx-${family}-${c.id}-${hash(n).slice(0,16)}`,notation,setup,sourceNotation:a.raw,holding:a.label,sourcePath:`data/${family}.js#${c.id}/${i}`,status:'independently-cross-checked' as const,transformation};
-   if(transforms.has(transformation))issues.push({family,sourceId:c.id,status:'equivalent',reason:`Same transformation as ${transforms.get(transformation)}; distinct execution retained`});transforms.set(transformation,v.id);entry.variants.push(v);
-  }catch(e){issues.push({family,sourceId:c.id,status:'rejected',reason:String(e instanceof Error?e.message:e)});}
+   const v={id:`logiqx-${family}-${f2lNum}-${hash(n).slice(0,16)}`,notation,setup,sourceNotation:a.raw,holding:a.label,sourcePath:`data/${family}.js#${c.id}/${i}`,status:'independently-cross-checked' as const,transformation};
+   if(transforms.has(transformation))issues.push({family,sourceId:f2lNum,status:'equivalent',reason:`Same transformation as ${transforms.get(transformation)}; distinct execution retained`});transforms.set(transformation,v.id);entry.variants.push(v);
+  }catch(e){issues.push({family,sourceId:f2lNum,status:'rejected',reason:String(e instanceof Error?e.message:e)});}
   if(entry.variants.length)records.push(entry);
  }
 }
-records.sort((a,b)=>a.id.localeCompare(b.id,'en'));
+records.sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
 const fixtureReport={version:1,f2l:[...f2lFixtures.entries()],families:Object.fromEntries(Object.entries(fixtures).map(([f,keys])=>[f,[...keys].sort()]))};
 await writeFile('data/imports/fixtures.json',JSON.stringify(fixtureReport,null,2)+'\n');
 const seenSignatures=new Set<string>();for(const c of records){const key=`${c.family}:${c.signature}`;if(seenSignatures.has(key))throw new Error(`Duplicate case signature: ${c.id}`);seenSignatures.add(key);}

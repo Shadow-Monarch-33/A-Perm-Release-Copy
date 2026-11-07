@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   formatTime,
   isInspecting,
@@ -7,7 +8,7 @@ import {
 import { effectiveResult } from "../core/penalties";
 const labels = {
   idle: "Hold to get ready",
-  "inspection-start": "Release to begin inspection",
+  "inspection-start": "Keep holding to inspect…",
   inspecting: "Inspection · hold to get ready",
   arming: "Keep holding…",
   ready: "Ready. Release to start",
@@ -43,6 +44,18 @@ export function TimerFace({
   stoppedResult?: string;
 }) {
   const inspecting = isInspecting(state);
+  const isImmersive = kind === "solve" && (inspecting || state.phase === "running");
+
+  useEffect(() => {
+    if (isImmersive) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [isImmersive]);
+
   const penalty =
     state.inspectionElapsed >= 17000
       ? "dnf"
@@ -66,10 +79,14 @@ export function TimerFace({
             inspectionPenalty: state.inspectionPenalty,
           }).label)
         : formatTime(state.elapsed);
+
+  const inspectionArmed = state.phase === "inspection-start" && performance.now() - state.heldAt >= 1500;
+  const displayPhase = state.phase === "inspection-start" ? (inspectionArmed ? "ready" : "arming") : state.phase;
+
   return (
     <div
       id={kind === "execution" ? "execution-timer" : "timer"}
-      className={`timer-area ${state.phase} ${inspecting ? "inspection" : ""} ${inspecting ? penalty : ""}`}
+      className={`timer-area ${displayPhase} ${isImmersive ? "immersive-timer" : ""} ${inspecting ? "inspection" : ""} ${inspecting ? penalty : ""}`}
       role="button"
       tabIndex={0}
       aria-label={`${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or press and hold here, release when ready, then press to stop.`}
@@ -84,21 +101,23 @@ export function TimerFace({
       onLostPointerCapture={(e) => controls.lost(`pointer-${e.pointerId}`)}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className="timer-status" aria-live="polite">
+      <div className={`timer-status ${isImmersive ? "sr-only" : ""}`} aria-live="polite">
         <span className="status-dot" />
         {enabled || state.phase === "running"
           ? state.phase === "idle" && inspectionEnabled
-            ? "Tap or press Space to inspect"
-            : kind === "execution" ? labels[state.phase].replace("Solving", "Executing").replace("solve", "execution") : labels[state.phase]
+            ? "Hold Space or touch & hold to inspect"
+            : state.phase === "inspection-start"
+              ? inspectionArmed ? "Ready. Release to inspect" : "Keep holding to inspect…"
+              : kind === "execution" ? labels[state.phase].replace("Solving", "Executing").replace("solve", "execution") : labels[state.phase]
           : "Preparing your timer…"}
       </div>
       <div
-        className={`timer-digits ${value.includes(":") ? "minutes" : ""} ${value === "Solving" ? "hidden-time" : ""}`}
+        className={`timer-digits ${isImmersive ? "immersive-digits" : ""} ${value.includes(":") ? "minutes" : ""} ${value === "Solving" ? "hidden-time" : ""}`}
         data-testid="timer-digits"
       >
         {value}
       </div>
-      <p className="inspection-warning" aria-live="polite">
+      <p className={`inspection-warning ${isImmersive ? "sr-only" : ""}`} aria-live="polite">
         {inspecting
           ? warnings
             ? inspectionStage(state.inspectionElapsed)
@@ -107,23 +126,25 @@ export function TimerFace({
             ? `Inspection: ${state.inspectionPenalty === "dnf" ? "DNF" : "+2"}`
             : ""}
       </p>
-      <p className="timer-hint">
-        {inspecting ? (
-          <span>Hold · release when ready · Esc to cancel</span>
-        ) : inspectionEnabled && ["idle", "stopped"].includes(state.phase) ? (
-          <span>Tap or press & release Space to begin inspection</span>
-        ) : (
-          <>
-            <span className="keyboard-hint">
-              Hold <kbd>space</kbd> · release to start · press to stop
-            </span>
-            <span className="touch-hint">
-              Hold here · release to start · tap to stop
-            </span>
-          </>
-        )}
-      </p>
-      <p className="interruption" role="status">
+      {!isImmersive && (
+        <p className="timer-hint">
+          {inspecting ? (
+            <span>Hold · release when ready · Esc to cancel</span>
+          ) : inspectionEnabled && ["idle", "stopped"].includes(state.phase) ? (
+            <span>Hold ~1.5s · release to begin inspection</span>
+          ) : (
+            <>
+              <span className="keyboard-hint">
+                Hold <kbd>space</kbd> · release to start · press to stop
+              </span>
+              <span className="touch-hint">
+                Hold here · release to start · tap to stop
+              </span>
+            </>
+          )}
+        </p>
+      )}
+      <p className={`interruption ${isImmersive ? "sr-only" : ""}`} role="status">
         {notice}
       </p>
     </div>

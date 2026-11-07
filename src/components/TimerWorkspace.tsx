@@ -42,7 +42,7 @@ export function TimerWorkspace({
             : undefined
         }
       />
-      {(isInspecting(timer.state) || timer.state.phase === "inspection-start") && <button className="text-button cancel-inspection" onClick={timer.controls.cancel}>Cancel inspection</button>}
+      {!isInspecting(timer.state) && timer.state.phase === "inspection-start" && <button className="text-button cancel-inspection" onClick={timer.controls.cancel}>Cancel inspection</button>}
 
     </div>
   );

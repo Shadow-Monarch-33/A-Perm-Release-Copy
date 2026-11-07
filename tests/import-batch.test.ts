@@ -8,7 +8,7 @@ const read=(name:string)=>JSON.parse(readFileSync(`public/algorithms/${name}`,'u
 it('validates every shipped variant, unique IDs and immutable reference setups',async()=>{
  const kp=await puzzles['3x3x3'].kpuzzle(),frames=rotations(kp),ids=new Set<string>();
  const rows=readImported(JSON.parse(readFileSync('data/imports/imported-v1.json','utf8')));
- expect(rows.reduce((n,c)=>n+c.variants.length,0)).toBe(612);
+ expect(rows.reduce((n,c)=>n+c.variants.length,0)).toBe(661);
  for(const c of rows)for(const v of c.variants){expect(ids.has(v.id)).toBe(false);ids.add(v.id);const p=kp.defaultPattern().applyAlg(v.setup);expect(prerequisite(c.family,p)).toBe(true);expect(signature(c.family,p)).toBe(c.signature);expect(goal(c.family,p.applyAlg(v.notation))).toBe(true);expect(validateVariant(c.family,p,v.notation,frames)).toBeTruthy();}
  for(const f of ['f2l','cmll','coll','oll','pll'])expect(readImported(read(`${f}-v1.json`))).toEqual(rows.filter(c=>c.family===f));
 });

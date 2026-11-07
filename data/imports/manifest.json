@@ -37,12 +37,12 @@
   },
   "families": {
     "f2l": {
-      "acceptedCases": 36,
-      "acceptedVariants": 201,
-      "unresolved": 6,
-      "rejected": 2,
+      "acceptedCases": 41,
+      "acceptedVariants": 250,
+      "unresolved": 0,
+      "rejected": 3,
       "duplicates": 0,
-      "equivalent": 119
+      "equivalent": 147
     },
     "cmll": {
       "acceptedCases": 23,
@@ -807,38 +807,176 @@
     {
       "family": "f2l",
       "sourceId": "37",
-      "status": "unresolved",
-      "reason": "No independently matching case fixture with supported prerequisites"
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-3cbc69c253ef4992; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-35e576d52ded5fb4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-53e20b0419af09d0; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-5304192b0a01a26f; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-43d6b74889930da8; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-6ea0c26d068fbce4; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-359988ade5579da6; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-1f2bcbbf360189c0; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-966e06ad2ff5c495; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-0dd7d6f4dde663ed; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-9f7677edf488d4b6; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-c3ffcaf2a98acd10; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "37",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-37-cefac8db40225111; distinct execution retained"
     },
     {
       "family": "f2l",
       "sourceId": "38",
-      "status": "unresolved",
-      "reason": "No independently matching case fixture with supported prerequisites"
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-38-886ae3e802592bd8; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "38",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-38-f7c359a5b0187018; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "38",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-38-8ebb95822481bcd3; distinct execution retained"
     },
     {
       "family": "f2l",
       "sourceId": "39",
-      "status": "unresolved",
-      "reason": "No independently matching case fixture with supported prerequisites"
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-39-3137a8a1f339d7af; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "39",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-39-cfc6c6008ac9bbbc; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "39",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-39-ec39166a22c42fdd; distinct execution retained"
     },
     {
       "family": "f2l",
       "sourceId": "40",
-      "status": "unresolved",
-      "reason": "No independently matching case fixture with supported prerequisites"
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-40-178c303c542202cc; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "40",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-40-192c5f440021a071; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "40",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-40-0ed577d347c8175f; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "40",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-40-d1f9715270919f14; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "40",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-40-39d124c80abdb225; distinct execution retained"
     },
     {
       "family": "f2l",
       "sourceId": "41",
-      "status": "unresolved",
-      "reason": "No independently matching case fixture with supported prerequisites"
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-41-eb4cef92af102726; distinct execution retained"
     },
     {
       "family": "f2l",
-      "sourceId": "42",
-      "status": "unresolved",
-      "reason": "No independently matching case fixture with supported prerequisites"
+      "sourceId": "41",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-41-d8ade81a5f11e6df; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "41",
+      "status": "rejected",
+      "reason": "Stage goal not reached"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "41",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-41-26b6e8387badbcec; distinct execution retained"
+    },
+    {
+      "family": "f2l",
+      "sourceId": "41",
+      "status": "equivalent",
+      "reason": "Same transformation as logiqx-f2l-41-1011b2652f070381; distinct execution retained"
     },
     {
       "family": "cmll",

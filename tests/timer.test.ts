@@ -91,3 +91,16 @@ it("supports toggling inspection between attempts", () => {
   expect(inspected.phase).toBe("inspection-start");
   expect(t(t(inspected, "cancel", 1001), "press", 1100).phase).toBe("arming");
 });
+
+it("requires holding ~1.5s to start inspection and cancels early release", () => {
+  const s = t(initialTimer, "press", 0, inspectionConfig);
+  expect(s.phase).toBe("inspection-start");
+  // Quick release at 200ms cancels to idle
+  expect(t(s, "release", 200, inspectionConfig).phase).toBe("idle");
+  // Release at 1499ms cancels to idle
+  expect(t(s, "release", 1499, inspectionConfig).phase).toBe("idle");
+  // Release at 1500ms starts inspection
+  const inspecting = t(s, "release", 1500, inspectionConfig);
+  expect(inspecting.phase).toBe("inspecting");
+  expect(inspecting.inspectionStartedAt).toBe(1500);
+});

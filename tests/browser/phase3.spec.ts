@@ -66,7 +66,9 @@ test("safe navigation preserves scramble, timing, preferences and keyboard owner
   await expect(page.locator(".solve-list>li")).toHaveCount(1);
   await toggleInspection(page);
   await page.locator(".timer-area").focus();
-  await page.keyboard.press("Space");
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(1550);
+  await page.keyboard.up("Space");
   await expect(page.locator(".timer-area")).toHaveClass(/inspecting/);
   await expect(
     page.getByRole("button", { name: "Algorithms", exact: true }).first(),

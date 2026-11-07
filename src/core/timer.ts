@@ -28,7 +28,12 @@ export const initialTimer: TimerState = {
   inspectionPenalty: "none",
 };
 export const ARM_MS = 300;
-export type TimerConfig = { holdMs: number; inspectionEnabled: boolean };
+export const INSPECTION_ARM_MS = 1500;
+export type TimerConfig = {
+  holdMs: number;
+  inspectionEnabled: boolean;
+  inspectionHoldMs?: number;
+};
 export type TimerAction = "press" | "release" | "tick" | "cancel" | "inspect";
 export function transition(
   s: TimerState,
@@ -81,8 +86,16 @@ export function transition(
     }
   }
   if (action === "release") {
-    if (s.phase === "inspection-start")
-      return { ...initialTimer, phase: "inspecting", inspectionStartedAt: now };
+    if (s.phase === "inspection-start") {
+      const threshold = config.inspectionHoldMs ?? INSPECTION_ARM_MS;
+      if (now - s.heldAt >= threshold) {
+        return { ...initialTimer, phase: "inspecting", inspectionStartedAt: now };
+      }
+      return {
+        ...s,
+        phase: s.stoppedAt === -Infinity ? "idle" : "stopped",
+      };
+    }
     if (
       s.phase === "ready" ||
       (s.phase === "arming" && now - s.heldAt >= config.holdMs)

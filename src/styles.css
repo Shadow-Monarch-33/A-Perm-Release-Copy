@@ -2224,3 +2224,58 @@ dialog {
  .execution-timer .timer-area { min-height: 230px; }
  .execution-statistics { gap: 12px 20px; }
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.timer-area.immersive-timer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 10000;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  outline: none;
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.timer-area.immersive-timer .timer-digits.immersive-digits {
+  font-size: clamp(80px, 20vw, 220px);
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: center;
+  margin: auto;
+}
+.timer-area.immersive-timer.ready .timer-digits {
+  color: #22c55e;
+}
+.timer-area.immersive-timer.inspection.plus .timer-digits {
+  color: #f59e0b;
+}
+.timer-area.immersive-timer.inspection.dnf .timer-digits {
+  color: #ef4444;
+}
+.timer-area.immersive-timer .timer-digits.hidden-time {
+  color: #94a3b8;
+  font-size: clamp(40px, 10vw, 90px);
+}

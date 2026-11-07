@@ -41,6 +41,10 @@ export function useTimer(
   const attemptPreferences = useRef(preferences);
   const warned = useRef(0);
   const audio = useRef<ReturnType<typeof createInspectionAudio> | null>(null);
+  const activePointers = useRef<Set<number>>(new Set());
+  const solveStartSource = useRef<string | null>(null);
+  const solveStartedAt = useRef<number>(0);
+  const startingPointers = useRef<Set<number>>(new Set());
   function send(action: TimerAction) {
     const before = current.current;
     if ((action === "press" || action === "inspect") && !isActive(before)) {
@@ -62,6 +66,14 @@ export function useTimer(
       attemptPreferences.current,
     );
     if (after === before) return;
+    if (before.phase !== "running" && after.phase === "running") {
+      solveStartedAt.current = performance.now();
+      solveStartSource.current = owner.current;
+      startingPointers.current = new Set(activePointers.current);
+      if (owner.current && owner.current.startsWith("pointer-")) {
+        startingPointers.current.add(Number(owner.current.slice(8)));
+      }
+    }
     current.current = after;
     setState(after);
     if (isActive(before) !== isActive(after))
@@ -84,7 +96,10 @@ export function useTimer(
           );
       }
     }
-    if (after.phase === "stopped" && before.phase === "running")
+    if (after.phase === "stopped" && before.phase === "running") {
+      owner.current = null;
+      startingPointers.current.clear();
+      solveStartSource.current = null;
       options.current.complete(
         after.elapsed,
         activeScramble.current,
@@ -93,15 +108,27 @@ export function useTimer(
           ? undefined
           : after.inspectionElapsed,
       );
+    }
   }
   const controls = useRef({
     press(source: string) {
       if (owner.current !== null) return;
       if (!options.current.enabled && current.current.phase !== "running")
         return;
+      if (current.current.phase === "running") {
+        if (source === solveStartSource.current && source.startsWith("pointer-"))
+          return;
+        if (source.startsWith("pointer-")) {
+          const pid = Number(source.slice(8));
+          if (startingPointers.current.has(pid)) return;
+        }
+      }
       owner.current = source;
       setNotice("");
       send("press");
+      if (current.current.phase === "stopped") {
+        owner.current = null;
+      }
     },
     release(source: string) {
       if (owner.current !== source) return;
@@ -119,6 +146,8 @@ export function useTimer(
     },
     cancel() {
       owner.current = null;
+      startingPointers.current.clear();
+      solveStartSource.current = null;
       if (isActive(current.current)) {
         send("cancel");
         setNotice("Attempt interrupted. No solve was saved.");
@@ -135,8 +164,17 @@ export function useTimer(
     let pointerFocus = false;
     let pointerTarget: Element | null = null;
     const pointer = (e: PointerEvent) => {
+      activePointers.current.add(e.pointerId);
       pointerFocus = true;
       pointerTarget = e.target instanceof Element ? e.target.closest('button, a, summary, [role="button"]') : null;
+    };
+    const pointerEnd = (e: PointerEvent) => {
+      activePointers.current.delete(e.pointerId);
+      startingPointers.current.delete(e.pointerId);
+      if (activePointers.current.size === 0) {
+        startingPointers.current.clear();
+        solveStartSource.current = null;
+      }
     };
     const focus = (e: FocusEvent) => {
       if (e.target !== pointerTarget) {
@@ -159,8 +197,17 @@ export function useTimer(
         controls.cancel();
         return;
       }
+      if (current.current.phase === "running") {
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (!e.repeat) controls.press("keyboard");
+        }
+        return;
+      }
       const protectedControl = protectedTarget(e.target);
-      if (e.code !== "Space" || protectedControl || (interactive(e.target) && !pointerFocus)) return;
+      if (e.code !== "Space" || protectedControl || (interactive(e.target) && !pointerFocus)) {
+        return;
+      }
       e.preventDefault();
       if (!e.repeat) controls.press("keyboard");
     }
@@ -181,6 +228,8 @@ export function useTimer(
       if (document.hidden) controls.cancel();
     };
     document.addEventListener("pointerdown", pointer, true);
+    document.addEventListener("pointerup", pointerEnd, true);
+    document.addEventListener("pointercancel", pointerEnd, true);
     document.addEventListener("focusin", focus, true);
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -190,6 +239,8 @@ export function useTimer(
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", pointer, true);
+      document.removeEventListener("pointerup", pointerEnd, true);
+      document.removeEventListener("pointercancel", pointerEnd, true);
       document.removeEventListener("focusin", focus, true);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);

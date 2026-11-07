@@ -4,7 +4,7 @@ test('curated stages, alternatives and exact setups work without timer or favori
  test.setTimeout(60000);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();
  await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();await page.getByRole('button',{name:/F2L · front-right slot/}).click();
- await expect(page.locator('.case-tile')).toHaveCount(36);await expect(page.locator('.case-tile svg').first()).toHaveAttribute('aria-label',/yellow U, white D/);
+ await expect(page.locator('.case-tile')).toHaveCount(41);await expect(page.locator('.case-tile svg').first()).toHaveAttribute('aria-label',/yellow U, white D/);
  await page.screenshot({path:'outputs/bulk/f2l-desktop.png'});
  await page.locator('.case-tile').first().click();await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});
  await page.getByLabel('Algorithm alternative').selectOption({index:1});const notation=await page.getByTestId('algorithm-notation').textContent();await page.getByRole('button',{name:'Copy algorithm',exact:true}).click();await expect(page.getByRole('button',{name:'Copy algorithm',exact:true})).toContainText('Copied');expect(notation?.length).toBeGreaterThan(0);

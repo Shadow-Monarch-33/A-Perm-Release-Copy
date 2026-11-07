@@ -2327,7 +2327,7 @@
       "sourceName": "Same Colour on Top",
       "name": "F2L 1",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Basic cases",
       "signature": "0,2,1,0",
       "variants": [
         {
@@ -2383,12 +2383,540 @@
       ]
     },
     {
+      "id": "import-logiqx-f2l-2",
+      "sourceId": "2",
+      "sourceName": "Same Colour on Top",
+      "name": "F2L 2",
+      "family": "f2l",
+      "group": "Basic cases",
+      "signature": "0,1,0,1",
+      "variants": [
+        {
+          "id": "logiqx-f2l-2-9ef2b41be2c3d959",
+          "notation": "U' F' U F",
+          "setup": "F' U' F U",
+          "sourceNotation": "U' (F' U F)",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#2/0",
+          "status": "independently-cross-checked",
+          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
+        },
+        {
+          "id": "logiqx-f2l-2-72ea92e4b497f904",
+          "notation": "y' U' R' U R y",
+          "setup": "F' U' F U",
+          "sourceNotation": "y' U' (R' U R)",
+          "holding": "Alg 1b - BR slot",
+          "sourcePath": "data/f2l.js#2/1",
+          "status": "independently-cross-checked",
+          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
+        },
+        {
+          "id": "logiqx-f2l-2-f5218f9d752f5aee",
+          "notation": "y' U2' R' U2 R y",
+          "setup": "F' U' F U",
+          "sourceNotation": "y' U2' (R' U2 R)",
+          "holding": "Alg 1b - BR slot",
+          "sourcePath": "data/f2l.js#2/2",
+          "status": "independently-cross-checked",
+          "transformation": "c62785bca1f1feb2f80d2460ee519ac2b8db1a441bf3690dbcb7016afcf89cb9"
+        },
+        {
+          "id": "logiqx-f2l-2-d77fb122e5725ee4",
+          "notation": "y U' L' U L y y y",
+          "setup": "F' U' F U",
+          "sourceNotation": "y U' (L' U L)",
+          "holding": "Alg 1c - FL slot",
+          "sourcePath": "data/f2l.js#2/3",
+          "status": "independently-cross-checked",
+          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
+        },
+        {
+          "id": "logiqx-f2l-2-0258d605cb419800",
+          "notation": "d' L' U L y y y",
+          "setup": "F' U' F U",
+          "sourceNotation": "d' (L' U L)",
+          "holding": "Alg 1c - FL slot",
+          "sourcePath": "data/f2l.js#2/4",
+          "status": "independently-cross-checked",
+          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
+        },
+        {
+          "id": "logiqx-f2l-2-7354f47c3acce505",
+          "notation": "y U2 L' U2 L y y y",
+          "setup": "F' U' F U",
+          "sourceNotation": "y U2 (L' U2 L)",
+          "holding": "Alg 1c - FL slot",
+          "sourcePath": "data/f2l.js#2/5",
+          "status": "independently-cross-checked",
+          "transformation": "c62785bca1f1feb2f80d2460ee519ac2b8db1a441bf3690dbcb7016afcf89cb9"
+        },
+        {
+          "id": "logiqx-f2l-2-323e521f6e7d8911",
+          "notation": "F R' F' R",
+          "setup": "F' U' F U",
+          "sourceNotation": "F R' F' R",
+          "holding": "Alg 2 - FR slot",
+          "sourcePath": "data/f2l.js#2/6",
+          "status": "independently-cross-checked",
+          "transformation": "d2de0956ac49744de16e915d3d325791ea725027a568e5025ea0d5b89114c317"
+        },
+        {
+          "id": "logiqx-f2l-2-4e968c16925d37e6",
+          "notation": "y2 U2 L L F' L' F L' y y",
+          "setup": "F' U' F U",
+          "sourceNotation": "y2 U2 L (L F' L' F) L'",
+          "holding": "Alg 3 - BL slot",
+          "sourcePath": "data/f2l.js#2/7",
+          "status": "independently-cross-checked",
+          "transformation": "5e440b84e16787f5c063d31731907800b9c43347d4b418d99fd536b0a6996674"
+        },
+        {
+          "id": "logiqx-f2l-2-7e19220b9cbe44f3",
+          "notation": "y2 U2 L2 F' L' F L' y y",
+          "setup": "F' U' F U",
+          "sourceNotation": "y2 U2 L2 F' L' F L'",
+          "holding": "Alg 3 - BL slot",
+          "sourcePath": "data/f2l.js#2/8",
+          "status": "independently-cross-checked",
+          "transformation": "5e440b84e16787f5c063d31731907800b9c43347d4b418d99fd536b0a6996674"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-3",
+      "sourceId": "3",
+      "sourceName": "Different Colours on Top",
+      "name": "F2L 3",
+      "family": "f2l",
+      "group": "Basic cases",
+      "signature": "0,2,3,1",
+      "variants": [
+        {
+          "id": "logiqx-f2l-3-2a6571efd39f247e",
+          "notation": "F' U' F",
+          "setup": "F' U F",
+          "sourceNotation": "(F' U' F)",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#3/0",
+          "status": "independently-cross-checked",
+          "transformation": "26ce4d0dc9906c75d0ee8885d5e1b43e00f894f9cdbcbcc6ff6a3934fad83f4b"
+        },
+        {
+          "id": "logiqx-f2l-3-fbbfce7c4f326d40",
+          "notation": "y' R' U' R y",
+          "setup": "F' U F",
+          "sourceNotation": "y' (R' U' R)",
+          "holding": "Alg 1b - BR slot",
+          "sourcePath": "data/f2l.js#3/1",
+          "status": "independently-cross-checked",
+          "transformation": "26ce4d0dc9906c75d0ee8885d5e1b43e00f894f9cdbcbcc6ff6a3934fad83f4b"
+        },
+        {
+          "id": "logiqx-f2l-3-6a3aa44b519fe7f4",
+          "notation": "y L' U' L y y y",
+          "setup": "F' U F",
+          "sourceNotation": "y (L' U' L)",
+          "holding": "Alg 1c - FL slot",
+          "sourcePath": "data/f2l.js#3/2",
+          "status": "independently-cross-checked",
+          "transformation": "26ce4d0dc9906c75d0ee8885d5e1b43e00f894f9cdbcbcc6ff6a3934fad83f4b"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-4",
+      "sourceId": "4",
+      "sourceName": "Different Colours on Top",
+      "name": "F2L 4",
+      "family": "f2l",
+      "group": "Basic cases",
+      "signature": "0,1,2,0",
+      "variants": [
+        {
+          "id": "logiqx-f2l-4-c2b0d833f4eb3574",
+          "notation": "R U R'",
+          "setup": "R U' R'",
+          "sourceNotation": "(R U R')",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#4/0",
+          "status": "independently-cross-checked",
+          "transformation": "b9208cce7171231c5150d0de08f327ad5597d83662c21994cad681df80332ff8"
+        },
+        {
+          "id": "logiqx-f2l-4-17e91a2f1e9485ee",
+          "notation": "y2 L U L' y y",
+          "setup": "R U' R'",
+          "sourceNotation": "y2 (L U L')",
+          "holding": "Alg 1b - BL slot",
+          "sourcePath": "data/f2l.js#4/1",
+          "status": "independently-cross-checked",
+          "transformation": "b9208cce7171231c5150d0de08f327ad5597d83662c21994cad681df80332ff8"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-5",
+      "sourceId": "5",
+      "sourceName": "Same Colour on Top",
+      "name": "F2L 5",
+      "family": "f2l",
+      "group": "Same colour on top",
+      "signature": "0,2,2,0",
+      "variants": [
+        {
+          "id": "logiqx-f2l-5-11a6f070c9e6e42c",
+          "notation": "U' R U R' U2 R U' R'",
+          "setup": "R U R' U2' R U' R' U",
+          "sourceNotation": "U' (R U R') U2 (R U' R')",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#5/0",
+          "status": "independently-cross-checked",
+          "transformation": "9000de29a47da504359c62ea5db51f15f681985e9b3bc0f620b0acfdbd22a001"
+        },
+        {
+          "id": "logiqx-f2l-5-b40d8d62fbc08196",
+          "notation": "U' R U R' U' R U2' R'",
+          "setup": "R U R' U2' R U' R' U",
+          "sourceNotation": "U' (R U R') U' (R U2' R')",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#5/1",
+          "status": "independently-cross-checked",
+          "transformation": "cd0e8dbd44f210940f632e1993b62fd4cfd18a928ff58a9a8bded0cbfdf607d9"
+        },
+        {
+          "id": "logiqx-f2l-5-c29bc9748c3e1fb0",
+          "notation": "y2 U' L U L' U2 L U' L' y y",
+          "setup": "R U R' U2' R U' R' U",
+          "sourceNotation": "y2 U' (L U L') U2 (L U' L')",
+          "holding": "Alg 1b - BL slot",
+          "sourcePath": "data/f2l.js#5/2",
+          "status": "independently-cross-checked",
+          "transformation": "9000de29a47da504359c62ea5db51f15f681985e9b3bc0f620b0acfdbd22a001"
+        },
+        {
+          "id": "logiqx-f2l-5-f7ecf457f19c84ce",
+          "notation": "y2 U' L U L' U' L U2 L' y y",
+          "setup": "R U R' U2' R U' R' U",
+          "sourceNotation": "y2 U' (L U L') U' (L U2 L')",
+          "holding": "Alg 1b - BL slot",
+          "sourcePath": "data/f2l.js#5/3",
+          "status": "independently-cross-checked",
+          "transformation": "cd0e8dbd44f210940f632e1993b62fd4cfd18a928ff58a9a8bded0cbfdf607d9"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-6",
+      "sourceId": "6",
+      "sourceName": "Same Colour on Top",
+      "name": "F2L 6",
+      "family": "f2l",
+      "group": "Same colour on top",
+      "signature": "0,1,3,1",
+      "variants": [
+        {
+          "id": "logiqx-f2l-6-3bff55c155fda403",
+          "notation": "y' U R' U' R U2' R' U R y",
+          "setup": "y y y R' U' R U2 R' U R U' y",
+          "sourceNotation": "y' U (R' U' R) U2' (R' U R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#6/0",
+          "status": "independently-cross-checked",
+          "transformation": "842b0d11a943ef2252c0ee6587d4707b759f1207cf3d01396a3ab7277da2ed9e"
+        },
+        {
+          "id": "logiqx-f2l-6-93e31f042083cd06",
+          "notation": "d R' U' R U2' R' U R y",
+          "setup": "y y y R' U' R U2 R' U R U' y",
+          "sourceNotation": "d (R' U' R) U2' (R' U R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#6/1",
+          "status": "independently-cross-checked",
+          "transformation": "842b0d11a943ef2252c0ee6587d4707b759f1207cf3d01396a3ab7277da2ed9e"
+        },
+        {
+          "id": "logiqx-f2l-6-e4f33d9d7c84a0d5",
+          "notation": "y' U R' U' R U R' U2 R y",
+          "setup": "y y y R' U' R U2 R' U R U' y",
+          "sourceNotation": "y' U (R' U' R) U (R' U2 R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#6/2",
+          "status": "independently-cross-checked",
+          "transformation": "8c3c85c8424ef8edb42838af47327f862821ad4f7c2174bbf83757b128e5f671"
+        },
+        {
+          "id": "logiqx-f2l-6-7e458be926ac1ba4",
+          "notation": "d R' U' R U R' U2 R y",
+          "setup": "y y y R' U' R U2 R' U R U' y",
+          "sourceNotation": "d (R' U' R) U (R' U2 R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#6/3",
+          "status": "independently-cross-checked",
+          "transformation": "8c3c85c8424ef8edb42838af47327f862821ad4f7c2174bbf83757b128e5f671"
+        },
+        {
+          "id": "logiqx-f2l-6-d51660c2dc78028c",
+          "notation": "y U L' U' L U2 L' U L y y y",
+          "setup": "y y y R' U' R U2 R' U R U' y",
+          "sourceNotation": "y U (L' U' L) U2 (L' U L)",
+          "holding": "Alg 1b - FL slot",
+          "sourcePath": "data/f2l.js#6/4",
+          "status": "independently-cross-checked",
+          "transformation": "842b0d11a943ef2252c0ee6587d4707b759f1207cf3d01396a3ab7277da2ed9e"
+        },
+        {
+          "id": "logiqx-f2l-6-9d09fdd4184e004a",
+          "notation": "y U L' U' L U L' U2 L y y y",
+          "setup": "y y y R' U' R U2 R' U R U' y",
+          "sourceNotation": "y U (L' U' L) U (L' U2 L)",
+          "holding": "Alg 1b - FL slot",
+          "sourcePath": "data/f2l.js#6/5",
+          "status": "independently-cross-checked",
+          "transformation": "8c3c85c8424ef8edb42838af47327f862821ad4f7c2174bbf83757b128e5f671"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-7",
+      "sourceId": "7",
+      "sourceName": "Same Colour on Top",
+      "name": "F2L 7",
+      "family": "f2l",
+      "group": "Same colour on top",
+      "signature": "0,2,3,0",
+      "variants": [
+        {
+          "id": "logiqx-f2l-7-e5361fe247d8feb0",
+          "notation": "U' R U2' R' U2 R U' R'",
+          "setup": "R U R' U2' R U2 R' U",
+          "sourceNotation": "U' (R U2' R') U2 (R U' R')",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#7/0",
+          "status": "independently-cross-checked",
+          "transformation": "7f7e4a501803b157154339f2b4e14bf744a02fe6c68d930fd2ac2c129c915912"
+        },
+        {
+          "id": "logiqx-f2l-7-9ccd8b20bcdaf21f",
+          "notation": "U' R U2' R' U' R U2' R'",
+          "setup": "R U R' U2' R U2 R' U",
+          "sourceNotation": "U' (R U2' R') U' (R U2' R')",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#7/1",
+          "status": "independently-cross-checked",
+          "transformation": "f694aa3a8877cc40e57b8f0f2191435e8014ffef8935ab28a8f3e66ed0bba21d"
+        },
+        {
+          "id": "logiqx-f2l-7-49f76a14253927f8",
+          "notation": "y2 U' L U2 L' U2 L U' L' y y",
+          "setup": "R U R' U2' R U2 R' U",
+          "sourceNotation": "y2 U' (L U2 L') U2 (L U' L')",
+          "holding": "Alg 1b - BL slot",
+          "sourcePath": "data/f2l.js#7/2",
+          "status": "independently-cross-checked",
+          "transformation": "7f7e4a501803b157154339f2b4e14bf744a02fe6c68d930fd2ac2c129c915912"
+        },
+        {
+          "id": "logiqx-f2l-7-0a703fe293e29a03",
+          "notation": "y2 U' L U2 L' U' L U2 L' y y",
+          "setup": "R U R' U2' R U2 R' U",
+          "sourceNotation": "y2 U' (L U2 L') U' (L U2 L')",
+          "holding": "Alg 1b - BL slot",
+          "sourcePath": "data/f2l.js#7/3",
+          "status": "independently-cross-checked",
+          "transformation": "f694aa3a8877cc40e57b8f0f2191435e8014ffef8935ab28a8f3e66ed0bba21d"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-8",
+      "sourceId": "8",
+      "sourceName": "Same Colour on Top",
+      "name": "F2L 8",
+      "family": "f2l",
+      "group": "Same colour on top",
+      "signature": "0,1,2,1",
+      "variants": [
+        {
+          "id": "logiqx-f2l-8-d44746091cf25e0b",
+          "notation": "y' U R' U2 R U2' R' U R y",
+          "setup": "y y y R' U' R U2 R' U2' R U' y",
+          "sourceNotation": "y' U (R' U2 R) U2' (R' U R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#8/0",
+          "status": "independently-cross-checked",
+          "transformation": "619d9c7df360b28b52e00c8f2bd481041a527f98ee7c3dd675d81162564f665c"
+        },
+        {
+          "id": "logiqx-f2l-8-d814818b7729333e",
+          "notation": "d R' U2 R U2' R' U R y",
+          "setup": "y y y R' U' R U2 R' U2' R U' y",
+          "sourceNotation": "d (R' U2 R) U2' (R' U R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#8/1",
+          "status": "independently-cross-checked",
+          "transformation": "619d9c7df360b28b52e00c8f2bd481041a527f98ee7c3dd675d81162564f665c"
+        },
+        {
+          "id": "logiqx-f2l-8-f91f6eae3728f61f",
+          "notation": "y' U R' U2 R U R' U2 R y",
+          "setup": "y y y R' U' R U2 R' U2' R U' y",
+          "sourceNotation": "y' U (R' U2 R) U (R' U2 R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#8/2",
+          "status": "independently-cross-checked",
+          "transformation": "f44fa70c1e243b3b8e3b249c879ef4912caa6075e8bb9784b033ebff9da78014"
+        },
+        {
+          "id": "logiqx-f2l-8-8b347b5238ae98d1",
+          "notation": "d R' U2 R U R' U2 R y",
+          "setup": "y y y R' U' R U2 R' U2' R U' y",
+          "sourceNotation": "d (R' U2 R) U (R' U2 R)",
+          "holding": "Alg 1a - BR slot",
+          "sourcePath": "data/f2l.js#8/3",
+          "status": "independently-cross-checked",
+          "transformation": "f44fa70c1e243b3b8e3b249c879ef4912caa6075e8bb9784b033ebff9da78014"
+        },
+        {
+          "id": "logiqx-f2l-8-a2873b5c6561639c",
+          "notation": "y U L' U2 L U2 L' U L y y y",
+          "setup": "y y y R' U' R U2 R' U2' R U' y",
+          "sourceNotation": "y U (L' U2 L) U2 (L' U L)",
+          "holding": "Alg 1b - FL slot",
+          "sourcePath": "data/f2l.js#8/4",
+          "status": "independently-cross-checked",
+          "transformation": "619d9c7df360b28b52e00c8f2bd481041a527f98ee7c3dd675d81162564f665c"
+        },
+        {
+          "id": "logiqx-f2l-8-ca18135d4a273c29",
+          "notation": "y U L' U2 L U L' U2 L y y y",
+          "setup": "y y y R' U' R U2 R' U2' R U' y",
+          "sourceNotation": "y U (L' U2 L) U (L' U2 L)",
+          "holding": "Alg 1b - FL slot",
+          "sourcePath": "data/f2l.js#8/5",
+          "status": "independently-cross-checked",
+          "transformation": "f44fa70c1e243b3b8e3b249c879ef4912caa6075e8bb9784b033ebff9da78014"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-9",
+      "sourceId": "9",
+      "sourceName": "Different Colours on Top",
+      "name": "F2L 9",
+      "family": "f2l",
+      "group": "Different colours on top",
+      "signature": "0,2,2,1",
+      "variants": [
+        {
+          "id": "logiqx-f2l-9-b8d7588dcda6643e",
+          "notation": "F R U R' U' F' R U' R'",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "F (R U R' U') F' (R U' R')",
+          "holding": "Alg 1 - FR slot",
+          "sourcePath": "data/f2l.js#9/0",
+          "status": "independently-cross-checked",
+          "transformation": "bb0a57d3f6ce20547a53e3fd5268c70a6a5bfc7d7e3b5fcea26446dd96e2b3b3"
+        },
+        {
+          "id": "logiqx-f2l-9-b2eabf3dbe973a5d",
+          "notation": "U' R U' R' U F' U' F",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "U' (R U' R') U (F' U' F)",
+          "holding": "Alg 2a - FR slot",
+          "sourcePath": "data/f2l.js#9/1",
+          "status": "independently-cross-checked",
+          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+        },
+        {
+          "id": "logiqx-f2l-9-f701e6670be4223d",
+          "notation": "U' R U' R' U y' R' U' R y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "U' (R U' R') U y' (R' U' R)",
+          "holding": "Alg 2b - BR slot",
+          "sourcePath": "data/f2l.js#9/2",
+          "status": "independently-cross-checked",
+          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+        },
+        {
+          "id": "logiqx-f2l-9-6a89621f4d110f11",
+          "notation": "U' R U' R' d R' U' R y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "U' (R U' R') d (R' U' R)",
+          "holding": "Alg 2b - BR slot",
+          "sourcePath": "data/f2l.js#9/3",
+          "status": "independently-cross-checked",
+          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+        },
+        {
+          "id": "logiqx-f2l-9-3ba5a75fc7514017",
+          "notation": "y2 U' L U' L' U y' L' U' L y y y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "y2 U' (L U' L') U y' (L' U' L)",
+          "holding": "Alg 2c - FL slot",
+          "sourcePath": "data/f2l.js#9/4",
+          "status": "independently-cross-checked",
+          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+        },
+        {
+          "id": "logiqx-f2l-9-331a81617de55722",
+          "notation": "y2 U' L U' L' d L' U' L y y y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "y2 U' (L U' L') d (L' U' L)",
+          "holding": "Alg 2c - FL slot",
+          "sourcePath": "data/f2l.js#9/5",
+          "status": "independently-cross-checked",
+          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+        },
+        {
+          "id": "logiqx-f2l-9-8a56b0dc7fd5ddb4",
+          "notation": "y2 U' L U' L' U y R' U' R y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "y2 U' (L U' L') U y (R' U' R)",
+          "holding": "Alg 2d - BR slot",
+          "sourcePath": "data/f2l.js#9/6",
+          "status": "independently-cross-checked",
+          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+        },
+        {
+          "id": "logiqx-f2l-9-321d75c95f4f6d34",
+          "notation": "y' U R' U' R U' R' U' R y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "y' U (R' U' R) U' (R' U' R)",
+          "holding": "Alg 3a - BR slot",
+          "sourcePath": "data/f2l.js#9/7",
+          "status": "independently-cross-checked",
+          "transformation": "d689acaa70e25ac0ac080cf8531fa8c1fb0169b0e640189caf0160088600d0b4"
+        },
+        {
+          "id": "logiqx-f2l-9-7259d208e112442e",
+          "notation": "d R' U' R U' R' U' R y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "d (R' U' R) U' (R' U' R)",
+          "holding": "Alg 3a - BR slot",
+          "sourcePath": "data/f2l.js#9/8",
+          "status": "independently-cross-checked",
+          "transformation": "d689acaa70e25ac0ac080cf8531fa8c1fb0169b0e640189caf0160088600d0b4"
+        },
+        {
+          "id": "logiqx-f2l-9-8ee35166b3bd4d11",
+          "notation": "y U L' U' L U' L' U' L y y y",
+          "setup": "R U R' F U R U' R' F'",
+          "sourceNotation": "y U (L' U' L) U' (L' U' L)",
+          "holding": "Alg 3b - FL slot",
+          "sourcePath": "data/f2l.js#9/9",
+          "status": "independently-cross-checked",
+          "transformation": "d689acaa70e25ac0ac080cf8531fa8c1fb0169b0e640189caf0160088600d0b4"
+        }
+      ]
+    },
+    {
       "id": "import-logiqx-f2l-10",
       "sourceId": "10",
       "sourceName": "Different Colours on Top",
       "name": "F2L 10",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Different colours on top",
       "signature": "0,1,3,0",
       "variants": [
         {
@@ -2419,7 +2947,7 @@
       "sourceName": "Different Colours on Top",
       "name": "F2L 11",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Different colours on top",
       "signature": "0,2,1,1",
       "variants": [
         {
@@ -2490,7 +3018,7 @@
       "sourceName": "Different Colours on Top",
       "name": "F2L 12",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Different colours on top",
       "signature": "0,1,0,0",
       "variants": [
         {
@@ -2611,7 +3139,7 @@
       "sourceName": "Different Colours on Top",
       "name": "F2L 13",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Different colours on top",
       "signature": "0,2,0,1",
       "variants": [
         {
@@ -2652,7 +3180,7 @@
       "sourceName": "Different Colours on Top",
       "name": "F2L 14",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Different colours on top",
       "signature": "0,1,1,0",
       "variants": [
         {
@@ -2683,7 +3211,7 @@
       "sourceName": "Same Colour on Top",
       "name": "F2L 15",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Same colour on top",
       "signature": "0,2,0,0",
       "variants": [
         {
@@ -2764,7 +3292,7 @@
       "sourceName": "Same Colour on Top",
       "name": "F2L 16",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Same colour on top",
       "signature": "0,1,1,1",
       "variants": [
         {
@@ -2835,7 +3363,7 @@
       "sourceName": "Cross Colour on Top",
       "name": "F2L 17",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,1,0",
       "variants": [
         {
@@ -2866,7 +3394,7 @@
       "sourceName": "Cross Colour on Top",
       "name": "F2L 18",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,0,1",
       "variants": [
         {
@@ -2897,7 +3425,7 @@
       "sourceName": "Cross Colour on Top",
       "name": "F2L 19",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,2,0",
       "variants": [
         {
@@ -2923,113 +3451,12 @@
       ]
     },
     {
-      "id": "import-logiqx-f2l-2",
-      "sourceId": "2",
-      "sourceName": "Same Colour on Top",
-      "name": "F2L 2",
-      "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,1,0,1",
-      "variants": [
-        {
-          "id": "logiqx-f2l-2-9ef2b41be2c3d959",
-          "notation": "U' F' U F",
-          "setup": "F' U' F U",
-          "sourceNotation": "U' (F' U F)",
-          "holding": "Alg 1a - FR slot",
-          "sourcePath": "data/f2l.js#2/0",
-          "status": "independently-cross-checked",
-          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
-        },
-        {
-          "id": "logiqx-f2l-2-72ea92e4b497f904",
-          "notation": "y' U' R' U R y",
-          "setup": "F' U' F U",
-          "sourceNotation": "y' U' (R' U R)",
-          "holding": "Alg 1b - BR slot",
-          "sourcePath": "data/f2l.js#2/1",
-          "status": "independently-cross-checked",
-          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
-        },
-        {
-          "id": "logiqx-f2l-2-f5218f9d752f5aee",
-          "notation": "y' U2' R' U2 R y",
-          "setup": "F' U' F U",
-          "sourceNotation": "y' U2' (R' U2 R)",
-          "holding": "Alg 1b - BR slot",
-          "sourcePath": "data/f2l.js#2/2",
-          "status": "independently-cross-checked",
-          "transformation": "c62785bca1f1feb2f80d2460ee519ac2b8db1a441bf3690dbcb7016afcf89cb9"
-        },
-        {
-          "id": "logiqx-f2l-2-d77fb122e5725ee4",
-          "notation": "y U' L' U L y y y",
-          "setup": "F' U' F U",
-          "sourceNotation": "y U' (L' U L)",
-          "holding": "Alg 1c - FL slot",
-          "sourcePath": "data/f2l.js#2/3",
-          "status": "independently-cross-checked",
-          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
-        },
-        {
-          "id": "logiqx-f2l-2-0258d605cb419800",
-          "notation": "d' L' U L y y y",
-          "setup": "F' U' F U",
-          "sourceNotation": "d' (L' U L)",
-          "holding": "Alg 1c - FL slot",
-          "sourcePath": "data/f2l.js#2/4",
-          "status": "independently-cross-checked",
-          "transformation": "c3ba49ee7aaa286ca5703066ca29ad3916a7c5e2b18545a41ed2553edb639dcd"
-        },
-        {
-          "id": "logiqx-f2l-2-7354f47c3acce505",
-          "notation": "y U2 L' U2 L y y y",
-          "setup": "F' U' F U",
-          "sourceNotation": "y U2 (L' U2 L)",
-          "holding": "Alg 1c - FL slot",
-          "sourcePath": "data/f2l.js#2/5",
-          "status": "independently-cross-checked",
-          "transformation": "c62785bca1f1feb2f80d2460ee519ac2b8db1a441bf3690dbcb7016afcf89cb9"
-        },
-        {
-          "id": "logiqx-f2l-2-323e521f6e7d8911",
-          "notation": "F R' F' R",
-          "setup": "F' U' F U",
-          "sourceNotation": "F R' F' R",
-          "holding": "Alg 2 - FR slot",
-          "sourcePath": "data/f2l.js#2/6",
-          "status": "independently-cross-checked",
-          "transformation": "d2de0956ac49744de16e915d3d325791ea725027a568e5025ea0d5b89114c317"
-        },
-        {
-          "id": "logiqx-f2l-2-4e968c16925d37e6",
-          "notation": "y2 U2 L L F' L' F L' y y",
-          "setup": "F' U' F U",
-          "sourceNotation": "y2 U2 L (L F' L' F) L'",
-          "holding": "Alg 3 - BL slot",
-          "sourcePath": "data/f2l.js#2/7",
-          "status": "independently-cross-checked",
-          "transformation": "5e440b84e16787f5c063d31731907800b9c43347d4b418d99fd536b0a6996674"
-        },
-        {
-          "id": "logiqx-f2l-2-7e19220b9cbe44f3",
-          "notation": "y2 U2 L2 F' L' F L' y y",
-          "setup": "F' U' F U",
-          "sourceNotation": "y2 U2 L2 F' L' F L'",
-          "holding": "Alg 3 - BL slot",
-          "sourcePath": "data/f2l.js#2/8",
-          "status": "independently-cross-checked",
-          "transformation": "5e440b84e16787f5c063d31731907800b9c43347d4b418d99fd536b0a6996674"
-        }
-      ]
-    },
-    {
       "id": "import-logiqx-f2l-20",
       "sourceId": "20",
       "sourceName": "Cross Colour on Top",
       "name": "F2L 20",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,3,1",
       "variants": [
         {
@@ -3070,7 +3497,7 @@
       "sourceName": "Cross Colour on Top",
       "name": "F2L 21",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,3,0",
       "variants": [
         {
@@ -3121,7 +3548,7 @@
       "sourceName": "Cross Colour on Top",
       "name": "F2L 22",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,2,1",
       "variants": [
         {
@@ -3152,7 +3579,7 @@
       "sourceName": "Cross Colour on Top",
       "name": "F2L 23",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,0,0",
       "variants": [
         {
@@ -3213,7 +3640,7 @@
       "sourceName": "Cross Colour on Top",
       "name": "F2L 24",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "White facing up",
       "signature": "0,0,1,1",
       "variants": [
         {
@@ -3314,7 +3741,7 @@
       "sourceName": "Corner in Slot",
       "name": "F2L 25",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Corner in slot",
       "signature": "4,0,0,0",
       "variants": [
         {
@@ -3465,7 +3892,7 @@
       "sourceName": "Corner in Slot",
       "name": "F2L 26",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Corner in slot",
       "signature": "4,0,0,1",
       "variants": [
         {
@@ -3526,7 +3953,7 @@
       "sourceName": "Corner in Slot",
       "name": "F2L 27",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Corner in slot",
       "signature": "4,1,0,0",
       "variants": [
         {
@@ -3557,7 +3984,7 @@
       "sourceName": "Corner in Slot",
       "name": "F2L 28",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Corner in slot",
       "signature": "4,2,0,1",
       "variants": [
         {
@@ -3668,7 +4095,7 @@
       "sourceName": "Corner in Slot",
       "name": "F2L 29",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Corner in slot",
       "signature": "4,1,0,1",
       "variants": [
         {
@@ -3704,53 +4131,12 @@
       ]
     },
     {
-      "id": "import-logiqx-f2l-3",
-      "sourceId": "3",
-      "sourceName": "Different Colours on Top",
-      "name": "F2L 3",
-      "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,2,3,1",
-      "variants": [
-        {
-          "id": "logiqx-f2l-3-2a6571efd39f247e",
-          "notation": "F' U' F",
-          "setup": "F' U F",
-          "sourceNotation": "(F' U' F)",
-          "holding": "Alg 1a - FR slot",
-          "sourcePath": "data/f2l.js#3/0",
-          "status": "independently-cross-checked",
-          "transformation": "26ce4d0dc9906c75d0ee8885d5e1b43e00f894f9cdbcbcc6ff6a3934fad83f4b"
-        },
-        {
-          "id": "logiqx-f2l-3-fbbfce7c4f326d40",
-          "notation": "y' R' U' R y",
-          "setup": "F' U F",
-          "sourceNotation": "y' (R' U' R)",
-          "holding": "Alg 1b - BR slot",
-          "sourcePath": "data/f2l.js#3/1",
-          "status": "independently-cross-checked",
-          "transformation": "26ce4d0dc9906c75d0ee8885d5e1b43e00f894f9cdbcbcc6ff6a3934fad83f4b"
-        },
-        {
-          "id": "logiqx-f2l-3-6a3aa44b519fe7f4",
-          "notation": "y L' U' L y y y",
-          "setup": "F' U F",
-          "sourceNotation": "y (L' U' L)",
-          "holding": "Alg 1c - FL slot",
-          "sourcePath": "data/f2l.js#3/2",
-          "status": "independently-cross-checked",
-          "transformation": "26ce4d0dc9906c75d0ee8885d5e1b43e00f894f9cdbcbcc6ff6a3934fad83f4b"
-        }
-      ]
-    },
-    {
       "id": "import-logiqx-f2l-30",
       "sourceId": "30",
       "sourceName": "Corner in Slot",
       "name": "F2L 30",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Corner in slot",
       "signature": "4,2,0,0",
       "variants": [
         {
@@ -3781,7 +4167,7 @@
       "sourceName": "Edge in Slot",
       "name": "F2L 31",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Edge in slot",
       "signature": "0,0,8,1",
       "variants": [
         {
@@ -3912,7 +4298,7 @@
       "sourceName": "Edge in Slot",
       "name": "F2L 32",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Edge in slot",
       "signature": "0,0,8,0",
       "variants": [
         {
@@ -3993,7 +4379,7 @@
       "sourceName": "Edge in Slot",
       "name": "F2L 33",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Edge in slot",
       "signature": "0,2,8,0",
       "variants": [
         {
@@ -4044,7 +4430,7 @@
       "sourceName": "Edge in Slot",
       "name": "F2L 34",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Edge in slot",
       "signature": "0,1,8,0",
       "variants": [
         {
@@ -4135,7 +4521,7 @@
       "sourceName": "Edge in Slot",
       "name": "F2L 35",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Edge in slot",
       "signature": "0,2,8,1",
       "variants": [
         {
@@ -4256,7 +4642,7 @@
       "sourceName": "Edge in Slot",
       "name": "F2L 36",
       "family": "f2l",
-      "group": "Front-right slot",
+      "group": "Edge in slot",
       "signature": "0,1,8,1",
       "variants": [
         {
@@ -4342,388 +4728,547 @@
       ]
     },
     {
-      "id": "import-logiqx-f2l-4",
-      "sourceId": "4",
-      "sourceName": "Different Colours on Top",
-      "name": "F2L 4",
+      "id": "import-logiqx-f2l-37",
+      "sourceId": "37",
+      "sourceName": "Both Pieces in Slot",
+      "name": "F2L 37",
       "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,1,2,0",
+      "group": "Both pieces in slot",
+      "signature": "4,0,8,1",
       "variants": [
         {
-          "id": "logiqx-f2l-4-c2b0d833f4eb3574",
-          "notation": "R U R'",
-          "setup": "R U' R'",
-          "sourceNotation": "(R U R')",
-          "holding": "Alg 1a - FR slot",
-          "sourcePath": "data/f2l.js#4/0",
-          "status": "independently-cross-checked",
-          "transformation": "b9208cce7171231c5150d0de08f327ad5597d83662c21994cad681df80332ff8"
-        },
-        {
-          "id": "logiqx-f2l-4-17e91a2f1e9485ee",
-          "notation": "y2 L U L' y y",
-          "setup": "R U' R'",
-          "sourceNotation": "y2 (L U L')",
-          "holding": "Alg 1b - BL slot",
-          "sourcePath": "data/f2l.js#4/1",
-          "status": "independently-cross-checked",
-          "transformation": "b9208cce7171231c5150d0de08f327ad5597d83662c21994cad681df80332ff8"
-        }
-      ]
-    },
-    {
-      "id": "import-logiqx-f2l-5",
-      "sourceId": "5",
-      "sourceName": "Same Colour on Top",
-      "name": "F2L 5",
-      "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,2,2,0",
-      "variants": [
-        {
-          "id": "logiqx-f2l-5-11a6f070c9e6e42c",
-          "notation": "U' R U R' U2 R U' R'",
-          "setup": "R U R' U2' R U' R' U",
-          "sourceNotation": "U' (R U R') U2 (R U' R')",
-          "holding": "Alg 1a - FR slot",
-          "sourcePath": "data/f2l.js#5/0",
-          "status": "independently-cross-checked",
-          "transformation": "9000de29a47da504359c62ea5db51f15f681985e9b3bc0f620b0acfdbd22a001"
-        },
-        {
-          "id": "logiqx-f2l-5-b40d8d62fbc08196",
-          "notation": "U' R U R' U' R U2' R'",
-          "setup": "R U R' U2' R U' R' U",
-          "sourceNotation": "U' (R U R') U' (R U2' R')",
-          "holding": "Alg 1a - FR slot",
-          "sourcePath": "data/f2l.js#5/1",
-          "status": "independently-cross-checked",
-          "transformation": "cd0e8dbd44f210940f632e1993b62fd4cfd18a928ff58a9a8bded0cbfdf607d9"
-        },
-        {
-          "id": "logiqx-f2l-5-c29bc9748c3e1fb0",
-          "notation": "y2 U' L U L' U2 L U' L' y y",
-          "setup": "R U R' U2' R U' R' U",
-          "sourceNotation": "y2 U' (L U L') U2 (L U' L')",
-          "holding": "Alg 1b - BL slot",
-          "sourcePath": "data/f2l.js#5/2",
-          "status": "independently-cross-checked",
-          "transformation": "9000de29a47da504359c62ea5db51f15f681985e9b3bc0f620b0acfdbd22a001"
-        },
-        {
-          "id": "logiqx-f2l-5-f7ecf457f19c84ce",
-          "notation": "y2 U' L U L' U' L U2 L' y y",
-          "setup": "R U R' U2' R U' R' U",
-          "sourceNotation": "y2 U' (L U L') U' (L U2 L')",
-          "holding": "Alg 1b - BL slot",
-          "sourcePath": "data/f2l.js#5/3",
-          "status": "independently-cross-checked",
-          "transformation": "cd0e8dbd44f210940f632e1993b62fd4cfd18a928ff58a9a8bded0cbfdf607d9"
-        }
-      ]
-    },
-    {
-      "id": "import-logiqx-f2l-6",
-      "sourceId": "6",
-      "sourceName": "Same Colour on Top",
-      "name": "F2L 6",
-      "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,1,3,1",
-      "variants": [
-        {
-          "id": "logiqx-f2l-6-3bff55c155fda403",
-          "notation": "y' U R' U' R U2' R' U R y",
-          "setup": "y y y R' U' R U2 R' U R U' y",
-          "sourceNotation": "y' U (R' U' R) U2' (R' U R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#6/0",
-          "status": "independently-cross-checked",
-          "transformation": "842b0d11a943ef2252c0ee6587d4707b759f1207cf3d01396a3ab7277da2ed9e"
-        },
-        {
-          "id": "logiqx-f2l-6-93e31f042083cd06",
-          "notation": "d R' U' R U2' R' U R y",
-          "setup": "y y y R' U' R U2 R' U R U' y",
-          "sourceNotation": "d (R' U' R) U2' (R' U R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#6/1",
-          "status": "independently-cross-checked",
-          "transformation": "842b0d11a943ef2252c0ee6587d4707b759f1207cf3d01396a3ab7277da2ed9e"
-        },
-        {
-          "id": "logiqx-f2l-6-e4f33d9d7c84a0d5",
-          "notation": "y' U R' U' R U R' U2 R y",
-          "setup": "y y y R' U' R U2 R' U R U' y",
-          "sourceNotation": "y' U (R' U' R) U (R' U2 R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#6/2",
-          "status": "independently-cross-checked",
-          "transformation": "8c3c85c8424ef8edb42838af47327f862821ad4f7c2174bbf83757b128e5f671"
-        },
-        {
-          "id": "logiqx-f2l-6-7e458be926ac1ba4",
-          "notation": "d R' U' R U R' U2 R y",
-          "setup": "y y y R' U' R U2 R' U R U' y",
-          "sourceNotation": "d (R' U' R) U (R' U2 R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#6/3",
-          "status": "independently-cross-checked",
-          "transformation": "8c3c85c8424ef8edb42838af47327f862821ad4f7c2174bbf83757b128e5f671"
-        },
-        {
-          "id": "logiqx-f2l-6-d51660c2dc78028c",
-          "notation": "y U L' U' L U2 L' U L y y y",
-          "setup": "y y y R' U' R U2 R' U R U' y",
-          "sourceNotation": "y U (L' U' L) U2 (L' U L)",
-          "holding": "Alg 1b - FL slot",
-          "sourcePath": "data/f2l.js#6/4",
-          "status": "independently-cross-checked",
-          "transformation": "842b0d11a943ef2252c0ee6587d4707b759f1207cf3d01396a3ab7277da2ed9e"
-        },
-        {
-          "id": "logiqx-f2l-6-9d09fdd4184e004a",
-          "notation": "y U L' U' L U L' U2 L y y y",
-          "setup": "y y y R' U' R U2 R' U R U' y",
-          "sourceNotation": "y U (L' U' L) U (L' U2 L)",
-          "holding": "Alg 1b - FL slot",
-          "sourcePath": "data/f2l.js#6/5",
-          "status": "independently-cross-checked",
-          "transformation": "8c3c85c8424ef8edb42838af47327f862821ad4f7c2174bbf83757b128e5f671"
-        }
-      ]
-    },
-    {
-      "id": "import-logiqx-f2l-7",
-      "sourceId": "7",
-      "sourceName": "Same Colour on Top",
-      "name": "F2L 7",
-      "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,2,3,0",
-      "variants": [
-        {
-          "id": "logiqx-f2l-7-e5361fe247d8feb0",
-          "notation": "U' R U2' R' U2 R U' R'",
-          "setup": "R U R' U2' R U2 R' U",
-          "sourceNotation": "U' (R U2' R') U2 (R U' R')",
-          "holding": "Alg 1a - FR slot",
-          "sourcePath": "data/f2l.js#7/0",
-          "status": "independently-cross-checked",
-          "transformation": "7f7e4a501803b157154339f2b4e14bf744a02fe6c68d930fd2ac2c129c915912"
-        },
-        {
-          "id": "logiqx-f2l-7-9ccd8b20bcdaf21f",
-          "notation": "U' R U2' R' U' R U2' R'",
-          "setup": "R U R' U2' R U2 R' U",
-          "sourceNotation": "U' (R U2' R') U' (R U2' R')",
-          "holding": "Alg 1a - FR slot",
-          "sourcePath": "data/f2l.js#7/1",
-          "status": "independently-cross-checked",
-          "transformation": "f694aa3a8877cc40e57b8f0f2191435e8014ffef8935ab28a8f3e66ed0bba21d"
-        },
-        {
-          "id": "logiqx-f2l-7-49f76a14253927f8",
-          "notation": "y2 U' L U2 L' U2 L U' L' y y",
-          "setup": "R U R' U2' R U2 R' U",
-          "sourceNotation": "y2 U' (L U2 L') U2 (L U' L')",
-          "holding": "Alg 1b - BL slot",
-          "sourcePath": "data/f2l.js#7/2",
-          "status": "independently-cross-checked",
-          "transformation": "7f7e4a501803b157154339f2b4e14bf744a02fe6c68d930fd2ac2c129c915912"
-        },
-        {
-          "id": "logiqx-f2l-7-0a703fe293e29a03",
-          "notation": "y2 U' L U2 L' U' L U2 L' y y",
-          "setup": "R U R' U2' R U2 R' U",
-          "sourceNotation": "y2 U' (L U2 L') U' (L U2 L')",
-          "holding": "Alg 1b - BL slot",
-          "sourcePath": "data/f2l.js#7/3",
-          "status": "independently-cross-checked",
-          "transformation": "f694aa3a8877cc40e57b8f0f2191435e8014ffef8935ab28a8f3e66ed0bba21d"
-        }
-      ]
-    },
-    {
-      "id": "import-logiqx-f2l-8",
-      "sourceId": "8",
-      "sourceName": "Same Colour on Top",
-      "name": "F2L 8",
-      "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,1,2,1",
-      "variants": [
-        {
-          "id": "logiqx-f2l-8-d44746091cf25e0b",
-          "notation": "y' U R' U2 R U2' R' U R y",
-          "setup": "y y y R' U' R U2 R' U2' R U' y",
-          "sourceNotation": "y' U (R' U2 R) U2' (R' U R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#8/0",
-          "status": "independently-cross-checked",
-          "transformation": "619d9c7df360b28b52e00c8f2bd481041a527f98ee7c3dd675d81162564f665c"
-        },
-        {
-          "id": "logiqx-f2l-8-d814818b7729333e",
-          "notation": "d R' U2 R U2' R' U R y",
-          "setup": "y y y R' U' R U2 R' U2' R U' y",
-          "sourceNotation": "d (R' U2 R) U2' (R' U R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#8/1",
-          "status": "independently-cross-checked",
-          "transformation": "619d9c7df360b28b52e00c8f2bd481041a527f98ee7c3dd675d81162564f665c"
-        },
-        {
-          "id": "logiqx-f2l-8-f91f6eae3728f61f",
-          "notation": "y' U R' U2 R U R' U2 R y",
-          "setup": "y y y R' U' R U2 R' U2' R U' y",
-          "sourceNotation": "y' U (R' U2 R) U (R' U2 R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#8/2",
-          "status": "independently-cross-checked",
-          "transformation": "f44fa70c1e243b3b8e3b249c879ef4912caa6075e8bb9784b033ebff9da78014"
-        },
-        {
-          "id": "logiqx-f2l-8-8b347b5238ae98d1",
-          "notation": "d R' U2 R U R' U2 R y",
-          "setup": "y y y R' U' R U2 R' U2' R U' y",
-          "sourceNotation": "d (R' U2 R) U (R' U2 R)",
-          "holding": "Alg 1a - BR slot",
-          "sourcePath": "data/f2l.js#8/3",
-          "status": "independently-cross-checked",
-          "transformation": "f44fa70c1e243b3b8e3b249c879ef4912caa6075e8bb9784b033ebff9da78014"
-        },
-        {
-          "id": "logiqx-f2l-8-a2873b5c6561639c",
-          "notation": "y U L' U2 L U2 L' U L y y y",
-          "setup": "y y y R' U' R U2 R' U2' R U' y",
-          "sourceNotation": "y U (L' U2 L) U2 (L' U L)",
-          "holding": "Alg 1b - FL slot",
-          "sourcePath": "data/f2l.js#8/4",
-          "status": "independently-cross-checked",
-          "transformation": "619d9c7df360b28b52e00c8f2bd481041a527f98ee7c3dd675d81162564f665c"
-        },
-        {
-          "id": "logiqx-f2l-8-ca18135d4a273c29",
-          "notation": "y U L' U2 L U L' U2 L y y y",
-          "setup": "y y y R' U' R U2 R' U2' R U' y",
-          "sourceNotation": "y U (L' U2 L) U (L' U2 L)",
-          "holding": "Alg 1b - FL slot",
-          "sourcePath": "data/f2l.js#8/5",
-          "status": "independently-cross-checked",
-          "transformation": "f44fa70c1e243b3b8e3b249c879ef4912caa6075e8bb9784b033ebff9da78014"
-        }
-      ]
-    },
-    {
-      "id": "import-logiqx-f2l-9",
-      "sourceId": "9",
-      "sourceName": "Different Colours on Top",
-      "name": "F2L 9",
-      "family": "f2l",
-      "group": "Front-right slot",
-      "signature": "0,2,2,1",
-      "variants": [
-        {
-          "id": "logiqx-f2l-9-b8d7588dcda6643e",
-          "notation": "F R U R' U' F' R U' R'",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "F (R U R' U') F' (R U' R')",
+          "id": "logiqx-f2l-37-368edd87d819fdc7",
+          "notation": "R' F R F' R U' R' U R U' R' U2 R U' R'",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R' F R F') (R U' R') U (R U' R') U2 (R U' R')",
           "holding": "Alg 1 - FR slot",
-          "sourcePath": "data/f2l.js#9/0",
+          "sourcePath": "data/f2l.js#38/0",
           "status": "independently-cross-checked",
-          "transformation": "bb0a57d3f6ce20547a53e3fd5268c70a6a5bfc7d7e3b5fcea26446dd96e2b3b3"
+          "transformation": "6e2ab27a996448db8ae1508ab2e3793884efd4ff702122a9b746f0e025f8cf61"
         },
         {
-          "id": "logiqx-f2l-9-b2eabf3dbe973a5d",
-          "notation": "U' R U' R' U F' U' F",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "U' (R U' R') U (F' U' F)",
+          "id": "logiqx-f2l-37-3cbc69c253ef4992",
+          "notation": "R U2' R' U R U2' R' U F' U' F",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R U2' R') U (R U2' R') U (F' U' F)",
           "holding": "Alg 2a - FR slot",
-          "sourcePath": "data/f2l.js#9/1",
+          "sourcePath": "data/f2l.js#38/1",
           "status": "independently-cross-checked",
-          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+          "transformation": "17ffe7c7c1073d8468bb4303d53aa46d68c01558f01f66f74cb5aa8c3981b3b2"
         },
         {
-          "id": "logiqx-f2l-9-f701e6670be4223d",
-          "notation": "U' R U' R' U y' R' U' R y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "U' (R U' R') U y' (R' U' R)",
+          "id": "logiqx-f2l-37-35e576d52ded5fb4",
+          "notation": "R U2' R' U R U2' R' U y' R' U' R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R U2' R') U (R U2' R') U y' (R' U' R)",
           "holding": "Alg 2b - BR slot",
-          "sourcePath": "data/f2l.js#9/2",
+          "sourcePath": "data/f2l.js#38/2",
           "status": "independently-cross-checked",
-          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+          "transformation": "17ffe7c7c1073d8468bb4303d53aa46d68c01558f01f66f74cb5aa8c3981b3b2"
         },
         {
-          "id": "logiqx-f2l-9-6a89621f4d110f11",
-          "notation": "U' R U' R' d R' U' R y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "U' (R U' R') d (R' U' R)",
+          "id": "logiqx-f2l-37-53e20b0419af09d0",
+          "notation": "R U2' R' U R U2' R' d R' U' R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R U2' R') U (R U2' R') d (R' U' R)",
           "holding": "Alg 2b - BR slot",
-          "sourcePath": "data/f2l.js#9/3",
+          "sourcePath": "data/f2l.js#38/3",
           "status": "independently-cross-checked",
-          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+          "transformation": "17ffe7c7c1073d8468bb4303d53aa46d68c01558f01f66f74cb5aa8c3981b3b2"
         },
         {
-          "id": "logiqx-f2l-9-3ba5a75fc7514017",
-          "notation": "y2 U' L U' L' U y' L' U' L y y y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "y2 U' (L U' L') U y' (L' U' L)",
+          "id": "logiqx-f2l-37-5304192b0a01a26f",
+          "notation": "y2 L U2 L' U L U2 L' U y' L' U' L y y y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U2 L') U (L U2 L') U y' (L' U' L)",
           "holding": "Alg 2c - FL slot",
-          "sourcePath": "data/f2l.js#9/4",
+          "sourcePath": "data/f2l.js#38/4",
           "status": "independently-cross-checked",
-          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+          "transformation": "17ffe7c7c1073d8468bb4303d53aa46d68c01558f01f66f74cb5aa8c3981b3b2"
         },
         {
-          "id": "logiqx-f2l-9-331a81617de55722",
-          "notation": "y2 U' L U' L' d L' U' L y y y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "y2 U' (L U' L') d (L' U' L)",
+          "id": "logiqx-f2l-37-43d6b74889930da8",
+          "notation": "y2 L U2 L' U L U2 L' d L' U' L y y y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U2 L') U (L U2 L') d (L' U' L)",
           "holding": "Alg 2c - FL slot",
-          "sourcePath": "data/f2l.js#9/5",
+          "sourcePath": "data/f2l.js#38/5",
           "status": "independently-cross-checked",
-          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+          "transformation": "17ffe7c7c1073d8468bb4303d53aa46d68c01558f01f66f74cb5aa8c3981b3b2"
         },
         {
-          "id": "logiqx-f2l-9-8a56b0dc7fd5ddb4",
-          "notation": "y2 U' L U' L' U y R' U' R y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "y2 U' (L U' L') U y (R' U' R)",
+          "id": "logiqx-f2l-37-af09890cebd198fc",
+          "notation": "y2 L U2 L' U L U2 L' U y R' U' R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U2 L') U (L U2 L') U y (R' U' R)",
           "holding": "Alg 2d - BR slot",
-          "sourcePath": "data/f2l.js#9/6",
+          "sourcePath": "data/f2l.js#38/6",
           "status": "independently-cross-checked",
-          "transformation": "ec10a069defdff3eef83f2bfe96f6069be94a1899106a7005787b5e18fbbeb8c"
+          "transformation": "17ffe7c7c1073d8468bb4303d53aa46d68c01558f01f66f74cb5aa8c3981b3b2"
         },
         {
-          "id": "logiqx-f2l-9-321d75c95f4f6d34",
-          "notation": "y' U R' U' R U' R' U' R y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "y' U (R' U' R) U' (R' U' R)",
+          "id": "logiqx-f2l-37-6ea0c26d068fbce4",
+          "notation": "R U' R' U y' R' U2 R U2' R' U R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R U' R') U y' (R' U2 R) U2' (R' U R)",
           "holding": "Alg 3a - BR slot",
-          "sourcePath": "data/f2l.js#9/7",
+          "sourcePath": "data/f2l.js#38/7",
           "status": "independently-cross-checked",
-          "transformation": "d689acaa70e25ac0ac080cf8531fa8c1fb0169b0e640189caf0160088600d0b4"
+          "transformation": "3323823abab9f4738309e137c7ad49ad2e258547019b80f3239265985d472353"
         },
         {
-          "id": "logiqx-f2l-9-7259d208e112442e",
-          "notation": "d R' U' R U' R' U' R y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "d (R' U' R) U' (R' U' R)",
+          "id": "logiqx-f2l-37-1f2bcbbf360189c0",
+          "notation": "R U' R' d R' U2 R U2' R' U R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R U' R') d (R' U2 R) U2' (R' U R)",
           "holding": "Alg 3a - BR slot",
-          "sourcePath": "data/f2l.js#9/8",
+          "sourcePath": "data/f2l.js#38/8",
           "status": "independently-cross-checked",
-          "transformation": "d689acaa70e25ac0ac080cf8531fa8c1fb0169b0e640189caf0160088600d0b4"
+          "transformation": "3323823abab9f4738309e137c7ad49ad2e258547019b80f3239265985d472353"
         },
         {
-          "id": "logiqx-f2l-9-8ee35166b3bd4d11",
-          "notation": "y U L' U' L U' L' U' L y y y",
-          "setup": "R U R' F U R U' R' F'",
-          "sourceNotation": "y U (L' U' L) U' (L' U' L)",
+          "id": "logiqx-f2l-37-359988ade5579da6",
+          "notation": "R U' R' U y' R' U2 R U R' U2 R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R U' R') U y' (R' U2 R) U (R' U2 R)",
+          "holding": "Alg 3a - BR slot",
+          "sourcePath": "data/f2l.js#38/9",
+          "status": "independently-cross-checked",
+          "transformation": "a2123ce921e57277f5f831e0ebb538c9bd4e5a7d0ef861fd18438a23ba53c0ba"
+        },
+        {
+          "id": "logiqx-f2l-37-0dd7d6f4dde663ed",
+          "notation": "R U' R' d R' U2 R U R' U2 R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(R U' R') d (R' U2 R) U (R' U2 R)",
+          "holding": "Alg 3a - BR slot",
+          "sourcePath": "data/f2l.js#38/10",
+          "status": "independently-cross-checked",
+          "transformation": "a2123ce921e57277f5f831e0ebb538c9bd4e5a7d0ef861fd18438a23ba53c0ba"
+        },
+        {
+          "id": "logiqx-f2l-37-966e06ad2ff5c495",
+          "notation": "y2 L U' L' U y' L' U2 L U2 L' U L y y y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U' L') U y' (L' U2 L) U2 (L' U L)",
           "holding": "Alg 3b - FL slot",
-          "sourcePath": "data/f2l.js#9/9",
+          "sourcePath": "data/f2l.js#38/11",
           "status": "independently-cross-checked",
-          "transformation": "d689acaa70e25ac0ac080cf8531fa8c1fb0169b0e640189caf0160088600d0b4"
+          "transformation": "3323823abab9f4738309e137c7ad49ad2e258547019b80f3239265985d472353"
+        },
+        {
+          "id": "logiqx-f2l-37-c3ffcaf2a98acd10",
+          "notation": "y2 L U' L' d L' U2 L U2 L' U L y y y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U' L') d (L' U2 L) U2 (L' U L)",
+          "holding": "Alg 3b - FL slot",
+          "sourcePath": "data/f2l.js#38/12",
+          "status": "independently-cross-checked",
+          "transformation": "3323823abab9f4738309e137c7ad49ad2e258547019b80f3239265985d472353"
+        },
+        {
+          "id": "logiqx-f2l-37-9f7677edf488d4b6",
+          "notation": "y2 L U' L' U y' L' U2 L U L' U2 L y y y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U' L') U y' (L' U2 L) U (L' U2 L)",
+          "holding": "Alg 3b - FL slot",
+          "sourcePath": "data/f2l.js#38/13",
+          "status": "independently-cross-checked",
+          "transformation": "a2123ce921e57277f5f831e0ebb538c9bd4e5a7d0ef861fd18438a23ba53c0ba"
+        },
+        {
+          "id": "logiqx-f2l-37-cefac8db40225111",
+          "notation": "y2 L U' L' d L' U2 L U L' U2 L y y y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U' L') d (L' U2 L) U (L' U2 L)",
+          "holding": "Alg 3b - FL slot",
+          "sourcePath": "data/f2l.js#38/14",
+          "status": "independently-cross-checked",
+          "transformation": "a2123ce921e57277f5f831e0ebb538c9bd4e5a7d0ef861fd18438a23ba53c0ba"
+        },
+        {
+          "id": "logiqx-f2l-37-c374c68cf6c5a29f",
+          "notation": "y2 L U' L' U y R' U2 R U2' R' U R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U' L') U y (R' U2 R) U2' (R' U R)",
+          "holding": "Alg 3c - BR slot",
+          "sourcePath": "data/f2l.js#38/15",
+          "status": "independently-cross-checked",
+          "transformation": "3323823abab9f4738309e137c7ad49ad2e258547019b80f3239265985d472353"
+        },
+        {
+          "id": "logiqx-f2l-37-655474645f91d636",
+          "notation": "y2 L U' L' U y R' U2 R U R' U2 R y",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "y2 (L U' L') U y (R' U2 R) U (R' U2 R)",
+          "holding": "Alg 3c - BR slot",
+          "sourcePath": "data/f2l.js#38/16",
+          "status": "independently-cross-checked",
+          "transformation": "a2123ce921e57277f5f831e0ebb538c9bd4e5a7d0ef861fd18438a23ba53c0ba"
+        },
+        {
+          "id": "logiqx-f2l-37-462e0ae3466d9a70",
+          "notation": "F' U F U' R U2' R' U2 R U' R'",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(F' U F) U' (R U2' R') U2 (R U' R')",
+          "holding": "Alg 4 - FR slot",
+          "sourcePath": "data/f2l.js#38/17",
+          "status": "independently-cross-checked",
+          "transformation": "a1f8173e7365e3154bde88e16dde806b80beb38366c8743f6017521091760ab4"
+        },
+        {
+          "id": "logiqx-f2l-37-83b7460e0764cfe3",
+          "notation": "F' U F U' R U2' R' U' R U2' R'",
+          "setup": "R U R' U2' R U R' U' R U R' F R' F' R",
+          "sourceNotation": "(F' U F) U' (R U2' R') U' (R U2' R')",
+          "holding": "Alg 4 - FR slot",
+          "sourcePath": "data/f2l.js#38/18",
+          "status": "independently-cross-checked",
+          "transformation": "dd392800c41cd92ce0440b15bcbe84a48009bdf25638e45536e0a3c725e7167d"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-38",
+      "sourceId": "38",
+      "sourceName": "Both Pieces in Slot",
+      "name": "F2L 38",
+      "family": "f2l",
+      "group": "Both pieces in slot",
+      "signature": "4,1,8,0",
+      "variants": [
+        {
+          "id": "logiqx-f2l-38-886ae3e802592bd8",
+          "notation": "R U R' U' R U2' R' U' R U R'",
+          "setup": "R U' R' U R U2 R' U R U' R'",
+          "sourceNotation": "(R U R') U' (R U2' R') U' (R U R')",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#39/0",
+          "status": "independently-cross-checked",
+          "transformation": "8c203a67c7208f46db3154ccd49782b36d0b7a2610e690c783788023fd74ea86"
+        },
+        {
+          "id": "logiqx-f2l-38-2d373ab682b2bdfd",
+          "notation": "y2 L U L' U' L U2 L' U' L U L' y y",
+          "setup": "R U' R' U R U2 R' U R U' R'",
+          "sourceNotation": "y2 (L U L') U' (L U2 L') U' (L U L')",
+          "holding": "Alg 1b - BL slot",
+          "sourcePath": "data/f2l.js#39/1",
+          "status": "independently-cross-checked",
+          "transformation": "8c203a67c7208f46db3154ccd49782b36d0b7a2610e690c783788023fd74ea86"
+        },
+        {
+          "id": "logiqx-f2l-38-f7c359a5b0187018",
+          "notation": "R U' R' U' R U R' U2 R U' R'",
+          "setup": "R U' R' U R U2 R' U R U' R'",
+          "sourceNotation": "(R U' R') U' (R U R') U2 (R U' R')",
+          "holding": "Alg 2a - FR slot",
+          "sourcePath": "data/f2l.js#39/2",
+          "status": "independently-cross-checked",
+          "transformation": "2a61d651b888fb55f9b9afe4abb7df44c4970e67021720c046d9185e1218848a"
+        },
+        {
+          "id": "logiqx-f2l-38-87ff1293bdc4e81c",
+          "notation": "y2 L U' L' U' L U L' U2 L U' L' y y",
+          "setup": "R U' R' U R U2 R' U R U' R'",
+          "sourceNotation": "y2 (L U' L') U' (L U L') U2 (L U' L')",
+          "holding": "Alg 2b - BL slot",
+          "sourcePath": "data/f2l.js#39/3",
+          "status": "independently-cross-checked",
+          "transformation": "2a61d651b888fb55f9b9afe4abb7df44c4970e67021720c046d9185e1218848a"
+        },
+        {
+          "id": "logiqx-f2l-38-8ebb95822481bcd3",
+          "notation": "R2 U2' R' U' R U' R' U2 R'",
+          "setup": "R U' R' U R U2 R' U R U' R'",
+          "sourceNotation": "R2 U2' R' U' R U' R' U2 R'",
+          "holding": "Alg 3a - FR slot",
+          "sourcePath": "data/f2l.js#39/4",
+          "status": "independently-cross-checked",
+          "transformation": "c467b911b93ae532da529e4507abdf07625236c3487b8e6126a235f91c8a7bd2"
+        },
+        {
+          "id": "logiqx-f2l-38-2b6caf8466bdf96b",
+          "notation": "y2 L2 U2' L' U' L U' L' U2 L' y y",
+          "setup": "R U' R' U R U2 R' U R U' R'",
+          "sourceNotation": "y2 L2 U2' L' U' L U' L' U2 L'",
+          "holding": "Alg 3b - BL slot",
+          "sourcePath": "data/f2l.js#39/5",
+          "status": "independently-cross-checked",
+          "transformation": "c467b911b93ae532da529e4507abdf07625236c3487b8e6126a235f91c8a7bd2"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-39",
+      "sourceId": "39",
+      "sourceName": "Both Pieces in Slot",
+      "name": "F2L 39",
+      "family": "f2l",
+      "group": "Both pieces in slot",
+      "signature": "4,2,8,0",
+      "variants": [
+        {
+          "id": "logiqx-f2l-39-3137a8a1f339d7af",
+          "notation": "R U2' R' U R U' R' U R U R'",
+          "setup": "R U' R' U' R U R' U' R U2 R'",
+          "sourceNotation": "(R U2' R') U (R U' R') U (R U R')",
+          "holding": "Alg 1a - FR slot",
+          "sourcePath": "data/f2l.js#40/0",
+          "status": "independently-cross-checked",
+          "transformation": "c6f15993ca425b35b1a9ac17f8b53d9674183a9e0a76132e0258dbee97b8a4de"
+        },
+        {
+          "id": "logiqx-f2l-39-19d6099999b96e2a",
+          "notation": "y2 L U2' L' U L U' L' U L U L' y y",
+          "setup": "R U' R' U' R U R' U' R U2 R'",
+          "sourceNotation": "y2 (L U2' L') U (L U' L') U (L U L')",
+          "holding": "Alg 1b - BL slot",
+          "sourcePath": "data/f2l.js#40/1",
+          "status": "independently-cross-checked",
+          "transformation": "c6f15993ca425b35b1a9ac17f8b53d9674183a9e0a76132e0258dbee97b8a4de"
+        },
+        {
+          "id": "logiqx-f2l-39-cfc6c6008ac9bbbc",
+          "notation": "R U' R' U R U2' R' U R U' R'",
+          "setup": "R U' R' U' R U R' U' R U2 R'",
+          "sourceNotation": "(R U' R') U (R U2' R') U (R U' R')",
+          "holding": "Alg 2a - FR slot",
+          "sourcePath": "data/f2l.js#40/2",
+          "status": "independently-cross-checked",
+          "transformation": "c7486e550042004418161c0a8f0acb7b1734e73eaa9b4bc67feddf345cb38bc4"
+        },
+        {
+          "id": "logiqx-f2l-39-fab959224f64bc5d",
+          "notation": "y2 L U' L' U L U2' L' U L U' L' y y",
+          "setup": "R U' R' U' R U R' U' R U2 R'",
+          "sourceNotation": "y2 (L U' L') U (L U2' L') U (L U' L')",
+          "holding": "Alg 2b - BL slot",
+          "sourcePath": "data/f2l.js#40/3",
+          "status": "independently-cross-checked",
+          "transformation": "c7486e550042004418161c0a8f0acb7b1734e73eaa9b4bc67feddf345cb38bc4"
+        },
+        {
+          "id": "logiqx-f2l-39-ec39166a22c42fdd",
+          "notation": "R U2 R U R' U R U2' R2'",
+          "setup": "R U' R' U' R U R' U' R U2 R'",
+          "sourceNotation": "R U2 R U R' U R U2' R2'",
+          "holding": "Alg 3a - FR slot",
+          "sourcePath": "data/f2l.js#40/4",
+          "status": "independently-cross-checked",
+          "transformation": "863998c7a00e95ce6265346b8bf511b43477efff8482389546d356eccba09ae9"
+        },
+        {
+          "id": "logiqx-f2l-39-7664d2154609f67e",
+          "notation": "y2 L U2 L U L' U L U2' L2' y y",
+          "setup": "R U' R' U' R U R' U' R U2 R'",
+          "sourceNotation": "y2 L U2 L U L' U L U2' L2'",
+          "holding": "Alg 3b - BL slot",
+          "sourcePath": "data/f2l.js#40/5",
+          "status": "independently-cross-checked",
+          "transformation": "863998c7a00e95ce6265346b8bf511b43477efff8482389546d356eccba09ae9"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-40",
+      "sourceId": "40",
+      "sourceName": "Both Pieces in Slot",
+      "name": "F2L 40",
+      "family": "f2l",
+      "group": "Both pieces in slot",
+      "signature": "4,1,8,1",
+      "variants": [
+        {
+          "id": "logiqx-f2l-40-fd19dff8a9cd9b60",
+          "notation": "R F U R U' R' F' U' R'",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "R F (U R U' R') F' U' R'",
+          "holding": "Alg 1 - FR slot",
+          "sourcePath": "data/f2l.js#41/0",
+          "status": "independently-cross-checked",
+          "transformation": "b5e0731f6cb994c0b8ee098af653c2eacfb39c8a5188486aafccfb0e80dc932c"
+        },
+        {
+          "id": "logiqx-f2l-40-78cf394ec86d312a",
+          "notation": "R U' R' F R U R' U' F' R U' R'",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "(R U' R') F (R U R' U') F' (R U' R')",
+          "holding": "Alg 2 - FR slot",
+          "sourcePath": "data/f2l.js#41/1",
+          "status": "independently-cross-checked",
+          "transformation": "c8ac0f5633c598e1151afc23521e44ccf3bcd332dddb96699a23714404b0fec8"
+        },
+        {
+          "id": "logiqx-f2l-40-178c303c542202cc",
+          "notation": "R U' R' U' R U' R' U F' U' F",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "(R U' R') U' (R U' R') U (F' U' F)",
+          "holding": "Alg 3a - FR slot",
+          "sourcePath": "data/f2l.js#41/2",
+          "status": "independently-cross-checked",
+          "transformation": "1168ae77bfa2f08156440785aba8cb88fa90b045e24f0ee1a8a3acfccbaad497"
+        },
+        {
+          "id": "logiqx-f2l-40-192c5f440021a071",
+          "notation": "R U' R' U' R U' R' U y' R' U' R y",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "(R U' R') U' (R U' R') U y' (R' U' R)",
+          "holding": "Alg 3b - BR slot",
+          "sourcePath": "data/f2l.js#41/3",
+          "status": "independently-cross-checked",
+          "transformation": "1168ae77bfa2f08156440785aba8cb88fa90b045e24f0ee1a8a3acfccbaad497"
+        },
+        {
+          "id": "logiqx-f2l-40-0ed577d347c8175f",
+          "notation": "R U' R' U' R U' R' d R' U' R y",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "(R U' R') U' (R U' R') d (R' U' R)",
+          "holding": "Alg 3b - BR slot",
+          "sourcePath": "data/f2l.js#41/4",
+          "status": "independently-cross-checked",
+          "transformation": "1168ae77bfa2f08156440785aba8cb88fa90b045e24f0ee1a8a3acfccbaad497"
+        },
+        {
+          "id": "logiqx-f2l-40-d1f9715270919f14",
+          "notation": "y2 L U' L' U' L U' L' U y' L' U' L y y y",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "y2 (L U' L') U' (L U' L') U y' (L' U' L)",
+          "holding": "Alg 3c - FL slot",
+          "sourcePath": "data/f2l.js#41/5",
+          "status": "independently-cross-checked",
+          "transformation": "1168ae77bfa2f08156440785aba8cb88fa90b045e24f0ee1a8a3acfccbaad497"
+        },
+        {
+          "id": "logiqx-f2l-40-39d124c80abdb225",
+          "notation": "y2 L U' L' U' L U' L' d L' U' L y y y",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "y2 (L U' L') U' (L U' L') d (L' U' L)",
+          "holding": "Alg 3c - FL slot",
+          "sourcePath": "data/f2l.js#41/6",
+          "status": "independently-cross-checked",
+          "transformation": "1168ae77bfa2f08156440785aba8cb88fa90b045e24f0ee1a8a3acfccbaad497"
+        },
+        {
+          "id": "logiqx-f2l-40-42617e3581625c96",
+          "notation": "y2 L U' L' U' L U' L' U y R' U' R y",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "y2 (L U' L') U' (L U' L') U y (R' U' R)",
+          "holding": "Alg 3d - BR slot",
+          "sourcePath": "data/f2l.js#41/7",
+          "status": "independently-cross-checked",
+          "transformation": "1168ae77bfa2f08156440785aba8cb88fa90b045e24f0ee1a8a3acfccbaad497"
+        },
+        {
+          "id": "logiqx-f2l-40-b446a186d98a06fb",
+          "notation": "F' U F U2' R U R' U R U' R'",
+          "setup": "R U F R U R' U' F' R'",
+          "sourceNotation": "(F' U F) U2' (R U R') U (R U' R')",
+          "holding": "Alg 4 - FR slot",
+          "sourcePath": "data/f2l.js#41/8",
+          "status": "independently-cross-checked",
+          "transformation": "3f02598100ca14bc12eb0245ee2b1c62c8721c17a286e564fd56f8162a7737bd"
+        }
+      ]
+    },
+    {
+      "id": "import-logiqx-f2l-41",
+      "sourceId": "41",
+      "sourceName": "Both Pieces in Slot",
+      "name": "F2L 41",
+      "family": "f2l",
+      "group": "Both pieces in slot",
+      "signature": "4,2,8,1",
+      "variants": [
+        {
+          "id": "logiqx-f2l-41-734bda38fda51e0c",
+          "notation": "R U F R U R' U' F' R'",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "R U F (R U R' U') F' R'",
+          "holding": "Alg 1 - FR slot",
+          "sourcePath": "data/f2l.js#42/0",
+          "status": "independently-cross-checked",
+          "transformation": "f709765963d77b97d6f4c9e805773cbf7ed957e5afaf0e4137da0bca3e8185d5"
+        },
+        {
+          "id": "logiqx-f2l-41-fb1c765e245adda1",
+          "notation": "R U R' F U R U' R' F' R U R'",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "(R U R') F (U R U' R') F' (R U R')",
+          "holding": "Alg 2 - FR slot",
+          "sourcePath": "data/f2l.js#42/1",
+          "status": "independently-cross-checked",
+          "transformation": "4fa1a41e599bfe44e4f741852d74c188313a347c108326326c1294d48e21d0f0"
+        },
+        {
+          "id": "logiqx-f2l-41-eb4cef92af102726",
+          "notation": "R U R' U' R U' R' U2 F' U' F",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "(R U R') U' (R U' R') U2 (F' U' F)",
+          "holding": "Alg 3a - FR slot",
+          "sourcePath": "data/f2l.js#42/2",
+          "status": "independently-cross-checked",
+          "transformation": "8733b4316eb55809d0039882ba9cf2f02adcaf2d0c7f8f09879b466ffb6047da"
+        },
+        {
+          "id": "logiqx-f2l-41-d8ade81a5f11e6df",
+          "notation": "R U R' U' R U' R' U2 y' R' U' R y",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "(R U R') U' (R U' R') U2 y' (R' U' R)",
+          "holding": "Alg 3b - BR slot",
+          "sourcePath": "data/f2l.js#42/3",
+          "status": "independently-cross-checked",
+          "transformation": "8733b4316eb55809d0039882ba9cf2f02adcaf2d0c7f8f09879b466ffb6047da"
+        },
+        {
+          "id": "logiqx-f2l-41-e689c2c07f89bea1",
+          "notation": "y2 L U L' U' L U' L' U2 y' L' U' L y y y",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "y2 (L U L') U' (L U' L') U2 y' (L' U' L)",
+          "holding": "Alg 3c - FL slot",
+          "sourcePath": "data/f2l.js#42/4",
+          "status": "independently-cross-checked",
+          "transformation": "8733b4316eb55809d0039882ba9cf2f02adcaf2d0c7f8f09879b466ffb6047da"
+        },
+        {
+          "id": "logiqx-f2l-41-26b6e8387badbcec",
+          "notation": "R U' R' U2 y' R' U' R U' R' U R y",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "(R U' R') U2 y' (R' U' R) U' (R' U R)",
+          "holding": "Alg 4a - BR slot",
+          "sourcePath": "data/f2l.js#42/6",
+          "status": "independently-cross-checked",
+          "transformation": "28a8aaaa54d0b618c22fcc05524654d1ce63b66b060a8a9add981a852d4b7b44"
+        },
+        {
+          "id": "logiqx-f2l-41-1011b2652f070381",
+          "notation": "y2 L U' L' U2 y' L' U' L U' L' U L y y y",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "y2 (L U' L') U2 y' (L' U' L) U' (L' U L)",
+          "holding": "Alg 4b - FL slot",
+          "sourcePath": "data/f2l.js#42/7",
+          "status": "independently-cross-checked",
+          "transformation": "28a8aaaa54d0b618c22fcc05524654d1ce63b66b060a8a9add981a852d4b7b44"
+        },
+        {
+          "id": "logiqx-f2l-41-002f172e9a7d5038",
+          "notation": "y2 L U' L' U2 y R' U' R U' R' U R y",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "y2 (L U' L') U2 y (R' U' R) U' (R' U R)",
+          "holding": "Alg 4c - BR slot",
+          "sourcePath": "data/f2l.js#42/8",
+          "status": "independently-cross-checked",
+          "transformation": "28a8aaaa54d0b618c22fcc05524654d1ce63b66b060a8a9add981a852d4b7b44"
+        },
+        {
+          "id": "logiqx-f2l-41-ca4fa7ecc88d0bf2",
+          "notation": "F' U F U' R U R' U R U R'",
+          "setup": "R F U R U' R' F' U' R'",
+          "sourceNotation": "(F' U F) U' (R U R') U (R U R')",
+          "holding": "Alg 5 - FR slot",
+          "sourcePath": "data/f2l.js#42/9",
+          "status": "independently-cross-checked",
+          "transformation": "789384ec8b1855fe991dcb0238eb5aa3861f0a5238fff724e6d769118c24fc30"
         }
       ]
     },
@@ -4765,6 +5310,284 @@
           "sourcePath": "data/oll.js#1/2",
           "status": "independently-cross-checked",
           "transformation": "162e9847deb36ec20fd2d961f46ff0c9395f301ef0670be0c547bbc92c997119"
+        }
+      ]
+    },
+    {
+      "id": "oll-2",
+      "sourceId": "2",
+      "sourceName": "No Edges - Zamboni",
+      "name": "OLL 2",
+      "family": "oll",
+      "group": "No Edges - Zamboni",
+      "signature": "11221111",
+      "variants": [
+        {
+          "id": "logiqx-oll-2-70cee77ef129dfe3",
+          "notation": "R' U2 r U' r' U2 r U r' U2 R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "R' U2 (r U' r') U2 (r U r') U2 R",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/0",
+          "status": "independently-cross-checked",
+          "transformation": "8909b3f63ee8dc5a5cc81e5c3ee2bbdf7094a3b853d7d39153264739db6756f0"
+        },
+        {
+          "id": "logiqx-oll-2-9ea3085fa2e9035f",
+          "notation": "U r U r' U2' R U2' R' U2' r U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "U (r U r') U2' (R U2' R') U2' (r U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/1",
+          "status": "independently-cross-checked",
+          "transformation": "fe9830dd444f0539837997083454d4a2fbc8985aae10d11f4342e9c96831d1ef"
+        },
+        {
+          "id": "logiqx-oll-2-5ec88856d24e8560",
+          "notation": "r U2 R' U' R U' r' U' r U2 R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "(r U2 R' U' R U' r') U' (r U2 R' U' R U' r')",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/2",
+          "status": "independently-cross-checked",
+          "transformation": "fe9830dd444f0539837997083454d4a2fbc8985aae10d11f4342e9c96831d1ef"
+        },
+        {
+          "id": "logiqx-oll-2-da10194856faf77b",
+          "notation": "F R U R' U' S R U R' U' f'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
+          "sourceNotation": "F (R U R' U') S (R U R' U') f'",
+          "holding": "",
+          "sourcePath": "data/oll.js#2/4",
+          "status": "independently-cross-checked",
+          "transformation": "107a8d3b60b65b68b0bd8f03f5d420bd91d7718a0e624e88fb5ca43f7df2b5e0"
+        }
+      ]
+    },
+    {
+      "id": "oll-3",
+      "sourceId": "3",
+      "sourceName": "No Edges - Anti-Mouse",
+      "name": "OLL 3",
+      "family": "oll",
+      "group": "No Edges - Anti-Mouse",
+      "signature": "02221111",
+      "variants": [
+        {
+          "id": "logiqx-oll-3-eaa7ba2f76de4128",
+          "notation": "M R U R' U r U2' r' U M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
+          "sourceNotation": "M (R U R' U r U2' r') U M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#3/0",
+          "status": "independently-cross-checked",
+          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
+        },
+        {
+          "id": "logiqx-oll-3-e97a1a1270a10d0e",
+          "notation": "r' R2 U R' U r U2' r' U M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
+          "sourceNotation": "r' (R2 U R' U r U2' r') U M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#3/1",
+          "status": "independently-cross-checked",
+          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
+        },
+        {
+          "id": "logiqx-oll-3-1e12f4e4b3907608",
+          "notation": "r' R2 U R' U r U2' r' U r R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
+          "sourceNotation": "r' (R2 U R' U r U2' r') U r R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#3/2",
+          "status": "independently-cross-checked",
+          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
+        }
+      ]
+    },
+    {
+      "id": "oll-4",
+      "sourceId": "4",
+      "sourceName": "No Edges - Mouse",
+      "name": "OLL 4",
+      "family": "oll",
+      "group": "No Edges - Mouse",
+      "signature": "01111111",
+      "variants": [
+        {
+          "id": "logiqx-oll-4-ae174193a6c2154c",
+          "notation": "U2 M' R' U' R U' r' U2 r U' M",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "M' (R' U' R U' r' U2 r) U' M",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/0",
+          "status": "independently-cross-checked",
+          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
+        },
+        {
+          "id": "logiqx-oll-4-d543dee9827db22c",
+          "notation": "U2 M' R' U' R U' r' U2 r U' r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "M' (R' U' R U' r' U2 r) U' r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/1",
+          "status": "independently-cross-checked",
+          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
+        },
+        {
+          "id": "logiqx-oll-4-a30dd79a636ac522",
+          "notation": "U2 r R2 U' R U' r' U2' r U' r' R",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "r (R2 U' R U' r' U2' r) U' r' R",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/2",
+          "status": "independently-cross-checked",
+          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
+        },
+        {
+          "id": "logiqx-oll-4-a9390464dff9533d",
+          "notation": "U2 U f R U R' U' f' U F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
+          "sourceNotation": "U f (R U R' U') f' U F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#4/3",
+          "status": "independently-cross-checked",
+          "transformation": "af27f5ca8b6ff9710b61e737ace4c4646d83fd42b0f02b9a82f80b0d4f32f199"
+        }
+      ]
+    },
+    {
+      "id": "oll-5",
+      "sourceId": "5",
+      "sourceName": "Square Shape - RBWAS",
+      "name": "OLL 5",
+      "family": "oll",
+      "group": "Square Shape - RBWAS",
+      "signature": "02220011",
+      "variants": [
+        {
+          "id": "logiqx-oll-5-6798951cfde95e98",
+          "notation": "U U' r' U2' R U R' U r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U' R U' R' U2' r",
+          "sourceNotation": "U' r' U2' R U R' U r",
+          "holding": "",
+          "sourcePath": "data/oll.js#5/0",
+          "status": "independently-cross-checked",
+          "transformation": "f3b9d4e5b057cd39b05307380520cdc4b1a4bb219c7769b83fe6108b6f91f138"
+        }
+      ]
+    },
+    {
+      "id": "oll-6",
+      "sourceId": "6",
+      "sourceName": "Square Shape - RFWAS",
+      "name": "OLL 6",
+      "family": "oll",
+      "group": "Square Shape - RFWAS",
+      "signature": "01110011",
+      "variants": [
+        {
+          "id": "logiqx-oll-6-76a685d99163ccb1",
+          "notation": "U' U r U2 R' U' R U' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U R U2' r'",
+          "sourceNotation": "U r U2 R' U' R U' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#6/0",
+          "status": "independently-cross-checked",
+          "transformation": "064d34aa002b416c2b16b5bc430ef68497e5cecbc13a2acf4ae891a9e8224e2e"
+        }
+      ]
+    },
+    {
+      "id": "oll-7",
+      "sourceId": "7",
+      "sourceName": "Small Lightning Bolt - RFWS",
+      "name": "OLL 7",
+      "family": "oll",
+      "group": "Small Lightning Bolt - RFWS",
+      "signature": "02220110",
+      "variants": [
+        {
+          "id": "logiqx-oll-7-48a8f305a96a198e",
+          "notation": "r U R' U R U2' r'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U2' R' U' R U' r'",
+          "sourceNotation": "r U R' U R U2' r'",
+          "holding": "",
+          "sourcePath": "data/oll.js#7/0",
+          "status": "independently-cross-checked",
+          "transformation": "ab3227362a47c4d1e8ca2a414f5dccd3386f9cadc362d12b3c0c3eef05eec4fb"
+        }
+      ]
+    },
+    {
+      "id": "oll-8",
+      "sourceId": "8",
+      "sourceName": "Small Lightning Bolt - RBWS",
+      "name": "OLL 8",
+      "family": "oll",
+      "group": "Small Lightning Bolt - RBWS",
+      "signature": "01111001",
+      "variants": [
+        {
+          "id": "logiqx-oll-8-a99b46b698cfba59",
+          "notation": "U2 r' U' R U' R' U2 r",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r U2'",
+          "sourceNotation": "r' U' R U' R' U2 r",
+          "holding": "",
+          "sourcePath": "data/oll.js#8/0",
+          "status": "independently-cross-checked",
+          "transformation": "27e79c02a282b9444d08661536e052c3d66786f42c37788ec3a7fffb7124835e"
+        }
+      ]
+    },
+    {
+      "id": "oll-9",
+      "sourceId": "9",
+      "sourceName": "Fish Shape - Kite",
+      "name": "OLL 9",
+      "family": "oll",
+      "group": "Fish Shape - Kite",
+      "signature": "01111100",
+      "variants": [
+        {
+          "id": "logiqx-oll-9-bce71439de52db84",
+          "notation": "U' U2 R U R' U' R' F R F' F R U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U2 (R U R' U') (R' F R F') F (R U R' U') F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/0",
+          "status": "independently-cross-checked",
+          "transformation": "37ac79d2e89cc5b6743c59193d7f04d0028a8ccee953c9b22d12cc8483c38381"
+        },
+        {
+          "id": "logiqx-oll-9-412713def288e2e4",
+          "notation": "U' U2 R U R' U' R' F R2 U R' U' F'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U2 (R U R' U') R' F R2 U R' U' F'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/1",
+          "status": "independently-cross-checked",
+          "transformation": "37ac79d2e89cc5b6743c59193d7f04d0028a8ccee953c9b22d12cc8483c38381"
+        },
+        {
+          "id": "logiqx-oll-9-e34374f8ab11bd78",
+          "notation": "U' U M R U2 R' U' R U' R' U' M'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U M (R U2 R' U' R U' R') U' M'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/2",
+          "status": "independently-cross-checked",
+          "transformation": "b73959adf110e55c5e72b060c3bda97cdd8570816526700698fc52f41bc4452f"
+        },
+        {
+          "id": "logiqx-oll-9-f411c85aed03cd7c",
+          "notation": "U' U r' R2 U2' R' U' R U' R' U' r R'",
+          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
+          "sourceNotation": "U r' (R2 U2' R' U' R U' R') U' r R'",
+          "holding": "",
+          "sourcePath": "data/oll.js#9/3",
+          "status": "independently-cross-checked",
+          "transformation": "b73959adf110e55c5e72b060c3bda97cdd8570816526700698fc52f41bc4452f"
         }
       ]
     },
@@ -5195,57 +6018,6 @@
           "sourcePath": "data/oll.js#19/5",
           "status": "independently-cross-checked",
           "transformation": "5d29fe726d40ce1f89d8334bd90035f61b524ebc5f85a45a4c7f05ef5b055260"
-        }
-      ]
-    },
-    {
-      "id": "oll-2",
-      "sourceId": "2",
-      "sourceName": "No Edges - Zamboni",
-      "name": "OLL 2",
-      "family": "oll",
-      "group": "No Edges - Zamboni",
-      "signature": "11221111",
-      "variants": [
-        {
-          "id": "logiqx-oll-2-70cee77ef129dfe3",
-          "notation": "R' U2 r U' r' U2 r U r' U2 R",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
-          "sourceNotation": "R' U2 (r U' r') U2 (r U r') U2 R",
-          "holding": "",
-          "sourcePath": "data/oll.js#2/0",
-          "status": "independently-cross-checked",
-          "transformation": "8909b3f63ee8dc5a5cc81e5c3ee2bbdf7094a3b853d7d39153264739db6756f0"
-        },
-        {
-          "id": "logiqx-oll-2-9ea3085fa2e9035f",
-          "notation": "U r U r' U2' R U2' R' U2' r U' r'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
-          "sourceNotation": "U (r U r') U2' (R U2' R') U2' (r U' r')",
-          "holding": "",
-          "sourcePath": "data/oll.js#2/1",
-          "status": "independently-cross-checked",
-          "transformation": "fe9830dd444f0539837997083454d4a2fbc8985aae10d11f4342e9c96831d1ef"
-        },
-        {
-          "id": "logiqx-oll-2-5ec88856d24e8560",
-          "notation": "r U2 R' U' R U' r' U' r U2 R' U' R U' r'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
-          "sourceNotation": "(r U2 R' U' R U' r') U' (r U2 R' U' R U' r')",
-          "holding": "",
-          "sourcePath": "data/oll.js#2/2",
-          "status": "independently-cross-checked",
-          "transformation": "fe9830dd444f0539837997083454d4a2fbc8985aae10d11f4342e9c96831d1ef"
-        },
-        {
-          "id": "logiqx-oll-2-da10194856faf77b",
-          "notation": "F R U R' U' S R U R' U' f'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' f U R U' R' f' F U R U' R' F'",
-          "sourceNotation": "F (R U R' U') S (R U R' U') f'",
-          "holding": "",
-          "sourcePath": "data/oll.js#2/4",
-          "status": "independently-cross-checked",
-          "transformation": "107a8d3b60b65b68b0bd8f03f5d420bd91d7718a0e624e88fb5ca43f7df2b5e0"
         }
       ]
     },
@@ -5940,47 +6712,6 @@
       ]
     },
     {
-      "id": "oll-3",
-      "sourceId": "3",
-      "sourceName": "No Edges - Anti-Mouse",
-      "name": "OLL 3",
-      "family": "oll",
-      "group": "No Edges - Anti-Mouse",
-      "signature": "02221111",
-      "variants": [
-        {
-          "id": "logiqx-oll-3-eaa7ba2f76de4128",
-          "notation": "M R U R' U r U2' r' U M'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
-          "sourceNotation": "M (R U R' U r U2' r') U M'",
-          "holding": "",
-          "sourcePath": "data/oll.js#3/0",
-          "status": "independently-cross-checked",
-          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
-        },
-        {
-          "id": "logiqx-oll-3-e97a1a1270a10d0e",
-          "notation": "r' R2 U R' U r U2' r' U M'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
-          "sourceNotation": "r' (R2 U R' U r U2' r') U M'",
-          "holding": "",
-          "sourcePath": "data/oll.js#3/1",
-          "status": "independently-cross-checked",
-          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
-        },
-        {
-          "id": "logiqx-oll-3-1e12f4e4b3907608",
-          "notation": "r' R2 U R' U r U2' r' U r R'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U f U R U' R' f' U",
-          "sourceNotation": "r' (R2 U R' U r U2' r') U r R'",
-          "holding": "",
-          "sourcePath": "data/oll.js#3/2",
-          "status": "independently-cross-checked",
-          "transformation": "4e29f6159b72e352abe1e6927ba00117820c7262860a6e9e7e3a4d8d3c7f7091"
-        }
-      ]
-    },
-    {
       "id": "oll-30",
       "sourceId": "30",
       "sourceName": "Awkward Shape",
@@ -6351,57 +7082,6 @@
       ]
     },
     {
-      "id": "oll-4",
-      "sourceId": "4",
-      "sourceName": "No Edges - Mouse",
-      "name": "OLL 4",
-      "family": "oll",
-      "group": "No Edges - Mouse",
-      "signature": "01111111",
-      "variants": [
-        {
-          "id": "logiqx-oll-4-ae174193a6c2154c",
-          "notation": "U2 M' R' U' R U' r' U2 r U' M",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
-          "sourceNotation": "M' (R' U' R U' r' U2 r) U' M",
-          "holding": "",
-          "sourcePath": "data/oll.js#4/0",
-          "status": "independently-cross-checked",
-          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
-        },
-        {
-          "id": "logiqx-oll-4-d543dee9827db22c",
-          "notation": "U2 M' R' U' R U' r' U2 r U' r' R",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
-          "sourceNotation": "M' (R' U' R U' r' U2 r) U' r' R",
-          "holding": "",
-          "sourcePath": "data/oll.js#4/1",
-          "status": "independently-cross-checked",
-          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
-        },
-        {
-          "id": "logiqx-oll-4-a30dd79a636ac522",
-          "notation": "U2 r R2 U' R U' r' U2' r U' r' R",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
-          "sourceNotation": "r (R2 U' R U' r' U2' r) U' r' R",
-          "holding": "",
-          "sourcePath": "data/oll.js#4/2",
-          "status": "independently-cross-checked",
-          "transformation": "6ac6954049b9c3c8cbb69eeeb6997e9586a81376929e911b00f81c353a17e34e"
-        },
-        {
-          "id": "logiqx-oll-4-a9390464dff9533d",
-          "notation": "U2 U f R U R' U' f' U F R U R' U' F'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R' F' U' f U R U' R' f' U",
-          "sourceNotation": "U f (R U R' U') f' U F (R U R' U') F'",
-          "holding": "",
-          "sourcePath": "data/oll.js#4/3",
-          "status": "independently-cross-checked",
-          "transformation": "af27f5ca8b6ff9710b61e737ace4c4646d83fd42b0f02b9a82f80b0d4f32f199"
-        }
-      ]
-    },
-    {
       "id": "oll-41",
       "sourceId": "41",
       "sourceName": "Awkward Shape",
@@ -6687,27 +7367,6 @@
           "sourcePath": "data/oll.js#49/1",
           "status": "independently-cross-checked",
           "transformation": "4e5b5c4e6388e9c5bab1f4cb5acc25905a501dee3d45820e86dfd99536232f0b"
-        }
-      ]
-    },
-    {
-      "id": "oll-5",
-      "sourceId": "5",
-      "sourceName": "Square Shape - RBWAS",
-      "name": "OLL 5",
-      "family": "oll",
-      "group": "Square Shape - RBWAS",
-      "signature": "02220011",
-      "variants": [
-        {
-          "id": "logiqx-oll-5-6798951cfde95e98",
-          "notation": "U U' r' U2' R U R' U r",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U' R U' R' U2' r",
-          "sourceNotation": "U' r' U2' R U R' U r",
-          "holding": "",
-          "sourcePath": "data/oll.js#5/0",
-          "status": "independently-cross-checked",
-          "transformation": "f3b9d4e5b057cd39b05307380520cdc4b1a4bb219c7769b83fe6108b6f91f138"
         }
       ]
     },
@@ -7046,120 +7705,6 @@
           "sourcePath": "data/oll.js#57/2",
           "status": "independently-cross-checked",
           "transformation": "23c4c8b99f6f9de5403f9c9c3027173ce51d16ea0865fa50ea7631b9aa7ca759"
-        }
-      ]
-    },
-    {
-      "id": "oll-6",
-      "sourceId": "6",
-      "sourceName": "Square Shape - RFWAS",
-      "name": "OLL 6",
-      "family": "oll",
-      "group": "Square Shape - RFWAS",
-      "signature": "01110011",
-      "variants": [
-        {
-          "id": "logiqx-oll-6-76a685d99163ccb1",
-          "notation": "U' U r U2 R' U' R U' r'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U R' U R U2' r'",
-          "sourceNotation": "U r U2 R' U' R U' r'",
-          "holding": "",
-          "sourcePath": "data/oll.js#6/0",
-          "status": "independently-cross-checked",
-          "transformation": "064d34aa002b416c2b16b5bc430ef68497e5cecbc13a2acf4ae891a9e8224e2e"
-        }
-      ]
-    },
-    {
-      "id": "oll-7",
-      "sourceId": "7",
-      "sourceName": "Small Lightning Bolt - RFWS",
-      "name": "OLL 7",
-      "family": "oll",
-      "group": "Small Lightning Bolt - RFWS",
-      "signature": "02220110",
-      "variants": [
-        {
-          "id": "logiqx-oll-7-48a8f305a96a198e",
-          "notation": "r U R' U R U2' r'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r U2' R' U' R U' r'",
-          "sourceNotation": "r U R' U R U2' r'",
-          "holding": "",
-          "sourcePath": "data/oll.js#7/0",
-          "status": "independently-cross-checked",
-          "transformation": "ab3227362a47c4d1e8ca2a414f5dccd3386f9cadc362d12b3c0c3eef05eec4fb"
-        }
-      ]
-    },
-    {
-      "id": "oll-8",
-      "sourceId": "8",
-      "sourceName": "Small Lightning Bolt - RBWS",
-      "name": "OLL 8",
-      "family": "oll",
-      "group": "Small Lightning Bolt - RBWS",
-      "signature": "01111001",
-      "variants": [
-        {
-          "id": "logiqx-oll-8-a99b46b698cfba59",
-          "notation": "U2 r' U' R U' R' U2 r",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' r' U2' R U R' U r U2'",
-          "sourceNotation": "r' U' R U' R' U2 r",
-          "holding": "",
-          "sourcePath": "data/oll.js#8/0",
-          "status": "independently-cross-checked",
-          "transformation": "27e79c02a282b9444d08661536e052c3d66786f42c37788ec3a7fffb7124835e"
-        }
-      ]
-    },
-    {
-      "id": "oll-9",
-      "sourceId": "9",
-      "sourceName": "Fish Shape - Kite",
-      "name": "OLL 9",
-      "family": "oll",
-      "group": "Fish Shape - Kite",
-      "signature": "01111100",
-      "variants": [
-        {
-          "id": "logiqx-oll-9-bce71439de52db84",
-          "notation": "U' U2 R U R' U' R' F R F' F R U R' U' F'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
-          "sourceNotation": "U2 (R U R' U') (R' F R F') F (R U R' U') F'",
-          "holding": "",
-          "sourcePath": "data/oll.js#9/0",
-          "status": "independently-cross-checked",
-          "transformation": "37ac79d2e89cc5b6743c59193d7f04d0028a8ccee953c9b22d12cc8483c38381"
-        },
-        {
-          "id": "logiqx-oll-9-412713def288e2e4",
-          "notation": "U' U2 R U R' U' R' F R2 U R' U' F'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
-          "sourceNotation": "U2 (R U R' U') R' F R2 U R' U' F'",
-          "holding": "",
-          "sourcePath": "data/oll.js#9/1",
-          "status": "independently-cross-checked",
-          "transformation": "37ac79d2e89cc5b6743c59193d7f04d0028a8ccee953c9b22d12cc8483c38381"
-        },
-        {
-          "id": "logiqx-oll-9-e34374f8ab11bd78",
-          "notation": "U' U M R U2 R' U' R U' R' U' M'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
-          "sourceNotation": "U M (R U2 R' U' R U' R') U' M'",
-          "holding": "",
-          "sourcePath": "data/oll.js#9/2",
-          "status": "independently-cross-checked",
-          "transformation": "b73959adf110e55c5e72b060c3bda97cdd8570816526700698fc52f41bc4452f"
-        },
-        {
-          "id": "logiqx-oll-9-f411c85aed03cd7c",
-          "notation": "U' U r' R2 U2' R' U' R U' R' U' r R'",
-          "setup": "R U R' U' R' F R2 U' R' U' R U R' F' F U R U' R2' F' R U R U' R' U'",
-          "sourceNotation": "U r' (R2 U2' R' U' R U' R') U' r R'",
-          "holding": "",
-          "sourcePath": "data/oll.js#9/3",
-          "status": "independently-cross-checked",
-          "transformation": "b73959adf110e55c5e72b060c3bda97cdd8570816526700698fc52f41bc4452f"
         }
       ]
     },

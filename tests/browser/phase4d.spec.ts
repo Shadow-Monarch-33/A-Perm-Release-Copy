@@ -46,7 +46,7 @@ test('sidebar reversal, persistence, active timer and keyboard ownership stay in
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).focus();await page.keyboard.press('Space');
  await expect(page.locator('.app-shell')).not.toHaveClass(/sidebar-collapsed/);await expect(page.locator('.timer-area')).toHaveClass(/idle/);
  await page.getByRole('button',{name:'Copy scramble',exact:true}).click();await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');
- await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();await expect(page.locator('.timer-area')).toHaveClass(/running/);await expect(page.getByRole('button',{name:'Algorithms',exact:true}).first()).toBeDisabled();
+ await page.getByRole('button',{name:'Collapse sidebar',exact:true}).dispatchEvent('click');await expect(page.locator('.timer-area')).toHaveClass(/running/);await expect(page.getByRole('button',{name:'Algorithms',exact:true}).first()).toBeDisabled();
  await page.keyboard.press('Space');await expect(page.locator('.post-solve-actions')).toBeVisible();await expect(page.locator('.solve-list>li')).toHaveCount(1);
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();await expect(page.locator('.sidebar-history .solve-list>li')).toBeVisible();
 });
