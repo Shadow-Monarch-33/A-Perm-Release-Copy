@@ -69,6 +69,6 @@ export function ScramblePreviewControl({value, loading, error}: {value:string;lo
   const [open,setOpen] = useState(false);
   return <details className="scramble-preview-disclosure" onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary>Cube preview</summary>
-    {open && (loading ? <p role="status">Generating scramble…</p> : error ? <p role="status">Scramble unavailable.</p> : value && <ScramblePreview key={value} scramble={value}/>)}
+    {open && (loading ? <p role="status">Generating scramble…</p> : error ? <p role="status">Scramble unavailable.</p> : value && <ScramblePreview key={value} scramble={value} whiteTop />)}
   </details>;
 }

@@ -15,8 +15,16 @@ export function Settings({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (open) ref.current?.showModal();
-    else ref.current?.close();
+    if (open) {
+      ref.current?.showModal();
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    } else {
+      ref.current?.close();
+    }
   }, [open]);
   const dismiss = () => { ref.current?.close(); close(); };
   const p = preferences;
@@ -27,6 +35,9 @@ export function Settings({
       aria-labelledby="settings-title"
       onCancel={dismiss}
       onClose={close}
+      onClick={(e) => {
+        if (e.target === ref.current) dismiss();
+      }}
       data-timer-shortcuts="off"
     >
       <header className="settings-heading">
@@ -152,7 +163,7 @@ export function Settings({
             Clearing browser data removes your history. Delete solves or clear
             history from Recent solves.
           </p>
-          <p className="app-version">CubeLab 0.4 · Timer & algorithm library</p>
+          <p className="app-version">A Perm 1.0 · Timer & algorithm library</p>
           <a
             className="regulations-link"
             href="https://www.worldcubeassociation.org/regulations/#A4d"

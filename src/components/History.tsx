@@ -5,6 +5,7 @@ import { type Solve } from "../data/solves";
 import { formatTime } from "../core/timer";
 import { effectiveResult, type Penalty } from "../core/penalties";
 import { PenaltyControl } from "./PenaltyControl";
+
 export function History({
   host,
   solves,
@@ -27,17 +28,28 @@ export function History({
   const [target, setTarget] = useState<Solve | "all" | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     if (target) dialog.current?.showModal();
     else dialog.current?.close();
     onDialog(!!target);
   }, [target, onDialog, host]);
+
   useEffect(() => {
-    const valid = new Set(solves.map(s => s.id));
-    setExpanded(ids => ids.every(id => valid.has(id)) ? ids : ids.filter(id => valid.has(id)));
+    const valid = new Set(solves.map((s) => s.id));
+    setExpanded((ids) =>
+      ids.every((id) => valid.has(id)) ? ids : ids.filter((id) => valid.has(id)),
+    );
   }, [solves]);
-  const close = () => { dialog.current?.close(); onDialog(false); setTarget(null); };
+
+  const close = () => {
+    dialog.current?.close();
+    onDialog(false);
+    setTarget(null);
+  };
+
   if (!host) return null;
+
   return createPortal(
     <section className="history" aria-labelledby="history-title">
       <div className="section-line">
@@ -53,63 +65,92 @@ export function History({
           Clear history
         </button>
       </div>
+
       {loading ? (
-        <p className="empty">Loading local history…</p>
+        <div className="history-status">
+          <p className="empty">Loading local history…</p>
+        </div>
       ) : solves.length === 0 ? (
-        <p className="empty">No solves yet</p>
+        <div className="history-status">
+          <p className="empty">No solves yet</p>
+          <span className="empty-subtext">Completed solve times will be recorded here</span>
+        </div>
       ) : (
         <ol className="solve-list">
-          {solves.slice(0, 20).map((s) => (
-            <li key={s.id}>
-              <div>
-                <strong>{effectiveResult(s).label}</strong>
-                <time dateTime={new Date(s.completedAt).toISOString()}>
-                  {new Date(s.completedAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}{" "}
-                  ·{" "}
-                  {new Date(s.completedAt).toLocaleDateString([], {
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </time>
-                <details open={expanded.includes(s.id)} onToggle={event => {
-                  const open = event.currentTarget.open;
-                  setExpanded(ids => open === ids.includes(s.id) ? ids : open ? [...ids, s.id] : ids.filter(id => id !== s.id));
-                }}>
-                  <summary>View scramble</summary>
-                  <p>{s.scramble}</p>
-                  <span className="solve-detail">
-                    Measured {formatTime(s.duration)}
-                    {s.inspectionDuration !== undefined
-                      ? ` · Inspection ${(Math.floor(s.inspectionDuration) / 1000).toFixed(3)}s`
-                      : ""}
-                  </span>
-                  <PenaltyControl
-                    solve={s}
-                    locked={locked}
-                    change={setPenalty}
-                  />
-                </details>
-              </div>
-              <button
-                className="icon-button delete"
-                disabled={locked}
-                aria-label={`Delete solve ${formatTime(s.duration)}`}
-                onClick={() => setTarget(s)}
-              >
-                <Trash2 size={16} />
-              </button>
-            </li>
-          ))}
+          {solves.slice(0, 20).map((s) => {
+            const res = effectiveResult(s);
+            const penaltyType =
+              res.label === "DNF" ? "dnf" : res.added > 0 ? "plus2" : "none";
+            return (
+              <li key={s.id} className="solve-card">
+                <div className="solve-card-content">
+                  <div className="solve-primary-row">
+                    <strong className={`solve-time-text penalty-${penaltyType}`}>
+                      {res.label}
+                    </strong>
+                    <time
+                      dateTime={new Date(s.completedAt).toISOString()}
+                      className="solve-time-stamp"
+                    >
+                      {new Date(s.completedAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      ·{" "}
+                      {new Date(s.completedAt).toLocaleDateString([], {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </time>
+                    <button
+                      className="icon-button delete"
+                      disabled={locked}
+                      aria-label={`Delete solve ${formatTime(s.duration)}`}
+                      onClick={() => setTarget(s)}
+                      title="Delete solve"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                  <details
+                    open={expanded.includes(s.id)}
+                    className="solve-disclosure"
+                    onToggle={(event) => {
+                      const open = event.currentTarget.open;
+                      setExpanded((ids) =>
+                        open === ids.includes(s.id)
+                          ? ids
+                          : open
+                            ? [...ids, s.id]
+                            : ids.filter((id) => id !== s.id),
+                      );
+                    }}
+                  >
+                    <summary className="solve-summary">View scramble</summary>
+                    <div className="solve-drawer">
+                      <p className="solve-scramble-code">{s.scramble}</p>
+                      <span className="solve-detail">
+                        Measured {formatTime(s.duration)}
+                        {s.inspectionDuration !== undefined
+                          ? ` · Inspection ${(Math.floor(s.inspectionDuration) / 1000).toFixed(3)}s`
+                          : ""}
+                      </span>
+                      <PenaltyControl solve={s} locked={locked} change={setPenalty} />
+                    </div>
+                  </details>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       )}
+
       {solves.length > 20 && (
         <p className="muted history-limit">
           Showing the latest 20 of {solves.length} saved solves.
         </p>
       )}
+
       <dialog
         ref={dialog}
         onCancel={close}
@@ -141,6 +182,7 @@ export function History({
           </button>
         </div>
       </dialog>
-    </section>, host
+    </section>,
+    host,
   );
 }

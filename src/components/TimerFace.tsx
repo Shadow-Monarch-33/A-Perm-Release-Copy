@@ -16,7 +16,7 @@ const labels = {
   stopped: "Hold for your next solve",
 };
 export type TimerControls = {
-  press: (source: string) => void;
+  press: (source: string, eventTime?: number) => void;
   release: (source: string) => void;
   cancel: () => void;
   lost: (source: string) => void;
@@ -80,8 +80,7 @@ export function TimerFace({
           }).label)
         : formatTime(state.elapsed);
 
-  const inspectionArmed = state.phase === "inspection-start" && performance.now() - state.heldAt >= 1500;
-  const displayPhase = state.phase === "inspection-start" ? (inspectionArmed ? "ready" : "arming") : state.phase;
+  const displayPhase = state.phase;
 
   return (
     <div
@@ -92,23 +91,19 @@ export function TimerFace({
       aria-label={`${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or press and hold here, release when ready, then press to stop.`}
       aria-disabled={!enabled && state.phase !== "running"}
       onPointerDown={(e) => {
-        if (!e.isPrimary || e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        controls.press(`pointer-${e.pointerId}`);
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        controls.press(`pointer-${e.pointerId}`, e.timeStamp);
       }}
       onPointerUp={(e) => controls.release(`pointer-${e.pointerId}`)}
       onPointerCancel={controls.cancel}
-      onLostPointerCapture={(e) => controls.lost(`pointer-${e.pointerId}`)}
       onContextMenu={(e) => e.preventDefault()}
     >
       <div className={`timer-status ${isImmersive ? "sr-only" : ""}`} aria-live="polite">
         <span className="status-dot" />
         {enabled || state.phase === "running"
           ? state.phase === "idle" && inspectionEnabled
-            ? "Hold Space or touch & hold to inspect"
-            : state.phase === "inspection-start"
-              ? inspectionArmed ? "Ready. Release to inspect" : "Keep holding to inspect…"
-              : kind === "execution" ? labels[state.phase].replace("Solving", "Executing").replace("solve", "execution") : labels[state.phase]
+            ? "Press Space or tap to inspect"
+            : kind === "execution" ? labels[state.phase].replace("Solving", "Executing").replace("solve", "execution") : labels[state.phase]
           : "Preparing your timer…"}
       </div>
       <div
@@ -128,10 +123,15 @@ export function TimerFace({
       </p>
       {!isImmersive && (
         <p className="timer-hint">
-          {inspecting ? (
-            <span>Hold · release when ready · Esc to cancel</span>
-          ) : inspectionEnabled && ["idle", "stopped"].includes(state.phase) ? (
-            <span>Hold ~1.5s · release to begin inspection</span>
+          {inspectionEnabled && ["idle", "stopped"].includes(state.phase) ? (
+            <>
+              <span className="keyboard-hint">
+                Press <kbd>space</kbd> to inspect
+              </span>
+              <span className="touch-hint">
+                Tap to inspect
+              </span>
+            </>
           ) : (
             <>
               <span className="keyboard-hint">

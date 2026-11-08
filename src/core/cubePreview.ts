@@ -10,8 +10,9 @@ export function projectCube(pattern:KPattern) {
   return {...sticker,color:source.face};
  });
 }
-export async function scrambleStickers(scramble:string) {
+export async function scrambleStickers(scramble:string, whiteTop = false) {
  const {puzzles}=await import('cubing/puzzles');
  const puzzle=await puzzles['3x3x3'].kpuzzle();
- return projectCube(puzzle.defaultPattern().applyAlg(scramble));
+ const pattern = puzzle.defaultPattern().applyAlg(scramble);
+ return projectCube(whiteTop ? pattern.applyAlg('z2') : pattern);
 }

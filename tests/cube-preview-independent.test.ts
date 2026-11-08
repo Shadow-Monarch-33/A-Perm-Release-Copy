@@ -41,6 +41,12 @@ export function independentStickers(alg:string) {
       } : sticker);
     }
   }
+  // Apply z2 whole-cube rotation for white-top scramble preview (180 deg around F normal [0, 0, 1])
+  state = state.map(s => ({
+    ...s,
+    position: [-s.position[0], -s.position[1], s.position[2]],
+    normal: [-s.normal[0], -s.normal[1], s.normal[2]],
+  }));
   return Object.entries(normals).flatMap(([face, normal]) =>
     Array.from({ length: 9 }, (_, i) => {
       const row = Math.floor(i / 3), col = i % 3;
@@ -53,6 +59,6 @@ export function independentStickers(alg:string) {
 
 
 it.each(['R','L','U','D','F','B',"R U F2 L D B'","L2 U' B R2 D F' U2 L D2 B2 R' F"])("independent coordinate rotations match all 54 cubing preview stickers for %s",async(alg)=>{
- const expected=independentStickers(alg);const actual=await scrambleStickers(alg);
+ const expected=independentStickers(alg);const actual=await scrambleStickers(alg, true);
  for(const sticker of actual)expect(sticker.color).toBe(expected.find(s=>s.face===sticker.face&&s.row===sticker.row&&s.col===sticker.col)!.color);
 });

@@ -90,9 +90,7 @@ test("inspection countdown, cumulative penalties, exact scramble, cancel and con
   await toggleInspection(page);
   const scramble = await page.locator(".scramble-text").textContent();
   await page.locator(".timer-area").focus();
-  await page.keyboard.down("Space");
-  await page.clock.runFor(1500);
-  await page.keyboard.up("Space");
+  await page.keyboard.press("Space");
   await expect(page.locator(".timer-area")).toHaveClass(/inspecting/);
   await page.clock.runFor(8016);
   await expect(page.locator(".inspection-warning")).toHaveText(
@@ -126,9 +124,7 @@ test("inspection countdown, cumulative penalties, exact scramble, cancel and con
     page.getByRole("button", { name: "Copy scramble", exact: true }),
   ).toBeEnabled();
   await page.locator(".timer-area").focus();
-  await page.keyboard.down("Space");
-  await page.clock.runFor(1500);
-  await page.keyboard.up("Space");
+  await page.keyboard.press("Space");
   await page.clock.runFor(17016);
   await expect(page.getByTestId("timer-digits")).toHaveText("DNF");
   await page.keyboard.down("Space");
@@ -143,9 +139,7 @@ test("inspection countdown, cumulative penalties, exact scramble, cancel and con
     page.getByRole("button", { name: "Copy scramble", exact: true }),
   ).toBeEnabled();
   await page.locator(".timer-area").focus();
-  await page.keyboard.down("Space");
-  await page.clock.runFor(1500);
-  await page.keyboard.up("Space");
+  await page.keyboard.press("Space");
   await page.keyboard.press("Escape");
   await expect(page.locator(".timer-area")).toHaveClass(/idle/);
   await expect(page.locator(".solve-list>li")).toHaveCount(2);
@@ -236,17 +230,11 @@ test("touch inspection entry, pointer cancellation, and hold to solve", async ({
   await toggleInspection(page);
   const timer = page.locator(".timer-area");
   await timer.tap();
-  await expect(timer).toHaveClass(/idle/);
-  const startInspection = async () => {
-    await timer.dispatchEvent("pointerdown", { pointerId: 1, isPrimary: true, button: 0 });
-    await page.waitForTimeout(1550);
-    await timer.dispatchEvent("pointerup", { pointerId: 1 });
-  };
-  await startInspection();
   await expect(timer).toHaveClass(/inspecting/);
   await timer.dispatchEvent("pointercancel");
   await expect(timer).toHaveClass(/idle/);
-  await startInspection();
+  await timer.tap();
+  await expect(timer).toHaveClass(/inspecting/);
   const rect = (await timer.boundingBox())!;
   const cdp = await context.newCDPSession(page);
   const point = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };

@@ -1,12 +1,20 @@
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
+
 export default defineConfig({
-  server: { port: 6001, strictPort: true },
+  server: {
+    host: "0.0.0.0",
+    port: 6002,
+    strictPort: true,
+    allowedHosts: [".trycloudflare.com"],
+  },
   plugins: [react(), tailwind()],
   optimizeDeps: { include: ["cubing/twisty"] },
   build: {
-    // cubing's URL-based workers share modules with its viewer; keep them out of the DOM entry.
+    // cubing's URL-based workers share modules with its viewer;
+    // keep them out of the DOM entry.
     modulePreload: false,
     rollupOptions: {
       output: {

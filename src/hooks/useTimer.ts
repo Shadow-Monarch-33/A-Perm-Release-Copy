@@ -51,6 +51,8 @@ export function useTimer(
       attemptPreferences.current = options.current.preferences;
       activeScramble.current = options.current.scramble;
       warned.current = 0;
+      startingPointers.current.clear();
+      solveStartSource.current = null;
       if (
         attemptPreferences.current.warningSound &&
         attemptPreferences.current.inspectionWarnings
@@ -68,11 +70,6 @@ export function useTimer(
     if (after === before) return;
     if (before.phase !== "running" && after.phase === "running") {
       solveStartedAt.current = performance.now();
-      solveStartSource.current = owner.current;
-      startingPointers.current = new Set(activePointers.current);
-      if (owner.current && owner.current.startsWith("pointer-")) {
-        startingPointers.current.add(Number(owner.current.slice(8)));
-      }
     }
     current.current = after;
     setState(after);
@@ -111,16 +108,13 @@ export function useTimer(
     }
   }
   const controls = useRef({
-    press(source: string) {
+    press(source: string, eventTime?: number) {
       if (owner.current !== null) return;
       if (!options.current.enabled && current.current.phase !== "running")
         return;
       if (current.current.phase === "running") {
-        if (source === solveStartSource.current && source.startsWith("pointer-"))
+        if (eventTime !== undefined && eventTime <= solveStartedAt.current) {
           return;
-        if (source.startsWith("pointer-")) {
-          const pid = Number(source.slice(8));
-          if (startingPointers.current.has(pid)) return;
         }
       }
       owner.current = source;
@@ -141,8 +135,8 @@ export function useTimer(
         send("inspect");
       }
     },
-    lost(source: string) {
-      if (owner.current === source) controls.cancel();
+    lost() {
+      // No-op: lost pointer capture during gesture lift must never abort the solve
     },
     cancel() {
       owner.current = null;
@@ -172,7 +166,6 @@ export function useTimer(
       activePointers.current.delete(e.pointerId);
       startingPointers.current.delete(e.pointerId);
       if (activePointers.current.size === 0) {
-        startingPointers.current.clear();
         solveStartSource.current = null;
       }
     };

@@ -28,7 +28,7 @@ export const initialTimer: TimerState = {
   inspectionPenalty: "none",
 };
 export const ARM_MS = 300;
-export const INSPECTION_ARM_MS = 1500;
+export const INSPECTION_ARM_MS = 400;
 export type TimerConfig = {
   holdMs: number;
   inspectionEnabled: boolean;
@@ -56,9 +56,9 @@ export function transition(
     if (resting && (!config.inspectionEnabled || now - s.stoppedAt >= 300))
       return {
         ...s,
-        phase: config.inspectionEnabled ? "inspection-start" : "arming",
-        heldAt: now,
-        inspectionStartedAt: null,
+        phase: config.inspectionEnabled ? "inspecting" : "arming",
+        heldAt: config.inspectionEnabled ? 0 : now,
+        inspectionStartedAt: config.inspectionEnabled ? now : null,
         inspectionElapsed: 0,
         inspectionPenalty: "none",
       };

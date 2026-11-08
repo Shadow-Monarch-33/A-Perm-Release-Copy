@@ -10,6 +10,7 @@ export function PenaltyControl({ solve, locked, change }: {
       <label htmlFor={`penalty-${solve.id}`}>Manual penalty</label>
       <select
         id={`penalty-${solve.id}`}
+        className={`penalty-select penalty-${solve.manualPenalty ?? "none"}`}
         aria-label={`Manual penalty for solve ${new Date(solve.completedAt).toLocaleTimeString()}`}
         disabled={locked}
         value={solve.manualPenalty ?? "none"}

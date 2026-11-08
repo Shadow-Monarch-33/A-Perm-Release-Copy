@@ -42,11 +42,11 @@ describe("timer", () => {
 const inspectionConfig = { holdMs: 300, inspectionEnabled: true };
 it("first press/release only starts inspection even when held long", () => {
   let s = t(initialTimer, "press", 0, inspectionConfig);
-  expect(s.phase).toBe("inspection-start");
+  expect(s.phase).toBe("inspecting");
+  expect(s.inspectionStartedAt).toBe(0);
   s = t(s, "tick", 5000, inspectionConfig);
   s = t(s, "release", 5000, inspectionConfig);
   expect(s.phase).toBe("inspecting");
-  expect(s.inspectionStartedAt).toBe(5000);
 });
 it.each([
   [14999, "none"],
@@ -88,19 +88,25 @@ it("supports toggling inspection between attempts", () => {
   const normal = t(t(initialTimer, "press", 0), "release", 300);
   const stopped = t(normal, "press", 500);
   const inspected = t(stopped, "press", 1000, inspectionConfig);
-  expect(inspected.phase).toBe("inspection-start");
+  expect(inspected.phase).toBe("inspecting");
   expect(t(t(inspected, "cancel", 1001), "press", 1100).phase).toBe("arming");
 });
 
-it("requires holding ~1.5s to start inspection and cancels early release", () => {
+it("starts inspection immediately on a single press without holding", () => {
   const s = t(initialTimer, "press", 0, inspectionConfig);
-  expect(s.phase).toBe("inspection-start");
-  // Quick release at 200ms cancels to idle
-  expect(t(s, "release", 200, inspectionConfig).phase).toBe("idle");
-  // Release at 1499ms cancels to idle
-  expect(t(s, "release", 1499, inspectionConfig).phase).toBe("idle");
-  // Release at 1500ms starts inspection
-  const inspecting = t(s, "release", 1500, inspectionConfig);
-  expect(inspecting.phase).toBe("inspecting");
-  expect(inspecting.inspectionStartedAt).toBe(1500);
+  expect(s.phase).toBe("inspecting");
+  expect(s.inspectionStartedAt).toBe(0);
+  // Releasing the starting press leaves inspection running without starting the solve
+  const afterRelease = t(s, "release", 50, inspectionConfig);
+  expect(afterRelease.phase).toBe("inspecting");
+  // A subsequent press while inspecting arms the solve
+  const armed = t(afterRelease, "press", 1000, inspectionConfig);
+  expect(armed.phase).toBe("arming");
+  // Quick release before 300ms cancels back to inspecting (not idle)
+  expect(t(armed, "release", 1100, inspectionConfig).phase).toBe("inspecting");
+  // Arming for >= 300ms and releasing starts the solve
+  const ready = t(armed, "tick", 1300, inspectionConfig);
+  expect(ready.phase).toBe("ready");
+  const running = t(ready, "release", 1300, inspectionConfig);
+  expect(running.phase).toBe("running");
 });
