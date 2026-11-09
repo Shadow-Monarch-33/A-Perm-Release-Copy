@@ -59,7 +59,7 @@ test("CFOP OLL link, numeric/nickname search, groups, sorting and family browsin
     .locator(".method-row")
     .filter({ has: page.getByText("CFOP", { exact: true }) })
     .click();
-  await page.getByRole("button", { name: "Full OLL 57 cases", exact: true }).click();
+  await page.getByRole("button", { name: /3\. OLL/ }).click();
   await expect(page.locator(".case-tile")).toHaveCount(57);
   await expect(page.getByLabel("Algorithm family")).toHaveValue("oll");
   await page.getByLabel("Case subgroup").selectOption("Cross");

@@ -9,5 +9,9 @@ export async function allMethods(page:Page){
 export async function openCollection(page:Page,family:'oll'|'pll'){
   await allMethods(page);
   await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();
-  await page.getByRole('button',{name:new RegExp(`^Full ${family.toUpperCase()}`)}).click();
+  if (family === 'oll') {
+    await page.getByRole('button', { name: /3\. OLL/ }).click();
+  } else {
+    await page.getByRole('button', { name: /4\. PLL/ }).click();
+  }
 }

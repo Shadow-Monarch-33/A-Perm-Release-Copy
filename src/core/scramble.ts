@@ -1,7 +1,25 @@
 import { randomScrambleForEvent } from "cubing/scramble";
 import type { EventId } from "./events";
+import {
+  consumeOfficialScramble,
+  getOfficialScrambleQueue,
+  type ScrambleProvenance,
+} from "./officialScrambleImport";
+
+export interface ActiveScrambleMeta {
+  scramble: string;
+  eventId: EventId;
+  isOfficial: boolean;
+  provenance?: ScrambleProvenance;
+  queueIndex?: number;
+  queueTotal?: number;
+}
 
 export async function generateScramble(eventId: EventId = "333"): Promise<string> {
+  const official = consumeOfficialScramble(eventId);
+  if (official) {
+    return official;
+  }
   return (await randomScrambleForEvent(eventId)).toString();
 }
 
@@ -39,5 +57,23 @@ export function latestScrambleRequest(generate = generateScramble) {
         fail?.(eventId);
       }
     }
+  };
+}
+
+export function getActiveScrambleProvenance(eventId: EventId): {
+  isOfficial: boolean;
+  provenance?: ScrambleProvenance;
+  currentIndex?: number;
+  total?: number;
+} {
+  const q = getOfficialScrambleQueue(eventId);
+  if (!q) {
+    return { isOfficial: false };
+  }
+  return {
+    isOfficial: true,
+    provenance: q.provenance,
+    currentIndex: q.currentIndex,
+    total: q.scrambles.length,
   };
 }

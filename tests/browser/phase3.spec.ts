@@ -96,7 +96,7 @@ test("method stages, family overviews, searching, filters and case navigation", 
     .click();
   await expect(page.locator(".stage-list>li")).toHaveCount(4);
   await expect(page.locator(".stage-list")).toContainText("Last six edges");
-  await expect(page.getByRole("button",{name:/CMLL · 23 checked cases/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/CMLL.*42 Cases/})).toBeVisible();
   await expect(page.getByRole("button", {name:/CMLL.*Overview only/})).toHaveCount(0);
   await page.getByRole("button", {name:"All methods",exact:true}).click();
   await page.getByRole("searchbox").fill("");

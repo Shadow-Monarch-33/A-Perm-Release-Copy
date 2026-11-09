@@ -151,6 +151,10 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
             selected={method}
             select={(id) => { setMethod(id); window.scrollTo({top:0,behavior:"instant"}); }}
             openFamily={openFamily}
+            onExecution={onExecution}
+            onPractice={onPractice}
+            visible={visible}
+            viewerAllowed={viewerAllowed}
           />
         </>
       ) : entry ? (

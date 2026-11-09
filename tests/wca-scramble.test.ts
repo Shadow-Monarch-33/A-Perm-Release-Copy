@@ -1,0 +1,136 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { WCA_SCRAMBLE_AUDIT, getWcaScrambleAudit } from "../src/core/wcaScrambleAudit";
+import { PUZZLES } from "../src/core/events";
+import {
+  parseOfficialScrambles,
+  setOfficialScrambleQueue,
+  clearOfficialScrambleQueue,
+  peekOfficialScramble,
+  consumeOfficialScramble,
+  getOfficialScrambleQueue,
+  sanitizeScrambleLine,
+  validateScrambleForEvent,
+} from "../src/core/officialScrambleImport";
+
+describe("WCA Scramble Audit & Compliance", () => {
+  it("provides comprehensive WCA audit data for all 11 supported events", () => {
+    for (const puzzle of PUZZLES) {
+      const eid = puzzle.id;
+      const audit = getWcaScrambleAudit(eid);
+      expect(audit).toBeDefined();
+      expect(audit.eventId).toBe(eid);
+      expect(audit.name).toBeTruthy();
+      expect(audit.wcaRegulation).toMatch(/Regulation|Article 4/);
+      expect(["random-state", "random-moves"]).toContain(audit.scrambleType);
+      expect(audit.notation).toBeTruthy();
+      expect(audit.clientGenerator).toContain("cubing.js");
+      expect(audit.officialGenerator).toContain("TNoodle");
+      expect(audit.complianceNotes).toBeTruthy();
+    }
+  });
+
+  it("accurately specifies move counts and minimum distance thresholds", () => {
+    expect(WCA_SCRAMBLE_AUDIT["222"].minSolutionLength).toBe(4);
+    expect(WCA_SCRAMBLE_AUDIT["333"].minSolutionLength).toBe(2);
+    expect(WCA_SCRAMBLE_AUDIT["555"].moveCount).toBe(60);
+    expect(WCA_SCRAMBLE_AUDIT["666"].moveCount).toBe(80);
+    expect(WCA_SCRAMBLE_AUDIT["777"].moveCount).toBe(100);
+    expect(WCA_SCRAMBLE_AUDIT["pyram"].minSolutionLength).toBe(6);
+    expect(WCA_SCRAMBLE_AUDIT["skewb"].minSolutionLength).toBe(7);
+    expect(WCA_SCRAMBLE_AUDIT["minx"].moveCount).toBe(70);
+    expect(WCA_SCRAMBLE_AUDIT["sq1"].minSolutionLength).toBe(11);
+  });
+});
+
+describe("Official Scramble Importer", () => {
+  beforeEach(() => {
+    clearOfficialScrambleQueue();
+  });
+
+  it("sanitizes scramble lines stripping line numbers and prefixes", () => {
+    expect(sanitizeScrambleLine("1. R U R' U'")).toBe("R U R' U'");
+    expect(sanitizeScrambleLine("A1) F2 D2 B2")).toBe("F2 D2 B2");
+    expect(sanitizeScrambleLine("Scramble 4: U' R U")).toBe("U' R U");
+    expect(sanitizeScrambleLine("   D2 L2  ")).toBe("D2 L2");
+  });
+
+  it("validates event-specific notation rules", () => {
+    expect(validateScrambleForEvent("R U R' U' F2", "333")).toBe(true);
+    expect(validateScrambleForEvent("R U' F2", "222")).toBe(true);
+    expect(validateScrambleForEvent("Rw2 Fw' U2", "444")).toBe(true);
+    expect(validateScrambleForEvent("R++ D-- R-- D++ U'", "minx")).toBe(true);
+    expect(validateScrambleForEvent("/ (1, 0) / (-3, 0) /", "sq1")).toBe(true);
+    expect(validateScrambleForEvent("UR1+ DR2- DL3+ UL4- U1+ ALL2- y2", "clock")).toBe(true);
+  });
+
+  it("parses official TNoodle JSON export correctly", () => {
+    const tnoodleJson = JSON.stringify({
+      competitionName: "World Cube Championship 2026",
+      version: "TNoodle-WCA-1.2.0",
+      eventId: "333",
+      scrambles: [
+        "R U R' U' F2 D2 L2 B2",
+        "D2 F2 L2 U2 B2 R2 F2",
+        "B2 R2 D2 F2 L2 U2 B2",
+      ],
+    });
+
+    const result = parseOfficialScrambles(tnoodleJson, "333");
+    expect(result.success).toBe(true);
+    expect(result.scrambles.length).toBe(3);
+    expect(result.provenance.source).toBe("official-tnoodle");
+    expect(result.provenance.competitionName).toBe("World Cube Championship 2026");
+    expect(result.provenance.program).toBe("TNoodle-WCA-1.2.0");
+  });
+
+  it("parses plain-text scramble sheets with comments", () => {
+    const textSheet = `
+# TNoodle-WCA Official Scrambles - 3x3x3
+# Competition: National Championship
+1. R U R' U' F2 D2 L2
+2. D2 F2 L2 U2 B2 R2
+3. B2 R2 D2 F2 L2 U2
+    `;
+
+    const result = parseOfficialScrambles(textSheet, "333");
+    expect(result.success).toBe(true);
+    expect(result.scrambles.length).toBe(3);
+    expect(result.scrambles[0]).toBe("R U R' U' F2 D2 L2");
+    expect(result.provenance.competitionName).toContain("National Championship");
+  });
+
+  it("handles empty or invalid inputs gracefully", () => {
+    const emptyResult = parseOfficialScrambles("", "333");
+    expect(emptyResult.success).toBe(false);
+    expect(emptyResult.error).toBeTruthy();
+
+    const invalidResult = parseOfficialScrambles("INVALID SYNTAX !@#$", "333");
+    expect(invalidResult.success).toBe(false);
+  });
+
+  it("manages sequential consumption from the official scramble queue", () => {
+    const scrambles = ["R U R'", "F2 D2", "B2 L2"];
+    setOfficialScrambleQueue("333", scrambles, {
+      source: "official-tnoodle",
+      program: "TNoodle-WCA",
+      importedAt: Date.now(),
+    });
+
+    const q = getOfficialScrambleQueue("333");
+    expect(q).not.toBeNull();
+    expect(q?.currentIndex).toBe(0);
+
+    expect(peekOfficialScramble("333")).toBe("R U R'");
+    expect(consumeOfficialScramble("333")).toBe("R U R'");
+
+    expect(peekOfficialScramble("333")).toBe("F2 D2");
+    expect(consumeOfficialScramble("333")).toBe("F2 D2");
+
+    expect(consumeOfficialScramble("333")).toBe("B2 L2");
+    expect(peekOfficialScramble("333")).toBeNull();
+    expect(consumeOfficialScramble("333")).toBeNull();
+
+    clearOfficialScrambleQueue("333");
+    expect(getOfficialScrambleQueue("333")).toBeNull();
+  });
+});

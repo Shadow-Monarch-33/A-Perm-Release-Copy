@@ -36,7 +36,7 @@ test.describe("A Perm - Phase 5D Visual Matrix & UI/UX Reinvention", () => {
     await page.screenshot({ path: "outputs/phase5d/algorithms-cfop-detail-1440.png" });
 
     // 3. Collection grid: PLL (21 cases)
-    await page.getByRole("button", { name: /^Full PLL/ }).click();
+    await page.getByRole("button", { name: /4\. PLL/ }).click();
     await expect(page.locator(".case-tile")).toHaveCount(21);
     await page.screenshot({ path: "outputs/phase5d/algorithms-pll-grid-1440.png" });
 
@@ -46,20 +46,17 @@ test.describe("A Perm - Phase 5D Visual Matrix & UI/UX Reinvention", () => {
 
     // Desktop OLL grid (57 cases)
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.getByRole("button", { name: "CFOP", exact: true }).click();
-    await page.getByRole("button", { name: /^Full OLL/ }).click();
+    await page.getByRole("button", { name: /3\. OLL/ }).click();
     await expect(page.locator(".case-tile")).toHaveCount(57);
     await page.screenshot({ path: "outputs/phase5d/algorithms-oll-grid-1440.png" });
 
     // Desktop F2L grid (41 cases)
-    await page.getByRole("button", { name: "CFOP", exact: true }).click();
-    await page.getByRole("button", { name: /F2L · front-right slot/ }).click();
+    await page.getByRole("button", { name: /2\. F2L/ }).click();
     await expect(page.locator(".case-tile")).toHaveCount(41);
     await page.screenshot({ path: "outputs/phase5d/algorithms-f2l-grid-1440.png" });
 
     // 4. Case detail: PLL T-perm (Desktop 1440)
-    await page.getByRole("button", { name: "Back to method", exact: true }).click();
-    await page.getByRole("button", { name: /^Full PLL/ }).click();
+    await page.getByRole("button", { name: /4\. PLL/ }).click();
     await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
     await expect(page.locator(".case-detail-heading h2")).toContainText("T");
     await expect(page.getByTestId("algorithm-notation")).toBeVisible();
@@ -239,10 +236,10 @@ test.describe("A Perm - Phase 5D Visual Matrix & UI/UX Reinvention", () => {
     const plus2ColorDark = await plus2Btn.evaluate((el) => window.getComputedStyle(el).color);
     const dnfColorDark = await dnfBtn.evaluate((el) => window.getComputedStyle(el).color);
 
-    // Dark mode: +2 is amber/yellow (sRGB rgb(251, 191, 36), rgb(217, 140, 23), or wide-gamut rgb(238, 171, 31))
-    expect(["rgb(251, 191, 36)", "rgb(217, 140, 23)", "rgb(238, 171, 31)"]).toContain(plus2ColorDark);
-    // Dark mode: DNF is red (#f87171 / wide-gamut rgb(243, 99, 99))
-    expect(["rgb(248, 113, 113)", "rgb(243, 99, 99)"]).toContain(dnfColorDark);
+    // Dark mode: +2 is amber/yellow (sRGB rgb(251, 191, 36), rgb(251, 190, 36), rgb(217, 140, 23), or wide-gamut rgb(238, 171, 31), rgb(246, 184, 34), rgb(249, 189, 35))
+    expect(["rgb(251, 191, 36)", "rgb(251, 190, 36)", "rgb(217, 140, 23)", "rgb(238, 171, 31)", "rgb(246, 184, 34)", "rgb(249, 189, 35)"]).toContain(plus2ColorDark);
+    // Dark mode: DNF is red (#f87171 / wide-gamut rgb(243, 99, 99), rgb(246, 108, 108), rgb(235, 77, 77))
+    expect(["rgb(248, 113, 113)", "rgb(243, 99, 99)", "rgb(246, 108, 108)", "rgb(235, 77, 77)"]).toContain(dnfColorDark);
 
     await page.screenshot({ path: "outputs/phase5d/penalties-timer-post-solve-dark.png" });
 

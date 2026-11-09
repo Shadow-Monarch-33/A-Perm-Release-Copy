@@ -15,6 +15,8 @@ import { useEffect } from "react";
 import { loadImported, asVariant } from "../../imports/runtime";
 import type { AlgorithmVariant } from "../types";
 import { CaseDiagram } from "./CaseDiagram";
+import { F2LCaseDiagram } from "./F2LCaseDiagram";
+import { CMLLCaseDiagram } from "./CMLLCaseDiagram";
 import type {ExecutionTarget} from "../../execution/exercises";
 const CubeViewer = lazy(() =>
   import("./CubeViewer").catch(() => ({
@@ -117,9 +119,23 @@ export function CaseDetail({
       <div className="case-detail-layout">
         <div className="case-information">
           <div className="recognition-diagram">
-            {entry.familyId === "oll" || entry.familyId === "pll" ? <CaseDiagram entry={entry} focus={stage?.id === "eo" || stage?.id === "cp" ? stage.id : undefined} /> : <ScramblePreview scramble={variant.setup}/>}
+            {entry.familyId === "oll" || entry.familyId === "pll" ? (
+              <CaseDiagram entry={entry} focus={stage?.id === "eo" || stage?.id === "cp" ? stage.id : undefined} />
+            ) : entry.familyId === "f2l" ? (
+              <F2LCaseDiagram caseId={entry.id} name={entry.name} size={180} />
+            ) : entry.familyId === "cmll" ? (
+              <CMLLCaseDiagram caseId={entry.id} name={entry.name} size={180} />
+            ) : (
+              <ScramblePreview scramble={variant.setup} />
+            )}
             <p>
-              {entry.familyId === "oll" || entry.familyId === "pll" ? "Top view · front at bottom" : "Cube net · U above F"}
+              {entry.familyId === "oll" || entry.familyId === "pll"
+                ? "Top view · front at bottom"
+                : entry.familyId === "f2l"
+                ? "Isometric 2.5D view · FR slot highlighted"
+                : entry.familyId === "cmll"
+                ? "Top perspective view · Roux blocks preserved"
+                : "Cube net · U above F"}
               <br />
               Yellow U · white D · green F · red R
               {entry.familyId === "oll" && (

@@ -56,16 +56,19 @@ export default function CubeViewer({
         });
         if (disposed) return;
         palette = cfopPalette(puzzle);
-        await Promise.all(
-          Array.from(
-            await cube.experimentalCurrentVantages(),
-            (vantage) =>
-              new Promise<void>((resolve) => {
-                vantage.experimentalNextRenderFinishedCallback(resolve);
-                vantage.scheduleRender();
-              }),
+        await Promise.race([
+          Promise.all(
+            Array.from(
+              await cube.experimentalCurrentVantages(),
+              (vantage) =>
+                new Promise<void>((resolve) => {
+                  vantage.experimentalNextRenderFinishedCallback(resolve);
+                  vantage.scheduleRender();
+                }),
+            ),
           ),
-        );
+          new Promise((resolve) => setTimeout(resolve, 500)),
+        ]);
         if (disposed) return;
         cube.style.visibility = "";
         const update = (info: {

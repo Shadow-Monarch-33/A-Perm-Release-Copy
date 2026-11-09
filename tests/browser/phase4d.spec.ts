@@ -15,9 +15,8 @@ test('method-first hierarchy exposes only real CFOP collections and contextual b
  await page.getByRole('button',{name:'Open OLL 27',exact:true}).click();
  await page.getByRole('button',{name:'OLL cases',exact:true}).click();
  await expect(page.getByLabel('Case subgroup')).toHaveValue('Cross');await expect(page.locator('.case-tile')).toHaveCount(7);
- await page.getByRole('button',{name:'CFOP',exact:true}).click();
- await expect(page.locator('.method-intro h2')).toHaveText('CFOP');
- await page.getByRole('button',{name:'2-Look PLL',exact:true}).click();
+ await page.getByLabel('Algorithm family').selectOption('pll');
+ await page.getByLabel('Learning variant').selectOption('two');
  await page.getByRole('button',{name:'2. Permute edges',exact:true}).click();
  await page.getByRole('button',{name:'Open Ua-perm',exact:true}).click();
  await page.getByRole('button',{name:'2-Look PLL · Permute edges',exact:true}).click();
@@ -74,7 +73,7 @@ test('Phase 4D visual matrix covers short phones, sidebar transitions and all na
   await capture('history',390,667);await page.getByRole('button',{name:'Algorithms',exact:true}).last().click();await capture('methods',390,667);await capture('methods');
   await page.locator('.method-row').filter({has:page.getByText('Belt',{exact:true})}).click();await capture('belt');await capture('belt',390,667);await page.getByRole('button',{name:'All methods',exact:true}).click();
   await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();await capture('cfop');await capture('cfop',390,667);
-  await page.getByRole('button',{name:/^Full OLL/}).click();await capture('oll',390,667);await capture('oll');await page.getByLabel('Algorithm family').selectOption('pll');await capture('pll');
+  await page.getByRole('button',{name:/3\. OLL/}).click();await capture('oll',390,667);await capture('oll');await page.getByLabel('Algorithm family').selectOption('pll');await capture('pll');
   await page.getByLabel('Learning variant').selectOption('two');await capture('two-pll');await page.getByLabel('Algorithm family').selectOption('oll');await capture('two-oll');
   await page.getByRole('button',{name:'Open Line',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await capture('case');await capture('case',390,667);
   await page.getByRole('button',{name:'Settings',exact:true}).click();await capture('settings',390,667);await page.getByRole('button',{name:'Close settings',exact:true}).click();

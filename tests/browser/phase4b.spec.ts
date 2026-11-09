@@ -9,7 +9,7 @@ async function cubeState(page:Page){return page.locator('twisty-player').evaluat
 });}
 async function ready(page:Page){await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});}
 test('CFOP two-look links, stage counts, search, skip guidance and full collections stay distinct',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();await page.getByRole('button',{name:'2-Look OLL',exact:true}).click();
+ await page.goto('/');await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();await page.getByRole('button',{name:/3\. OLL/}).click();await page.getByRole('tab',{name:/2-Look OLL/}).click();
  await expect(page.getByLabel('Learning variant')).toHaveValue('two');await expect(page.locator('.case-tile')).toHaveCount(3);await expect(page.locator('.stage-summary')).toContainText('Skip to Orient corners');
  await page.getByRole('button',{name:'2. Orient corners'}).click();await expect(page.locator('.case-tile')).toHaveCount(7);
  for(const query of ['27','OLL 27','Sune']){await page.getByRole('searchbox').fill(query);await expect(page.locator('.case-tile')).toHaveCount(1);await expect(page.locator('.case-tile')).toContainText('Sune');}
