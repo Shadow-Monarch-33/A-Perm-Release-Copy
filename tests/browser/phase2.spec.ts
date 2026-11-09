@@ -60,6 +60,7 @@ test("shared settings, persisted preferences, legacy theme, form shortcuts and m
     settings.getByRole("switch", { name: "Hide running time", exact: true }),
   ).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Close settings" }).click();
+  await expect(page.locator(".timer-area")).not.toHaveAttribute("aria-disabled", "true");
   await start(page, 250);
   await expect(page.getByTestId("timer-digits")).toHaveText("Solving");
   await expect(

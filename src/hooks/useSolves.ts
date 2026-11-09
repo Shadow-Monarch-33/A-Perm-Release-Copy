@@ -1,4 +1,5 @@
 import type { Penalty } from "../core/penalties";
+import type { EventId } from "../core/events";
 import { useEffect, useState } from "react";
 import { solveRepository as repo, type Solve } from "../data/solves";
 export function useSolves() {
@@ -59,11 +60,15 @@ export function useSolves() {
       setPending(false);
     }
   }
-  async function clear() {
+  async function clear(eventId?: EventId) {
     setPending(true);
     try {
-      await repo.clear();
-      setSolves([]);
+      await repo.clear(eventId);
+      if (eventId) {
+        setSolves((rows) => rows.filter((s) => (s.eventId ?? "333") !== eventId));
+      } else {
+        setSolves([]);
+      }
       setError("");
     } catch {
       setError("Could not clear history. Please try again.");

@@ -1,4 +1,6 @@
 import { isPenalty, type Penalty } from "../core/penalties";
+import { isEventId, type EventId } from "../core/events";
+
 export type Solve = {
   id: string;
   duration: number;
@@ -8,7 +10,9 @@ export type Solve = {
   inspectionPenalty?: Penalty;
   manualPenalty?: Penalty;
   inspectionDuration?: number;
+  eventId?: EventId;
 };
+
 export function isSolve(value: unknown): value is Solve {
   if (!value || typeof value !== "object") return false;
   const s = value as Solve;
@@ -26,24 +30,29 @@ export function isSolve(value: unknown): value is Solve {
     (s.inspectionPenalty === undefined || isPenalty(s.inspectionPenalty)) &&
     (s.manualPenalty === undefined || isPenalty(s.manualPenalty)) &&
     (s.inspectionDuration === undefined ||
-      (Number.isFinite(s.inspectionDuration) && s.inspectionDuration >= 0))
+      (Number.isFinite(s.inspectionDuration) && s.inspectionDuration >= 0)) &&
+    (s.eventId === undefined || isEventId(s.eventId))
   );
 }
+
 export function normalizeSolve(solve: Solve): Solve {
   return {
     ...solve,
     resultVersion: 2,
     inspectionPenalty: solve.inspectionPenalty ?? "none",
     manualPenalty: solve.manualPenalty ?? "none",
+    eventId: solve.eventId ?? "333",
   };
 }
+
 export interface SolveRepository {
   list(): Promise<Solve[]>;
   put(solve: Solve): Promise<void>;
   setManualPenalty(id: string, penalty: Penalty): Promise<Solve>;
   remove(id: string): Promise<void>;
-  clear(): Promise<void>;
+  clear(eventId?: EventId): Promise<void>;
 }
+
 export function createSolveRepository(name = "cubelab"): SolveRepository {
   let database: Promise<IDBDatabase> | undefined;
   function open() {
@@ -122,8 +131,30 @@ export function createSolveRepository(name = "cubelab"): SolveRepository {
     async remove(id) {
       await run("readwrite", (store) => store.delete(id));
     },
-    async clear() {
-      await run("readwrite", (store) => store.clear());
+    async clear(eventId?: EventId) {
+      if (!eventId) {
+        await run("readwrite", (store) => store.clear());
+        return;
+      }
+      const db = await open();
+      return new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("solves", "readwrite");
+        const store = tx.objectStore("solves");
+        const req = store.openCursor();
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (cursor) {
+            const row = cursor.value as Solve;
+            if ((row.eventId ?? "333") === eventId) {
+              cursor.delete();
+            }
+            cursor.continue();
+          }
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error ?? new Error("Clear aborted"));
+      });
     },
   };
 }

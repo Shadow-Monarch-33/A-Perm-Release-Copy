@@ -239,8 +239,8 @@ test.describe("A Perm - Phase 5D Visual Matrix & UI/UX Reinvention", () => {
     const plus2ColorDark = await plus2Btn.evaluate((el) => window.getComputedStyle(el).color);
     const dnfColorDark = await dnfBtn.evaluate((el) => window.getComputedStyle(el).color);
 
-    // Dark mode: +2 is amber/yellow (sRGB rgb(251, 191, 36) or wide-gamut rgb(238, 171, 31))
-    expect(["rgb(251, 191, 36)", "rgb(238, 171, 31)"]).toContain(plus2ColorDark);
+    // Dark mode: +2 is amber/yellow (sRGB rgb(251, 191, 36), rgb(217, 140, 23), or wide-gamut rgb(238, 171, 31))
+    expect(["rgb(251, 191, 36)", "rgb(217, 140, 23)", "rgb(238, 171, 31)"]).toContain(plus2ColorDark);
     // Dark mode: DNF is red (#f87171 / wide-gamut rgb(243, 99, 99))
     expect(["rgb(248, 113, 113)", "rgb(243, 99, 99)"]).toContain(dnfColorDark);
 

@@ -1,3 +1,5 @@
+import { isEventId, type EventId } from "../core/events";
+
 export type Preferences = {
   version: 1;
   inspectionEnabled: boolean;
@@ -7,7 +9,9 @@ export type Preferences = {
   warningSound: boolean;
   sidebarCollapsed: boolean;
   theme: "system" | "light" | "dark";
+  currentEvent: EventId;
 };
+
 export const defaultPreferences: Preferences = {
   version: 1,
   inspectionEnabled: false,
@@ -17,8 +21,11 @@ export const defaultPreferences: Preferences = {
   warningSound: false,
   sidebarCollapsed: false,
   theme: "system",
+  currentEvent: "333",
 };
+
 export const preferencesKey = "cubelab-preferences";
+
 export function normalizePreferences(value: unknown): Preferences {
   if (
     !value ||
@@ -39,8 +46,10 @@ export function normalizePreferences(value: unknown): Preferences {
     warningSound: typeof p.warningSound === "boolean" ? p.warningSound : false,
     sidebarCollapsed: typeof p.sidebarCollapsed === "boolean" ? p.sidebarCollapsed : false,
     theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
+    currentEvent: isEventId(p.currentEvent) ? p.currentEvent : "333",
   };
 }
+
 export function readPreferences(
   storage: Pick<Storage, "getItem">,
 ): Preferences {

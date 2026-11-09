@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -17,7 +18,9 @@ import { usePreferences } from "./hooks/usePreferences";
 import { useSolves } from "./hooks/useSolves";
 import { latestScrambleRequest } from "./core/scramble";
 import type { Penalty } from "./core/penalties";
-import type {ExecutionTarget} from "./execution/exercises";
+import type { EventId } from "./core/events";
+import type { ExecutionTarget } from "./execution/exercises";
+
 const Algorithms = lazy(() =>
   import("./algorithms/Algorithms").catch(() => ({
     default: () => (
@@ -28,11 +31,17 @@ const Algorithms = lazy(() =>
     ),
   })),
 );
-const Practice = lazy(() => import("./practice/Practice").catch(() => ({default: () => <p role="alert">Practice could not load. Reload to try again.</p>})));
+const Practice = lazy(() =>
+  import("./practice/Practice").catch(() => ({
+    default: () => <p role="alert">Practice could not load. Reload to try again.</p>,
+  })),
+);
+
 export default function App() {
   const { preferences, update, error: preferencesError } = usePreferences();
   const theme = useTheme(preferences.theme);
   const history = useSolves();
+  const currentEvent = preferences.currentEvent ?? "333";
   const [scramble, setScramble] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -44,15 +53,21 @@ export default function App() {
   const [destination, setDestination] = useState<"timer" | "algorithms" | "practice">(
     "timer",
   );
-  const [practiceLaunch,setPracticeLaunch] = useState<{id?:string;serial:number;execution?:ExecutionTarget}>();
-  const [practiceVisited,setPracticeVisited] = useState(false);
+  const [practiceLaunch, setPracticeLaunch] = useState<{
+    id?: string;
+    serial: number;
+    execution?: ExecutionTarget;
+  }>();
+  const [practiceVisited, setPracticeVisited] = useState(false);
   const [libraryVisited, setLibraryVisited] = useState(false);
   const request = useRef(latestScrambleRequest());
-  const refresh = useCallback(() => {
+
+  const refresh = useCallback((targetEvent: EventId = currentEvent) => {
     setLoading(true);
     setError(false);
     void request.current(
-      (value) => {
+      targetEvent,
+      (value: string) => {
         setScramble(value);
         setLoading(false);
       },
@@ -61,8 +76,18 @@ export default function App() {
         setLoading(false);
       },
     );
-  }, []);
-  useEffect(refresh, [refresh]);
+  }, [currentEvent]);
+
+  useEffect(() => {
+    refresh(currentEvent);
+  }, [currentEvent, refresh]);
+
+  const changeEvent = (nextEvent: EventId) => {
+    if (active) return; // switching protection during solve
+    update({ currentEvent: nextEvent });
+    refresh(nextEvent);
+  };
+
   const complete = (
     duration: number,
     exactScramble: string,
@@ -80,10 +105,17 @@ export default function App() {
       resultVersion: 2,
       inspectionPenalty,
       manualPenalty: "none",
+      eventId: currentEvent,
       ...(inspectionDuration !== undefined ? { inspectionDuration } : {}),
     });
-    refresh();
+    refresh(currentEvent);
   };
+
+  const eventSolves = useMemo(
+    () => history.solves.filter((s) => (s.eventId ?? "333") === currentEvent),
+    [history.solves, currentEvent],
+  );
+
   const locked = active || history.pending;
   const enabled =
     destination === "timer" &&
@@ -95,22 +127,35 @@ export default function App() {
     !history.unsaved &&
     !dialogOpen &&
     !settingsOpen;
+
   return (
     <Shell
       collapsed={preferences.sidebarCollapsed}
-      setCollapsed={sidebarCollapsed => update({sidebarCollapsed})}
-      renderHistory={host => (
-          <History host={host}
-            solves={history.solves}
-            loading={history.loading}
-            locked={locked}
-            remove={history.remove}
-            clear={history.clear}
-            onDialog={setDialogOpen}
-            setPenalty={history.setPenalty}
-          />
+      setCollapsed={(sidebarCollapsed) => update({ sidebarCollapsed })}
+      renderHistory={(host) => (
+        <History
+          host={host}
+          solves={eventSolves}
+          activeEvent={currentEvent}
+          loading={history.loading}
+          locked={locked}
+          remove={history.remove}
+          clear={() => history.clear(currentEvent)}
+          onDialog={setDialogOpen}
+          setPenalty={history.setPenalty}
+        />
       )}
-      scramble={<Scramble value={scramble} loading={loading} error={error} locked={active} refresh={refresh}/>}
+      scramble={
+        <Scramble
+          value={scramble}
+          loading={loading}
+          error={error}
+          locked={active}
+          refresh={() => refresh(currentEvent)}
+          currentEvent={currentEvent}
+          onEventChange={changeEvent}
+        />
+      }
       theme={theme}
       destination={destination}
       navigate={(next) => {
@@ -131,31 +176,99 @@ export default function App() {
               scramble={scramble}
               enabled={enabled}
               preferences={preferences}
-              onActive={(next)=>{setActive(next);if(next)setPenaltyTarget(null);}}
+              onActive={(next) => {
+                setActive(next);
+                if (next) setPenaltyTarget(null);
+              }}
               complete={complete}
-              lastSolve={history.solves.find(s=>s.id===completedSolveId) ?? (history.unsaved?.id===completedSolveId ? history.unsaved : undefined)}
+              lastSolve={
+                eventSolves.find((s) => s.id === completedSolveId) ??
+                (history.unsaved?.id === completedSolveId
+                  ? history.unsaved
+                  : undefined)
+              }
             />
             <div className="post-solve-slot">
-              {penaltyTarget && history.solves.some(s=>s.id===penaltyTarget) && !active && <div className="post-solve-actions" aria-label="Result penalty">
-                {([['none','OK'],['+2','+2'],['dnf','DNF']] as const).map(([value,label])=><button key={value} className={`result-${value}`} disabled={locked} onClick={async()=>{const id=penaltyTarget;if(await history.setPenalty(id,value))setPenaltyTarget(current=>current===id?null:current);}}>{label}</button>)}
-                {history.solves.find(s=>s.id===penaltyTarget)?.inspectionPenalty !== 'none' && <span>Inspection penalty retained</span>}
-              </div>}
+              {penaltyTarget &&
+                eventSolves.some((s) => s.id === penaltyTarget) &&
+                !active && (
+                  <div className="post-solve-actions" aria-label="Result penalty">
+                    {([
+                      ["none", "OK"],
+                      ["+2", "+2"],
+                      ["dnf", "DNF"],
+                    ] as const).map(([value, label]) => (
+                      <button
+                        key={value}
+                        className={`result-${value}`}
+                        disabled={locked}
+                        onClick={async () => {
+                          const id = penaltyTarget;
+                          if (await history.setPenalty(id, value))
+                            setPenaltyTarget((current) =>
+                              current === id ? null : current,
+                            );
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                    {eventSolves.find((s) => s.id === penaltyTarget)
+                      ?.inspectionPenalty !== "none" && (
+                      <span>Inspection penalty retained</span>
+                    )}
+                  </div>
+                )}
             </div>
-            <Statistics solves={history.solves}/>
-
+            <Statistics solves={eventSolves} />
           </div>
-
         </div>
-        <ScramblePreviewControl value={scramble} loading={loading} error={error}/>
+        <ScramblePreviewControl
+          value={scramble}
+          loading={loading}
+          error={error}
+          eventId={currentEvent}
+        />
       </div>
       {libraryVisited && (
         <div hidden={destination !== "algorithms"}>
           <Suspense fallback={<p role="status">Loading algorithm library…</p>}>
-            <Algorithms viewerAllowed={destination !== "practice"} onExecution={target=>{setPracticeLaunch(previous=>({execution:target,serial:(previous?.serial??0)+1}));setPracticeVisited(true);setDestination("practice");}} visible={destination === "algorithms"} onPractice={id=>{setPracticeLaunch(previous=>({id,serial:(previous?.serial??0)+1}));setPracticeVisited(true);setDestination("practice");}} />
+            <Algorithms
+              viewerAllowed={destination !== "practice"}
+              onExecution={(target) => {
+                setPracticeLaunch((previous) => ({
+                  execution: target,
+                  serial: (previous?.serial ?? 0) + 1,
+                }));
+                setPracticeVisited(true);
+                setDestination("practice");
+              }}
+              visible={destination === "algorithms"}
+              onPractice={(id) => {
+                setPracticeLaunch((previous) => ({
+                  id,
+                  serial: (previous?.serial ?? 0) + 1,
+                }));
+                setPracticeVisited(true);
+                setDestination("practice");
+              }}
+            />
           </Suspense>
         </div>
       )}
-      {practiceVisited && <div hidden={destination !== "practice"}><Suspense fallback={<p role="status">Loading practice…</p>}><Practice preferences={preferences} onActive={setActive} launch={practiceLaunch} visible={destination === "practice"} blocked={settingsOpen||dialogOpen}/></Suspense></div>}
+      {practiceVisited && (
+        <div hidden={destination !== "practice"}>
+          <Suspense fallback={<p role="status">Loading practice…</p>}>
+            <Practice
+              preferences={preferences}
+              onActive={setActive}
+              launch={practiceLaunch}
+              visible={destination === "practice"}
+              blocked={settingsOpen || dialogOpen}
+            />
+          </Suspense>
+        </div>
+      )}
       {(history.error || preferencesError) && (
         <div role="alert" className="error-banner">
           {history.error || preferencesError}

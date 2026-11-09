@@ -1,21 +1,31 @@
 import { Copy, RefreshCw, Check } from "lucide-react";
 import { ScramblePreview } from "./ScramblePreview";
 import { memo, useState } from "react";
+import { PuzzleSelector } from "./PuzzleSelector";
+import { getPuzzle, type EventId } from "../core/events";
+
 export const Scramble = memo(function Scramble({
   value,
   loading,
   error,
   locked,
   refresh,
+  currentEvent = "333",
+  onEventChange,
 }: {
   value: string;
   loading: boolean;
   error: boolean;
   locked: boolean;
   refresh: () => void;
+  currentEvent?: EventId;
+  onEventChange?: (id: EventId) => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const puzzle = getPuzzle(currentEvent);
+  const isLong = value.length > 90 || value.includes("\n");
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
@@ -26,10 +36,20 @@ export const Scramble = memo(function Scramble({
       setCopyError(true);
     }
   }
+
   return (
     <section className="scramble-panel" aria-labelledby="scramble-title">
       <div className="section-line">
-        <h2 id="scramble-title">Scramble</h2>
+        <div className="scramble-title-area">
+          <h2 id="scramble-title">Scramble</h2>
+          {onEventChange && (
+            <PuzzleSelector
+              currentEvent={currentEvent}
+              onSelect={onEventChange}
+              disabled={locked}
+            />
+          )}
+        </div>
         <div className="actions">
           <button
             className="icon-button"
@@ -49,11 +69,14 @@ export const Scramble = memo(function Scramble({
           </button>
         </div>
       </div>
-      <p className="scramble-text" aria-busy={loading}>
+      <p
+        className={`scramble-text ${isLong ? "long-scramble" : ""}`}
+        aria-busy={loading}
+      >
         {loading
-          ? "Generating your next scramble…"
+          ? `Generating your next ${puzzle.name} scramble…`
           : error
-            ? "Scramble unavailable. Retry to generate a valid 3×3 scramble."
+            ? `Scramble unavailable. Retry to generate a valid ${puzzle.name} scramble.`
             : value}
       </p>
       {copyError && (
@@ -65,10 +88,42 @@ export const Scramble = memo(function Scramble({
   );
 });
 
-export function ScramblePreviewControl({value, loading, error}: {value:string;loading:boolean;error:boolean}) {
-  const [open,setOpen] = useState(false);
-  return <details className="scramble-preview-disclosure" onToggle={e=>setOpen(e.currentTarget.open)}>
-    <summary>Cube preview</summary>
-    {open && (loading ? <p role="status">Generating scramble…</p> : error ? <p role="status">Scramble unavailable.</p> : value && <ScramblePreview key={value} scramble={value} whiteTop />)}
-  </details>;
+export function ScramblePreviewControl({
+  value,
+  loading,
+  error,
+  eventId = "333",
+}: {
+  value: string;
+  loading: boolean;
+  error: boolean;
+  eventId?: EventId;
+}) {
+  const [open, setOpen] = useState(false);
+  const puzzle = getPuzzle(eventId);
+  return (
+    <details
+      className="scramble-preview-disclosure"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary>
+        {eventId === "333" ? "Cube preview" : `${puzzle.name} preview`}
+      </summary>
+      {open &&
+        (loading ? (
+          <p role="status">Generating scramble…</p>
+        ) : error ? (
+          <p role="status">Scramble unavailable.</p>
+        ) : (
+          value && (
+            <ScramblePreview
+              key={`${eventId}-${value}`}
+              scramble={value}
+              eventId={eventId}
+              whiteTop
+            />
+          )
+        ))}
+    </details>
+  );
 }

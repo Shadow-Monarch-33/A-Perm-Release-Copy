@@ -5,6 +5,7 @@ import { type Solve } from "../data/solves";
 import { formatTime } from "../core/timer";
 import { effectiveResult, type Penalty } from "../core/penalties";
 import { PenaltyControl } from "./PenaltyControl";
+import { getPuzzle, type EventId } from "../core/events";
 
 export function History({
   host,
@@ -15,6 +16,7 @@ export function History({
   clear,
   onDialog,
   setPenalty,
+  activeEvent = "333",
 }: {
   host: HTMLDivElement | null;
   setPenalty: (id: string, penalty: Penalty) => Promise<unknown>;
@@ -24,6 +26,7 @@ export function History({
   remove: (id: string) => Promise<void>;
   clear: () => Promise<void>;
   onDialog: (open: boolean) => void;
+  activeEvent?: EventId;
 }) {
   const [target, setTarget] = useState<Solve | "all" | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -158,11 +161,11 @@ export function History({
         aria-labelledby="confirm-title"
       >
         <h2 id="confirm-title">
-          {target === "all" ? "Clear all solve history?" : "Delete this solve?"}
+          {target === "all" ? `Clear ${getPuzzle(activeEvent).name} history?` : "Delete this solve?"}
         </h2>
         <p>
           {target === "all"
-            ? "All saved solves on this device will be permanently removed."
+            ? `All saved solves for ${getPuzzle(activeEvent).name} on this device will be permanently removed. Solves for other puzzles will not be affected.`
             : "This solve and its scramble will be permanently removed."}
         </p>
         <div className="dialog-actions">
