@@ -1,6 +1,6 @@
 import { Copy, RefreshCw, Check, ShieldCheck, FileText, Upload } from "lucide-react";
 import { ScramblePreview } from "./ScramblePreview";
-import { memo, useState, useEffect } from "react";
+import { memo, useState, useEffect, type ReactNode } from "react";
 import { PuzzleSelector } from "./PuzzleSelector";
 import { getPuzzle, type EventId } from "../core/events";
 import {
@@ -18,6 +18,7 @@ export const Scramble = memo(function Scramble({
   refresh,
   currentEvent = "333",
   onEventChange,
+  sessionControl,
 }: {
   value: string;
   loading: boolean;
@@ -26,6 +27,7 @@ export const Scramble = memo(function Scramble({
   refresh: () => void;
   currentEvent?: EventId;
   onEventChange?: (id: EventId) => void;
+  sessionControl?: ReactNode;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -69,6 +71,7 @@ export const Scramble = memo(function Scramble({
               disabled={locked}
             />
           )}
+          {sessionControl}
           <button
             type="button"
             className={`scramble-provenance-pill ${queue ? "official" : "practice"}`}

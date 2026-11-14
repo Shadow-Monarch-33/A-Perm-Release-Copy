@@ -1,8 +1,8 @@
-import { Timer, BookOpen, Moon, Sun, Settings2, PanelLeftClose, PanelLeftOpen, ScanLine } from "lucide-react";
+import { Timer, BarChart3, BookOpen, Moon, Sun, Settings2, PanelLeftClose, PanelLeftOpen, ScanLine } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { APermLogo } from "./APermLogo";
 
-type Destination = "timer" | "algorithms" | "practice";
+type Destination = "timer" | "analytics" | "algorithms" | "practice";
 
 export function Shell({
   children,
@@ -49,6 +49,14 @@ export function Shell({
       action: () => navigate("timer"),
       active: destination === "timer",
       disabled: locked && destination !== "timer",
+    },
+    {
+      id: "analytics" as const,
+      label: "Analytics",
+      icon: BarChart3,
+      action: () => navigate("analytics"),
+      active: destination === "analytics",
+      disabled: locked && destination !== "analytics",
     },
     {
       id: "algorithms" as const,

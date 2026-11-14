@@ -1,7 +1,11 @@
 import type { Penalty } from "../core/penalties";
 import type { EventId } from "../core/events";
 import { useEffect, useState } from "react";
-import { solveRepository as repo, type Solve } from "../data/solves";
+import {
+  defaultSessionId,
+  solveRepository as repo,
+  type Solve,
+} from "../data/solves";
 export function useSolves() {
   const [solves, setSolves] = useState<Solve[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,11 +64,19 @@ export function useSolves() {
       setPending(false);
     }
   }
-  async function clear(eventId?: EventId) {
+  async function clear(eventId?: EventId, sessionId?: string) {
     setPending(true);
     try {
-      await repo.clear(eventId);
-      if (eventId) {
+      await repo.clear(eventId, sessionId);
+      if (eventId && sessionId) {
+        setSolves((rows) =>
+          rows.filter((s) => {
+            const ev = s.eventId ?? "333";
+            const sid = s.sessionId ?? defaultSessionId(ev);
+            return !(ev === eventId && sid === sessionId);
+          }),
+        );
+      } else if (eventId) {
         setSolves((rows) => rows.filter((s) => (s.eventId ?? "333") !== eventId));
       } else {
         setSolves([]);

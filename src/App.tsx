@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Shell } from "./components/Shell";
 import { Scramble, ScramblePreviewControl } from "./components/Scramble";
+import { SessionSelector } from "./components/SessionSelector";
 import { History } from "./components/History";
 import { Settings } from "./components/Settings";
 import { Statistics } from "./components/Statistics";
@@ -16,11 +17,20 @@ import { TimerWorkspace } from "./components/TimerWorkspace";
 import { useTheme } from "./hooks/useTheme";
 import { usePreferences } from "./hooks/usePreferences";
 import { useSolves } from "./hooks/useSolves";
+import { useSessions } from "./hooks/useSessions";
+import { defaultSessionId } from "./data/solves";
 import { latestScrambleRequest } from "./core/scramble";
 import type { Penalty } from "./core/penalties";
 import type { EventId } from "./core/events";
 import type { ExecutionTarget } from "./execution/exercises";
 
+const Analytics = lazy(() =>
+  import("./analytics/Analytics").catch(() => ({
+    default: () => (
+      <p role="alert">Analytics could not load. Reload to try again.</p>
+    ),
+  })),
+);
 const Algorithms = lazy(() =>
   import("./algorithms/Algorithms").catch(() => ({
     default: () => (
@@ -42,17 +52,20 @@ export default function App() {
   const theme = useTheme(preferences.theme);
   const history = useSolves();
   const currentEvent = preferences.currentEvent ?? "333";
+  const sessions = useSessions(currentEvent, history.solves);
   const [scramble, setScramble] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [sessionOpen, setSessionOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [completedSolveId, setCompletedSolveId] = useState<string | null>(null);
   const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
   const [active, setActive] = useState(false);
-  const [destination, setDestination] = useState<"timer" | "algorithms" | "practice">(
-    "timer",
-  );
+  const [destination, setDestination] = useState<
+    "timer" | "analytics" | "algorithms" | "practice"
+  >("timer");
+  const [analyticsVisited, setAnalyticsVisited] = useState(false);
   const [practiceLaunch, setPracticeLaunch] = useState<{
     id?: string;
     serial: number;
@@ -61,6 +74,7 @@ export default function App() {
   const [practiceVisited, setPracticeVisited] = useState(false);
   const [libraryVisited, setLibraryVisited] = useState(false);
   const request = useRef(latestScrambleRequest());
+  const attemptContextRef = useRef<{ eventId: EventId; sessionId: string } | null>(null);
 
   const refresh = useCallback((targetEvent: EventId = currentEvent) => {
     setLoading(true);
@@ -94,6 +108,10 @@ export default function App() {
     inspectionPenalty: Penalty,
     inspectionDuration?: number,
   ) => {
+    const ctx = attemptContextRef.current ?? {
+      eventId: currentEvent,
+      sessionId: sessions.activeSessionId,
+    };
     const id = crypto.randomUUID();
     setCompletedSolveId(id);
     setPenaltyTarget(id);
@@ -105,15 +123,21 @@ export default function App() {
       resultVersion: 2,
       inspectionPenalty,
       manualPenalty: "none",
-      eventId: currentEvent,
+      eventId: ctx.eventId,
+      sessionId: ctx.sessionId,
       ...(inspectionDuration !== undefined ? { inspectionDuration } : {}),
     });
-    refresh(currentEvent);
+    refresh(ctx.eventId);
   };
 
-  const eventSolves = useMemo(
-    () => history.solves.filter((s) => (s.eventId ?? "333") === currentEvent),
-    [history.solves, currentEvent],
+  const sessionSolves = useMemo(
+    () =>
+      history.solves.filter((s) => {
+        const ev = s.eventId ?? "333";
+        const sid = s.sessionId ?? defaultSessionId(ev);
+        return ev === currentEvent && sid === sessions.activeSessionId;
+      }),
+    [history.solves, currentEvent, sessions.activeSessionId],
   );
 
   const locked = active || history.pending;
@@ -126,6 +150,7 @@ export default function App() {
     !history.pending &&
     !history.unsaved &&
     !dialogOpen &&
+    !sessionOpen &&
     !settingsOpen;
 
   return (
@@ -135,12 +160,13 @@ export default function App() {
       renderHistory={(host) => (
         <History
           host={host}
-          solves={eventSolves}
+          solves={sessionSolves}
           activeEvent={currentEvent}
+          activeSessionName={sessions.activeSession?.name}
           loading={history.loading}
           locked={locked}
           remove={history.remove}
-          clear={() => history.clear(currentEvent)}
+          clear={() => history.clear(currentEvent, sessions.activeSessionId)}
           onDialog={setDialogOpen}
           setPenalty={history.setPenalty}
         />
@@ -154,6 +180,21 @@ export default function App() {
           refresh={() => refresh(currentEvent)}
           currentEvent={currentEvent}
           onEventChange={changeEvent}
+          sessionControl={
+            <SessionSelector
+              currentEvent={currentEvent}
+              sessions={sessions.sessionsForEvent(currentEvent, true)}
+              activeSessionId={sessions.activeSessionId}
+              solves={history.solves}
+              disabled={locked}
+              onSelect={(id) => sessions.selectSession(currentEvent, id)}
+              onCreate={(name) => sessions.createSession(currentEvent, name)}
+              onRename={sessions.renameSession}
+              onArchive={sessions.archiveSession}
+              onRestore={sessions.restoreSession}
+              onOpenChange={setSessionOpen}
+            />
+          }
         />
       }
       theme={theme}
@@ -161,6 +202,7 @@ export default function App() {
       navigate={(next) => {
         if (!active) {
           setDestination(next);
+          if (next === "analytics") setAnalyticsVisited(true);
           if (next === "algorithms") setLibraryVisited(true);
           if (next === "practice") setPracticeVisited(true);
         }
@@ -178,11 +220,19 @@ export default function App() {
               preferences={preferences}
               onActive={(next) => {
                 setActive(next);
-                if (next) setPenaltyTarget(null);
+                if (next) {
+                  attemptContextRef.current = {
+                    eventId: currentEvent,
+                    sessionId: sessions.activeSessionId,
+                  };
+                  setPenaltyTarget(null);
+                } else {
+                  attemptContextRef.current = null;
+                }
               }}
               complete={complete}
               lastSolve={
-                eventSolves.find((s) => s.id === completedSolveId) ??
+                sessionSolves.find((s) => s.id === completedSolveId) ??
                 (history.unsaved?.id === completedSolveId
                   ? history.unsaved
                   : undefined)
@@ -190,7 +240,7 @@ export default function App() {
             />
             <div className="post-solve-slot">
               {penaltyTarget &&
-                eventSolves.some((s) => s.id === penaltyTarget) &&
+                sessionSolves.some((s) => s.id === penaltyTarget) &&
                 !active && (
                   <div className="post-solve-actions" aria-label="Result penalty">
                     {([
@@ -213,14 +263,14 @@ export default function App() {
                         {label}
                       </button>
                     ))}
-                    {eventSolves.find((s) => s.id === penaltyTarget)
+                    {sessionSolves.find((s) => s.id === penaltyTarget)
                       ?.inspectionPenalty !== "none" && (
                       <span>Inspection penalty retained</span>
                     )}
                   </div>
                 )}
             </div>
-            <Statistics solves={eventSolves} />
+            <Statistics solves={sessionSolves} />
           </div>
         </div>
         <ScramblePreviewControl
@@ -230,6 +280,26 @@ export default function App() {
           eventId={currentEvent}
         />
       </div>
+      {analyticsVisited && (
+        <div hidden={destination !== "analytics"}>
+          <Suspense fallback={<p role="status">Loading analytics…</p>}>
+            <Analytics
+              currentEvent={currentEvent}
+              onEventChange={changeEvent}
+              solves={history.solves}
+              sessions={sessions.sessions}
+              activeSessionId={sessions.activeSessionId}
+              onSelectSession={sessions.selectSession}
+              onCreateSession={sessions.createSession}
+              onRenameSession={sessions.renameSession}
+              onArchiveSession={sessions.archiveSession}
+              onRestoreSession={sessions.restoreSession}
+              onGoToTimer={() => setDestination("timer")}
+              onDialog={setDialogOpen}
+            />
+          </Suspense>
+        </div>
+      )}
       {libraryVisited && (
         <div hidden={destination !== "algorithms"}>
           <Suspense fallback={<p role="status">Loading algorithm library…</p>}>

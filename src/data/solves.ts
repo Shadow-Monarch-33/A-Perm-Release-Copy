@@ -11,7 +11,12 @@ export type Solve = {
   manualPenalty?: Penalty;
   inspectionDuration?: number;
   eventId?: EventId;
+  sessionId?: string;
 };
+
+export function defaultSessionId(eventId: EventId = "333"): string {
+  return `default-${eventId}`;
+}
 
 export function isSolve(value: unknown): value is Solve {
   if (!value || typeof value !== "object") return false;
@@ -31,17 +36,20 @@ export function isSolve(value: unknown): value is Solve {
     (s.manualPenalty === undefined || isPenalty(s.manualPenalty)) &&
     (s.inspectionDuration === undefined ||
       (Number.isFinite(s.inspectionDuration) && s.inspectionDuration >= 0)) &&
-    (s.eventId === undefined || isEventId(s.eventId))
+    (s.eventId === undefined || isEventId(s.eventId)) &&
+    (s.sessionId === undefined || (typeof s.sessionId === "string" && s.sessionId.length > 0))
   );
 }
 
 export function normalizeSolve(solve: Solve): Solve {
+  const eventId = solve.eventId ?? "333";
   return {
     ...solve,
     resultVersion: 2,
     inspectionPenalty: solve.inspectionPenalty ?? "none",
     manualPenalty: solve.manualPenalty ?? "none",
-    eventId: solve.eventId ?? "333",
+    eventId,
+    sessionId: solve.sessionId ?? defaultSessionId(eventId),
   };
 }
 
@@ -50,7 +58,7 @@ export interface SolveRepository {
   put(solve: Solve): Promise<void>;
   setManualPenalty(id: string, penalty: Penalty): Promise<Solve>;
   remove(id: string): Promise<void>;
-  clear(eventId?: EventId): Promise<void>;
+  clear(eventId?: EventId, sessionId?: string): Promise<void>;
 }
 
 export function createSolveRepository(name = "cubelab"): SolveRepository {
@@ -131,8 +139,8 @@ export function createSolveRepository(name = "cubelab"): SolveRepository {
     async remove(id) {
       await run("readwrite", (store) => store.delete(id));
     },
-    async clear(eventId?: EventId) {
-      if (!eventId) {
+    async clear(eventId?: EventId, sessionId?: string) {
+      if (!eventId && !sessionId) {
         await run("readwrite", (store) => store.clear());
         return;
       }
@@ -145,7 +153,11 @@ export function createSolveRepository(name = "cubelab"): SolveRepository {
           const cursor = req.result;
           if (cursor) {
             const row = cursor.value as Solve;
-            if ((row.eventId ?? "333") === eventId) {
+            const rowEvent = row.eventId ?? "333";
+            const rowSession = row.sessionId ?? defaultSessionId(rowEvent);
+            const matchesEvent = !eventId || rowEvent === eventId;
+            const matchesSession = !sessionId || rowSession === sessionId;
+            if (matchesEvent && matchesSession) {
               cursor.delete();
             }
             cursor.continue();

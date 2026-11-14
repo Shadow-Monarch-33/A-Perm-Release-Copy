@@ -191,7 +191,7 @@ test.describe("Phase 6 — Complete Multi-Puzzle Timer", () => {
 
     // Clear 3x3 history
     await page.getByRole("button", { name: "Clear history" }).click();
-    const confirmDialog = page.getByRole("dialog", { name: "Clear 3×3×3 history?" });
+    const confirmDialog = page.getByRole("dialog", { name: /Clear 3×3×3.*history\?/ });
     await expect(confirmDialog).toBeVisible();
     await confirmDialog.locator(".danger-button").click();
     await expect(page.locator(".solve-list > li")).toHaveCount(0);

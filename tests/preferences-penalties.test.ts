@@ -81,6 +81,7 @@ it("normalizes a real version 1 database and edits penalties without altering le
     inspectionPenalty: "none",
     manualPenalty: "none",
     eventId: "333",
+    sessionId: "default-333",
   });
   await repo.setManualPenalty(legacy.id, "+2");
   const stored = (await createSolveRepository(name).list())[0];

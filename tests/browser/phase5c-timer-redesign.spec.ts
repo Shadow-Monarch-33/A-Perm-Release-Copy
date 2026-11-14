@@ -12,7 +12,7 @@ test.describe("A Perm - Phase 5C Timer Redesign & Mobile UX", () => {
   test("Sidebar navigation buttons have strictly uniform row heights and identical vertical gaps", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await ready(page);
-    await expect(page.locator(".sidebar-nav .nav-item")).toHaveCount(4);
+    await expect(page.locator(".sidebar-nav .nav-item")).toHaveCount(5);
 
     const buttons = await page.locator(".sidebar-nav .nav-item").all();
     const boxes = await Promise.all(buttons.map(b => b.boundingBox()));
@@ -35,9 +35,10 @@ test.describe("A Perm - Phase 5C Timer Redesign & Mobile UX", () => {
 
     // Verify labels in exact canonical order
     await expect(buttons[0]).toHaveText(/Timer/);
-    await expect(buttons[1]).toHaveText(/Algorithms/);
-    await expect(buttons[2]).toHaveText(/Practice/);
-    await expect(buttons[3]).toHaveText(/Settings/);
+    await expect(buttons[1]).toHaveText(/Analytics/);
+    await expect(buttons[2]).toHaveText(/Algorithms/);
+    await expect(buttons[3]).toHaveText(/Practice/);
+    await expect(buttons[4]).toHaveText(/Settings/);
   });
 
   test("Mobile touch interactions: immediate inspection, hold to arm, tap to stop, contextual penalties", async ({ browser }) => {
