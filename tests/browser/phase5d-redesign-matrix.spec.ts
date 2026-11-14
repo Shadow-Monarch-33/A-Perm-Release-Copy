@@ -231,13 +231,14 @@ test.describe("A Perm - Phase 5D Visual Matrix & UI/UX Reinvention", () => {
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.locator("select#appearance").selectOption("dark");
     await page.getByRole("button", { name: "Close settings", exact: true }).click();
+    await expect(page.locator(":root")).toHaveAttribute("data-theme", "dark");
 
-    // Color verification in Dark Theme on post-solve buttons
-    const plus2ColorDark = await plus2Btn.evaluate((el) => window.getComputedStyle(el).color);
+    // Color verification in Dark Theme on post-solve buttons (poll until CSS variables settle)
+    await expect
+      .poll(() => plus2Btn.evaluate((el) => window.getComputedStyle(el).color))
+      .toMatch(/^(rgb\(251, 191, 36\)|rgb\(251, 190, 36\)|rgb\(217, 140, 23\)|rgb\(238, 171, 31\)|rgb\(246, 184, 34\)|rgb\(249, 189, 35\))$/);
     const dnfColorDark = await dnfBtn.evaluate((el) => window.getComputedStyle(el).color);
 
-    // Dark mode: +2 is amber/yellow (sRGB rgb(251, 191, 36), rgb(251, 190, 36), rgb(217, 140, 23), or wide-gamut rgb(238, 171, 31), rgb(246, 184, 34), rgb(249, 189, 35))
-    expect(["rgb(251, 191, 36)", "rgb(251, 190, 36)", "rgb(217, 140, 23)", "rgb(238, 171, 31)", "rgb(246, 184, 34)", "rgb(249, 189, 35)"]).toContain(plus2ColorDark);
     // Dark mode: DNF is red (#f87171 / wide-gamut rgb(243, 99, 99), rgb(246, 108, 108), rgb(235, 77, 77))
     expect(["rgb(248, 113, 113)", "rgb(243, 99, 99)", "rgb(246, 108, 108)", "rgb(235, 77, 77)"]).toContain(dnfColorDark);
 

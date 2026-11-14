@@ -165,8 +165,9 @@ test("inspection interruption paths never save a solve and invalid settings fall
   await page.locator(".timer-area").dispatchEvent("pointercancel");
   await expect(page.locator(".timer-area")).toHaveClass(/idle/);
   await expect(page.locator(".solve-list>li")).toHaveCount(0);
-  await page.locator(".timer-area")
-    .click();
+  await page.locator(".timer-area").click();
+  await expect(page.locator(".timer-area")).toHaveClass(/inspecting/);
+  // Tab visibility change must NEVER interrupt inspection
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
       configurable: true,
@@ -174,6 +175,15 @@ test("inspection interruption paths never save a solve and invalid settings fall
     });
     document.dispatchEvent(new Event("visibilitychange"));
   });
+  await expect(page.locator(".timer-area")).toHaveClass(/inspecting/);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => false,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.keyboard.press("Escape");
   await expect(page.locator(".timer-area")).toHaveClass(/idle/);
   await expect(page.locator(".solve-list>li")).toHaveCount(0);
   await page.reload();

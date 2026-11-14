@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialTimer, transition as t, formatTime } from "../src/core/timer";
+import { isStoppableKeyEvent } from "../src/hooks/useTimer";
 describe("timer", () => {
   it("arms, becomes ready, starts on release and stops precisely once", () => {
     let s = t(initialTimer, "press", 10);
@@ -109,4 +110,36 @@ it("starts inspection immediately on a single press without holding", () => {
   expect(ready.phase).toBe("ready");
   const running = t(ready, "release", 1300, inspectionConfig);
   expect(running.phase).toBe("running");
+});
+
+describe("isStoppableKeyEvent (any-key-to-stop)", () => {
+  const key = (overrides: Partial<KeyboardEvent> = {}) =>
+    ({
+      key: "a",
+      repeat: false,
+      isComposing: false,
+      keyCode: 65,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      ...overrides,
+    }) as KeyboardEvent;
+
+  it("accepts normal keys such as Space, Enter, Escape, letters, digits, and arrows", () => {
+    for (const k of [" ", "Enter", "Escape", "a", "Z", "1", "ArrowDown", "Tab"]) {
+      expect(isStoppableKeyEvent(key({ key: k }))).toBe(true);
+    }
+  });
+
+  it("ignores repeats, IME composition, OS shortcuts, and modifier-only keys", () => {
+    expect(isStoppableKeyEvent(key({ repeat: true }))).toBe(false);
+    expect(isStoppableKeyEvent(key({ isComposing: true }))).toBe(false);
+    expect(isStoppableKeyEvent(key({ keyCode: 229 }))).toBe(false);
+    expect(isStoppableKeyEvent(key({ ctrlKey: true }))).toBe(false);
+    expect(isStoppableKeyEvent(key({ metaKey: true }))).toBe(false);
+    expect(isStoppableKeyEvent(key({ altKey: true }))).toBe(false);
+    for (const mod of ["Shift", "Control", "Alt", "Meta", "CapsLock", "Fn"]) {
+      expect(isStoppableKeyEvent(key({ key: mod }))).toBe(false);
+    }
+  });
 });

@@ -14,26 +14,37 @@ export function Settings({
   update: (patch: Partial<Omit<Preferences, "version">>) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     if (open) {
-      ref.current?.showModal();
+      if (!ref.current?.open) {
+        ref.current?.showModal();
+      }
       const prev = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       return () => {
         document.body.style.overflow = prev;
       };
-    } else {
-      ref.current?.close();
+    } else if (ref.current?.open) {
+      ref.current.close();
     }
   }, [open]);
-  const dismiss = () => { ref.current?.close(); close(); };
+
+  const dismiss = () => {
+    ref.current?.close();
+    close();
+  };
+
   const p = preferences;
   return (
     <dialog
       ref={ref}
       className="settings-dialog"
       aria-labelledby="settings-title"
-      onCancel={dismiss}
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
       onClose={close}
       onClick={(e) => {
         if (e.target === ref.current) dismiss();

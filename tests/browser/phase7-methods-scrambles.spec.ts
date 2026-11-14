@@ -10,58 +10,16 @@ test.beforeAll(() => {
 });
 
 test.describe("Phase 7: WCA Scrambles & Complete Solving Methods", () => {
-  test("WCA scramble provenance badge and official import workflow", async ({
+  test("Clean Timer scramble UI without provenance pill or official import modal", async ({
     page,
   }) => {
     await page.goto("http://localhost:6001/");
     await expect(page.locator(".scramble-panel")).toBeVisible({ timeout: 10000 });
-
-    // 1. Verify default practice scramble badge
-    const badge = page.locator(".scramble-provenance-pill");
-    await expect(badge).toBeVisible();
-    await expect(badge).toContainText("Practice scramble (cubing.js)");
-
-    // 2. Open WCA audit modal
-    await badge.click();
-    const modal = page.locator(".official-scramble-modal");
-    await expect(modal).toBeVisible();
-    await expect(modal.locator("#wca-modal-title")).toContainText("WCA Scramble Compliance");
-    await expect(modal.locator(".audit-specs-grid")).toBeVisible();
-    await expect(modal.locator(".audit-row").first()).toContainText("3×3×3");
-
-    await page.screenshot({ path: "outputs/phase7/wca-audit-modal-1440.png" });
-
-    // 3. Switch to Import tab
-    const importTab = modal.locator(".modal-tab", { hasText: "Import Official Scrambles" });
-    await importTab.click();
-    await expect(modal.locator(".scramble-import-textarea")).toBeVisible();
-
-    // Paste TNoodle official scramble sheet
-    const testSheet = `
-# TNoodle-WCA Official Scrambles - 3x3x3
-# Competition: World Championship 2026
-1. R U R' U' F2 D2 L2 B2
-2. D2 F2 L2 U2 B2 R2 F2
-3. B2 R2 D2 F2 L2 U2 B2
-    `;
-    await modal.locator(".scramble-import-textarea").fill(testSheet);
-    await modal.locator(".primary-button", { hasText: "Import Scrambles" }).click();
-
-    // Verify success banner and active queue card
-    await expect(modal.locator(".active-queue-card")).toBeVisible();
-    await expect(modal.locator(".queue-item")).toHaveCount(3);
-
-    await page.screenshot({ path: "outputs/phase7/official-scrambles-imported.png" });
-
-    // Close modal
-    await modal.locator(".close-button").click();
-    await expect(modal).not.toBeVisible();
-
-    // Verify provenance pill updated to Official WCA
-    await expect(badge).toHaveClass(/official/);
-    await expect(badge).toContainText("Official WCA · 1/3");
-
-    await page.screenshot({ path: "outputs/phase7/timer-official-scramble-1440.png" });
+    await expect(page.locator(".scramble-text")).not.toBeEmpty();
+    await expect(page.locator(".scramble-provenance-pill")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Import official scrambles" }),
+    ).toHaveCount(0);
   });
 
   test("CFOP method with 41-case F2L recognition diagrams & cross guide", async ({

@@ -10,6 +10,33 @@ import { type Penalty } from "../core/penalties";
 import { type Preferences } from "../data/preferences";
 import { createInspectionAudio } from "../core/inspectionAudio";
 export { isActive } from "../core/timer";
+
+const NON_STOP_KEYS = new Set([
+  "Shift",
+  "Control",
+  "Alt",
+  "Meta",
+  "AltGraph",
+  "CapsLock",
+  "NumLock",
+  "ScrollLock",
+  "Fn",
+  "FnLock",
+  "Hyper",
+  "Super",
+  "Symbol",
+  "SymbolLock",
+  "ContextMenu",
+  "WakeUp",
+]);
+
+export function isStoppableKeyEvent(e: KeyboardEvent): boolean {
+  if (e.repeat || e.isComposing || e.keyCode === 229) return false;
+  if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (NON_STOP_KEYS.has(e.key)) return false;
+  return true;
+}
+
 export function useTimer(
   scramble: string,
   enabled: boolean,
@@ -109,6 +136,7 @@ export function useTimer(
   }
   const controls = useRef({
     press(source: string, eventTime?: number) {
+      if (typeof document !== "undefined" && document.hidden) return;
       if (owner.current !== null) return;
       if (!options.current.enabled && current.current.phase !== "running")
         return;
@@ -138,13 +166,31 @@ export function useTimer(
     lost() {
       // No-op: lost pointer capture during gesture lift must never abort the solve
     },
+    cancelPreStart() {
+      owner.current = null;
+      startingPointers.current.clear();
+      solveStartSource.current = null;
+      const phase = current.current.phase;
+      if (phase === "running" || phase === "inspecting") return;
+      if (phase === "arming" || phase === "ready") {
+        if (current.current.inspectionStartedAt !== null) {
+          const reverted = { ...current.current, phase: "inspecting" as const };
+          current.current = reverted;
+          setState(reverted);
+          return;
+        }
+        send("cancel");
+      } else if (phase === "inspection-start") {
+        send("cancel");
+      }
+    },
     cancel() {
       owner.current = null;
       startingPointers.current.clear();
       solveStartSource.current = null;
       if (isActive(current.current)) {
         send("cancel");
-        setNotice("Attempt interrupted. No solve was saved.");
+        setNotice("Attempt cancelled. No solve was saved.");
       }
     },
   }).current;
@@ -182,6 +228,7 @@ export function useTimer(
     };
     const interactive = (target: EventTarget | null) => protectedTarget(target) || target instanceof Element && !!target.closest('button, a, summary');
     function down(e: KeyboardEvent) {
+      if (document.hidden) return;
       if (shortcutScope && e.code === "Escape" && isActive(current.current)) { controls.cancel(); return; }
       if (shortcutScope && !(e.target instanceof Node && shortcutScope.current?.contains(e.target))) return;
       if (e.key === "Tab") pointerFocus = false;
@@ -191,9 +238,9 @@ export function useTimer(
         return;
       }
       if (current.current.phase === "running") {
-        if (e.code === "Space") {
+        if (isStoppableKeyEvent(e)) {
           e.preventDefault();
-          if (!e.repeat) controls.press("keyboard");
+          controls.press("keyboard");
         }
         return;
       }
@@ -218,7 +265,21 @@ export function useTimer(
       }
     }
     const visibility = () => {
-      if (document.hidden) controls.cancel();
+      if (document.hidden) {
+        // Never interrupt running or inspecting solves on tab switch.
+        // Only clear an unfinished pre-start key/pointer hold if the user leaves before releasing.
+        if (owner.current !== null && current.current.phase !== "running" && current.current.phase !== "inspecting") {
+          controls.cancelPreStart();
+        }
+      } else {
+        send("tick");
+      }
+    };
+    const onWindowBlur = () => {
+      // Never cancel running or inspecting solves on window blur; only release an unstarted hold.
+      if (owner.current !== null && current.current.phase !== "running" && current.current.phase !== "inspecting") {
+        controls.cancelPreStart();
+      }
     };
     document.addEventListener("pointerdown", pointer, true);
     document.addEventListener("pointerup", pointerEnd, true);
@@ -226,8 +287,7 @@ export function useTimer(
     document.addEventListener("focusin", focus, true);
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
-    window.addEventListener("blur", controls.cancel);
-    window.addEventListener("pagehide", controls.cancel);
+    window.addEventListener("blur", onWindowBlur);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       cancelAnimationFrame(frame);
@@ -237,8 +297,7 @@ export function useTimer(
       document.removeEventListener("focusin", focus, true);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
-      window.removeEventListener("blur", controls.cancel);
-      window.removeEventListener("pagehide", controls.cancel);
+      window.removeEventListener("blur", onWindowBlur);
       document.removeEventListener("visibilitychange", visibility);
       audio.current?.dispose();
     };

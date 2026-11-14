@@ -72,7 +72,11 @@ test("pointer hold, cancellation, focus interruption, fast taps and history clea
   await page.waitForTimeout(350);
   await page.keyboard.up("Space");
   await expect(timer).toHaveClass(/running/);
+  // Window blur must NEVER interrupt an active solve
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.waitForTimeout(80);
+  await expect(timer).toHaveClass(/running/);
+  await page.keyboard.press("Escape");
   await expect(timer).toHaveClass(/idle/);
   await expect(page.locator(".solve-list>li")).toHaveCount(1);
   await page

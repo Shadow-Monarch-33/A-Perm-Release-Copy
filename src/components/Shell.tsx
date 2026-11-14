@@ -1,8 +1,8 @@
-import { Timer, BarChart3, BookOpen, Moon, Sun, Settings2, PanelLeftClose, PanelLeftOpen, ScanLine } from "lucide-react";
+import { Timer, BarChart3, BookOpen, Moon, Sun, Settings2, PanelLeftClose, PanelLeftOpen, ScanLine, Swords } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { APermLogo } from "./APermLogo";
 
-type Destination = "timer" | "analytics" | "algorithms" | "practice";
+type Destination = "timer" | "analytics" | "algorithms" | "practice" | "multiplayer";
 
 export function Shell({
   children,
@@ -73,6 +73,14 @@ export function Shell({
       action: () => navigate("practice"),
       active: destination === "practice",
       disabled: locked && destination !== "practice",
+    },
+    {
+      id: "multiplayer" as const,
+      label: "Battle",
+      icon: Swords,
+      action: () => navigate("multiplayer"),
+      active: destination === "multiplayer",
+      disabled: locked && destination !== "multiplayer",
     },
     {
       id: "settings" as const,

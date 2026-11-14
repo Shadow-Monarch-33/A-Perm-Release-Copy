@@ -19,6 +19,7 @@ export type TimerControls = {
   press: (source: string, eventTime?: number) => void;
   release: (source: string) => void;
   cancel: () => void;
+  cancelPreStart?: () => void;
   lost: (source: string) => void;
   inspect: () => void;
 };
@@ -95,7 +96,14 @@ export function TimerFace({
         controls.press(`pointer-${e.pointerId}`, e.timeStamp);
       }}
       onPointerUp={(e) => controls.release(`pointer-${e.pointerId}`)}
-      onPointerCancel={controls.cancel}
+      onPointerCancel={() => {
+        if (state.phase === "running") return;
+        if (state.phase === "arming" || state.phase === "ready") {
+          controls.cancelPreStart?.();
+        } else {
+          controls.cancel();
+        }
+      }}
       onContextMenu={(e) => e.preventDefault()}
     >
       <div className={`timer-status ${isImmersive ? "sr-only" : ""}`} aria-live="polite">

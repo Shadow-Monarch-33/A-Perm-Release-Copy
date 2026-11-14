@@ -1,14 +1,9 @@
-import { Copy, RefreshCw, Check, ShieldCheck, FileText, Upload } from "lucide-react";
+import { Copy, RefreshCw, Check } from "lucide-react";
 import { ScramblePreview } from "./ScramblePreview";
-import { memo, useState, useEffect, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { PuzzleSelector } from "./PuzzleSelector";
+import { ScrambleDisplay } from "./ScrambleDisplay";
 import { getPuzzle, type EventId } from "../core/events";
-import {
-  getOfficialScrambleQueue,
-  subscribeToOfficialScrambleQueue,
-  type ImportedScrambleSet,
-} from "../core/officialScrambleImport";
-import { OfficialScrambleModal } from "./OfficialScrambleModal";
 
 export const Scramble = memo(function Scramble({
   value,
@@ -31,22 +26,6 @@ export const Scramble = memo(function Scramble({
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-  const [queue, setQueue] = useState<ImportedScrambleSet | null>(() =>
-    getOfficialScrambleQueue(currentEvent),
-  );
-
-  useEffect(() => {
-    setQueue(getOfficialScrambleQueue(currentEvent));
-    return subscribeToOfficialScrambleQueue((eid, state) => {
-      if (eid === currentEvent) {
-        setQueue(state);
-      }
-    });
-  }, [currentEvent]);
-
-  const puzzle = getPuzzle(currentEvent);
-  const isLong = value.length > 90 || value.includes("\n");
 
   async function copy() {
     try {
@@ -60,9 +39,15 @@ export const Scramble = memo(function Scramble({
   }
 
   return (
-    <section className="scramble-panel" aria-labelledby="scramble-title">
-      <div className="section-line">
-        <div className="scramble-title-area">
+    <ScrambleDisplay
+      value={value}
+      eventId={currentEvent}
+      loading={loading}
+      error={error}
+      variant="solo"
+      headingId="scramble-title"
+      headerLeft={
+        <>
           <h2 id="scramble-title">Scramble</h2>
           {onEventChange && (
             <PuzzleSelector
@@ -72,34 +57,10 @@ export const Scramble = memo(function Scramble({
             />
           )}
           {sessionControl}
-          <button
-            type="button"
-            className={`scramble-provenance-pill ${queue ? "official" : "practice"}`}
-            onClick={() => setShowModal(true)}
-            title={
-              queue
-                ? `Official WCA scramble (${queue.currentIndex} of ${queue.scrambles.length})`
-                : "Practice scramble via cubing.js · Click to inspect WCA audit or import official scrambles"
-            }
-          >
-            {queue ? <ShieldCheck size={13} /> : <FileText size={13} />}
-            <span>
-              {queue
-                ? `Official WCA · ${queue.currentIndex}/${queue.scrambles.length}`
-                : "Practice scramble (cubing.js)"}
-            </span>
-          </button>
-        </div>
-        <div className="actions">
-          <button
-            className="icon-button"
-            aria-label="Import official scrambles"
-            title="Import official scrambles"
-            disabled={locked}
-            onClick={() => setShowModal(true)}
-          >
-            <Upload size={16} />
-          </button>
+        </>
+      }
+      actions={
+        <>
           <button
             className="icon-button"
             aria-label={copied ? "Scramble copied" : "Copy scramble"}
@@ -116,33 +77,16 @@ export const Scramble = memo(function Scramble({
             <RefreshCw size={15} />{" "}
             <span>{error ? "Retry" : "New scramble"}</span>
           </button>
-        </div>
-      </div>
-      <p
-        className={`scramble-text ${isLong ? "long-scramble" : ""}`}
-        aria-busy={loading}
-      >
-        {loading
-          ? `Generating your next ${puzzle.name} scramble…`
-          : error
-            ? `Scramble unavailable. Retry to generate a valid ${puzzle.name} scramble.`
-            : value}
-      </p>
-      {copyError && (
-        <p role="status" className="muted">
-          Copy unavailable. You can select and copy the notation.
-        </p>
-      )}
-
-      {showModal && (
-        <OfficialScrambleModal
-          currentEvent={currentEvent}
-          isOpen={showModal}
-          onClose={() => setShowModal(false)}
-          onQueueUpdated={refresh}
-        />
-      )}
-    </section>
+        </>
+      }
+      footer={
+        copyError ? (
+          <p role="status" className="muted">
+            Copy unavailable. You can select and copy the notation.
+          </p>
+        ) : undefined
+      }
+    />
   );
 });
 

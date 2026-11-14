@@ -12,7 +12,7 @@ test.describe("A Perm - Phase 5C Timer Redesign & Mobile UX", () => {
   test("Sidebar navigation buttons have strictly uniform row heights and identical vertical gaps", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await ready(page);
-    await expect(page.locator(".sidebar-nav .nav-item")).toHaveCount(5);
+    await expect(page.locator(".sidebar-nav .nav-item")).toHaveCount(6);
 
     const buttons = await page.locator(".sidebar-nav .nav-item").all();
     const boxes = await Promise.all(buttons.map(b => b.boundingBox()));
@@ -23,22 +23,26 @@ test.describe("A Perm - Phase 5C Timer Redesign & Mobile UX", () => {
     expect(boxes[1]!.height).toBe(h0);
     expect(boxes[2]!.height).toBe(h0);
     expect(boxes[3]!.height).toBe(h0);
+    expect(boxes[4]!.height).toBe(h0);
 
     // Assert gaps between adjacent items are strictly uniform (4px)
     const gap1 = Math.round(boxes[1]!.y - (boxes[0]!.y + boxes[0]!.height));
     const gap2 = Math.round(boxes[2]!.y - (boxes[1]!.y + boxes[1]!.height));
     const gap3 = Math.round(boxes[3]!.y - (boxes[2]!.y + boxes[2]!.height));
+    const gap4 = Math.round(boxes[4]!.y - (boxes[3]!.y + boxes[3]!.height));
 
     expect(gap1).toBe(4);
     expect(gap2).toBe(4);
     expect(gap3).toBe(4);
+    expect(gap4).toBe(4);
 
     // Verify labels in exact canonical order
     await expect(buttons[0]).toHaveText(/Timer/);
     await expect(buttons[1]).toHaveText(/Analytics/);
     await expect(buttons[2]).toHaveText(/Algorithms/);
     await expect(buttons[3]).toHaveText(/Practice/);
-    await expect(buttons[4]).toHaveText(/Settings/);
+    await expect(buttons[4]).toHaveText(/Battle/);
+    await expect(buttons[5]).toHaveText(/Settings/);
   });
 
   test("Mobile touch interactions: immediate inspection, hold to arm, tap to stop, contextual penalties", async ({ browser }) => {
@@ -173,8 +177,9 @@ test.describe("A Perm - Phase 5C Timer Redesign & Mobile UX", () => {
 
     // Desktop Immersive Running
     await page.keyboard.down("Space");
-    await page.waitForTimeout(350);
+    await expect(page.locator("#timer")).toHaveClass(/\bready\b/);
     await page.keyboard.up("Space");
+    await expect(page.locator("#timer")).toHaveClass(/\brunning\b/);
     await page.waitForTimeout(200);
     await page.screenshot({ path: "outputs/phase5c/desktop-running-immersive-1440.png" });
     await page.keyboard.press("Space"); // Stop
