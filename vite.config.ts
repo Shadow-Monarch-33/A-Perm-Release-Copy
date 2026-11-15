@@ -11,7 +11,10 @@ export default defineConfig({
     allowedHosts: [".trycloudflare.com"],
   },
   plugins: [react(), tailwind()],
-  optimizeDeps: { include: ["cubing/twisty"] },
+  optimizeDeps: {
+    entries: ["index.html"],
+    exclude: ["cubing"],
+  },
   build: {
     // cubing's URL-based workers share modules with its viewer;
     // keep them out of the DOM entry.
