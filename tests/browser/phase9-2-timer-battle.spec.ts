@@ -6,13 +6,14 @@ let serverHandle: Awaited<ReturnType<typeof startLocalMultiplayerServer>> | null
   null;
 
 async function ensureBattleServer() {
+  const mpPort = Number(process.env.MP_PORT ?? 6003);
   try {
-    const health = await fetch("http://127.0.0.1:6003/api/health");
+    const health = await fetch(`http://127.0.0.1:${mpPort}/api/health`);
     if (health.ok) return;
   } catch {
     // not running yet
   }
-  serverHandle = await startLocalMultiplayerServer(6003);
+  serverHandle = await startLocalMultiplayerServer(mpPort);
 }
 
 test.beforeAll(async () => {
@@ -184,6 +185,8 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
           .innerText()
       ).trim();
       expect(Number.parseFloat(submittedText)).toBeGreaterThanOrEqual(1.0);
+      await expect(pageA.getByTestId("mp-finalize-btn")).toHaveCount(0);
+      await pageA.getByTestId("mp-result-ok").click();
 
       // Player B solves (with inspection disabled)
       const battleTimerB = pageB.getByTestId("mp-solving-stage").locator("#timer");
@@ -193,13 +196,19 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
       await expect(battleTimerB).toHaveClass(/\brunning\b/);
       await pageB.waitForTimeout(180);
       await pageB.keyboard.press("Space");
+      await expect(pageB.getByTestId("mp-result-ok")).toBeVisible({
+        timeout: 5000,
+      });
+      await pageB.getByTestId("mp-result-ok").click();
 
-      await expect(pageA.getByTestId("mp-round-complete-stage")).toBeVisible({
-        timeout: 10000,
-      });
-      await expect(pageB.getByTestId("mp-round-complete-stage")).toBeVisible({
-        timeout: 10000,
-      });
+      // Automatically transitions straight to Round 2 with 1 Battle Round row
+      await expect(
+        pageA.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
+      ).toHaveCount(1, { timeout: 10000 });
+      await expect(
+        pageB.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
+      ).toHaveCount(1, { timeout: 10000 });
+      await expect(pageA.getByTestId("mp-solving-stage")).toBeVisible();
 
       await tabA2.close();
     } finally {

@@ -6,13 +6,14 @@ let serverHandle: Awaited<ReturnType<typeof startLocalMultiplayerServer>> | null
   null;
 
 async function ensureBattleServer() {
+  const mpPort = Number(process.env.MP_PORT ?? 6003);
   try {
-    const health = await fetch("http://127.0.0.1:6003/api/health");
+    const health = await fetch(`http://127.0.0.1:${mpPort}/api/health`);
     if (health.ok) return;
   } catch {
     // not running yet
   }
-  serverHandle = await startLocalMultiplayerServer(6003);
+  serverHandle = await startLocalMultiplayerServer(mpPort);
 }
 
 test.beforeAll(async () => {
@@ -147,11 +148,12 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
         const scrambleA = (
           await pageA.getByTestId("mp-scramble-text").innerText()
         ).trim();
-        const scrambleB = (
-          await pageB.getByTestId("mp-scramble-text").innerText()
-        ).trim();
         expect(scrambleA.length).toBeGreaterThan(5);
-        expect(scrambleA).toBe(scrambleB);
+        await expect(pageB.getByTestId("mp-scramble-text")).toHaveText(
+          scrambleA,
+          { timeout: 10000 },
+        );
+        const scrambleB = scrambleA;
 
         // Initially both see Opponent: Scrambling…
         await expect(pageA.getByTestId("mp-live-opponent-status")).toHaveText(
@@ -179,6 +181,13 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
         await pageA.waitForTimeout(100);
         await pageA.keyboard.press("j");
         await expect(pageA.getByTestId("mp-submitted-time")).toBeVisible();
+        await expect(pageA.getByTestId("mp-finalize-btn")).toHaveCount(0);
+        await expect(pageA.getByTestId("mp-result-ok")).toBeVisible();
+        await expect(pageA.getByTestId("mp-result-plus2")).toBeVisible();
+        await expect(pageA.getByTestId("mp-result-dnf")).toBeVisible();
+        await expect(
+          pageA.getByText(/Select OK, \+2, or DNF to finalize immediately/i),
+        ).toHaveCount(0);
 
         if (round === 1) {
           await pageA.getByRole("button", { name: /Switch to dark theme/i }).click();
@@ -187,25 +196,38 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
           });
         }
 
-        // Bob sees "Finished" for Alice, NOT her numeric time
+        // Bob still sees "Solving…" / "Scrambling…" until Alice clicks OK/+2/DNF, then "Finished"
+        await pageA.getByTestId("mp-result-ok").click();
         await expect(pageB.getByTestId("mp-live-opponent-status")).toHaveText(
           "Finished",
         );
 
-        // Bob starts and finishes slower (~320ms)
+        // Bob starts and finishes slower (~320ms), match MUST NOT resolve until Bob taps OK/+2/DNF
         await completeSolveWithKey(pageB, "Enter", 320);
+        await expect(pageB.getByTestId("mp-result-ok")).toBeVisible();
+        await expect(pageB.getByTestId("mp-match-complete-stage")).toHaveCount(0);
 
-        if (round < 3) {
-          await expect(
-            pageA.getByTestId("mp-round-complete-stage"),
-          ).toBeVisible({ timeout: 15000 });
-          await expect(
-            pageB.getByTestId("mp-round-complete-stage"),
-          ).toBeVisible({ timeout: 15000 });
+        if (round === 3) {
+          // Last-player match-point round: Bob taps +2 -> immediately finalizes and completes match!
+          await pageB.getByTestId("mp-result-plus2").click();
+        } else {
+          await pageB.getByTestId("mp-result-ok").click();
+          // Automatically progresses straight to next round with NO 10s countdown or Next Round button!
+          await expect(pageA.getByTestId("mp-auto-advance-countdown")).toHaveCount(0);
+          await expect(pageA.getByTestId("mp-next-round-btn")).toHaveCount(0);
+          await expect(pageA.getByTestId("mp-round-complete-stage")).toHaveCount(0);
           await expect(pageA.getByTestId("mp-your-wins")).toHaveText(
             String(round),
+            { timeout: 15000 },
           );
-          await pageA.getByTestId("mp-next-round-btn").click();
+          await expect(
+            pageA.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
+          ).toHaveCount(round);
+          if (round === 2) {
+            await pageA.screenshot({
+              path: "outputs/phase9/desktop-round-result.png",
+            });
+          }
         }
       }
 
@@ -216,8 +238,23 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       await expect(pageB.getByTestId("mp-match-complete-stage")).toBeVisible({
         timeout: 15000,
       });
+      await expect(
+        pageA.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
+      ).toHaveCount(3);
+      await expect(pageA.getByTestId("mp-round-row-3")).toContainText(/2\.\d{2}\+/);
       await expect(pageA.getByTestId("mp-your-wins")).toHaveText("3");
       await expect(pageB.getByTestId("mp-opponent-wins")).toHaveText("3");
+
+      // Check mobile 390x844 Battle Rounds layout has zero horizontal overflow
+      await pageA.setViewportSize({ width: 390, height: 844 });
+      await pageA.screenshot({
+        path: "outputs/phase9/mobile-390-match.png",
+      });
+      const overflowMatch390 = await pageA.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflowMatch390).toBe(false);
+      await pageA.setViewportSize({ width: 1440, height: 900 });
 
       // Rematch requires both approvals and jumps straight to active round 1
       await pageA.getByTestId("mp-rematch-btn").click();
@@ -311,6 +348,264 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       expect(overflow390).toBe(false);
     } finally {
       await mobileContext.close();
+    }
+  });
+
+  test("Escape during Battle solve never cancels or permits retry, and reload preserves pending result", async ({
+    browser,
+  }) => {
+    const contextA = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
+    const contextB = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
+    const pageA = await contextA.newPage();
+    const pageB = await contextB.newPage();
+
+    try {
+      await pageA.goto("/");
+      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByTestId("mp-nickname-input").fill("Alice");
+      await pageA.getByTestId("mp-create-btn").click();
+      const roomCode = (
+        await pageA.getByTestId("mp-room-code").locator("strong").innerText()
+      ).trim();
+
+      await pageB.goto("/");
+      await pageB.getByRole("button", { name: "Battle" }).click();
+      await pageB.getByTestId("mp-join-code-input").fill(roomCode);
+      await pageB.getByTestId("mp-nickname-input").fill("Bob");
+      await pageB.getByTestId("mp-join-btn").click();
+      await pageA.getByTestId("mp-start-match-btn").click();
+
+      await expect(pageA.getByTestId("mp-solving-stage")).toBeVisible({
+        timeout: 15000,
+      });
+      const r1Scramble = (
+        await pageA.getByTestId("mp-scramble-text").innerText()
+      ).trim();
+
+      // Start solving, wait 250ms, press Escape -> timer MUST keep running with same scramble!
+      await startSolve(pageA);
+      const timerA = pageA.getByTestId("mp-solving-stage").locator("#timer");
+      await expect(timerA).toHaveClass(/\brunning\b/);
+      await pageA.waitForTimeout(250);
+      await pageA.keyboard.press("Escape");
+      await expect(timerA).toHaveClass(/\brunning\b/);
+      await expect(pageA.getByTestId("mp-scramble-text")).toHaveText(r1Scramble);
+
+      // Wait another 200ms and stop normally -> elapsed >= 0.40s, then Escape after stop still keeps result!
+      await pageA.waitForTimeout(200);
+      await pageA.keyboard.press("Space");
+      await expect(pageA.getByTestId("mp-result-ok")).toBeVisible();
+      const timeText = (
+        await pageA
+          .getByTestId("mp-submitted-time")
+          .locator(".battle-waiting-value")
+          .innerText()
+      ).trim();
+      expect(Number.parseFloat(timeText)).toBeGreaterThanOrEqual(0.4);
+      await pageA.keyboard.press("Escape");
+      await expect(pageA.getByTestId("mp-result-ok")).toBeVisible();
+
+      // Reload pageA before tapping OK -> pending result is restored, no free retry!
+      await pageA.reload();
+      await pageA.getByRole("button", { name: "Battle" }).click();
+      await expect(pageA.getByTestId("mp-result-ok")).toBeVisible({
+        timeout: 15000,
+      });
+      await pageA.getByTestId("mp-result-ok").click();
+      await expect(pageB.getByTestId("mp-live-opponent-status")).toHaveText(
+        "Finished",
+        { timeout: 10000 },
+      );
+    } finally {
+      await contextA.close();
+      await contextB.close();
+    }
+  });
+
+  test("Battle inspection exceeding 17s triggers automatic DNF, exits immersion, and advances on opponent finish", async ({
+    browser,
+  }) => {
+    test.setTimeout(45000);
+    const contextA = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
+    const contextB = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
+    const pageA = await contextA.newPage();
+    const pageB = await contextB.newPage();
+
+    try {
+      await pageA.goto("/");
+      await pageA.getByRole("button", { name: "Settings" }).click();
+      await pageA.getByRole("switch", { name: "Inspection enabled" }).click();
+      await pageA.getByRole("button", { name: "Close settings" }).click();
+
+      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByTestId("mp-nickname-input").fill("Alice");
+      await pageA.getByTestId("mp-create-btn").click();
+      const roomCode = (
+        await pageA.getByTestId("mp-room-code").locator("strong").innerText()
+      ).trim();
+
+      await pageB.goto("/");
+      await pageB.getByRole("button", { name: "Battle" }).click();
+      await pageB.getByTestId("mp-join-code-input").fill(roomCode);
+      await pageB.getByTestId("mp-nickname-input").fill("Bob");
+      await pageB.getByTestId("mp-join-btn").click();
+      await pageA.getByTestId("mp-start-match-btn").click();
+
+      await expect(pageA.getByTestId("mp-solving-stage")).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(pageB.getByTestId("mp-solving-stage")).toBeVisible({
+        timeout: 15000,
+      });
+
+      // Start inspection on Alice
+      await pageA.keyboard.down("Space");
+      await pageA.keyboard.up("Space");
+      const timerA = pageA.getByTestId("mp-solving-stage").locator("#timer");
+      await expect(timerA).toHaveClass(/\binspecting\b/);
+
+      // Wait past 17s -> inspection DNF fires automatically, exits immersion, no OK/+2 buttons
+      await pageA.waitForTimeout(17200);
+      await expect(pageA.getByTestId("mp-inspection-dnf-notice")).toBeVisible({
+        timeout: 10000,
+      });
+      await expect(pageA.getByTestId("mp-submitted-time")).toContainText("DNF");
+      await expect(pageA.getByTestId("mp-result-ok")).toHaveCount(0);
+      // Pressing Escape after inspection DNF never permits a retry
+      await pageA.keyboard.press("Escape");
+      await expect(pageA.getByTestId("mp-submitted-time")).toContainText("DNF");
+
+      // Bob finishes normally -> Round 1 records DNF vs Bob's time & automatically starts Round 2!
+      await completeSolveWithKey(pageB, "Space", 180);
+      await pageB.getByTestId("mp-result-ok").click();
+      await expect(
+        pageA.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
+      ).toHaveCount(1, { timeout: 10000 });
+      await expect(pageA.getByTestId("mp-round-row-1")).toContainText("DNF");
+      await expect(pageA.getByTestId("mp-opponent-wins")).toHaveText("1");
+    } finally {
+      await contextA.close();
+      await contextB.close();
+    }
+  });
+
+  test("Simultaneous OK/OK & +2/DNF submissions succeed without round-ID errors, and finished player cannot solve again while opponent is still solving", async ({
+    browser,
+  }) => {
+    const contextA = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
+    const contextB = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
+    const pageA = await contextA.newPage();
+    const pageB = await contextB.newPage();
+
+    try {
+      await pageA.goto("/");
+      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByTestId("mp-nickname-input").fill("Alice");
+      await pageA.getByTestId("mp-create-btn").click();
+      const roomCode = (
+        await pageA.getByTestId("mp-room-code").locator("strong").innerText()
+      ).trim();
+
+      await pageB.goto("/");
+      await pageB.getByRole("button", { name: "Battle" }).click();
+      await pageB.getByTestId("mp-join-code-input").fill(roomCode);
+      await pageB.getByTestId("mp-nickname-input").fill("Bob");
+      await pageB.getByTestId("mp-join-btn").click();
+      await pageA.getByTestId("mp-start-match-btn").click();
+
+      await expect(pageA.getByTestId("mp-solving-stage")).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(pageB.getByTestId("mp-solving-stage")).toBeVisible({
+        timeout: 15000,
+      });
+
+      // Round 1: Alice finishes and clicks OK while Bob is STILL solving.
+      await completeSolveWithKey(pageA, "Space", 150);
+      await pageA.getByTestId("mp-result-ok").click();
+      await expect(pageA.getByTestId("mp-submitted-time")).toContainText(
+        "Waiting for opponent…",
+      );
+      await expect(
+        pageA.getByTestId("mp-solving-stage").locator("#timer"),
+      ).toHaveCount(0);
+
+      // Pressing Space or tapping on Alice MUST NOT start another solve!
+      await pageA.keyboard.down("Space");
+      await pageA.waitForTimeout(380);
+      await pageA.keyboard.up("Space");
+      await expect(
+        pageA.getByTestId("mp-solving-stage").locator("#timer"),
+      ).toHaveCount(0);
+      await expect(pageA.getByTestId("mp-submitted-time")).toContainText(
+        "Waiting for opponent…",
+      );
+
+      // Refreshing Alice while Bob is still solving MUST keep Alice locked on Round 1!
+      await pageA.reload();
+      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await expect(pageA.getByTestId("mp-submitted-time")).toContainText(
+        "Waiting for opponent…",
+        { timeout: 15000 },
+      );
+      await expect(
+        pageA.getByTestId("mp-solving-stage").locator("#timer"),
+      ).toHaveCount(0);
+
+      // Bob finishes Round 1 -> both advance automatically to Round 2 and Alice unlocks!
+      await completeSolveWithKey(pageB, "Space", 240);
+      await pageB.getByTestId("mp-result-ok").click();
+      await expect(
+        pageA.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
+      ).toHaveCount(1, { timeout: 15000 });
+      await expect(
+        pageA.getByTestId("mp-solving-stage").locator("#timer"),
+      ).toBeVisible({ timeout: 10000 });
+
+      // Round 2: Simultaneous OK/OK submission -> zero error alerts, advances to Round 3!
+      await completeSolveWithKey(pageA, "Space", 140);
+      await completeSolveWithKey(pageB, "Space", 220);
+      await Promise.all([
+        pageA.getByTestId("mp-result-ok").click(),
+        pageB.getByTestId("mp-result-ok").click(),
+      ]);
+      await expect(
+        pageA.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
+      ).toHaveCount(2, { timeout: 15000 });
+      await expect(pageA.getByRole("alert")).toHaveCount(0);
+      await expect(pageB.getByRole("alert")).toHaveCount(0);
+
+      // Round 3: Simultaneous +2/DNF submission -> zero error alerts, match completes 3-0!
+      await completeSolveWithKey(pageA, "Space", 140);
+      await completeSolveWithKey(pageB, "Space", 220);
+      await Promise.all([
+        pageA.getByTestId("mp-result-plus2").click(),
+        pageB.getByTestId("mp-result-dnf").click(),
+      ]);
+      await expect(pageA.getByTestId("mp-match-complete-stage")).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(pageB.getByTestId("mp-match-complete-stage")).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(pageA.getByRole("alert")).toHaveCount(0);
+      await expect(pageB.getByRole("alert")).toHaveCount(0);
+    } finally {
+      await contextA.close();
+      await contextB.close();
     }
   });
 });

@@ -103,8 +103,6 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
         penalty: msg.penalty,
         inspectionPenalty: msg.inspectionPenalty ?? "none",
       };
-    case "next_round":
-      return { type: "next_round" };
     case "approve_rematch":
       return { type: "approve_rematch" };
     case "claim_forfeit":
@@ -211,6 +209,20 @@ export class RoomEngine {
       return true;
     }
     return false;
+  }
+
+  private startNextRound(now: number) {
+    const nextNum =
+      (this.record.currentRound?.roundNumber ?? this.record.pastRounds.length) + 1;
+    for (const p of this.record.players) {
+      p.ready = false;
+      p.activity = "scrambling";
+    }
+    this.record.currentRound = createRound(this.record.eventId, nextNum);
+    this.record.countdownStartAt = null;
+    this.record.countdownEndAt = null;
+    this.record.phase = "solving";
+    this.touch(now);
   }
 
   join(
@@ -418,6 +430,15 @@ export class RoomEngine {
       }
 
       case "submit_result": {
+        const alreadyFinalizedPastRound = this.record.pastRounds.find(
+          (r) =>
+            r.roundId === msg.roundId &&
+            Boolean(r.submissions[participantId]?.finalized),
+        );
+        if (alreadyFinalizedPastRound) {
+          // Delayed/duplicate submission for a round this player already finalized and completed.
+          return { ok: true, changed: false };
+        }
         if (
           this.record.phase !== "solving" &&
           this.record.phase !== "awaiting_results"
@@ -439,34 +460,9 @@ export class RoomEngine {
           };
         }
         const existing = round.submissions[participantId];
-        const nextInspectionPenalty = msg.inspectionPenalty ?? "none";
-        if (existing) {
-          if (
-            existing.durationMs === msg.durationMs &&
-            existing.penalty === msg.penalty &&
-            existing.inspectionPenalty === nextInspectionPenalty
-          ) {
-            return { ok: true, changed: false };
-          }
-          if (
-            this.record.phase === "awaiting_results" &&
-            existing.durationMs === msg.durationMs &&
-            existing.inspectionPenalty === nextInspectionPenalty
-          ) {
-            existing.penalty = msg.penalty;
-            existing.effectiveMs = computeEffectiveMs(
-              existing.durationMs,
-              msg.penalty,
-              existing.inspectionPenalty,
-            );
-            return { ok: true, changed: true };
-          }
-          return {
-            ok: false,
-            changed: false,
-            errorCode: "DUPLICATE_SUBMISSION",
-            errorMessage: "You already submitted a result for this round.",
-          };
+        if (existing?.finalized) {
+          // Idempotent: rapid double-clicks or reconnect replays for the same finalized round are safe no-ops.
+          return { ok: true, changed: false };
         }
 
         const inspectionPenalty = msg.inspectionPenalty ?? "none";
@@ -482,13 +478,16 @@ export class RoomEngine {
           inspectionPenalty,
           effectiveMs,
           submittedAt: now,
+          finalized: true,
         };
         player.activity = "finished";
 
         const playerIds = this.record.players.map((p) => p.id);
-        const allSubmitted = playerIds.every((id) => Boolean(round.submissions[id]));
+        const allFinalized = playerIds.every((id) =>
+          Boolean(round.submissions[id]?.finalized),
+        );
 
-        if (!allSubmitted) {
+        if (!allFinalized) {
           this.record.phase = "awaiting_results";
           this.touch(now);
           return { ok: true, changed: true };
@@ -505,8 +504,6 @@ export class RoomEngine {
         }
 
         this.record.pastRounds.push(structuredClone(round));
-        this.record.countdownStartAt = null;
-        this.record.countdownEndAt = null;
 
         const matchWinner = this.record.players.find(
           (p) => p.score >= this.record.targetWins,
@@ -514,6 +511,8 @@ export class RoomEngine {
         if (matchWinner) {
           this.record.matchWinnerId = matchWinner.id;
           this.record.phase = "match_complete";
+          this.record.countdownStartAt = null;
+          this.record.countdownEndAt = null;
           const scores: Record<string, number> = {};
           for (const p of this.record.players) scores[p.id] = p.score;
           this.record.matchHistory.push({
@@ -524,34 +523,12 @@ export class RoomEngine {
             roundsPlayed: this.record.pastRounds.length,
             completedAt: now,
           });
-        } else {
-          this.record.phase = "round_complete";
+          this.touch(now);
+          return { ok: true, changed: true };
         }
 
-        this.touch(now);
-        return { ok: true, changed: true };
-      }
-
-      case "next_round": {
-        if (!player.isHost) {
-          return {
-            ok: false,
-            changed: false,
-            errorCode: "HOST_ONLY",
-            errorMessage: "Only the room host can advance to the next round.",
-          };
-        }
-        if (this.record.phase !== "round_complete") {
-          return { ok: true, changed: false };
-        }
-        const nextNum = (this.record.currentRound?.roundNumber ?? this.record.pastRounds.length) + 1;
-        for (const p of this.record.players) {
-          p.ready = false;
-          p.activity = "scrambling";
-        }
-        this.record.currentRound = createRound(this.record.eventId, nextNum);
-        this.record.phase = "solving";
-        this.touch(now);
+        // Automatically create the next round immediately with no manual host step or countdown
+        this.startNextRound(now);
         return { ok: true, changed: true };
       }
 
@@ -690,6 +667,9 @@ export class RoomEngine {
             roundNumber: round.roundNumber,
             scramble: round.scramble,
             submittedIds: Object.keys(round.submissions),
+            finalizedIds: Object.values(round.submissions)
+              .filter((s) => s.finalized)
+              .map((s) => s.participantId),
             submissions: revealSubmissions ? round.submissions : null,
             winnerId: round.winnerId,
             isTie: round.isTie,

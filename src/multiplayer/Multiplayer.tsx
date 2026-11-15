@@ -28,7 +28,7 @@ import {
 } from "../data/battles";
 import { ScramblePreview } from "../components/ScramblePreview";
 import { ScrambleDisplay } from "../components/ScrambleDisplay";
-import { RaceTimer } from "./RaceTimer";
+import { RaceTimer, type PendingBattleSolve } from "./RaceTimer";
 import {
   MultiplayerApiError,
   RoomSocketClient,
@@ -92,12 +92,17 @@ function getOpponentActivityText(
   opponent: PublicPlayer | undefined,
   phase: PublicRoomState["phase"],
   submittedIds: string[],
+  finalizedIds: string[] = [],
 ): string {
   if (!opponent) return "Waiting…";
   if (!opponent.connected) return "Reconnecting…";
   if (phase === "lobby") return opponent.isHost ? "Host" : "Joined";
   if (phase === "solving" || phase === "awaiting_results") {
-    if (opponent.activity === "finished" || submittedIds.includes(opponent.id)) {
+    if (
+      finalizedIds.includes(opponent.id) ||
+      submittedIds.includes(opponent.id) ||
+      opponent.activity === "finished"
+    ) {
       return "Finished";
     }
     if (opponent.activity === "solving") return "Solving…";
@@ -145,9 +150,18 @@ export default function Multiplayer({
   const [copiedScramble, setCopiedScramble] = useState(false);
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [timerActive, setTimerActive] = useState(false);
-  const [localSubmission, setLocalSubmission] = useState<{
+  const [immersionDismissed, setImmersionDismissed] = useState(false);
+  const [pendingSolve, setPendingSolve] = useState<PendingBattleSolve | null>(null);
+  const [confirmedSubmission, setConfirmedSubmission] = useState<{
     roundId: string;
     submission: RoundSubmission;
+    inspectionDnf?: boolean;
+  } | null>(null);
+  const [activeAttempt, setActiveAttempt] = useState<{
+    roundId: string;
+    phase: "inspecting" | "running";
+    wallStartMs: number;
+    inspectionPenalty: Penalty;
   } | null>(null);
   const [battleHistory, setBattleHistory] = useState<CompletedBattleRecord[]>(
     [],
@@ -158,6 +172,7 @@ export default function Multiplayer({
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
   const socketRef = useRef<RoomSocketClient | null>(null);
+  const sentSubmitRoundsRef = useRef<Set<string>>(new Set());
 
   // Load Battle History from IndexedDB on mount
   useEffect(() => {
@@ -184,8 +199,17 @@ export default function Multiplayer({
   }, []);
 
   useEffect(() => {
-    onActiveChange?.(timerActive);
-  }, [timerActive, onActiveChange]);
+    onActiveChange?.(timerActive && !immersionDismissed);
+  }, [timerActive, immersionDismissed, onActiveChange]);
+
+  const currentRoundId = roomState?.currentRound?.roundId ?? null;
+  useEffect(() => {
+    setImmersionDismissed(false);
+  }, [currentRoundId]);
+
+  useEffect(() => {
+    if (!timerActive) setImmersionDismissed(false);
+  }, [timerActive]);
 
   useEffect(() => {
     if (initialRoomCode) {
@@ -236,10 +260,116 @@ export default function Multiplayer({
       return;
     }
 
+    sentSubmitRoundsRef.current.clear();
     const client = new RoomSocketClient(creds, {
       onState: (next) => {
         setRoomState(next);
         setRoomError(null);
+        const nextRoundId = next.currentRound?.roundId ?? null;
+        const serverSubmitted = Boolean(
+          next.currentRound &&
+            (next.currentRound.submittedIds.includes(creds.participantId) ||
+              (next.currentRound.finalizedIds ?? []).includes(creds.participantId)),
+        );
+        if (
+          !nextRoundId ||
+          next.phase === "match_complete" ||
+          next.phase === "closed" ||
+          serverSubmitted
+        ) {
+          if (serverSubmitted && nextRoundId) {
+            try {
+              const rawPending = sessionStorage.getItem("aperm-battle-pending-sub-v1");
+              if (rawPending) {
+                const pending = JSON.parse(rawPending) as {
+                  roomCode: string;
+                  participantId: string;
+                  roundId: string;
+                  durationMs: number;
+                  inspectionPenalty: Penalty;
+                  chosenPenalty?: Penalty;
+                  inspectionDnf?: boolean;
+                };
+                if (
+                  pending.roomCode === next.roomCode &&
+                  pending.participantId === creds.participantId &&
+                  pending.roundId === nextRoundId &&
+                  pending.chosenPenalty
+                ) {
+                  const confirmed = {
+                    roundId: pending.roundId,
+                    inspectionDnf: Boolean(pending.inspectionDnf),
+                    submission: {
+                      participantId: creds.participantId,
+                      durationMs: pending.durationMs,
+                      penalty: pending.chosenPenalty,
+                      inspectionPenalty: pending.inspectionPenalty,
+                      effectiveMs: null,
+                      submittedAt: Date.now(),
+                      finalized: true,
+                    },
+                  };
+                  setConfirmedSubmission(confirmed);
+                  sessionStorage.setItem(
+                    "aperm-battle-confirmed-sub-v1",
+                    JSON.stringify({
+                      roomCode: next.roomCode,
+                      participantId: creds.participantId,
+                      ...confirmed,
+                    }),
+                  );
+                }
+              } else {
+                const rawConfirmed = sessionStorage.getItem("aperm-battle-confirmed-sub-v1");
+                if (rawConfirmed) {
+                  const stored = JSON.parse(rawConfirmed) as {
+                    roomCode: string;
+                    participantId: string;
+                    roundId: string;
+                    inspectionDnf?: boolean;
+                    submission: RoundSubmission;
+                  };
+                  if (
+                    stored.roomCode === next.roomCode &&
+                    stored.participantId === creds.participantId &&
+                    stored.roundId === nextRoundId
+                  ) {
+                    setConfirmedSubmission({
+                      roundId: stored.roundId,
+                      inspectionDnf: stored.inspectionDnf,
+                      submission: stored.submission,
+                    });
+                  }
+                }
+              }
+            } catch {
+              // ignore
+            }
+          } else {
+            setConfirmedSubmission((prev) =>
+              prev && prev.roundId === nextRoundId ? prev : null,
+            );
+            try {
+              sessionStorage.removeItem("aperm-battle-confirmed-sub-v1");
+            } catch {
+              // ignore
+            }
+          }
+          setPendingSolve((prev) =>
+            prev && prev.roundId === nextRoundId && !serverSubmitted ? prev : null,
+          );
+          if (serverSubmitted || next.phase === "match_complete" || next.phase === "closed") {
+            setActiveAttempt(null);
+            try {
+              sessionStorage.removeItem("aperm-battle-pending-sub-v1");
+              sessionStorage.removeItem("aperm-battle-active-attempt-v1");
+            } catch {
+              // ignore
+            }
+          }
+          return;
+        }
+
         try {
           const rawPending = sessionStorage.getItem("aperm-battle-pending-sub-v1");
           if (rawPending) {
@@ -248,26 +378,103 @@ export default function Multiplayer({
               participantId: string;
               roundId: string;
               durationMs: number;
-              penalty: Penalty;
+              inspectionPenalty: Penalty;
+              chosenPenalty?: Penalty;
+              submitting?: boolean;
+              inspectionDnf?: boolean;
+            };
+            const sameRound =
+              pending.roomCode === next.roomCode &&
+              pending.participantId === creds.participantId &&
+              pending.roundId === nextRoundId;
+            if (!sameRound) {
+              sessionStorage.removeItem("aperm-battle-pending-sub-v1");
+            } else {
+              sessionStorage.removeItem("aperm-battle-active-attempt-v1");
+              setActiveAttempt(null);
+              if (pending.inspectionDnf) {
+                setConfirmedSubmission({
+                  roundId: pending.roundId,
+                  inspectionDnf: true,
+                  submission: {
+                    participantId: creds.participantId,
+                    durationMs: 0,
+                    penalty: "dnf",
+                    inspectionPenalty: "dnf",
+                    effectiveMs: null,
+                    submittedAt: Date.now(),
+                    finalized: true,
+                  },
+                });
+                if (!sentSubmitRoundsRef.current.has(pending.roundId)) {
+                  sentSubmitRoundsRef.current.add(pending.roundId);
+                  client.send({
+                    type: "submit_result",
+                    roundId: pending.roundId,
+                    durationMs: 0,
+                    penalty: "dnf",
+                    inspectionPenalty: "dnf",
+                  });
+                }
+              } else {
+                setPendingSolve((prev) =>
+                  prev && prev.roundId === pending.roundId
+                    ? prev
+                    : {
+                        roundId: pending.roundId,
+                        durationMs: pending.durationMs,
+                        inspectionPenalty: pending.inspectionPenalty,
+                        submitting: Boolean(pending.submitting && pending.chosenPenalty),
+                        chosenPenalty: pending.chosenPenalty,
+                        error: null,
+                      },
+                );
+                if (
+                  pending.submitting &&
+                  pending.chosenPenalty &&
+                  !sentSubmitRoundsRef.current.has(pending.roundId)
+                ) {
+                  sentSubmitRoundsRef.current.add(pending.roundId);
+                  client.send({
+                    type: "submit_result",
+                    roundId: pending.roundId,
+                    durationMs: pending.durationMs,
+                    penalty: pending.chosenPenalty,
+                    inspectionPenalty: pending.inspectionPenalty,
+                  });
+                }
+              }
+              return;
+            }
+          }
+
+          const rawAttempt = sessionStorage.getItem("aperm-battle-active-attempt-v1");
+          if (rawAttempt) {
+            const attempt = JSON.parse(rawAttempt) as {
+              roomCode: string;
+              participantId: string;
+              roundId: string;
+              phase: "inspecting" | "running";
+              wallStartMs: number;
               inspectionPenalty: Penalty;
             };
-            const sameRoom =
-              pending.roomCode === next.roomCode &&
-              pending.participantId === creds.participantId;
-            if (!sameRoom || (next.currentRound && next.currentRound.roundId !== pending.roundId) || next.phase === "round_complete" || next.phase === "match_complete" || next.phase === "closed") {
-              sessionStorage.removeItem("aperm-battle-pending-sub-v1");
-            } else if (next.currentRound && next.currentRound.roundId === pending.roundId) {
-              if (next.currentRound.submissions?.[creds.participantId]) {
-                sessionStorage.removeItem("aperm-battle-pending-sub-v1");
-              } else if (next.phase === "solving" || next.phase === "awaiting_results") {
-                client.send({
-                  type: "submit_result",
-                  roundId: pending.roundId,
-                  durationMs: pending.durationMs,
-                  penalty: pending.penalty,
-                  inspectionPenalty: pending.inspectionPenalty,
-                });
-              }
+            const sameRound =
+              attempt.roomCode === next.roomCode &&
+              attempt.participantId === creds.participantId &&
+              attempt.roundId === nextRoundId;
+            if (!sameRound) {
+              sessionStorage.removeItem("aperm-battle-active-attempt-v1");
+            } else {
+              setActiveAttempt((prev) =>
+                prev && prev.roundId === attempt.roundId
+                  ? prev
+                  : {
+                      roundId: attempt.roundId,
+                      phase: attempt.phase,
+                      wallStartMs: attempt.wallStartMs,
+                      inspectionPenalty: attempt.inspectionPenalty,
+                    },
+              );
             }
           }
         } catch {
@@ -279,6 +486,13 @@ export default function Multiplayer({
       },
       onError: (_code, message) => {
         setRoomError(message);
+        setPendingSolve((prev) => {
+          if (prev && prev.submitting) {
+            sentSubmitRoundsRef.current.delete(prev.roundId);
+            return { ...prev, submitting: false, error: message };
+          }
+          return prev;
+        });
       },
       onClockOffset: (offset) => {
         setClockOffsetMs(offset);
@@ -413,7 +627,15 @@ export default function Multiplayer({
     setCreds(null);
     setRoomState(null);
     setRoomError(null);
-    setLocalSubmission(null);
+    setPendingSolve(null);
+    setConfirmedSubmission(null);
+    setActiveAttempt(null);
+    try {
+      sessionStorage.removeItem("aperm-battle-pending-sub-v1");
+      sessionStorage.removeItem("aperm-battle-active-attempt-v1");
+    } catch {
+      // ignore
+    }
     onClearRoomParam?.();
   };
 
@@ -451,20 +673,95 @@ export default function Multiplayer({
     [roomState],
   );
 
-  const handleSubmitResult = useCallback(
-    (durationMs: number, penalty: Penalty, inspectionPenalty: Penalty) => {
+  const handleAttemptStart = useCallback(
+    (
+      phase: "inspecting" | "running",
+      wallStartMs: number,
+      inspectionPenalty: Penalty,
+    ) => {
       if (!roomState?.currentRound || !creds) return;
       const roundId = roomState.currentRound.roundId;
-      setLocalSubmission({
+      setActiveAttempt({ roundId, phase, wallStartMs, inspectionPenalty });
+      try {
+        sessionStorage.setItem(
+          "aperm-battle-active-attempt-v1",
+          JSON.stringify({
+            roomCode: roomState.roomCode,
+            participantId: creds.participantId,
+            roundId,
+            phase,
+            wallStartMs,
+            inspectionPenalty,
+          }),
+        );
+      } catch {
+        // ignore
+      }
+    },
+    [roomState, creds],
+  );
+
+  const handleSolveStopped = useCallback(
+    (durationMs: number, inspectionPenalty: Penalty) => {
+      if (!roomState?.currentRound || !creds) return;
+      const roundId = roomState.currentRound.roundId;
+      setImmersionDismissed(false);
+      setActiveAttempt(null);
+      try {
+        sessionStorage.removeItem("aperm-battle-active-attempt-v1");
+      } catch {
+        // ignore
+      }
+
+      if (inspectionPenalty === "dnf") {
+        // Mandatory inspection DNF (>17s): immediately record and finalize as DNF
+        setConfirmedSubmission({
+          roundId,
+          inspectionDnf: true,
+          submission: {
+            participantId: creds.participantId,
+            durationMs: 0,
+            penalty: "dnf",
+            inspectionPenalty: "dnf",
+            effectiveMs: null,
+            submittedAt: Date.now(),
+            finalized: true,
+          },
+        });
+        try {
+          sessionStorage.setItem(
+            "aperm-battle-pending-sub-v1",
+            JSON.stringify({
+              roomCode: roomState.roomCode,
+              participantId: creds.participantId,
+              roundId,
+              durationMs: 0,
+              inspectionPenalty: "dnf",
+              chosenPenalty: "dnf",
+              submitting: true,
+              inspectionDnf: true,
+            }),
+          );
+        } catch {
+          // ignore
+        }
+        sentSubmitRoundsRef.current.add(roundId);
+        socketRef.current?.send({
+          type: "submit_result",
+          roundId,
+          durationMs: 0,
+          penalty: "dnf",
+          inspectionPenalty: "dnf",
+        });
+        return;
+      }
+
+      setPendingSolve({
         roundId,
-        submission: {
-          participantId: creds.participantId,
-          durationMs,
-          penalty,
-          inspectionPenalty,
-          effectiveMs: null,
-          submittedAt: Date.now(),
-        },
+        durationMs,
+        inspectionPenalty,
+        submitting: false,
+        error: null,
       });
       try {
         sessionStorage.setItem(
@@ -474,40 +771,65 @@ export default function Multiplayer({
             participantId: creds.participantId,
             roundId,
             durationMs,
-            penalty,
             inspectionPenalty,
+            submitting: false,
           }),
         );
       } catch {
         // ignore
       }
-      socketRef.current?.send({
-        type: "submit_result",
-        roundId,
-        durationMs,
-        penalty,
-        inspectionPenalty,
-      });
     },
     [roomState, creds],
   );
 
-  const handleUpdatePenalty = useCallback(
-    (nextPenalty: Penalty) => {
-      if (!roomState?.currentRound || !creds) return;
+  const handleSelectFinalPenalty = useCallback(
+    (chosenPenalty: Penalty) => {
+      if (!roomState?.currentRound || !creds || !pendingSolve) return;
+      if (pendingSolve.roundId !== roomState.currentRound.roundId) return;
+      if (pendingSolve.submitting) return;
+
       const roundId = roomState.currentRound.roundId;
-      const currentSub =
-        roomState.currentRound.submissions?.[creds.participantId] ??
-        (localSubmission?.roundId === roundId ? localSubmission.submission : undefined);
-      if (!currentSub) return;
-      handleSubmitResult(
-        currentSub.durationMs,
-        nextPenalty,
-        currentSub.inspectionPenalty ?? "none",
-      );
+      const nextPending: PendingBattleSolve = {
+        ...pendingSolve,
+        chosenPenalty,
+        submitting: true,
+        error: null,
+      };
+      setPendingSolve(nextPending);
+      try {
+        sessionStorage.setItem(
+          "aperm-battle-pending-sub-v1",
+          JSON.stringify({
+            roomCode: roomState.roomCode,
+            participantId: creds.participantId,
+            roundId,
+            durationMs: pendingSolve.durationMs,
+            inspectionPenalty: pendingSolve.inspectionPenalty,
+            chosenPenalty,
+            submitting: true,
+          }),
+        );
+      } catch {
+        // ignore
+      }
+      sentSubmitRoundsRef.current.add(roundId);
+      socketRef.current?.send({
+        type: "submit_result",
+        roundId,
+        durationMs: pendingSolve.durationMs,
+        penalty: chosenPenalty,
+        inspectionPenalty: pendingSolve.inspectionPenalty,
+      });
     },
-    [roomState, creds, localSubmission, handleSubmitResult],
+    [roomState, creds, pendingSolve],
   );
+
+  const handleEscapePress = useCallback(() => {
+    setImmersionDismissed(true);
+    if (typeof document !== "undefined" && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  }, []);
 
   const youId = creds?.participantId ?? "";
   const you = useMemo(
@@ -870,25 +1192,46 @@ export default function Multiplayer({
   const puzzle = getPuzzle(roomState.eventId);
   const currentRound = roomState.currentRound;
   const submittedIds = currentRound?.submittedIds ?? [];
+  const finalizedIds = currentRound?.finalizedIds ?? [];
   const yourSubmission =
     currentRound?.submissions?.[youId] ??
-    (localSubmission &&
+    (confirmedSubmission &&
     currentRound &&
-    localSubmission.roundId === currentRound.roundId
-      ? localSubmission.submission
+    confirmedSubmission.roundId === currentRound.roundId
+      ? confirmedSubmission.submission
       : undefined);
+  const activePendingSolve =
+    pendingSolve && currentRound && pendingSolve.roundId === currentRound.roundId
+      ? pendingSolve
+      : undefined;
+  const activeRestoreAttempt =
+    activeAttempt && currentRound && activeAttempt.roundId === currentRound.roundId
+      ? {
+          phase: activeAttempt.phase,
+          wallStartMs: activeAttempt.wallStartMs,
+          inspectionPenalty: activeAttempt.inspectionPenalty,
+        }
+      : null;
+  const inspectionDnfNotice = Boolean(
+    confirmedSubmission &&
+      currentRound &&
+      confirmedSubmission.roundId === currentRound.roundId &&
+      confirmedSubmission.inspectionDnf,
+  );
   const matchNumber = roomState.matchHistory.length + 1;
-  const allRoundsForMatch = [
-    ...roomState.pastRounds,
-    ...(currentRound && roomState.phase === "round_complete"
-      ? [currentRound]
-      : []),
-  ];
+  // roomState.pastRounds already includes the completed round once finalized;
+  // deduplicate by roundId so duplicate UI rows can never occur.
+  const allRoundsForMatch = Array.from(
+    new Map(roomState.pastRounds.map((r) => [r.roundId, r])).values(),
+  );
   const isActiveRace =
     roomState.phase === "solving" || roomState.phase === "awaiting_results";
 
   return (
-    <section className="battle-page battle-room-page" aria-label="Battle Room">
+    <section
+      className="battle-page battle-room-page battle-page--arena"
+      aria-label="Battle Room"
+    >
       <header className="battle-room-topbar">
         <div className="battle-room-meta">
           <div className="battle-room-code-badge" data-testid="mp-room-code">
@@ -1009,7 +1352,12 @@ export default function Multiplayer({
               className={`battle-opponent-pill activity-${opponent?.activity ?? "idle"}`}
               data-testid="mp-opponent-status"
             >
-              {getOpponentActivityText(opponent, roomState.phase, submittedIds)}
+              {getOpponentActivityText(
+                opponent,
+                roomState.phase,
+                submittedIds,
+                finalizedIds,
+              )}
             </span>
           </div>
           <div
@@ -1154,90 +1502,41 @@ export default function Multiplayer({
           <div className="battle-opponent-bar">
             <span>Opponent</span>
             <strong data-testid="mp-live-opponent-status">
-              {getOpponentActivityText(opponent, roomState.phase, submittedIds)}
+              {getOpponentActivityText(
+                opponent,
+                roomState.phase,
+                submittedIds,
+                finalizedIds,
+              )}
             </strong>
           </div>
 
+          {timerActive && immersionDismissed && (
+            <div className="battle-banner battle-banner-warning" role="status">
+              <span>Attempt in progress — stop your timer to record your result.</span>
+            </div>
+          )}
+
           <RaceTimer
+            key={currentRound.roundId}
             scramble={currentRound.scramble}
             roundId={currentRound.roundId}
             enabled={isVisible && isActiveRace}
             preferences={preferences}
+            pendingSolve={activePendingSolve}
             submittedResult={yourSubmission}
+            serverSubmitted={
+              submittedIds.includes(youId) || finalizedIds.includes(youId)
+            }
+            inspectionDnfNotice={inspectionDnfNotice}
+            restoreAttempt={activeRestoreAttempt}
             onActiveChange={setTimerActive}
             onActivityChange={handleActivityChange}
-            onSubmitResult={handleSubmitResult}
-            onUpdatePenalty={handleUpdatePenalty}
+            onAttemptStart={handleAttemptStart}
+            onSolveStopped={handleSolveStopped}
+            onSelectFinalPenalty={handleSelectFinalPenalty}
+            onEscapePress={handleEscapePress}
           />
-        </div>
-      )}
-
-      {/* Round Complete */}
-      {roomState.phase === "round_complete" && currentRound && (
-        <div className="battle-stage" data-testid="mp-round-complete-stage">
-          <div className="battle-round-result-head">
-            <span className="battle-round-tag">
-              Round {currentRound.roundNumber} Result
-            </span>
-            <span className="battle-round-outcome" data-testid="mp-round-outcome">
-              {currentRound.isTie
-                ? "Tie Round — No Point Awarded"
-                : currentRound.winnerId === youId
-                  ? "You Won Round " + currentRound.roundNumber
-                  : `${opponent?.nickname ?? "Opponent"} Won Round ${currentRound.roundNumber}`}
-            </span>
-          </div>
-          {(() => {
-            const yours = getSubmissionDisplay(currentRound, youId);
-            const opp = opponent
-              ? getSubmissionDisplay(currentRound, opponent.id)
-              : { label: "—", penaltyClass: "" };
-            return (
-              <div className="battle-result-compare">
-                <div
-                  className={`battle-result-tile ${currentRound.winnerId === youId ? "winner" : ""}`}
-                >
-                  <span className="battle-result-who">{you?.nickname ?? "You"}</span>
-                  <strong
-                    className={`battle-result-time tabular-nums ${yours.penaltyClass}`}
-                    data-testid="mp-your-round-time"
-                  >
-                    {yours.label}
-                  </strong>
-                </div>
-                <div
-                  className={`battle-result-tile ${opponent && currentRound.winnerId === opponent.id ? "winner" : ""}`}
-                >
-                  <span className="battle-result-who">
-                    {opponent?.nickname ?? "Opponent"}
-                  </span>
-                  <strong
-                    className={`battle-result-time tabular-nums ${opp.penaltyClass}`}
-                    data-testid="mp-opponent-round-time"
-                  >
-                    {opp.label}
-                  </strong>
-                </div>
-              </div>
-            );
-          })()}
-
-          <div className="battle-stage-actions">
-            {isHost ? (
-              <button
-                type="button"
-                className="battle-primary-btn"
-                onClick={() => socketRef.current?.send({ type: "next_round" })}
-                data-testid="mp-next-round-btn"
-              >
-                Next Round
-              </button>
-            ) : (
-              <span className="battle-waiting-note">
-                Waiting for host to start the next round…
-              </span>
-            )}
-          </div>
         </div>
       )}
 
@@ -1286,29 +1585,47 @@ export default function Multiplayer({
 
       {/* Current Battle Round Breakdown */}
       {allRoundsForMatch.length > 0 && (
-        <div className="battle-rounds-summary">
-          <h3>Battle Rounds</h3>
-          <div className="battle-rounds-list">
+        <div className="battle-rounds-summary" data-testid="mp-battle-rounds">
+          <div className="battle-rounds-header">
+            <h3>Battle Rounds</h3>
+            <span className="battle-rounds-count tabular-nums">
+              {allRoundsForMatch.length} {allRoundsForMatch.length === 1 ? "round" : "rounds"}
+            </span>
+          </div>
+          <div className="battle-rounds-table" role="table" aria-label="Battle rounds">
             {allRoundsForMatch.map((round) => {
               const yours = getSubmissionDisplay(round, youId);
               const opp = opponent
                 ? getSubmissionDisplay(round, opponent.id)
                 : { label: "—", penaltyClass: "" };
+              const youWon = !round.isTie && round.winnerId === youId;
+              const oppWon = !round.isTie && Boolean(opponent) && round.winnerId === opponent?.id;
+              const outcomeText = round.isTie ? "Tie" : youWon ? "Won" : "Lost";
+              const outcomeClass = round.isTie ? "tie" : youWon ? "won" : "lost";
               return (
-                <div key={round.roundId} className="battle-round-row">
-                  <span className="battle-round-num">R{round.roundNumber}</span>
-                  <span className={`battle-round-time tabular-nums ${yours.penaltyClass}`}>
-                    You: {yours.label}
+                <div
+                  key={round.roundId}
+                  className="battle-round-row"
+                  role="row"
+                  data-testid={`mp-round-row-${round.roundNumber}`}
+                >
+                  <span className="battle-round-num" role="cell">
+                    R{round.roundNumber}
                   </span>
-                  <span className={`battle-round-time tabular-nums ${opp.penaltyClass}`}>
-                    {opponent?.nickname ?? "Opp"}: {opp.label}
-                  </span>
-                  <span className="battle-round-win-tag">
-                    {round.isTie
-                      ? "Tie"
-                      : round.winnerId === youId
-                        ? "Won"
-                        : "Lost"}
+                  <div className={`battle-round-cell ${youWon ? "is-winner" : ""}`} role="cell">
+                    <span className="battle-round-player">{you?.nickname ?? "You"}</span>
+                    <strong className={`battle-round-time tabular-nums ${yours.penaltyClass}`}>
+                      {yours.label}
+                    </strong>
+                  </div>
+                  <div className={`battle-round-cell ${oppWon ? "is-winner" : ""}`} role="cell">
+                    <span className="battle-round-player">{opponent?.nickname ?? "Opponent"}</span>
+                    <strong className={`battle-round-time tabular-nums ${opp.penaltyClass}`}>
+                      {opp.label}
+                    </strong>
+                  </div>
+                  <span className={`battle-round-win-tag outcome-${outcomeClass}`} role="cell">
+                    {outcomeText}
                   </span>
                 </div>
               );

@@ -123,11 +123,17 @@ describe("Multiplayer backend protocol, scrambles, and RoomEngine", () => {
         ),
       ).toMatchObject({ ok: false, errorCode: "STALE_ROUND" });
 
-      // First player submits -> awaiting_results, numeric time hidden in public state
+      // First player one-tap submits & finalizes -> awaiting_results, numeric time hidden
       expect(
         engine.handleMessage(
           hostId,
-          { type: "submit_result", roundId: rId, durationMs: p1.ms, penalty: p1.penalty },
+          {
+            type: "submit_result",
+            roundId: rId,
+            durationMs: p1.ms,
+            penalty: p1.penalty,
+            inspectionPenalty: "none",
+          },
           now + 200,
         ),
       ).toMatchObject({ ok: true, changed: true });
@@ -135,62 +141,90 @@ describe("Multiplayer backend protocol, scrambles, and RoomEngine", () => {
       expect(engine.record.players.find((p) => p.id === hostId)?.activity).toBe("finished");
       expect(engine.toPublicState(now + 200).currentRound?.submissions).toBeNull();
       expect(engine.toPublicState(now + 200).currentRound?.submittedIds).toEqual([hostId]);
+      expect(engine.toPublicState(now + 200).currentRound?.finalizedIds).toEqual([hostId]);
       // Late activity cannot overwrite finished
       engine.handleMessage(hostId, { type: "set_activity", roundId: rId, activity: "solving" }, now + 205);
       expect(engine.record.players.find((p) => p.id === hostId)?.activity).toBe("finished");
 
-      // Identical duplicate submission is idempotent; conflicting duplicate rejected
-      expect(
-        engine.handleMessage(
-          hostId,
-          { type: "submit_result", roundId: rId, durationMs: p1.ms, penalty: p1.penalty },
-          now + 210,
-        ),
-      ).toMatchObject({ ok: true, changed: false });
+      // Duplicate / double-click submission for the same round is an idempotent no-op
       expect(
         engine.handleMessage(
           hostId,
           { type: "submit_result", roundId: rId, durationMs: 1000, penalty: "none" },
           now + 220,
         ),
-      ).toMatchObject({ ok: false, errorCode: "DUPLICATE_SUBMISSION" });
+      ).toMatchObject({ ok: true, changed: false });
+      expect(engine.record.phase).toBe("awaiting_results");
 
-      // Second player submits -> round resolves
+      // Second player one-tap submits & finalizes -> round resolves immediately!
       expect(
         engine.handleMessage(
           guestId,
-          { type: "submit_result", roundId: rId, durationMs: p2.ms, penalty: p2.penalty },
+          {
+            type: "submit_result",
+            roundId: rId,
+            durationMs: p2.ms,
+            penalty: p2.penalty,
+            inspectionPenalty: "none",
+          },
           now + 300,
         ),
       ).toMatchObject({ ok: true, changed: true });
     };
 
-    // Round 1: Host 4.00s +2 (= 6.00s) vs Guest 5.50s -> Guest wins (0-1)
+    // Round 1: Host 4.00s +2 (= 6.00s) vs Guest 5.50s -> Guest wins (0-1), automatically starts Round 2!
+    const r1Id = engine.record.currentRound!.roundId;
     runRound({ ms: 4000, penalty: "+2" }, { ms: 5500, penalty: "none" });
-    expect(engine.record.phase).toBe("round_complete");
+    expect(engine.record.phase).toBe("solving");
+    expect(engine.record.pastRounds).toHaveLength(1);
+    expect(engine.record.pastRounds[0].winnerId).toBe(guestId);
+    expect(engine.record.currentRound?.roundNumber).toBe(2);
+    expect(engine.record.countdownEndAt).toBeNull();
     expect(engine.record.players.find((p) => p.id === guestId)?.score).toBe(1);
-    engine.handleMessage(hostId, { type: "next_round" }, now + 500);
 
-    // Round 2: Both DNF -> tie (0-1)
+    // Delayed/duplicate submit_result for already-finalized Round 1 is idempotent (never STALE_ROUND)
+    expect(
+      engine.handleMessage(
+        hostId,
+        { type: "submit_result", roundId: r1Id, durationMs: 4000, penalty: "+2" },
+        now + 310,
+      ),
+    ).toMatchObject({ ok: true, changed: false });
+    // Genuine bogus roundId is still rejected as STALE_ROUND
+    expect(
+      engine.handleMessage(
+        hostId,
+        { type: "submit_result", roundId: "bogus-round-id", durationMs: 4000, penalty: "none" },
+        now + 312,
+      ),
+    ).toMatchObject({ ok: false, errorCode: "STALE_ROUND" });
+
+    // Round 2: Both DNF -> tie (0-1), automatically starts Round 3
     runRound({ ms: 3000, penalty: "dnf" }, { ms: 4000, penalty: "dnf" });
-    expect(engine.record.currentRound?.isTie).toBe(true);
+    expect(engine.record.pastRounds).toHaveLength(2);
+    expect(engine.record.pastRounds[1].isTie).toBe(true);
     expect(engine.record.players.find((p) => p.id === guestId)?.score).toBe(1);
-    engine.handleMessage(hostId, { type: "next_round" }, now + 500);
+    expect(engine.record.phase).toBe("solving");
+    expect(engine.record.currentRound?.roundNumber).toBe(3);
 
-    // Round 3: Exact tie 5000 vs 3000+2 -> tie (0-1)
+    // Round 3: Exact tie 5000 vs 3000+2 -> tie (0-1), automatically starts Round 4
     runRound({ ms: 5000, penalty: "none" }, { ms: 3000, penalty: "+2" });
-    expect(engine.record.currentRound?.isTie).toBe(true);
-    engine.handleMessage(hostId, { type: "next_round" }, now + 500);
+    expect(engine.record.pastRounds).toHaveLength(3);
+    expect(engine.record.pastRounds[2].isTie).toBe(true);
+    expect(engine.record.phase).toBe("solving");
+    expect(engine.record.currentRound?.roundNumber).toBe(4);
 
-    // Round 4, 5, 6: Host wins 3 rounds -> 3-1 match_complete
+    // Round 4, 5, 6: Host wins 3 rounds -> 3-1 match_complete automatically
     runRound({ ms: 4100, penalty: "none" }, { ms: 4200, penalty: "dnf" });
-    engine.handleMessage(hostId, { type: "next_round" }, now + 500);
+    expect(engine.record.phase).toBe("solving");
     runRound({ ms: 4100, penalty: "none" }, { ms: 4200, penalty: "none" });
-    engine.handleMessage(hostId, { type: "next_round" }, now + 500);
+    expect(engine.record.phase).toBe("solving");
     runRound({ ms: 4100, penalty: "none" }, { ms: 4200, penalty: "none" });
 
     expect(engine.record.phase).toBe("match_complete");
+    expect(engine.record.countdownEndAt).toBeNull();
     expect(engine.record.matchWinnerId).toBe(hostId);
+    expect(engine.record.pastRounds).toHaveLength(6);
     expect(engine.record.matchHistory).toHaveLength(1);
 
     // Rematch requires BOTH approvals

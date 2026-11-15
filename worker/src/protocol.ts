@@ -73,6 +73,7 @@ export interface RoundSubmission {
   inspectionPenalty: Penalty;
   effectiveMs: number | null; // null represents DNF
   submittedAt: number;
+  finalized: boolean;
 }
 
 export interface RoundState {
@@ -111,6 +112,7 @@ export interface PublicRoomState {
     scramble: string;
     /** Only reveals each player's numeric result once BOTH players submit or round completes */
     submittedIds: string[];
+    finalizedIds: string[];
     submissions: Record<string, RoundSubmission> | null;
     winnerId: string | null;
     isTie: boolean;
@@ -141,7 +143,6 @@ export type ClientMessage =
       penalty: Penalty;
       inspectionPenalty?: Penalty;
     }
-  | { type: "next_round" }
   | { type: "approve_rematch" }
   | { type: "claim_forfeit" }
   | { type: "leave_room" };

@@ -14,10 +14,7 @@ const NICKNAME_KEY = "aperm-mp-nickname";
 const DEV_PORTS = new Set(["6001", "6002", "5173", "4173"]);
 
 export function resolveMultiplayerBaseUrl(): string | null {
-  const meta = import.meta as ImportMeta & {
-    env?: Record<string, string | undefined>;
-  };
-  const configured = meta.env?.VITE_MULTIPLAYER_URL;
+  const configured = import.meta.env.VITE_MULTIPLAYER_URL;
   if (typeof configured === "string" && configured.trim().length > 0) {
     return configured.trim().replace(/\/+$/, "");
   }

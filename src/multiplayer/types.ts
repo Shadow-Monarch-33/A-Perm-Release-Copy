@@ -39,6 +39,7 @@ export interface RoundSubmission {
   inspectionPenalty: Penalty;
   effectiveMs: number | null;
   submittedAt: number;
+  finalized?: boolean;
 }
 
 export interface PublicRound {
@@ -46,6 +47,7 @@ export interface PublicRound {
   roundNumber: number;
   scramble: string;
   submittedIds: string[];
+  finalizedIds?: string[];
   submissions: Record<string, RoundSubmission> | null;
   winnerId: string | null;
   isTie: boolean;
@@ -107,7 +109,6 @@ export type ClientMessage =
       penalty: Penalty;
       inspectionPenalty?: Penalty;
     }
-  | { type: "next_round" }
   | { type: "approve_rematch" }
   | { type: "claim_forfeit" }
   | { type: "leave_room" };

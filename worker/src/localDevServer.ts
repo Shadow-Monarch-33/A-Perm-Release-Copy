@@ -72,7 +72,10 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
 
   function scheduleRoomTimers(roomCode: string, engine: RoomEngine) {
     const prev = countdownTimers.get(roomCode);
-    if (prev) clearTimeout(prev);
+    if (prev) {
+      clearTimeout(prev);
+      countdownTimers.delete(roomCode);
+    }
     const r = engine.record;
     if (r.phase === "countdown" && r.countdownEndAt !== null) {
       const delay = Math.max(0, r.countdownEndAt - Date.now()) + 15;
@@ -80,6 +83,7 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
         countdownTimers.delete(roomCode);
         const now = Date.now();
         if (engine.advanceTimers(now)) {
+          scheduleRoomTimers(roomCode, engine);
           broadcastRoom(roomCode, engine, now);
         }
       }, delay);

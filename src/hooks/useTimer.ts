@@ -5,6 +5,7 @@ import {
   isActive,
   isInspecting,
   type TimerAction,
+  type TimerState,
 } from "../core/timer";
 import { type Penalty } from "../core/penalties";
 import { type Preferences } from "../data/preferences";
@@ -37,6 +38,18 @@ export function isStoppableKeyEvent(e: KeyboardEvent): boolean {
   return true;
 }
 
+export interface UseTimerOptions {
+  allowCancel?: boolean;
+  autoExpireInspectionDNF?: boolean;
+  singleAttempt?: boolean;
+  onEscapePress?: () => void;
+  restoreAttempt?: {
+    phase: "inspecting" | "running";
+    wallStartMs: number;
+    inspectionPenalty?: Penalty;
+  } | null;
+}
+
 export function useTimer(
   scramble: string,
   enabled: boolean,
@@ -49,6 +62,7 @@ export function useTimer(
   preferences: Preferences,
   onActive: (active: boolean) => void,
   shortcutScope?: RefObject<HTMLElement | null>,
+  timerOptions?: UseTimerOptions,
 ) {
   const [state, setState] = useState(initialTimer);
   const [notice, setNotice] = useState("");
@@ -59,9 +73,23 @@ export function useTimer(
     complete,
     preferences,
     onActive,
+    allowCancel: timerOptions?.allowCancel ?? true,
+    autoExpireInspectionDNF: timerOptions?.autoExpireInspectionDNF ?? false,
+    singleAttempt: timerOptions?.singleAttempt ?? false,
+    onEscapePress: timerOptions?.onEscapePress,
   });
   useLayoutEffect(() => {
-    options.current = { scramble, enabled, complete, preferences, onActive };
+    options.current = {
+      scramble,
+      enabled,
+      complete,
+      preferences,
+      onActive,
+      allowCancel: timerOptions?.allowCancel ?? true,
+      autoExpireInspectionDNF: timerOptions?.autoExpireInspectionDNF ?? false,
+      singleAttempt: timerOptions?.singleAttempt ?? false,
+      onEscapePress: timerOptions?.onEscapePress,
+    };
   });
   const activeScramble = useRef("");
   const owner = useRef<string | null>(null);
@@ -72,8 +100,44 @@ export function useTimer(
   const solveStartSource = useRef<string | null>(null);
   const solveStartedAt = useRef<number>(0);
   const startingPointers = useRef<Set<number>>(new Set());
+  const restoredRef = useRef(false);
+  const attemptLockedRef = useRef(false);
+
+  function expireInspectionDNF(now: number, before: TimerState) {
+    if (options.current.singleAttempt) {
+      attemptLockedRef.current = true;
+    }
+    const inspElapsed =
+      before.inspectionStartedAt !== null
+        ? Math.max(0, now - before.inspectionStartedAt)
+        : 17000;
+    owner.current = null;
+    startingPointers.current.clear();
+    solveStartSource.current = null;
+    const stopped: TimerState = {
+      ...initialTimer,
+      phase: "stopped",
+      stoppedAt: now,
+      inspectionStartedAt: before.inspectionStartedAt,
+      inspectionElapsed: inspElapsed,
+      inspectionPenalty: "dnf",
+    };
+    current.current = stopped;
+    setState(stopped);
+    if (isActive(before)) {
+      options.current.onActive(false);
+    }
+    options.current.complete(
+      0,
+      activeScramble.current || options.current.scramble,
+      "dnf",
+      inspElapsed,
+    );
+  }
+
   function send(action: TimerAction) {
     const before = current.current;
+    const now = performance.now();
     if ((action === "press" || action === "inspect") && !isActive(before)) {
       attemptPreferences.current = options.current.preferences;
       activeScramble.current = options.current.scramble;
@@ -88,15 +152,34 @@ export function useTimer(
         audio.current.unlock();
       }
     }
+    if (
+      options.current.autoExpireInspectionDNF &&
+      isInspecting(before) &&
+      before.inspectionStartedAt !== null &&
+      now - before.inspectionStartedAt >= 17000 &&
+      (action === "tick" || action === "release" || action === "press")
+    ) {
+      expireInspectionDNF(now, before);
+      return;
+    }
     const after = transition(
       before,
       action,
-      performance.now(),
+      now,
       attemptPreferences.current,
     );
     if (after === before) return;
+    if (
+      options.current.autoExpireInspectionDNF &&
+      isInspecting(after) &&
+      after.inspectionStartedAt !== null &&
+      now - after.inspectionStartedAt >= 17000
+    ) {
+      expireInspectionDNF(now, after);
+      return;
+    }
     if (before.phase !== "running" && after.phase === "running") {
-      solveStartedAt.current = performance.now();
+      solveStartedAt.current = now;
     }
     current.current = after;
     setState(after);
@@ -121,6 +204,9 @@ export function useTimer(
       }
     }
     if (after.phase === "stopped" && before.phase === "running") {
+      if (options.current.singleAttempt) {
+        attemptLockedRef.current = true;
+      }
       owner.current = null;
       startingPointers.current.clear();
       solveStartSource.current = null;
@@ -136,6 +222,7 @@ export function useTimer(
   }
   const controls = useRef({
     press(source: string, eventTime?: number) {
+      if (attemptLockedRef.current) return;
       if (typeof document !== "undefined" && document.hidden) return;
       if (owner.current !== null) return;
       if (!options.current.enabled && current.current.phase !== "running")
@@ -153,11 +240,13 @@ export function useTimer(
       }
     },
     release(source: string) {
+      if (attemptLockedRef.current) return;
       if (owner.current !== source) return;
       owner.current = null;
       send("release");
     },
     inspect() {
+      if (attemptLockedRef.current) return;
       if (options.current.enabled) {
         setNotice("");
         send("inspect");
@@ -185,6 +274,7 @@ export function useTimer(
       }
     },
     cancel() {
+      if (!options.current.allowCancel) return;
       owner.current = null;
       startingPointers.current.clear();
       solveStartSource.current = null;
@@ -229,11 +319,22 @@ export function useTimer(
     const interactive = (target: EventTarget | null) => protectedTarget(target) || target instanceof Element && !!target.closest('button, a, summary');
     function down(e: KeyboardEvent) {
       if (document.hidden) return;
-      if (shortcutScope && e.code === "Escape" && isActive(current.current)) { controls.cancel(); return; }
+      if (shortcutScope && e.code === "Escape" && isActive(current.current)) {
+        if (!options.current.allowCancel) {
+          options.current.onEscapePress?.();
+          return;
+        }
+        controls.cancel();
+        return;
+      }
       if (shortcutScope && !(e.target instanceof Node && shortcutScope.current?.contains(e.target))) return;
       if (e.key === "Tab") pointerFocus = false;
       if (!options.current.enabled && !isActive(current.current)) return;
       if (e.code === "Escape") {
+        if (!options.current.allowCancel) {
+          options.current.onEscapePress?.();
+          return;
+        }
         controls.cancel();
         return;
       }
@@ -281,6 +382,9 @@ export function useTimer(
         controls.cancelPreStart();
       }
     };
+    const onWindowFocus = () => {
+      send("tick");
+    };
     document.addEventListener("pointerdown", pointer, true);
     document.addEventListener("pointerup", pointerEnd, true);
     document.addEventListener("pointercancel", pointerEnd, true);
@@ -288,6 +392,7 @@ export function useTimer(
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", onWindowBlur);
+    window.addEventListener("focus", onWindowFocus);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       cancelAnimationFrame(frame);
@@ -298,9 +403,81 @@ export function useTimer(
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", onWindowBlur);
+      window.removeEventListener("focus", onWindowFocus);
       document.removeEventListener("visibilitychange", visibility);
       audio.current?.dispose();
     };
   }, [controls]);
+
+  // Guaranteed inspection DNF timeout even if requestAnimationFrame is throttled (e.g. background tab / phone lock)
+  useEffect(() => {
+    if (
+      !timerOptions?.autoExpireInspectionDNF ||
+      state.inspectionStartedAt === null ||
+      !isInspecting(state)
+    ) {
+      return;
+    }
+    const remainingMs = Math.max(
+      0,
+      17000 - (performance.now() - state.inspectionStartedAt),
+    );
+    const id = window.setTimeout(() => {
+      send("tick");
+    }, remainingMs + 15);
+    return () => window.clearTimeout(id);
+  }, [timerOptions?.autoExpireInspectionDNF, state.inspectionStartedAt, state.phase]);
+
+  // Restore an in-progress Battle attempt (e.g. after refresh/reconnect)
+  useEffect(() => {
+    const restore = timerOptions?.restoreAttempt;
+    if (restoredRef.current || !restore || !enabled || isActive(current.current)) {
+      return;
+    }
+    restoredRef.current = true;
+    const now = performance.now();
+    const elapsedMs = Math.max(0, Date.now() - restore.wallStartMs);
+    attemptPreferences.current = preferences;
+    activeScramble.current = scramble;
+    if (restore.phase === "inspecting") {
+      if (timerOptions?.autoExpireInspectionDNF && elapsedMs >= 17000) {
+        const stopped: TimerState = {
+          ...initialTimer,
+          phase: "stopped",
+          stoppedAt: now,
+          inspectionStartedAt: now - elapsedMs,
+          inspectionElapsed: elapsedMs,
+          inspectionPenalty: "dnf",
+        };
+        current.current = stopped;
+        setState(stopped);
+        complete(0, scramble, "dnf", elapsedMs);
+        return;
+      }
+      const next: TimerState = {
+        ...initialTimer,
+        phase: "inspecting",
+        inspectionStartedAt: now - elapsedMs,
+        inspectionElapsed: elapsedMs,
+      };
+      current.current = next;
+      setState(next);
+      onActive(true);
+    } else if (restore.phase === "running") {
+      const startedAt = now - elapsedMs;
+      solveStartedAt.current = startedAt;
+      const next: TimerState = {
+        ...initialTimer,
+        phase: "running",
+        startedAt,
+        elapsed: elapsedMs,
+        inspectionPenalty: restore.inspectionPenalty ?? "none",
+      };
+      current.current = next;
+      setState(next);
+      onActive(true);
+    }
+  }, [enabled, timerOptions?.restoreAttempt]);
+
   return { state, notice, controls };
 }
