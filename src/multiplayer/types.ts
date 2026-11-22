@@ -93,6 +93,7 @@ export interface PublicRoomState {
 }
 
 export type ClientMessage =
+  | { type: "auth"; token: string }
   | { type: "ping"; clientTime: number }
   | { type: "set_event"; eventId: EventId }
   | { type: "start_match" }

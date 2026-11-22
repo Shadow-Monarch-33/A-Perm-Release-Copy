@@ -127,6 +127,7 @@ export interface PublicRoomState {
 }
 
 export type ClientMessage =
+  | { type: "auth"; token: string }
   | { type: "ping"; clientTime: number }
   | { type: "set_event"; eventId: EventId }
   | { type: "start_match" }
@@ -187,6 +188,13 @@ export function sanitizeNickname(raw: unknown): string {
     .trim()
     .slice(0, 24);
   return cleaned;
+}
+
+export function containsContactInfo(value: string): boolean {
+  if (/\S+@\S+\.\S+/i.test(value)) return true;
+  if (/https?:\/\/|www\./i.test(value)) return true;
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 8;
 }
 
 export function computeEffectiveMs(

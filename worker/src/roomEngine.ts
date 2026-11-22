@@ -4,6 +4,7 @@ import {
   MAX_SOLVE_DURATION_MS,
   ROOM_IDLE_TTL_MS,
   computeEffectiveMs,
+  containsContactInfo,
   generateSecretToken,
   isValidEventId,
   isValidPenalty,
@@ -17,6 +18,7 @@ import {
   type RoomPhase,
   type RoundState,
 } from "./protocol";
+import { timingSafeEqualStr } from "./crypto";
 import { generateServerScramble } from "./scrambles";
 
 export interface InternalPlayer extends PlayerSlot {
@@ -55,6 +57,15 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
   if (!raw || typeof raw !== "object") return null;
   const msg = raw as Record<string, unknown>;
   switch (msg.type) {
+    case "auth":
+      if (
+        typeof msg.token !== "string" ||
+        msg.token.length === 0 ||
+        msg.token.length > 256
+      ) {
+        return null;
+      }
+      return { type: "auth", token: msg.token };
     case "ping":
       if (typeof msg.clientTime !== "number" || !Number.isFinite(msg.clientTime)) {
         return null;
@@ -93,6 +104,13 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
         msg.durationMs > MAX_SOLVE_DURATION_MS ||
         !isValidPenalty(msg.penalty) ||
         (msg.inspectionPenalty !== undefined && !isValidPenalty(msg.inspectionPenalty))
+      ) {
+        return null;
+      }
+      if (
+        Math.round(msg.durationMs) <= 0 &&
+        msg.penalty !== "dnf" &&
+        (msg.inspectionPenalty ?? "none") !== "dnf"
       ) {
         return null;
       }
@@ -141,7 +159,13 @@ export class RoomEngine {
   ): { engine: RoomEngine; hostId: string; hostToken: string } | { errorCode: string; errorMessage: string } {
     const nickname = sanitizeNickname(hostNicknameRaw);
     if (!nickname) {
-      return { errorCode: "INVALID_NICKNAME", errorMessage: "Enter a nickname (1–24 characters)." };
+      return { errorCode: "INVALID_NICKNAME", errorMessage: "Enter a handle (1–24 characters)." };
+    }
+    if (containsContactInfo(nickname)) {
+      return {
+        errorCode: "INVALID_NICKNAME",
+        errorMessage: "Use a pseudonymous handle without email addresses, links, or phone numbers.",
+      };
     }
     const eventId: EventId = isValidEventId(eventIdRaw) ? eventIdRaw : "333";
     const hostId = crypto.randomUUID();
@@ -241,7 +265,9 @@ export class RoomEngine {
     }
 
     if (existingToken) {
-      const existing = this.record.players.find((p) => p.token === existingToken);
+      const existing = this.record.players.find((p) =>
+        timingSafeEqualStr(p.token, existingToken),
+      );
       if (existing) {
         existing.disconnectedAt = null;
         this.touch(now);
@@ -264,7 +290,13 @@ export class RoomEngine {
     if (!nickname) {
       return {
         errorCode: "INVALID_NICKNAME",
-        errorMessage: "Enter a nickname (1–24 characters).",
+        errorMessage: "Enter a handle (1–24 characters).",
+      };
+    }
+    if (containsContactInfo(nickname)) {
+      return {
+        errorCode: "INVALID_NICKNAME",
+        errorMessage: "Use a pseudonymous handle without email addresses, links, or phone numbers.",
       };
     }
 
@@ -290,7 +322,23 @@ export class RoomEngine {
   authenticate(token: string | null | undefined, now = Date.now()): InternalPlayer | null {
     this.advanceTimers(now);
     if (!token || this.record.phase === "closed") return null;
-    return this.record.players.find((p) => p.token === token) ?? null;
+    return this.record.players.find((p) => timingSafeEqualStr(p.token, token)) ?? null;
+  }
+
+  private pushMatchHistory(winnerId: string, now: number) {
+    const scores: Record<string, number> = {};
+    for (const p of this.record.players) scores[p.id] = p.score;
+    this.record.matchHistory.push({
+      matchId: this.record.matchId,
+      eventId: this.record.eventId,
+      winnerId,
+      scores,
+      roundsPlayed: this.record.pastRounds.length,
+      completedAt: now,
+    });
+    if (this.record.matchHistory.length > 20) {
+      this.record.matchHistory.splice(0, this.record.matchHistory.length - 20);
+    }
   }
 
   setConnected(participantId: string, connected: boolean, now = Date.now()): boolean {
@@ -325,6 +373,7 @@ export class RoomEngine {
     }
 
     switch (msg.type) {
+      case "auth":
       case "ping":
         return { ok: true, changed: false };
 
@@ -513,16 +562,7 @@ export class RoomEngine {
           this.record.phase = "match_complete";
           this.record.countdownStartAt = null;
           this.record.countdownEndAt = null;
-          const scores: Record<string, number> = {};
-          for (const p of this.record.players) scores[p.id] = p.score;
-          this.record.matchHistory.push({
-            matchId: this.record.matchId,
-            eventId: this.record.eventId,
-            winnerId: matchWinner.id,
-            scores,
-            roundsPlayed: this.record.pastRounds.length,
-            completedAt: now,
-          });
+          this.pushMatchHistory(matchWinner.id, now);
           this.touch(now);
           return { ok: true, changed: true };
         }
@@ -595,16 +635,7 @@ export class RoomEngine {
         this.record.phase = "match_complete";
         this.record.countdownStartAt = null;
         this.record.countdownEndAt = null;
-        const scores: Record<string, number> = {};
-        for (const p of this.record.players) scores[p.id] = p.score;
-        this.record.matchHistory.push({
-          matchId: this.record.matchId,
-          eventId: this.record.eventId,
-          winnerId: player.id,
-          scores,
-          roundsPlayed: this.record.pastRounds.length,
-          completedAt: now,
-        });
+        this.pushMatchHistory(player.id, now);
         this.touch(now);
         return { ok: true, changed: true };
       }

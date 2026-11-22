@@ -1,4 +1,8 @@
-import type { DurableObjectState, WorkerEnv } from "./cfTypes";
+import type {
+  DurableObjectState,
+  HibernatableWebSocket,
+  WorkerEnv,
+} from "./cfTypes";
 import {
   MAX_PAYLOAD_BYTES,
   isValidRoomCode,
@@ -6,14 +10,63 @@ import {
 } from "./protocol";
 import { RoomEngine, parseClientMessage, type RoomRecord } from "./roomEngine";
 
+const CLOSED_PURGE_GRACE_MS = 5 * 60_000;
+
 export class RoomDurableObject {
   private ctx: DurableObjectState;
   private engine: RoomEngine | null = null;
   private initialized = false;
-  private msgWindowBySocket = new WeakMap<WebSocket, { resetAt: number; count: number }>();
+  private msgWindowBySocket = new WeakMap<
+    WebSocket,
+    { resetAt: number; count: number }
+  >();
+  private participantBySocket = new WeakMap<WebSocket, string>();
 
   constructor(ctx: DurableObjectState, _env: WorkerEnv) {
     this.ctx = ctx;
+  }
+
+  private getSocketParticipantId(ws: HibernatableWebSocket): string | null {
+    const cached = this.participantBySocket.get(ws);
+    if (cached) return cached;
+    try {
+      const att = ws.deserializeAttachment?.() as
+        | { participantId?: unknown }
+        | null
+        | undefined;
+      if (att && typeof att.participantId === "string" && att.participantId) {
+        this.participantBySocket.set(ws, att.participantId);
+        return att.participantId;
+      }
+    } catch {
+      // ignore attachment errors
+    }
+    return null;
+  }
+
+  private setSocketParticipantId(
+    ws: HibernatableWebSocket,
+    participantId: string | null,
+  ) {
+    if (participantId) {
+      this.participantBySocket.set(ws, participantId);
+    } else {
+      this.participantBySocket.delete(ws);
+    }
+    try {
+      ws.serializeAttachment?.({ participantId });
+    } catch {
+      // ignore if mock WebSocket lacks serializeAttachment
+    }
+  }
+
+  private hasRoomTable(): boolean {
+    const rows = this.ctx.storage.sql
+      .exec<{ name: string }>(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='room_state'",
+      )
+      .toArray();
+    return rows.length > 0;
   }
 
   private ensureSchema() {
@@ -28,8 +81,11 @@ export class RoomDurableObject {
   }
 
   private loadEngine(): RoomEngine | null {
-    this.ensureSchema();
     if (this.engine) return this.engine;
+    if (!this.initialized && !this.hasRoomTable()) {
+      return null;
+    }
+    this.initialized = true;
     const rows = this.ctx.storage.sql
       .exec<{ data: string }>("SELECT data FROM room_state WHERE id = 1")
       .toArray();
@@ -52,9 +108,12 @@ export class RoomDurableObject {
     );
   }
 
-  private async scheduleAlarm(engine: RoomEngine) {
+  private async scheduleAlarm(engine: RoomEngine, now = Date.now()) {
     const r = engine.record;
-    if (r.phase === "closed") return;
+    if (r.phase === "closed") {
+      await this.ctx.storage.setAlarm(now + CLOSED_PURGE_GRACE_MS);
+      return;
+    }
     const target =
       r.phase === "countdown" && r.countdownEndAt !== null
         ? Math.min(r.countdownEndAt, r.expiresAt)
@@ -69,6 +128,7 @@ export class RoomDurableObject {
     };
     const json = JSON.stringify(payload);
     for (const ws of this.ctx.getWebSockets()) {
+      if (!this.getSocketParticipantId(ws)) continue;
       try {
         ws.send(json);
       } catch {
@@ -105,11 +165,19 @@ export class RoomDurableObject {
       } | null;
       if (!body || !isValidRoomCode(body.roomCode)) {
         return Response.json(
-          { error: "INVALID_REQUEST", message: "Invalid room creation request." },
+          {
+            error: "INVALID_REQUEST",
+            message: "Invalid room creation request.",
+          },
           { status: 400 },
         );
       }
-      const created = RoomEngine.create(body.roomCode, body.nickname, body.eventId, now);
+      const created = RoomEngine.create(
+        body.roomCode,
+        body.nickname,
+        body.eventId,
+        now,
+      );
       if ("errorCode" in created) {
         return Response.json(
           { error: created.errorCode, message: created.errorMessage },
@@ -118,7 +186,7 @@ export class RoomDurableObject {
       }
       this.engine = created.engine;
       this.persist(created.engine);
-      await this.scheduleAlarm(created.engine);
+      await this.scheduleAlarm(created.engine, now);
       return Response.json(
         {
           roomCode: created.engine.record.roomCode,
@@ -144,7 +212,9 @@ export class RoomDurableObject {
       } | null;
       const joined = engine.join(
         body?.nickname,
-        typeof body?.participantToken === "string" ? body.participantToken : undefined,
+        typeof body?.participantToken === "string"
+          ? body.participantToken
+          : undefined,
         now,
       );
       if ("errorCode" in joined) {
@@ -160,7 +230,7 @@ export class RoomDurableObject {
         );
       }
       this.persist(engine);
-      await this.scheduleAlarm(engine);
+      await this.scheduleAlarm(engine, now);
       this.broadcast(engine, now);
       return Response.json({
         roomCode: engine.record.roomCode,
@@ -173,41 +243,18 @@ export class RoomDurableObject {
 
     if (request.headers.get("Upgrade") === "websocket") {
       const engine = this.loadEngine();
-      if (!engine) {
+      if (!engine || engine.record.phase === "closed") {
         return new Response("Room not found", { status: 404 });
-      }
-      const token = url.searchParams.get("token");
-      const player = engine.authenticate(token, now);
-      if (!player) {
-        return new Response("Unauthorized", { status: 401 });
       }
 
       const pair = new (globalThis as unknown as {
         WebSocketPair: new () => { 0: WebSocket; 1: WebSocket };
       }).WebSocketPair();
       const client = pair[0];
-      const server = pair[1];
+      const server = pair[1] as HibernatableWebSocket;
 
-      // Close any previous socket for the same participant (two-tab handling)
-      for (const existingWs of this.ctx.getWebSockets(player.id)) {
-        try {
-          existingWs.close(4001, "Replaced by newer connection");
-        } catch {
-          // ignore
-        }
-      }
-
-      this.ctx.acceptWebSocket(server, [player.id]);
-      engine.setConnected(player.id, true, now);
-      this.persist(engine);
-      await this.scheduleAlarm(engine);
-
-      const syncMsg: ServerMessage = {
-        type: "state_sync",
-        state: engine.toPublicState(now),
-      };
-      server.send(JSON.stringify(syncMsg));
-      this.broadcast(engine, now);
+      this.ctx.acceptWebSocket(server, ["pending"]);
+      this.setSocketParticipantId(server, null);
 
       return new Response(null, {
         status: 101,
@@ -218,7 +265,10 @@ export class RoomDurableObject {
     return new Response("Not found", { status: 404 });
   }
 
-  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+  async webSocketMessage(
+    ws: HibernatableWebSocket,
+    message: string | ArrayBuffer,
+  ) {
     const now = Date.now();
     const engine = this.loadEngine();
     if (!engine) {
@@ -227,7 +277,10 @@ export class RoomDurableObject {
       return;
     }
 
-    const rate = this.msgWindowBySocket.get(ws) ?? { resetAt: now + 1000, count: 0 };
+    const rate = this.msgWindowBySocket.get(ws) ?? {
+      resetAt: now + 1000,
+      count: 0,
+    };
     if (now > rate.resetAt) {
       rate.resetAt = now + 1000;
       rate.count = 0;
@@ -262,11 +315,51 @@ export class RoomDurableObject {
       return;
     }
 
-    const tags = this.ctx.getTags(ws);
-    const participantId = tags[0];
+    let participantId = this.getSocketParticipantId(ws);
     if (!participantId) {
-      this.sendError(ws, "UNAUTHORIZED", "Missing participant identity.");
-      ws.close(1008, "Unauthorized");
+      if (clientMsg.type !== "auth") {
+        this.sendError(ws, "UNAUTHORIZED", "Authenticate before sending actions.");
+        ws.close(4001, "Unauthorized");
+        return;
+      }
+      const player = engine.authenticate(clientMsg.token, now);
+      if (!player) {
+        this.sendError(ws, "UNAUTHORIZED", "Invalid participant token.");
+        ws.close(4001, "Unauthorized");
+        return;
+      }
+      participantId = player.id;
+      this.setSocketParticipantId(ws, player.id);
+
+      // Replace any previous socket for the same participant (two-tab handling)
+      for (const existingWs of this.ctx.getWebSockets()) {
+        if (
+          existingWs !== ws &&
+          this.getSocketParticipantId(existingWs) === player.id
+        ) {
+          this.setSocketParticipantId(existingWs, null);
+          try {
+            existingWs.close(4001, "Replaced by newer connection");
+          } catch {
+            // ignore
+          }
+        }
+      }
+
+      engine.setConnected(player.id, true, now);
+      this.persist(engine);
+      await this.scheduleAlarm(engine, now);
+
+      const syncMsg: ServerMessage = {
+        type: "state_sync",
+        state: engine.toPublicState(now),
+      };
+      ws.send(JSON.stringify(syncMsg));
+      this.broadcast(engine, now);
+      return;
+    }
+
+    if (clientMsg.type === "auth") {
       return;
     }
 
@@ -292,29 +385,34 @@ export class RoomDurableObject {
 
     if (result.changed) {
       this.persist(engine);
-      await this.scheduleAlarm(engine);
+      await this.scheduleAlarm(engine, now);
       this.broadcast(engine, now);
     }
   }
 
-  async webSocketClose(ws: WebSocket) {
+  async webSocketClose(ws: HibernatableWebSocket) {
     const now = Date.now();
+    const participantId = this.getSocketParticipantId(ws);
+    this.setSocketParticipantId(ws, null);
+    if (!participantId) return;
+
     const engine = this.loadEngine();
     if (!engine) return;
-    const tags = this.ctx.getTags(ws);
-    const participantId = tags[0];
-    if (!participantId) return;
-    // Only mark disconnected if no other active socket remains for this participant
+
     const remaining = this.ctx
-      .getWebSockets(participantId)
-      .filter((other) => other !== ws);
+      .getWebSockets()
+      .filter(
+        (other) =>
+          other !== ws && this.getSocketParticipantId(other) === participantId,
+      );
     if (remaining.length === 0 && engine.setConnected(participantId, false, now)) {
       this.persist(engine);
+      await this.scheduleAlarm(engine, now);
       this.broadcast(engine, now);
     }
   }
 
-  async webSocketError(ws: WebSocket) {
+  async webSocketError(ws: HibernatableWebSocket) {
     await this.webSocketClose(ws);
   }
 
@@ -322,9 +420,29 @@ export class RoomDurableObject {
     const now = Date.now();
     const engine = this.loadEngine();
     if (!engine) return;
+
+    if (engine.record.phase === "closed") {
+      const openSockets = this.ctx.getWebSockets();
+      if (openSockets.length === 0) {
+        await this.ctx.storage.deleteAll();
+        this.engine = null;
+        this.initialized = false;
+        return;
+      }
+      for (const ws of openSockets) {
+        try {
+          ws.close(4004, "Room closed");
+        } catch {
+          // ignore
+        }
+      }
+      await this.ctx.storage.setAlarm(now + 60_000);
+      return;
+    }
+
     if (engine.advanceTimers(now)) {
       this.persist(engine);
-      await this.scheduleAlarm(engine);
+      await this.scheduleAlarm(engine, now);
       this.broadcast(engine, now);
     }
   }

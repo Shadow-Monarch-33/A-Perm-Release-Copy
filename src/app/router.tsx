@@ -3,9 +3,9 @@ import { createHashRouter, useLocation, useNavigate } from "react-router";
 import App from "../App";
 import { resolveLegacyEntry, setPendingShareHash } from "./legacyLinks";
 
-const PrimitivesDemo = lazy(
-  () => import("../components/ui/PrimitivesDemo"),
-);
+const PrimitivesDemo = import.meta.env.DEV
+  ? lazy(() => import("../components/ui/PrimitivesDemo"))
+  : null;
 
 function LegacyOrFallbackRedirect() {
   const location = useLocation();
@@ -35,15 +35,19 @@ function LegacyOrFallbackRedirect() {
 }
 
 export function createAppRouter() {
-  return createHashRouter([
-    {
-      path: "/dev/primitives",
-      element: (
-        <Suspense fallback={<p role="status">Loading primitives…</p>}>
-          <PrimitivesDemo />
-        </Suspense>
-      ),
-    },
+  const routes = [
+    ...(import.meta.env.DEV && PrimitivesDemo
+      ? [
+          {
+            path: "/dev/primitives",
+            element: (
+              <Suspense fallback={<p role="status">Loading primitives…</p>}>
+                <PrimitivesDemo />
+              </Suspense>
+            ),
+          },
+        ]
+      : []),
     {
       path: "/",
       element: <App />,
@@ -68,5 +72,6 @@ export function createAppRouter() {
         { path: "*", element: <LegacyOrFallbackRedirect /> },
       ],
     },
-  ]);
+  ];
+  return createHashRouter(routes);
 }

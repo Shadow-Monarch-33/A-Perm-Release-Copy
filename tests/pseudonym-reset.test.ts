@@ -88,14 +88,15 @@ describe("Pseudonymous cubing handles & local data reset", () => {
       scramble: "R U R' U'",
       completedAt: Date.now(),
     });
+    const initPractice = newSession({
+      mode: "recognition",
+      collectionId: "full-pll",
+      eligibleIds: ["pll-t", "pll-ua", "pll-ub", "pll-jb"],
+      length: 10,
+    });
     const ps = answer(
-      newSession({
-        mode: "recognition",
-        collectionId: "full-pll",
-        eligibleIds: ["pll-t", "pll-ua", "pll-ub", "pll-jb"],
-        length: 10,
-      }),
-      "pll-t",
+      initPractice,
+      initPractice.question!.caseId,
       300,
       false,
     );

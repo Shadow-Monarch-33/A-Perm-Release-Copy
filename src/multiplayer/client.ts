@@ -13,10 +13,32 @@ const NICKNAME_KEY = "aperm-mp-nickname";
 
 const DEV_PORTS = new Set(["6001", "6002", "5173", "4173"]);
 
+export function isAllowedMultiplayerOrigin(rawUrl: string, isDev = import.meta.env.DEV): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.includes("*")) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) return null;
+    if (parsed.search || parsed.hash) return null;
+    if (parsed.pathname !== "/" && parsed.pathname !== "") return null;
+    const isLocalHost =
+      parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    if (!isDev && !isLocalHost && parsed.protocol !== "https:") {
+      return null;
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
 export function resolveMultiplayerBaseUrl(): string | null {
   const configured = import.meta.env.VITE_MULTIPLAYER_URL;
   if (typeof configured === "string" && configured.trim().length > 0) {
-    return configured.trim().replace(/\/+$/, "");
+    return isAllowedMultiplayerOrigin(configured);
   }
   if (typeof window !== "undefined") {
     const { hostname, port } = window.location;
@@ -234,7 +256,7 @@ export class RoomSocketClient {
     this.callbacks.onStatus(this.attempts > 0 ? "reconnecting" : "connecting");
     const wsUrl = toWebSocketUrl(
       baseUrl,
-      `/api/rooms/${encodeURIComponent(this.creds.roomCode)}/ws?token=${encodeURIComponent(this.creds.participantToken)}`,
+      `/api/rooms/${encodeURIComponent(this.creds.roomCode)}/ws`,
     );
 
     try {
@@ -243,6 +265,12 @@ export class RoomSocketClient {
 
       ws.addEventListener("open", () => {
         if (this.disposed) return;
+        ws.send(
+          JSON.stringify({
+            type: "auth",
+            token: this.creds.participantToken,
+          } satisfies ClientMessage),
+        );
         this.attempts = 0;
         this.callbacks.onStatus("connected");
         this.sendPing();

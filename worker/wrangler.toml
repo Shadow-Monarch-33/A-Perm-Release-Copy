@@ -4,7 +4,17 @@ compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
+ENVIRONMENT = "development"
+APP_VERSION = "0.4.0-dev"
 ALLOWED_ORIGINS = "http://localhost:6001,http://localhost:6002,http://127.0.0.1:6001,tauri://localhost,http://tauri.localhost,https://tauri.localhost,capacitor://localhost,http://localhost"
+
+# Production environment template (set exact non-wildcard origins and secret via Wrangler before deploy):
+# [env.production.vars]
+# ENVIRONMENT = "production"
+# APP_VERSION = "0.4.0"
+# ALLOWED_ORIGINS = "https://aperm.app"
+# Secret (set with `npx wrangler secret put ADMIN_MODERATION_TOKEN --env production`):
+# ADMIN_MODERATION_TOKEN
 
 [[durable_objects.bindings]]
 name = "ROOMS"

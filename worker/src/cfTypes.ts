@@ -15,12 +15,18 @@ export interface DurableObjectStorage {
   getAlarm(): Promise<number | null>;
   setAlarm(scheduledTime: number | Date): Promise<void>;
   deleteAlarm(): Promise<void>;
+  deleteAll(): Promise<void>;
+}
+
+export interface HibernatableWebSocket extends WebSocket {
+  serializeAttachment?(attachment: unknown): void;
+  deserializeAttachment?(): unknown;
 }
 
 export interface DurableObjectState {
   storage: DurableObjectStorage;
   acceptWebSocket(ws: WebSocket, tags?: string[]): void;
-  getWebSockets(tag?: string): WebSocket[];
+  getWebSockets(tag?: string): HibernatableWebSocket[];
   getTags(ws: WebSocket): string[];
 }
 
@@ -37,4 +43,7 @@ export interface WorkerEnv {
   ROOMS: DurableObjectNamespace;
   COMMUNITY: DurableObjectNamespace;
   ALLOWED_ORIGINS?: string;
+  ENVIRONMENT?: string;
+  APP_VERSION?: string;
+  ADMIN_MODERATION_TOKEN?: string;
 }

@@ -12,7 +12,7 @@ import { validatePublicSolveInput, type PublicSolveRecord } from "./CommunityDur
 
 interface ClientSocket {
   socket: Duplex;
-  participantId: string;
+  participantId: string | null;
   roomCode: string;
   msgWindow: { resetAt: number; count: number };
 }
@@ -26,6 +26,11 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
 
   function checkIp(ip: string, limit = 120): boolean {
     const now = Date.now();
+    if (ipRates.size > 1000) {
+      for (const [k, v] of ipRates) {
+        if (now > v.resetAt) ipRates.delete(k);
+      }
+    }
     const cur = ipRates.get(ip);
     if (!cur || now > cur.resetAt) {
       ipRates.set(ip, { resetAt: now + 60_000, count: 1 });
@@ -68,7 +73,9 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
       JSON.stringify({ type: "state_sync", state: engine.toPublicState(now) } satisfies ServerMessage),
     );
     for (const client of set) {
-      if (!client.socket.destroyed) client.socket.write(frame);
+      if (client.participantId && !client.socket.destroyed) {
+        client.socket.write(frame);
+      }
     }
   }
 
@@ -131,7 +138,13 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
 
     if (url.pathname === "/api/health" && req.method === "GET") {
       res.writeHead(200, headers);
-      res.end(JSON.stringify({ ok: true, service: "aperm-multiplayer-local" }));
+      res.end(
+        JSON.stringify({
+          ok: true,
+          service: "aperm-multiplayer-local",
+          version: process.env.APP_VERSION ?? "dev",
+        }),
+      );
       return;
     }
 
@@ -367,6 +380,12 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
   });
 
   server.on("upgrade", (req, socket) => {
+    const ip = req.socket.remoteAddress ?? "local";
+    if (!checkIp(`ws:${ip}`, 25)) {
+      socket.write("HTTP/1.1 429 Too Many Requests\r\n\r\n");
+      socket.destroy();
+      return;
+    }
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
     const wsMatch = /^\/api\/rooms\/([A-Z0-9]+)\/ws$/i.exec(url.pathname);
     const key = req.headers["sec-websocket-key"];
@@ -378,21 +397,13 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
 
     const code = wsMatch[1].toUpperCase();
     const engine = rooms.get(code);
-    if (!engine) {
+    if (!engine || engine.record.phase === "closed") {
       socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
       socket.destroy();
       return;
     }
 
     const now = Date.now();
-    const token = url.searchParams.get("token");
-    const player = engine.authenticate(token, now);
-    if (!player) {
-      socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
-      socket.destroy();
-      return;
-    }
-
     const accept = crypto
       .createHash("sha1")
       .update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")
@@ -415,40 +426,41 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
       socketsByRoom.set(code, set);
     }
 
-    // Replace existing socket for same participant (two-tab handling)
-    for (const existing of [...set]) {
-      if (existing.participantId === player.id) {
-        set.delete(existing);
-        try {
-          existing.socket.write(encodeFrame("", 0x8));
-          existing.socket.destroy();
-        } catch {
-          // ignore
-        }
-      }
-    }
-
     const client: ClientSocket = {
       socket,
-      participantId: player.id,
+      participantId: null,
       roomCode: code,
       msgWindow: { resetAt: now + 1000, count: 0 },
     };
     set.add(client);
-    engine.setConnected(player.id, true, now);
-    broadcastRoom(code, engine, now);
+
+    const authTimer = setTimeout(() => {
+      if (!client.participantId && !socket.destroyed) {
+        sendWs(socket, {
+          type: "error",
+          code: "UNAUTHORIZED",
+          message: "Authentication timeout.",
+        });
+        socket.end();
+      }
+    }, 5000);
 
     let buffer = Buffer.alloc(0);
 
     const handleClose = () => {
+      clearTimeout(authTimer);
+      const pid = client.participantId;
+      client.participantId = null;
       const roomSet = socketsByRoom.get(code);
       if (roomSet) {
         roomSet.delete(client);
-        const stillConnected = [...roomSet].some(
-          (c) => c.participantId === player.id,
-        );
-        if (!stillConnected && engine.setConnected(player.id, false, Date.now())) {
-          broadcastRoom(code, engine, Date.now());
+        if (pid) {
+          const stillConnected = [...roomSet].some(
+            (c) => c.participantId === pid,
+          );
+          if (!stillConnected && engine.setConnected(pid, false, Date.now())) {
+            broadcastRoom(code, engine, Date.now());
+          }
         }
       }
     };
@@ -554,6 +566,56 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
           continue;
         }
 
+        if (!client.participantId) {
+          if (parsed.type !== "auth") {
+            sendWs(socket, {
+              type: "error",
+              code: "UNAUTHORIZED",
+              message: "Authenticate before sending actions.",
+            });
+            socket.end();
+            return;
+          }
+          const player = engine.authenticate(parsed.token, msgNow);
+          if (!player) {
+            sendWs(socket, {
+              type: "error",
+              code: "UNAUTHORIZED",
+              message: "Invalid participant token.",
+            });
+            socket.end();
+            return;
+          }
+          clearTimeout(authTimer);
+          const roomSet = socketsByRoom.get(code);
+          if (roomSet) {
+            for (const existing of [...roomSet]) {
+              if (existing !== client && existing.participantId === player.id) {
+                existing.participantId = null;
+                roomSet.delete(existing);
+                try {
+                  existing.socket.write(encodeFrame("", 0x8));
+                  existing.socket.destroy();
+                } catch {
+                  // ignore
+                }
+              }
+            }
+          }
+          client.participantId = player.id;
+          engine.setConnected(player.id, true, msgNow);
+          sendWs(socket, {
+            type: "state_sync",
+            state: engine.toPublicState(msgNow),
+          });
+          broadcastRoom(code, engine, msgNow);
+          continue;
+        }
+
+        if (parsed.type === "auth") {
+          continue;
+        }
+
         if (parsed.type === "ping") {
           sendWs(socket, {
             type: "pong",
@@ -563,7 +625,7 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
           continue;
         }
 
-        const result = engine.handleMessage(player.id, parsed, msgNow);
+        const result = engine.handleMessage(client.participantId, parsed, msgNow);
         if (!result.ok) {
           sendWs(socket, {
             type: "error",
@@ -584,12 +646,13 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
     socket.on("error", handleClose);
   });
 
+  const host = process.env.HOST ?? "127.0.0.1";
   return new Promise<{
     server: http.Server;
     port: number;
     close: () => Promise<void>;
   }>((resolve) => {
-    server.listen(port, "0.0.0.0", () => {
+    server.listen(port, host, () => {
       const addr = server.address();
       const actualPort = typeof addr === "object" && addr ? addr.port : port;
       resolve({

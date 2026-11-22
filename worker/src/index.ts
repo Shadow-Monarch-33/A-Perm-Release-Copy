@@ -6,9 +6,21 @@ import { generateRoomCode, isValidRoomCode } from "./protocol";
 export { RoomDurableObject, CommunityDurableObject };
 
 const ipRateMap = new Map<string, { resetAt: number; count: number }>();
+const RATE_MAP_PRUNE_THRESHOLD = 2000;
+const RATE_MAP_MAX_SIZE = 4000;
 
 function checkIpRateLimit(ip: string, limit = 30): boolean {
   const now = Date.now();
+  if (ipRateMap.size > RATE_MAP_PRUNE_THRESHOLD) {
+    for (const [key, val] of ipRateMap) {
+      if (now > val.resetAt) ipRateMap.delete(key);
+    }
+    while (ipRateMap.size >= RATE_MAP_MAX_SIZE) {
+      const oldestKey = ipRateMap.keys().next().value;
+      if (!oldestKey) break;
+      ipRateMap.delete(oldestKey);
+    }
+  }
   const entry = ipRateMap.get(ip);
   if (!entry || now > entry.resetAt) {
     ipRateMap.set(ip, { resetAt: now + 60_000, count: 1 });
@@ -18,13 +30,29 @@ function checkIpRateLimit(ip: string, limit = 30): boolean {
   return entry.count <= limit;
 }
 
-function allowedOrigin(origin: string | null, env: WorkerEnv): string | null {
-  if (!origin) return null;
+export function allowedOrigin(origin: string | null, env: WorkerEnv): string | null {
+  if (!origin || origin.includes("*")) return null;
   const list = (env.ALLOWED_ORIGINS ?? "")
     .split(",")
     .map((s) => s.trim())
-    .filter(Boolean);
-  if (list.includes("*")) return origin;
+    .filter((s) => s.length > 0 && !s.includes("*"));
+
+  if (env.ENVIRONMENT === "production") {
+    const prodOrigins = list.filter((s) => {
+      try {
+        const u = new URL(s);
+        return (
+          u.protocol === "https:" &&
+          u.hostname !== "localhost" &&
+          u.hostname !== "127.0.0.1"
+        );
+      } catch {
+        return false;
+      }
+    });
+    return prodOrigins.includes(origin) ? origin : null;
+  }
+
   return list.includes(origin) ? origin : null;
 }
 
@@ -65,7 +93,11 @@ export default {
 
     if (url.pathname === "/api/health" && request.method === "GET") {
       return withCors(
-        Response.json({ ok: true, service: "aperm-multiplayer" }),
+        Response.json({
+          ok: true,
+          service: "aperm-multiplayer",
+          version: env.APP_VERSION ?? "dev",
+        }),
         origin,
         env,
       );
@@ -245,6 +277,9 @@ export default {
 
     const wsMatch = /^\/api\/rooms\/([A-Z0-9]+)\/ws$/i.exec(url.pathname);
     if (wsMatch && request.headers.get("Upgrade") === "websocket") {
+      if (!checkIpRateLimit(`ws:${clientIp}`, 25)) {
+        return new Response("Too many WebSocket connections", { status: 429 });
+      }
       const code = wsMatch[1].toUpperCase();
       if (!isValidRoomCode(code)) {
         return new Response("Invalid room code", { status: 400 });

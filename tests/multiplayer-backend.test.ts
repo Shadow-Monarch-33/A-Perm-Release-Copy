@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   DISCONNECT_FORFEIT_GRACE_MS,
   ROOM_IDLE_TTL_MS,
@@ -10,6 +10,10 @@ import {
 import { generateServerScramble } from "../worker/src/scrambles";
 import { RoomEngine, parseClientMessage } from "../worker/src/roomEngine";
 import { startLocalMultiplayerServer } from "../worker/src/localDevServer";
+import { allowedOrigin } from "../worker/src/index";
+import { RoomDurableObject } from "../worker/src/RoomDurableObject";
+import { isAllowedMultiplayerOrigin } from "../src/multiplayer/client";
+import type { DurableObjectState, WorkerEnv } from "../worker/src/cfTypes";
 
 describe("Multiplayer backend protocol, scrambles, and RoomEngine", () => {
   it("generates valid 6-char room codes, sanitizes nicknames, and generates scrambles for all 11 events", () => {
@@ -305,15 +309,33 @@ describe("Multiplayer backend protocol, scrambles, and RoomEngine", () => {
       const joined = (await joinRes.json()) as { participantToken: string };
 
       const ws1 = new WebSocket(
-        `ws://127.0.0.1:${srv.port}/api/rooms/${created.roomCode}/ws?token=${created.participantToken}`,
+        `ws://127.0.0.1:${srv.port}/api/rooms/${created.roomCode}/ws`,
       );
       const ws2 = new WebSocket(
-        `ws://127.0.0.1:${srv.port}/api/rooms/${created.roomCode}/ws?token=${joined.participantToken}`,
+        `ws://127.0.0.1:${srv.port}/api/rooms/${created.roomCode}/ws`,
       );
 
       await Promise.all([
-        new Promise<void>((res) => ws1.addEventListener("open", () => res(), { once: true })),
-        new Promise<void>((res) => ws2.addEventListener("open", () => res(), { once: true })),
+        new Promise<void>((res) =>
+          ws1.addEventListener(
+            "open",
+            () => {
+              ws1.send(JSON.stringify({ type: "auth", token: created.participantToken }));
+              res();
+            },
+            { once: true },
+          ),
+        ),
+        new Promise<void>((res) =>
+          ws2.addEventListener(
+            "open",
+            () => {
+              ws2.send(JSON.stringify({ type: "auth", token: joined.participantToken }));
+              res();
+            },
+            { once: true },
+          ),
+        ),
       ]);
 
       const waitForPhase = (ws: WebSocket, phase: string) =>
@@ -331,6 +353,25 @@ describe("Multiplayer backend protocol, scrambles, and RoomEngine", () => {
           ws.addEventListener("message", handler);
         });
 
+      await Promise.all([waitForPhase(ws1, "lobby"), waitForPhase(ws2, "lobby")]);
+
+      // Unauthenticated / invalid-token socket must be rejected without leaking state_sync
+      const badWs = new WebSocket(
+        `ws://127.0.0.1:${srv.port}/api/rooms/${created.roomCode}/ws`,
+      );
+      const badResult = await new Promise<{ closed: boolean; leakedState: boolean }>((resolve) => {
+        let leakedState = false;
+        badWs.addEventListener("open", () => {
+          badWs.send(JSON.stringify({ type: "auth", token: "wrong-token" }));
+        });
+        badWs.addEventListener("message", (ev) => {
+          const msg = JSON.parse(String(ev.data)) as { type: string };
+          if (msg.type === "state_sync") leakedState = true;
+        });
+        badWs.addEventListener("close", () => resolve({ closed: true, leakedState }));
+      });
+      expect(badResult).toEqual({ closed: true, leakedState: false });
+
       const solvingPromise = waitForPhase(ws2, "solving");
       ws1.send(JSON.stringify({ type: "start_match" }));
       const solveState = await solvingPromise;
@@ -341,5 +382,183 @@ describe("Multiplayer backend protocol, scrambles, and RoomEngine", () => {
     } finally {
       await srv.close();
     }
+  });
+
+  it("enforces strict origin/API URL validation, contact-info nickname filtering, protocol duration rules, and capped matchHistory", () => {
+    expect(isAllowedMultiplayerOrigin("https://api.aperm.app", false)).toBe("https://api.aperm.app");
+    expect(isAllowedMultiplayerOrigin("https://*.aperm.app", false)).toBeNull();
+    expect(isAllowedMultiplayerOrigin("http://api.aperm.app", false)).toBeNull();
+    expect(isAllowedMultiplayerOrigin("https://api.aperm.app/extra", false)).toBeNull();
+    expect(isAllowedMultiplayerOrigin("http://127.0.0.1:6003", false)).toBe("http://127.0.0.1:6003");
+
+    const baseEnv = {
+      ROOMS: {} as WorkerEnv["ROOMS"],
+      COMMUNITY: {} as WorkerEnv["COMMUNITY"],
+    };
+    expect(
+      allowedOrigin("https://aperm.app", {
+        ...baseEnv,
+        ALLOWED_ORIGINS: "*,https://aperm.app",
+        ENVIRONMENT: "production",
+      }),
+    ).toBe("https://aperm.app");
+    expect(
+      allowedOrigin("https://evil.example", {
+        ...baseEnv,
+        ALLOWED_ORIGINS: "*",
+        ENVIRONMENT: "production",
+      }),
+    ).toBeNull();
+    expect(
+      allowedOrigin("http://localhost:6001", {
+        ...baseEnv,
+        ALLOWED_ORIGINS: "http://localhost:6001",
+        ENVIRONMENT: "production",
+      }),
+    ).toBeNull();
+
+    // Non-DNF 0ms rejected; DNF 0ms allowed (inspection auto-DNF)
+    expect(
+      parseClientMessage({ type: "submit_result", roundId: "r1", durationMs: 0, penalty: "none" }),
+    ).toBeNull();
+    expect(
+      parseClientMessage({ type: "submit_result", roundId: "r1", durationMs: 0, penalty: "dnf" }),
+    ).toMatchObject({ type: "submit_result", durationMs: 0, penalty: "dnf" });
+
+    // Contact info blocked in Battle handles
+    expect(RoomEngine.create("A2B3C4", "alex@example.com", "333", 1000)).toMatchObject({
+      errorCode: "INVALID_NICKNAME",
+    });
+    expect(RoomEngine.create("A2B3C4", "https://spam.test", "333", 1000)).toMatchObject({
+      errorCode: "INVALID_NICKNAME",
+    });
+    expect(RoomEngine.create("A2B3C4", "call 9876543210", "333", 1000)).toMatchObject({
+      errorCode: "INVALID_NICKNAME",
+    });
+
+    // matchHistory bounded at 20
+    const created = RoomEngine.create("R9K8M7", "SwiftCuber101", "333", 1000);
+    if (!("engine" in created)) throw new Error("Expected room");
+    const { engine, hostId } = created;
+    const j = engine.join("CalmTurner202", undefined, 1001);
+    if (!("participantId" in j)) throw new Error("Expected join");
+    const guestId = j.participantId;
+    engine.setConnected(hostId, true, 1002);
+    engine.setConnected(guestId, true, 1002);
+    engine.handleMessage(hostId, { type: "start_match" }, 1003);
+    for (let m = 0; m < 25; m++) {
+      for (let r = 0; r < 3; r++) {
+        const rid = engine.record.currentRound!.roundId;
+        engine.handleMessage(hostId, { type: "submit_result", roundId: rid, durationMs: 4000, penalty: "none" }, 2000 + m * 100 + r);
+        engine.handleMessage(guestId, { type: "submit_result", roundId: rid, durationMs: 5000, penalty: "none" }, 2001 + m * 100 + r);
+      }
+      if (m < 24) {
+        engine.handleMessage(hostId, { type: "approve_rematch" }, 2050 + m * 100);
+        engine.handleMessage(guestId, { type: "approve_rematch" }, 2051 + m * 100);
+      }
+    }
+    expect(engine.record.matchHistory.length).toBe(20);
+  });
+
+  it("RoomDurableObject refuses SQLite creation on nonexistent rooms and purges closed room storage on alarm", async () => {
+    let tableExists = false;
+    let storedData: string | null = null;
+    const execCalls: string[] = [];
+    const deleteAllSpy = vi.fn(async () => {
+      tableExists = false;
+      storedData = null;
+    });
+    const setAlarmSpy = vi.fn(async () => {});
+
+    const fakeState: DurableObjectState = {
+      storage: {
+        sql: {
+          exec<T = Record<string, unknown>>(query: string, ...bindings: unknown[]) {
+            execCalls.push(query.trim().split(/\s+/)[0].toUpperCase());
+            if (query.includes("sqlite_master")) {
+              return {
+                toArray: () => (tableExists ? ([{ name: "room_state" }] as T[]) : []),
+                one: () => ({} as T),
+              };
+            }
+            if (query.includes("CREATE TABLE")) {
+              tableExists = true;
+              return { toArray: () => [] as T[], one: () => ({} as T) };
+            }
+            if (query.includes("SELECT data FROM room_state")) {
+              return {
+                toArray: () => (storedData ? ([{ data: storedData }] as T[]) : []),
+                one: () => ({ data: storedData ?? "" } as T),
+              };
+            }
+            if (query.includes("INSERT INTO room_state")) {
+              storedData = String(bindings[0]);
+              return { toArray: () => [] as T[], one: () => ({} as T) };
+            }
+            return { toArray: () => [] as T[], one: () => ({} as T) };
+          },
+        },
+        getAlarm: async () => null,
+        setAlarm: setAlarmSpy,
+        deleteAlarm: async () => {},
+        deleteAll: deleteAllSpy,
+      },
+      acceptWebSocket: () => {},
+      getWebSockets: () => [],
+      getTags: () => [],
+    };
+
+    const env: WorkerEnv = {
+      ROOMS: {} as WorkerEnv["ROOMS"],
+      COMMUNITY: {} as WorkerEnv["COMMUNITY"],
+    };
+
+    const obj = new RoomDurableObject(fakeState, env);
+
+    // Nonexistent join must NOT create SQLite table
+    const missJoin = await obj.fetch(
+      new Request("https://room.internal/internal/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nickname: "SwiftCuber101" }),
+      }),
+    );
+    expect(missJoin.status).toBe(404);
+    expect(tableExists).toBe(false);
+    expect(execCalls).not.toContain("CREATE");
+
+    // Nonexistent WS upgrade must return 404 without creating table
+    const missWs = await obj.fetch(
+      new Request("https://room.internal/api/rooms/AAAAAA/ws", {
+        headers: { Upgrade: "websocket" },
+      }),
+    );
+    expect(missWs.status).toBe(404);
+    expect(tableExists).toBe(false);
+
+    // Create room -> expire via alarm -> closed -> second alarm deletes all storage
+    const createRes = await obj.fetch(
+      new Request("https://room.internal/internal/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: "R7KM2Q", nickname: "SwiftCuber101", eventId: "333" }),
+      }),
+    );
+    expect(createRes.status).toBe(201);
+    expect(tableExists).toBe(true);
+
+    // Force expire & trigger alarm twice (close -> deleteAll)
+    const parsed = JSON.parse(storedData!) as { expiresAt: number };
+    storedData = JSON.stringify({ ...parsed, expiresAt: 1 });
+    // Clear cached engine to read updated expiresAt on fresh wake simulation
+    const obj2 = new RoomDurableObject(fakeState, env);
+    await obj2.alarm();
+    expect(JSON.parse(storedData!).phase).toBe("closed");
+    expect(setAlarmSpy).toHaveBeenCalled();
+
+    await obj2.alarm();
+    expect(deleteAllSpy).toHaveBeenCalledTimes(1);
+    expect(tableExists).toBe(false);
+    expect(storedData).toBeNull();
   });
 });
