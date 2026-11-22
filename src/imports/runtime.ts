@@ -16,8 +16,9 @@ export function readImported(value:unknown):ImportedCase[]{
  });
 }
 const requests=new Map<string,Promise<ImportedCase[]>>();
-export function loadImported(family:string){
+export function loadImported(family:string,force=false){
  if(!['f2l','cmll','coll','oll','pll'].includes(family))return Promise.reject(new Error('Unsupported family'));
+ if(force)requests.delete(family);
  if(!requests.has(family))requests.set(family,fetch(`/algorithms/${family}-v1.json`).then(async r=>{if(!r.ok)throw new Error('Collection unavailable');const text=await r.text();if(text.length>1_000_000)throw new Error('Collection too large');return readImported(JSON.parse(text));}).catch(e=>{requests.delete(family);throw e;}));
  return requests.get(family)!;
 }

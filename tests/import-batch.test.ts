@@ -1,8 +1,8 @@
-import {it,expect} from 'vitest';
+import {it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {puzzles} from 'cubing/puzzles';
 import {literals} from '../scripts/source-literals';
-import {readImported} from '../src/imports/runtime';
+import {loadImported,readImported} from '../src/imports/runtime';
 import {goal,prerequisite,rotations,signature,validateVariant} from '../src/imports/validation';
 const read=(name:string)=>JSON.parse(readFileSync(`public/algorithms/${name}`,'utf8'));
 it('validates every shipped variant, unique IDs and immutable reference setups',async()=>{
@@ -35,5 +35,26 @@ it('matches separate fixtures and preserves goals with irrelevant last-layer per
    expect(prerequisite(c.family,state)).toBe(true);
    expect(goal(c.family,state.applyAlg(v.notation))).toBe(true);
   }
+ }
+});
+it('loadImported retries after failure and supports force refresh without stale cache',async()=>{
+ const validJson=readFileSync('public/algorithms/f2l-v1.json','utf8');
+ const fetchMock=vi.fn()
+  .mockResolvedValueOnce({ok:false,text:async()=>''})
+  .mockResolvedValueOnce({ok:true,text:async()=>validJson})
+  .mockResolvedValueOnce({ok:true,text:async()=>validJson});
+ vi.stubGlobal('fetch',fetchMock);
+ try{
+  await expect(loadImported('f2l',true)).rejects.toThrow('Collection unavailable');
+  const first=await loadImported('f2l');
+  expect(first).toHaveLength(41);
+  const cached=await loadImported('f2l');
+  expect(cached).toBe(first);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  const forced=await loadImported('f2l',true);
+  expect(forced).toHaveLength(41);
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+ }finally{
+  vi.unstubAllGlobals();
  }
 });

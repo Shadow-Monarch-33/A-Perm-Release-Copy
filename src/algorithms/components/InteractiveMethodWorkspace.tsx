@@ -311,8 +311,11 @@ export function InteractiveMethodWorkspace({
     }
   }, [isCaseDetailOpen, activeStageKey, method.id, cfopStage, rouxStage, zzStage, zzLlTab]);
 
-  // Loaded imported datasets for alternatives and execution compatibility
+  // Loaded imported datasets for canonical primary algorithms and execution compatibility
   const [f2lImported, setF2lImported] = useState<ImportedCase[]>([]);
+  const [f2lStatus, setF2lStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [f2lRetry, setF2lRetry] = useState(0);
+  const f2lRequestSeq = useRef(0);
   const [cmllImported, setCmllImported] = useState<ImportedCase[]>([]);
   const [importedFavorites, setImportedFavorites] = useState<string[]>(() => {
     try {
@@ -368,11 +371,27 @@ export function InteractiveMethodWorkspace({
 
   useEffect(() => {
     let stale = false;
-    void loadImported("f2l")
+    const reqSeq = ++f2lRequestSeq.current;
+    void loadImported("f2l", f2lRetry > 0)
       .then((rows) => {
-        if (!stale) setF2lImported(rows);
+        if (!stale && reqSeq === f2lRequestSeq.current) {
+          setF2lImported(rows);
+          setF2lStatus("ready");
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!stale && reqSeq === f2lRequestSeq.current) {
+          setF2lImported([]);
+          setF2lStatus("error");
+        }
+      });
+    return () => {
+      stale = true;
+    };
+  }, [f2lRetry]);
+
+  useEffect(() => {
+    let stale = false;
     void loadImported("cmll")
       .then((rows) => {
         if (!stale) setCmllImported(rows);
@@ -382,6 +401,11 @@ export function InteractiveMethodWorkspace({
       stale = true;
     };
   }, []);
+
+  function retryLoadF2l() {
+    setF2lStatus("loading");
+    setF2lRetry((n) => n + 1);
+  }
 
   function toggleImportedFav(id: string) {
     const next = importedFavorites.includes(id)
@@ -436,31 +460,20 @@ export function InteractiveMethodWorkspace({
     return f2lImported.find((c) => c.id === selectedF2lCaseId) || null;
   }, [selectedF2lCaseId, f2lImported]);
 
-  const activeF2lVariants = useMemo<AlgorithmVariant[]>(() => {
-    if (activeF2lImportedCase && activeF2lImportedCase.variants.length > 0) {
-      const primary = activeF2lImportedCase.variants[0];
-      const mapped = asVariant(primary);
-      return [
-        {
-          ...mapped,
-          holding: primary.holding || "Alg 1a - FR slot",
-        } as AlgorithmVariant,
-      ];
+  const activeF2lVariant = useMemo<AlgorithmVariant | null>(() => {
+    if (
+      f2lStatus !== "ready" ||
+      !activeF2lImportedCase ||
+      activeF2lImportedCase.variants.length === 0
+    ) {
+      return null;
     }
-    return [
-      {
-        id: `${selectedF2lCaseId}-default`,
-        notation: "U R U' R'",
-        setup: "R U R' U'",
-        orientation: "Alg 1a - FR slot",
-        status: "independently-cross-checked",
-        reference: { title: "F2L Primary", url: "#" },
-        holding: "Alg 1a - FR slot",
-      } as unknown as AlgorithmVariant,
-    ];
-  }, [activeF2lImportedCase, selectedF2lCaseId]);
-
-  const activeF2lVariant = activeF2lVariants[0];
+    const primary = activeF2lImportedCase.variants[0];
+    return {
+      ...asVariant(primary),
+      holding: primary.holding || "Alg 1a - FR slot",
+    } as AlgorithmVariant;
+  }, [f2lStatus, activeF2lImportedCase]);
 
   // Roux CMLL cases
   const filteredCmllCases = useMemo(() => {
@@ -808,6 +821,7 @@ export function InteractiveMethodWorkspace({
                           aria-label={`Open ${c.name}`}
                           onClick={() => {
                             f2lGridScroll.current = window.scrollY;
+                            setF2lCopied(false);
                             setSelectedF2lCaseId(c.id);
                             pushRoute("f2l", "full", c.id);
                             window.scrollTo({ top: 0, behavior: "instant" });
@@ -832,6 +846,7 @@ export function InteractiveMethodWorkspace({
                       <button
                         className="text-button back-control"
                         onClick={() => {
+                          setF2lCopied(false);
                           setSelectedF2lCaseId(null);
                           pushRoute("f2l", "full");
                         }}
@@ -850,6 +865,7 @@ export function InteractiveMethodWorkspace({
                                 onClick={() => {
                                   if (idx > 0) {
                                     const prevId = filteredF2lCases[idx - 1].id;
+                                    setF2lCopied(false);
                                     setSelectedF2lCaseId(prevId);
                                     pushRoute("f2l", "full", prevId);
                                   }
@@ -864,6 +880,7 @@ export function InteractiveMethodWorkspace({
                                 onClick={() => {
                                   if (idx < filteredF2lCases.length - 1) {
                                     const nextId = filteredF2lCases[idx + 1].id;
+                                    setF2lCopied(false);
                                     setSelectedF2lCaseId(nextId);
                                     pushRoute("f2l", "full", nextId);
                                   }
@@ -919,65 +936,112 @@ export function InteractiveMethodWorkspace({
                         {/* Algorithm Section */}
                         <div className="algorithm-heading">
                           <h3>Recommended algorithm</h3>
-                          <button
-                            className="text-button"
-                            onClick={() => void copyText(activeF2lVariant.notation, setF2lCopied)}
-                            aria-label="Copy algorithm"
-                          >
-                            {f2lCopied ? <Check size={16} /> : <Copy size={16} />}{" "}
-                            {f2lCopied ? "Copied" : "Copy"}
-                          </button>
+                          {activeF2lVariant && (
+                            <button
+                              className="text-button"
+                              onClick={() => void copyText(activeF2lVariant.notation, setF2lCopied)}
+                              aria-label="Copy algorithm"
+                            >
+                              {f2lCopied ? <Check size={16} /> : <Copy size={16} />}{" "}
+                              {f2lCopied ? "Copied" : "Copy"}
+                            </button>
+                          )}
                         </div>
 
-                        <p className="algorithm-notation" data-testid="algorithm-notation">
-                          {activeF2lVariant.notation}
-                        </p>
-
-                        <p className="library-note">{(activeF2lVariant as unknown as { holding?: string }).holding || activeF2lVariant.orientation || "Alg 1a - FR slot"}</p>
-
-                        {onExecution && (
-                          <button
-                            className="text-button"
-                            onClick={() =>
-                              onExecution({
-                                family: "f2l",
-                                caseId: activeF2lCaseItem.id,
-                                variantId: activeF2lVariant.id,
-                              })
-                            }
+                        {f2lStatus === "loading" ? (
+                          <>
+                            <div
+                              className="algorithm-loading-placeholder"
+                              role="status"
+                              aria-live="polite"
+                              data-testid="f2l-algorithm-loading"
+                            >
+                              <span className="algorithm-skeleton-bar" aria-hidden="true" />
+                              <span className="sr-only">Loading verified primary algorithm…</span>
+                            </div>
+                            <p className="library-note">Loading verified algorithm and setup…</p>
+                          </>
+                        ) : !activeF2lVariant ? (
+                          <div
+                            className="algorithm-error-state"
+                            role="alert"
+                            data-testid="f2l-algorithm-error"
                           >
-                            <Zap size={15} /> Practice Execution
-                          </button>
-                        )}
+                            <p>
+                              {f2lStatus === "error"
+                                ? "Could not load the verified F2L algorithm. Check your connection and try again."
+                                : "Verified primary algorithm is unavailable for this case."}
+                            </p>
+                            <button type="button" className="text-button" onClick={retryLoadF2l}>
+                              Retry loading algorithm
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="algorithm-notation" data-testid="algorithm-notation">
+                              {activeF2lVariant.notation}
+                            </p>
 
-                        <details className="case-conventions">
-                          <summary>Setup & verification</summary>
-                          <p>Apply this setup to a solved cube:</p>
-                          <p className="setup-notation">{activeF2lVariant.setup}</p>
-                          <p>
-                            The source case signature matches a second collection. Stage prerequisites,
-                            AUF and declared partial goal are verified with cubing.js simulator checks.
-                          </p>
-                        </details>
+                            <p className="library-note">
+                              {(activeF2lVariant as unknown as { holding?: string }).holding ||
+                                activeF2lVariant.orientation ||
+                                "Alg 1a - FR slot"}
+                            </p>
+
+                            {onExecution && (
+                              <button
+                                className="text-button"
+                                onClick={() =>
+                                  onExecution({
+                                    family: "f2l",
+                                    caseId: activeF2lCaseItem.id,
+                                    variantId: activeF2lVariant.id,
+                                  })
+                                }
+                              >
+                                <Zap size={15} /> Practice Execution
+                              </button>
+                            )}
+
+                            <details className="case-conventions">
+                              <summary>Setup & verification</summary>
+                              <p>Apply this setup to a solved cube:</p>
+                              <p className="setup-notation">{activeF2lVariant.setup}</p>
+                              <p>
+                                The source case signature matches a second collection. Stage prerequisites,
+                                AUF and declared partial goal are verified with cubing.js simulator checks.
+                              </p>
+                            </details>
+                          </>
+                        )}
                       </div>
 
                       {/* 3D Interactive Player */}
-                      {viewerAllowed && (
-                        <Suspense
-                          fallback={
-                            <p className="viewer-loading" role="status">
-                              Loading interactive cube…
-                            </p>
-                          }
-                        >
-                          <CubeViewer
-                            key={activeF2lVariant.id}
-                            variant={activeF2lVariant}
-                            visible={visible && viewerAllowed}
-                            completionLabel="Pair inserted · cross and other slots preserved"
-                          />
-                        </Suspense>
-                      )}
+                      {viewerAllowed &&
+                        (f2lStatus === "loading" ? (
+                          <p className="viewer-loading" role="status">
+                            Loading interactive cube…
+                          </p>
+                        ) : !activeF2lVariant ? (
+                          <p className="viewer-loading" role="status">
+                            3D playback is unavailable until the verified algorithm loads.
+                          </p>
+                        ) : (
+                          <Suspense
+                            fallback={
+                              <p className="viewer-loading" role="status">
+                                Loading interactive cube…
+                              </p>
+                            }
+                          >
+                            <CubeViewer
+                              key={activeF2lVariant.id}
+                              variant={activeF2lVariant}
+                              visible={visible && viewerAllowed}
+                              completionLabel="Pair inserted · cross and other slots preserved"
+                            />
+                          </Suspense>
+                        ))}
                     </div>
                   </div>
                 ) : null}

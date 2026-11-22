@@ -134,4 +134,88 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     await expect(demoDialog).toBeHidden();
     await expect(demoTrigger).toBeFocused();
   });
+
+  test("CFOP F2L shows loading placeholder across rapid navigation without flashing U R U' R', and matches Execution", async ({
+    page,
+  }) => {
+    test.setTimeout(45000);
+    let releaseF2l!: () => void;
+    const f2lGate = new Promise<void>((resolve) => {
+      releaseF2l = resolve;
+    });
+    await page.route("**/algorithms/f2l-v1.json", async (route) => {
+      await f2lGate;
+      await route.continue();
+    });
+
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/#/algorithms/cfop/f2l/full");
+    await expect(page.locator(".f2l-card")).toHaveCount(41, { timeout: 20000 });
+
+    await page.getByRole("button", { name: "Open F2L 2", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /F2L 2/i })).toBeVisible();
+    await expect(page.getByTestId("f2l-algorithm-loading")).toBeVisible();
+    await expect(page.getByTestId("algorithm-notation")).toHaveCount(0);
+    await expect(page.locator(".in-stage-case-detail")).not.toContainText("U R U' R'");
+    await expect(page.locator("twisty-player")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Copy algorithm", exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Practice Execution", exact: true }),
+    ).toHaveCount(0);
+
+    // Rapidly step F2L 2 -> 3 -> 4 -> 5 while f2l-v1.json is still pending
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole("button", { name: "Next case", exact: true }).click();
+    }
+    await expect(page.getByRole("heading", { name: /F2L 5/i })).toBeVisible();
+    await expect(page.getByTestId("f2l-algorithm-loading")).toBeVisible();
+    await expect(page.getByTestId("algorithm-notation")).toHaveCount(0);
+    await expect(page.locator(".in-stage-case-detail")).not.toContainText("U R U' R'");
+
+    // Release fetch and confirm canonical F2L 5 algorithm renders + syncs with playback & Execution
+    releaseF2l();
+    await expect(page.getByTestId("f2l-algorithm-loading")).toHaveCount(0);
+    await expect(page.getByTestId("algorithm-notation")).toHaveText("U' R U R' U2 R U' R'");
+    await expect(page.locator(".in-stage-case-detail")).not.toContainText("U R U' R'");
+    await expect(page.locator("twisty-player")).toHaveCount(1);
+    await expect(page.locator(".viewer-status")).toContainText("Starting case", {
+      timeout: 15000,
+    });
+
+    await page.getByRole("button", { name: "Practice Execution", exact: true }).click();
+    await expect(page).toHaveURL(/#\/practice\/execution/);
+    await page.getByRole("button", { name: "Reveal algorithm", exact: true }).click();
+    await expect(page.locator(".execution-reference .algorithm-notation")).toHaveText(
+      "U' R U R' U2 R U' R'",
+    );
+  });
+
+  test("CFOP F2L shows error and retry state instead of fallback algorithm when fetch fails", async ({
+    page,
+  }) => {
+    let attempts = 0;
+    await page.route("**/algorithms/f2l-v1.json", async (route) => {
+      attempts += 1;
+      if (attempts === 1) {
+        await route.fulfill({ status: 500, body: "Failed" });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/#/algorithms/cfop/f2l/full/import-logiqx-f2l-5");
+
+    const errorBanner = page.getByTestId("f2l-algorithm-error");
+    await expect(errorBanner).toBeVisible({ timeout: 20000 });
+    await expect(errorBanner).toHaveAttribute("role", "alert");
+    await expect(page.getByTestId("algorithm-notation")).toHaveCount(0);
+    await expect(page.locator("twisty-player")).toHaveCount(0);
+    await expect(page.locator(".in-stage-case-detail")).not.toContainText("U R U' R'");
+
+    await page.getByRole("button", { name: "Retry loading algorithm", exact: true }).click();
+    await expect(errorBanner).toHaveCount(0);
+    await expect(page.getByTestId("algorithm-notation")).toHaveText("U' R U R' U2 R U' R'");
+    await expect(page.locator("twisty-player")).toHaveCount(1);
+  });
 });
