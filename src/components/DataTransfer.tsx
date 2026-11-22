@@ -1,5 +1,17 @@
 import { useRef, useState } from "react";
-import { Download, Upload, AlertCircle, CheckCircle2, RotateCcw } from "lucide-react";
+import {
+  Download,
+  Upload,
+  AlertCircle,
+  CheckCircle2,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
+import {
+  clearSelectedLocalData,
+  getOwnedCommunityTokenCount,
+  type LocalClearScope,
+} from "../data/localReset";
 import {
   exportBackup,
   parseAndValidateBackupJson,
@@ -36,6 +48,48 @@ export default function DataTransfer({
     readImportCheckpoint(localStorage),
   );
   const [result, setResult] = useState<ImportExecutionResult | null>(null);
+  const [clearExpanded, setClearExpanded] = useState(false);
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [clearStatus, setClearStatus] = useState("");
+  const [ownedTokenCount, setOwnedTokenCount] = useState(() =>
+    getOwnedCommunityTokenCount(),
+  );
+  const [clearScope, setClearScope] = useState<LocalClearScope>({
+    solvesAndSessions: true,
+    practice: true,
+    execution: true,
+    challenges: true,
+    battles: true,
+    preferencesAndFavorites: true,
+    communityTokens: true,
+  });
+
+  const anyClearSelected = Object.values(clearScope).some(Boolean);
+
+  async function handleConfirmClear() {
+    if (!anyClearSelected) return;
+    setBusy(true);
+    setError("");
+    setClearStatus("");
+    try {
+      await clearSelectedLocalData(clearScope);
+      setOwnedTokenCount(getOwnedCommunityTokenCount());
+      setClearConfirmOpen(false);
+      setClearExpanded(false);
+      setPendingBackup(null);
+      setPlan(null);
+      setResult(null);
+      setCheckpoint(null);
+      setClearStatus("Selected local data cleared from this browser.");
+      await onImported?.();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not clear local data.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleExport() {
     setBusy(true);
@@ -346,6 +400,127 @@ export default function DataTransfer({
           </span>
         </p>
       )}
+
+      <p className="settings-note">
+        Backup files are unencrypted JSON (including opponent battle handles),
+        exclude Community deletion tokens, and resume per store if interrupted.
+      </p>
+
+      <div className="clear-local-section">
+        <button
+          type="button"
+          className="text-button data-transfer-btn danger"
+          disabled={busy}
+          data-testid="open-clear-local-data-btn"
+          onClick={() => {
+            setOwnedTokenCount(getOwnedCommunityTokenCount());
+            setClearConfirmOpen(false);
+            setClearExpanded((v) => !v);
+          }}
+        >
+          <Trash2 size={15} />
+          <span>{clearExpanded ? "Hide local data reset" : "Clear local data…"}</span>
+        </button>
+
+        {clearStatus && (
+          <p className="data-transfer-status" role="status" data-testid="clear-local-status">
+            <CheckCircle2 size={15} />
+            <span>{clearStatus}</span>
+          </p>
+        )}
+
+        {clearExpanded && (
+          <div className="backup-plan-card" data-testid="clear-local-panel">
+            <h4>Choose local data to permanently remove</h4>
+            {(
+              [
+                ["solvesAndSessions", "Timer solves & sessions"],
+                ["practice", "Practice drills & accuracy stats"],
+                ["execution", "Execution training attempts"],
+                ["challenges", "Challenges & Ghost Race history"],
+                ["battles", "Multiplayer Battle history"],
+                ["preferencesAndFavorites", "Settings & algorithm favorites"],
+                [
+                  "communityTokens",
+                  `Community self-delete tokens & daily quota (${ownedTokenCount} active)`,
+                ],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="backup-checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={Boolean(clearScope[key])}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setClearConfirmOpen(false);
+                    setClearScope((prev) => ({
+                      ...prev,
+                      [key]: e.target.checked,
+                    }));
+                  }}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+
+            {clearScope.communityTokens && ownedTokenCount > 0 && (
+              <p className="data-transfer-warning" role="note" data-testid="clear-tokens-warning">
+                Warning: this browser holds deletion tokens for {ownedTokenCount}{" "}
+                published Community highlight(s). Clearing them removes self-delete
+                from this browser (use Community Feed to delete highlights first, or
+                contact us for removal).
+              </p>
+            )}
+
+            {!clearConfirmOpen ? (
+              <div className="backup-plan-actions">
+                <button
+                  type="button"
+                  className="text-button data-transfer-btn danger"
+                  disabled={busy || !anyClearSelected}
+                  data-testid="clear-local-step1-btn"
+                  onClick={() => setClearConfirmOpen(true)}
+                >
+                  Clear selected data
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => setClearExpanded(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div className="backup-conflict-box" data-testid="clear-local-confirm-box">
+                <p className="backup-conflict-heading">
+                  Confirm permanent deletion from this browser?
+                </p>
+                <div className="backup-plan-actions">
+                  <button
+                    type="button"
+                    className="text-button data-transfer-btn danger"
+                    disabled={busy}
+                    data-testid="clear-local-confirm-btn"
+                    onClick={() => void handleConfirmClear()}
+                  >
+                    Yes, delete selected local data
+                  </button>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => setClearConfirmOpen(false)}
+                  >
+                    Keep data
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

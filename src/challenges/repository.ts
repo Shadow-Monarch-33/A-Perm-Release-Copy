@@ -153,6 +153,28 @@ export function createChallengeRepository(name = "aperm-challenges") {
         (a, b) => b.definition.createdAt - a.definition.createdAt,
       );
     },
+    async clear(): Promise<void> {
+      try {
+        localStorage.removeItem(journalKey);
+      } catch {
+        // ignore storage errors
+      }
+      const db = await open();
+      return new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("entries", "readwrite");
+        try {
+          tx.objectStore("entries").clear();
+        } catch (err) {
+          tx.abort();
+          reject(err);
+          return;
+        }
+        tx.oncomplete = () => resolve();
+        tx.onabort = () =>
+          reject(tx.error ?? Error("Challenge clear transaction aborted"));
+        tx.onerror = () => reject(tx.error ?? Error("Challenge clear failed"));
+      });
+    },
   };
 }
 

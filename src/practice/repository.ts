@@ -63,6 +63,14 @@ export function createPracticeRepository(name='cubelab-practice'){
     tx.oncomplete=()=>resolve(next);tx.onabort=()=>reject(new Error(conflict?'Practice changed in another tab. Reload to continue.':'Practice could not be saved.'));tx.onerror=()=>reject(tx.error);
    });
   },
+  async clear():Promise<void>{
+   const db=await open();
+   return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['sessions','meta'],'readwrite');
+    try{tx.objectStore('sessions').clear();tx.objectStore('meta').clear();}catch(err){tx.abort();reject(err);return;}
+    tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error??new Error('Practice clear failed'));tx.onerror=()=>reject(tx.error);
+   });
+  },
  };
 }
 export const practiceRepository=createPracticeRepository();

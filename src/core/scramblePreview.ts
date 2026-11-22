@@ -1,7 +1,10 @@
 import type { EventId } from "./events";
 import { getPuzzle } from "./events";
 
-export async function renderPuzzleSvg(eventId: EventId, scramble: string): Promise<string> {
+export async function renderPuzzleSvgElement(
+  eventId: EventId,
+  scramble: string,
+): Promise<SVGElement> {
   const { puzzles } = await import("cubing/puzzles");
   const def = getPuzzle(eventId);
   const p = puzzles[def.cubingPuzzleId];
@@ -10,14 +13,13 @@ export async function renderPuzzleSvg(eventId: EventId, scramble: string): Promi
   }
 
   const [kp, svgSource] = await Promise.all([p.kpuzzle(), p.svg()]);
-
   if (typeof document === "undefined") {
-    return svgSource;
+    throw new Error("SVG DOM rendering requires a browser document");
   }
 
   const { ExperimentalSVGAnimator } = await import("cubing/twisty");
   const animator = new ExperimentalSVGAnimator(kp, svgSource);
   const pattern = kp.defaultPattern().applyAlg(scramble);
   animator.drawPattern(pattern);
-  return animator.svgElement.outerHTML;
+  return animator.svgElement;
 }

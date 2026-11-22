@@ -113,14 +113,8 @@ export function useSessions(activeEvent: EventId, solves: readonly Solve[]) {
   );
 
   const reload = useCallback(() => {
-    setState(
-      reconcileSessionsWithSolves(
-        readSessionsState(localStorage, activeEvent),
-        solves,
-        activeEvent,
-      ),
-    );
-  }, [activeEvent, solves]);
+    setState(readSessionsState(localStorage, activeEvent));
+  }, [activeEvent]);
 
   return {
     state,

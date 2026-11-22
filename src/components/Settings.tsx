@@ -1,6 +1,10 @@
-import { lazy, Suspense, useRef } from "react";
-import { X } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { RefreshCw, X } from "lucide-react";
 import type { Preferences } from "../data/preferences";
+import {
+  generateCubingHandle,
+  isValidCubingHandle,
+} from "../core/pseudonym";
 import { Switch } from "./Switch";
 import { Dialog } from "./ui/Dialog";
 import { useOptionalInputCoordinator } from "../input/InputProvider";
@@ -24,6 +28,21 @@ export function Settings({
   const coordinator = useOptionalInputCoordinator();
   const pointerCloseRef = useRef(false);
   const p = preferences;
+  const [fallbackHandle, setFallbackHandle] = useState(() =>
+    isValidCubingHandle(p.publicDisplayName)
+      ? p.publicDisplayName
+      : generateCubingHandle(),
+  );
+
+  useEffect(() => {
+    if (isValidCubingHandle(p.publicDisplayName)) {
+      setFallbackHandle(p.publicDisplayName);
+    }
+  }, [p.publicDisplayName]);
+
+  const activeHandle = isValidCubingHandle(p.publicDisplayName)
+    ? p.publicDisplayName
+    : fallbackHandle;
 
   return (
     <Dialog
@@ -151,30 +170,51 @@ export function Settings({
             <Switch
               label="Share qualifying solves publicly"
               checked={p.sharePublicSolves}
-              onChange={() =>
-                update({ sharePublicSolves: !p.sharePublicSolves })
-              }
+              onChange={() => {
+                const nextShare = !p.sharePublicSolves;
+                if (nextShare && !isValidCubingHandle(p.publicDisplayName)) {
+                  update({
+                    sharePublicSolves: true,
+                    publicDisplayName: activeHandle,
+                  });
+                  return;
+                }
+                update({ sharePublicSolves: nextShare });
+              }}
             />
           </div>
           <div className="setting-row">
-            <label htmlFor="public-display-name">
-              Guest display name<span>Casual name shown on shared highlights (not verified).</span>
-            </label>
-            <input
-              id="public-display-name"
-              type="text"
-              maxLength={32}
-              placeholder="Guest cuber"
-              value={p.publicDisplayName}
-              onChange={(e) =>
-                update({ publicDisplayName: e.target.value.slice(0, 32) })
-              }
-            />
+            <div>
+              <label>Pseudonymous handle</label>
+              <p>Generated handle shown on public highlights (no real names).</p>
+            </div>
+            <div className="handle-control">
+              <code
+                className="handle-badge"
+                data-testid="community-handle-value"
+              >
+                {activeHandle}
+              </code>
+              <button
+                type="button"
+                className="data-transfer-btn"
+                data-testid="reroll-community-handle"
+                aria-label="Generate new Community handle"
+                onClick={() => {
+                  const nextHandle = generateCubingHandle();
+                  setFallbackHandle(nextHandle);
+                  update({ publicDisplayName: nextHandle });
+                }}
+              >
+                <RefreshCw size={14} />
+                <span>New handle</span>
+              </button>
+            </div>
           </div>
           <p className="settings-note">
-            Off by default. Existing historical solves never become public. DNF
-            solves are never published. You can delete any highlight you shared
-            from Community.
+            Off by default. Past solves never become public, and DNF solves are
+            never shared. Self-deletion uses deletion tokens saved in this
+            browser (up to 100 latest highlights, excluded from backups).
           </p>
         </section>
         <section aria-labelledby="appearance-settings">
@@ -200,8 +240,9 @@ export function Settings({
         <section aria-labelledby="data-settings">
           <h3 id="data-settings">Data &amp; application</h3>
           <p className="settings-note">
-            Your solves are stored only in this browser. No account or tracking.
-            Export a validated backup to transfer or safeguard your history.
+            By default your solves stay in this browser with no account, cookies,
+            or tracking. Only opt-in Community highlights and Multiplayer Battles
+            send data to A Perm servers. Export a backup to safeguard local data.
           </p>
           {open && (
             <Suspense fallback={<p className="settings-note">Loading backup tools…</p>}>

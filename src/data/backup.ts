@@ -98,18 +98,18 @@ export function defaultBackupStores(): BackupStores {
   };
 }
 
+export function isValidImportedFavoriteId(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    (value.startsWith("import-logiqx-") || value.startsWith("cmll-"))
+  );
+}
+
 export function readImportedFavorites(storage: Pick<Storage, "getItem">): string[] {
   try {
     const raw = JSON.parse(storage.getItem(IMPORTED_FAVORITES_KEY) ?? "[]");
     if (!Array.isArray(raw)) return [];
-    return [
-      ...new Set(
-        raw.filter(
-          (x): x is string =>
-            typeof x === "string" && x.startsWith("import-logiqx-"),
-        ),
-      ),
-    ];
+    return [...new Set(raw.filter(isValidImportedFavoriteId))];
   } catch {
     return [];
   }
@@ -324,14 +324,7 @@ export function validateBackup(raw: unknown): ValidationResult {
     };
   }
   const importedFavorites = Array.isArray(d.importedFavorites)
-    ? [
-        ...new Set(
-          d.importedFavorites.filter(
-            (x): x is string =>
-              typeof x === "string" && x.startsWith("import-logiqx-"),
-          ),
-        ),
-      ]
+    ? [...new Set(d.importedFavorites.filter(isValidImportedFavoriteId))]
     : [];
 
   const executionSelection =

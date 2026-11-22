@@ -88,7 +88,7 @@ export default function Challenges({
       : "333",
   );
   const [nickname, setNickname] = useState(
-    () => (preferences.publicDisplayName ?? "").trim() || "Guest",
+    () => (preferences.publicDisplayName ?? "").trim().replace(/[^a-zA-Z0-9_-]/g, "") || "Guest",
   );
   const [linkInput, setLinkInput] = useState("");
   const [showLinkBox, setShowLinkBox] = useState(false);

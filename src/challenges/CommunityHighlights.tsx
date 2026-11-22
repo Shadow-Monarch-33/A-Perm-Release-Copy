@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Settings2 } from "lucide-react";
 import { ScreenHeader } from "../components/ui/ScreenHeader";
+import { isValidCubingHandle } from "../core/pseudonym";
 import type { Preferences } from "../data/preferences";
 import { CommunityFeed } from "./CommunityFeed";
 import type { PublicSolve } from "./communityApi";
@@ -38,7 +39,7 @@ export default function CommunityHighlights({
                 <Settings2 size={15} />
                 <span>
                   {preferences.sharePublicSolves
-                    ? `Sharing as ${preferences.publicDisplayName.trim() || "Guest cuber"}`
+                    ? `Sharing as ${isValidCubingHandle(preferences.publicDisplayName) ? preferences.publicDisplayName : "Generated handle"}`
                     : "Public sharing: Off"}
                 </span>
               </button>

@@ -18,6 +18,7 @@ export function createExecutionRepository(name='cubelab-execution'){
    });
   },
   async remove(id:string){await run('readwrite',s=>s.delete(id));},
+  async clear(){await run('readwrite',s=>s.clear());},
   async penalty(id:string,penalty:Penalty){if(!isPenalty(penalty))throw new Error('Invalid penalty');const db=await open();return new Promise<ExecutionAttempt>((resolve,reject)=>{const tx=db.transaction('attempts','readwrite'),s=tx.objectStore('attempts');let result:ExecutionAttempt;const r=s.get(id);r.onsuccess=()=>{if(!isAttempt(r.result)){tx.abort();return;}result={...r.result,manualPenalty:penalty};try{s.put(result);}catch{tx.abort();}};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(new Error('Execution edit failed'));tx.onerror=()=>reject(tx.error);});},
  };
 }

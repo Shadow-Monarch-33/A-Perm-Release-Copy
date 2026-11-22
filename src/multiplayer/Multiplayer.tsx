@@ -5,11 +5,13 @@ import {
   Copy,
   History as HistoryIcon,
   LogOut,
+  RefreshCw,
   Swords,
   Wifi,
   WifiOff,
 } from "lucide-react";
 import { BATTLE_EVENT_IDS, PUZZLES, getPuzzle, type EventId } from "../core/events";
+import { generateCubingHandle } from "../core/pseudonym";
 import type { Penalty } from "../core/penalties";
 import type { Preferences } from "../data/preferences";
 import {
@@ -62,7 +64,9 @@ export default function Multiplayer({
 }) {
   const apiBaseUrl = resolveMultiplayerBaseUrl();
   const [viewTab, setViewTab] = useState<"battle" | "history">("battle");
-  const [nickname, setNickname] = useState(() => loadSavedNickname());
+  const [nickname, setNickname] = useState(
+    () => loadSavedNickname() || generateCubingHandle(),
+  );
   const [selectedEvent, setSelectedEvent] = useState<EventId>(
     preferences.currentEvent && BATTLE_EVENT_IDS.includes(preferences.currentEvent)
       ? preferences.currentEvent
@@ -108,16 +112,24 @@ export default function Multiplayer({
   const socketRef = useRef<RoomSocketClient | null>(null);
   const sentSubmitRoundsRef = useRef<Set<string>>(new Set());
 
-  // Load Battle History from IndexedDB on mount
+  // Load Battle History from IndexedDB on mount and refresh after backup/clear
   useEffect(() => {
     let active = true;
-    listCompletedBattles().then((rows) => {
-      if (!active) return;
-      for (const r of rows) savedMatchIdsRef.current.add(r.matchId);
-      setBattleHistory(rows);
-    });
+    const reloadBattles = () => {
+      void listCompletedBattles().then((rows) => {
+        if (!active) return;
+        savedMatchIdsRef.current = new Set(rows.map((r) => r.matchId));
+        setBattleHistory(rows);
+        setSelectedBattleId((curr) =>
+          curr && rows.some((r) => r.matchId === curr) ? curr : null,
+        );
+      });
+    };
+    reloadBattles();
+    window.addEventListener("aperm:data-imported", reloadBattles);
     return () => {
       active = false;
+      window.removeEventListener("aperm:data-imported", reloadBattles);
     };
   }, []);
 
@@ -890,18 +902,33 @@ export default function Multiplayer({
             )}
 
             <div className="battle-nickname-bar">
-              <label className="battle-field">
-                <span className="battle-field-label">Your Name</span>
-                <input
-                  type="text"
-                  className="battle-input"
-                  maxLength={24}
-                  placeholder="Enter display name"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  data-testid="mp-nickname-input"
-                />
-              </label>
+              <div className="battle-nickname-row">
+                <label className="battle-field battle-nickname-field">
+                  <span className="battle-field-label">Your Handle</span>
+                  <input
+                    type="text"
+                    className="battle-input"
+                    maxLength={24}
+                    placeholder="Enter pseudonymous handle"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    data-testid="mp-nickname-input"
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="battle-secondary-btn battle-reroll-btn"
+                  onClick={() => setNickname(generateCubingHandle())}
+                  data-testid="mp-reroll-handle-btn"
+                >
+                  <RefreshCw size={14} />
+                  <span>Random handle</span>
+                </button>
+              </div>
+              <p className="battle-nickname-hint">
+                Prefer a pseudonymous handle — do not enter your real name, email,
+                phone number, or social handle.
+              </p>
             </div>
 
             <div className="battle-entry-grid">

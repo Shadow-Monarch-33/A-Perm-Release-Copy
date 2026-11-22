@@ -304,3 +304,21 @@ export async function saveCompletedBattle(
     // non-fatal if storage unavailable
   }
 }
+
+export async function clearCompletedBattles(dbName = DB_NAME): Promise<void> {
+  const db = await openBattleDb(dbName);
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    try {
+      tx.objectStore(STORE_NAME).clear();
+    } catch (err) {
+      tx.abort();
+      reject(err);
+      return;
+    }
+    tx.oncomplete = () => resolve();
+    tx.onabort = () =>
+      reject(tx.error ?? new Error("Battle clear transaction aborted"));
+    tx.onerror = () => reject(tx.error ?? new Error("Failed to clear battles"));
+  });
+}

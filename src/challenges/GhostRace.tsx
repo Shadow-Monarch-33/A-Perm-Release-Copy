@@ -7,6 +7,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { getPuzzle, PUZZLES, type EventId } from "../core/events";
+import { isValidCubingHandle } from "../core/pseudonym";
 import { effectiveResult } from "../core/penalties";
 import { formatStatistic } from "../core/statistics";
 import type { Preferences } from "../data/preferences";
@@ -131,8 +132,9 @@ export default function GhostRace({
     setError("");
     try {
       const def = await createDefinition("ghost", ghost.eventId, ghost);
-      const displayName =
-        preferences.publicDisplayName.trim() || "Guest";
+      const displayName = isValidCubingHandle(preferences.publicDisplayName)
+        ? preferences.publicDisplayName
+        : "Guest";
       const entry = reserve(fresh(def, displayName));
       const saved = await store.save(entry);
       if (saved) {
@@ -245,7 +247,7 @@ export default function GhostRace({
             <Settings2 size={15} />
             <span>
               {preferences.sharePublicSolves
-                ? `Sharing as ${preferences.publicDisplayName.trim() || "Guest cuber"}`
+                ? `Sharing as ${isValidCubingHandle(preferences.publicDisplayName) ? preferences.publicDisplayName : "Generated handle"}`
                 : "Public sharing: Off"}
             </span>
           </button>

@@ -80,7 +80,9 @@ test.describe("Community publication orchestration & explicit failure feedback",
 
     await page.getByRole("button", { name: "Settings", exact: true }).first().click();
     await page.getByRole("switch", { name: "Share qualifying solves publicly" }).click();
-    await page.getByLabel(/Guest display name/).fill("RetryCuber");
+    await expect(page.getByTestId("community-handle-value")).toHaveText(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
+    await page.getByTestId("reroll-community-handle").click();
+    await expect(page.getByTestId("community-handle-value")).toHaveText(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
     await page.getByRole("button", { name: "Close settings" }).click();
 
     await completeQuickSoloSolve(page);

@@ -132,6 +132,33 @@
   box-sizing: border-box;
 }
 
+.battle-nickname-bar {
+  display: grid;
+  gap: 8px;
+}
+
+.battle-nickname-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.battle-nickname-field {
+  flex: 1 1 220px;
+}
+
+.battle-reroll-btn {
+  padding: 0 14px;
+}
+
+.battle-nickname-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 .battle-entry-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

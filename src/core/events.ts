@@ -39,11 +39,11 @@ export interface PendingEventDefinition {
 }
 
 export const PUZZLES: readonly PuzzleDefinition[] = [
-  { id: "333", name: "3×3×3", shortName: "3×3", category: "cubes", cubingPuzzleId: "3x3x3", description: "Standard 3×3 Rubik’s cube", glyph: "3×3", officialWca: true },
+  { id: "333", name: "3×3×3", shortName: "3×3", category: "cubes", cubingPuzzleId: "3x3x3", description: "Standard 3×3×3 cube", glyph: "3×3", officialWca: true },
   { id: "222", name: "2×2×2", shortName: "2×2", category: "cubes", cubingPuzzleId: "2x2x2", description: "Pocket 2×2 cube", glyph: "2×2", officialWca: true },
   { id: "444", name: "4×4×4", shortName: "4×4", category: "cubes", cubingPuzzleId: "4x4x4", description: "4×4 revenge cube", glyph: "4×4", officialWca: true },
   { id: "555", name: "5×5×5", shortName: "5×5", category: "cubes", cubingPuzzleId: "5x5x5", description: "5×5 professor cube", glyph: "5×5", officialWca: true },
-  { id: "666", name: "6×6×6", shortName: "6×6", category: "cubes", cubingPuzzleId: "6x6x6", description: "6×6 V-cube", glyph: "6×6", officialWca: true },
+  { id: "666", name: "6×6×6", shortName: "6×6", category: "cubes", cubingPuzzleId: "6x6x6", description: "6×6×6 cube", glyph: "6×6", officialWca: true },
   { id: "777", name: "7×7×7", shortName: "7×7", category: "cubes", cubingPuzzleId: "7x7x7", description: "7×7 big cube", glyph: "7×7", officialWca: true },
   { id: "333bf", name: "3×3 BLD", shortName: "3BLD", category: "special", cubingPuzzleId: "3x3x3", description: "3×3×3 Blindfolded", glyph: "3B", officialWca: true },
   { id: "333oh", name: "3×3 OH", shortName: "OH", category: "cubes", cubingPuzzleId: "3x3x3", description: "3×3×3 One-Handed", glyph: "OH", officialWca: true },

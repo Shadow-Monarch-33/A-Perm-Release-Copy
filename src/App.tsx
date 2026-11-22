@@ -27,6 +27,7 @@ import { defaultSessionId, type Solve } from "./data/solves";
 import { latestScrambleRequest } from "./core/scramble";
 import type { Penalty } from "./core/penalties";
 import type { EventId } from "./core/events";
+import { generateCubingHandle, isValidCubingHandle } from "./core/pseudonym";
 import type { ExecutionTarget } from "./execution/exercises";
 import { usePublicationSync } from "./community/usePublicationSync";
 import { ChallengesLoader } from "./challenges/ChallengesLoader";
@@ -203,6 +204,14 @@ export default function App() {
     sharePublicSolves: preferences.sharePublicSolves,
     publicDisplayName: preferences.publicDisplayName ?? "",
   });
+  useEffect(() => {
+    if (
+      preferences.sharePublicSolves &&
+      !isValidCubingHandle(preferences.publicDisplayName)
+    ) {
+      update({ publicDisplayName: generateCubingHandle() });
+    }
+  }, [preferences.sharePublicSolves, preferences.publicDisplayName, update]);
   const [reloadRecovery, setReloadRecovery] = useState<{
     wallSeconds: number;
     eventId: EventId;

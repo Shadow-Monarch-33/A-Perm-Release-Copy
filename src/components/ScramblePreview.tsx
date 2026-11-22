@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { scrambleStickers } from "../core/cubePreview";
 import { referenceColors } from "../algorithms/colors";
-import { renderPuzzleSvg } from "../core/scramblePreview";
+import { renderPuzzleSvgElement } from "../core/scramblePreview";
 import { getPuzzle, type EventId } from "../core/events";
 
 const offsets: Record<string, number[]> = {
@@ -23,8 +23,9 @@ export function ScramblePreview({
   eventId?: EventId;
 }) {
   const [stickers, setStickers] = useState<Awaited<ReturnType<typeof scrambleStickers>> | null>(null);
-  const [vectorSvg, setVectorSvg] = useState<string | null>(null);
+  const [vectorSvg, setVectorSvg] = useState<SVGElement | null>(null);
   const [error, setError] = useState(false);
+  const svgHostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let stale = false;
@@ -46,7 +47,7 @@ export function ScramblePreview({
           if (!stale) setError(true);
         });
     } else {
-      void renderPuzzleSvg(eventId, scramble)
+      void renderPuzzleSvgElement(eventId, scramble)
         .then((svg) => {
           if (!stale) {
             setVectorSvg(svg);
@@ -62,6 +63,16 @@ export function ScramblePreview({
       stale = true;
     };
   }, [scramble, whiteTop, eventId]);
+
+  useEffect(() => {
+    const host = svgHostRef.current;
+    if (!host) return;
+    if (vectorSvg) {
+      host.replaceChildren(vectorSvg);
+    } else {
+      host.replaceChildren();
+    }
+  }, [vectorSvg]);
 
   if (error) {
     return <p role="status">Preview unavailable for this puzzle. The scramble notation remains valid.</p>;
@@ -104,10 +115,10 @@ export function ScramblePreview({
   const puzzle = getPuzzle(eventId);
   return (
     <div
+      ref={svgHostRef}
       className="scramble-preview puzzle-preview-container"
       role="img"
       aria-label={`${puzzle.name} scramble preview`}
-      dangerouslySetInnerHTML={{ __html: vectorSvg }}
     />
   );
 }

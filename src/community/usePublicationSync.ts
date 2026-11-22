@@ -13,6 +13,7 @@ import {
   evaluateSolveEligibility,
   isCommunityEligibleEvent,
 } from "../core/eligibility";
+import { resolveCommunityHandle } from "../core/pseudonym";
 
 export interface PublicationSyncStatus {
   state: "idle" | "syncing" | "published" | "error";
@@ -165,7 +166,7 @@ export function createPublicationSyncEngine({
         durationMs: task.solve.duration,
         inspectionPenalty: task.solve.inspectionPenalty ?? "none",
         manualPenalty: task.solve.manualPenalty ?? "none",
-        displayName: getDisplayName().trim() || "Guest cuber",
+        displayName: resolveCommunityHandle(getDisplayName()),
         highlightType: eligibility.highlightType,
         isFastSolve: eligibility.isFastSolve,
         sourceMode: eligibility.sourceMode,
