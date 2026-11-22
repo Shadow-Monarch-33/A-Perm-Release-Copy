@@ -12,6 +12,7 @@
     "lint": "eslint src tests",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "test:e2e:gate": "playwright test --config playwright.gate.config.ts",
     "preview": "vite preview --host 0.0.0.0",
     "test:production": "playwright test --config playwright.production.config.ts",
     "import:algs": "node scripts/import-algs.mjs",

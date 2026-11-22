@@ -17,7 +17,9 @@ async function ensureBattleServer() {
 }
 
 test.beforeAll(async () => {
-  mkdirSync("outputs/phase9-2", { recursive: true });
+  if (process.env.CAPTURE_VISUALS === "1") {
+    mkdirSync("outputs/phase9-2", { recursive: true });
+  }
   await ensureBattleServer();
 });
 
@@ -50,7 +52,9 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
         page.getByRole("button", { name: "Copy scramble", exact: true }),
       ).toBeEnabled({ timeout: 30000 });
 
-      await page.screenshot({ path: "outputs/phase9-2/solo-ready-1440.png" });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await page.screenshot({ path: "outputs/phase9-2/solo-ready-1440.png" });
+      }
 
       // Start solve
       await startSolve(page);
@@ -143,7 +147,9 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
       ).trim();
       expect(scrambleA).toBe(scrambleB);
 
-      await pageA.screenshot({ path: "outputs/phase9-2/battle-race-1440.png" });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await pageA.screenshot({ path: "outputs/phase9-2/battle-race-1440.png" });
+      }
 
       // Player A enters inspection with single Space press
       const battleTimerA = pageA.getByTestId("mp-solving-stage").locator("#timer");
@@ -238,7 +244,9 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
       );
       expect(overflow).toBe(false);
-      await page.screenshot({ path: `outputs/phase9-2/solo-${vp.name}.png` });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await page.screenshot({ path: `outputs/phase9-2/solo-${vp.name}.png` });
+      }
     }
   });
 });

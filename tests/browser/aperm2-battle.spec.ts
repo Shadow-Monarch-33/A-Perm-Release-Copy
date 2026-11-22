@@ -17,7 +17,9 @@ async function ensureBattleServer() {
 }
 
 test.beforeAll(async () => {
-  mkdirSync("outputs/phase9", { recursive: true });
+  if (process.env.CAPTURE_VISUALS === "1") {
+    mkdirSync("outputs/phase9", { recursive: true });
+  }
   await ensureBattleServer();
 });
 
@@ -63,7 +65,9 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     // Open Settings and verify smooth open/close
     await page.getByRole("button", { name: "Settings" }).click();
     await expect(page.locator(".settings-dialog")).toBeVisible();
-    await page.screenshot({ path: "outputs/phase9/desktop-settings-blur.png" });
+    if (process.env.CAPTURE_VISUALS === "1") {
+      await page.screenshot({ path: "outputs/phase9/desktop-settings-blur.png" });
+    }
     await page.getByRole("button", { name: "Close settings" }).click();
     await expect(page.locator(".settings-dialog")).not.toBeVisible({ timeout: 3000 });
 
@@ -79,7 +83,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     // Pressing any normal key ('k') stops immediately
     await page.keyboard.press("k");
     await expect(page.locator("#timer")).toHaveClass(/\bstopped\b/);
-    await expect(page.locator(".solve-card")).toHaveCount(1);
+    await expect(page.locator(".solve-list > li")).toHaveCount(1);
   });
 
   test("Two-client independent Battle race, live statuses, persistent Battle History, rematch & disconnect", async ({
@@ -109,9 +113,11 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       ).trim();
       expect(roomCode).toMatch(/^[A-Z0-9]{6}$/);
 
-      await pageA.screenshot({
-        path: "outputs/phase9/desktop-lobby-light.png",
-      });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await pageA.screenshot({
+          path: "outputs/phase9/desktop-lobby-light.png",
+        });
+      }
 
       // Player B opens invite URL directly
       await pageB.goto(`/?room=${roomCode}`);
@@ -191,9 +197,11 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
         if (round === 1) {
           await pageA.getByRole("button", { name: /Switch to dark theme/i }).click();
-          await pageA.screenshot({
-            path: "outputs/phase9/desktop-race-dark.png",
-          });
+          if (process.env.CAPTURE_VISUALS === "1") {
+            await pageA.screenshot({
+              path: "outputs/phase9/desktop-race-dark.png",
+            });
+          }
         }
 
         // Bob still sees "Solving…" / "Scrambling…" until Alice clicks OK/+2/DNF, then "Finished"
@@ -223,7 +231,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
           await expect(
             pageA.getByTestId("mp-battle-rounds").locator(".battle-round-row"),
           ).toHaveCount(round);
-          if (round === 2) {
+          if (round === 2 && process.env.CAPTURE_VISUALS === "1") {
             await pageA.screenshot({
               path: "outputs/phase9/desktop-round-result.png",
             });
@@ -247,9 +255,11 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
       // Check mobile 390x844 Battle Rounds layout has zero horizontal overflow
       await pageA.setViewportSize({ width: 390, height: 844 });
-      await pageA.screenshot({
-        path: "outputs/phase9/mobile-390-match.png",
-      });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await pageA.screenshot({
+          path: "outputs/phase9/mobile-390-match.png",
+        });
+      }
       const overflowMatch390 = await pageA.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth,
       );
@@ -282,9 +292,11 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       await expect(pageA.getByTestId("battle-stat-wins")).toHaveText("1");
       await expect(pageA.getByTestId("battle-history-item")).toHaveCount(1);
 
-      await pageA.screenshot({
-        path: "outputs/phase9/desktop-battle-history.png",
-      });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await pageA.screenshot({
+          path: "outputs/phase9/desktop-battle-history.png",
+        });
+      }
 
       // Click into detailed battle record and verify 3 rounds
       await pageA.getByTestId("battle-history-item").click();
@@ -322,9 +334,11 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       await page.getByTestId("mp-join-btn").click();
       await expect(page.getByRole("alert")).toContainText("Room not found");
 
-      await page.screenshot({
-        path: "outputs/phase9/mobile-320-entry.png",
-      });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await page.screenshot({
+          path: "outputs/phase9/mobile-320-entry.png",
+        });
+      }
 
       const overflow320 = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth,
@@ -338,9 +352,11 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
         timeout: 15000,
       });
 
-      await page.screenshot({
-        path: "outputs/phase9/mobile-390-match.png",
-      });
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await page.screenshot({
+          path: "outputs/phase9/mobile-390-match.png",
+        });
+      }
 
       const overflow390 = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth,

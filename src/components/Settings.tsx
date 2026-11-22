@@ -30,6 +30,7 @@ export function Settings({
 }) {
   const coordinator = useOptionalInputCoordinator();
   const pointerCloseRef = useRef(false);
+  const legalNavRef = useRef(false);
   const p = preferences;
   const [fallbackHandle, setFallbackHandle] = useState(() =>
     isValidCubingHandle(p.publicDisplayName)
@@ -54,6 +55,10 @@ export function Settings({
       ariaLabelledBy="settings-title"
       className="settings-dialog"
       onRestoreFocus={(_origin, pointerBackdrop) => {
+        if (legalNavRef.current) {
+          legalNavRef.current = false;
+          return true;
+        }
         const pointer = pointerCloseRef.current || pointerBackdrop;
         pointerCloseRef.current = false;
         if (pointer) {
@@ -272,7 +277,10 @@ export function Settings({
                   key={sec}
                   type="button"
                   className="text-button legal-inline-link"
-                  onClick={() => onOpenLegal(sec)}
+                  onClick={() => {
+                    legalNavRef.current = true;
+                    onOpenLegal(sec);
+                  }}
                 >
                   {label}
                 </button>

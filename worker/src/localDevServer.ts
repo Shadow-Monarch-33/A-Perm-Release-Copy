@@ -18,7 +18,9 @@ interface ClientSocket {
   msgWindow: { resetAt: number; count: number };
 }
 
-export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 6003)) {
+export function startLocalMultiplayerServer(
+  port = Number(process.env.MP_PORT ?? process.env.PORT ?? 6003),
+) {
   const rooms = new Map<string, RoomEngine>();
   const communitySolves: (PublicSolveRecord & {
     clientDedupHash?: string;

@@ -307,17 +307,18 @@ export default function App() {
     };
 
     if (!focusRouteHeading()) {
-      const container = document.querySelector<HTMLElement>(
-        `[data-screen="${screenKey}"]`,
-      );
-      if (container && typeof MutationObserver !== "undefined") {
+      const targetRoot =
+        document.querySelector<HTMLElement>(`[data-screen="${screenKey}"]`) ??
+        document.querySelector<HTMLElement>("main") ??
+        document.body;
+      if (targetRoot && typeof MutationObserver !== "undefined") {
         observer = new MutationObserver(() => {
           if (focusRouteHeading()) {
             observer?.disconnect();
             observer = null;
           }
         });
-        observer.observe(container, { childList: true, subtree: true });
+        observer.observe(targetRoot, { childList: true, subtree: true });
       }
     }
 

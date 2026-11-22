@@ -80,10 +80,12 @@ test("production worker, lazy viewer and complete solve work under the deploymen
   await expect(page.locator(".viewer-status")).toContainText("Solved", {
     timeout: 20000,
   });
-  await page.screenshot({
-    path: "outputs/phase3/production-csp-solved.png",
-    fullPage: true,
-  });
+  if (process.env.CAPTURE_VISUALS === "1") {
+    await page.screenshot({
+      path: "outputs/phase3/production-csp-solved.png",
+      fullPage: true,
+    });
+  }
   await page
     .getByRole("button", { name: "Timer", exact: true })
     .first()
@@ -155,10 +157,12 @@ test("production OLL data, family switching and oriented playback remain CSP-saf
     "Last layer oriented",
     { timeout: 20000 },
   );
-  await page.screenshot({
-    path: "outputs/phase4a/production-oriented.png",
-    fullPage: true,
-  });
+  if (process.env.CAPTURE_VISUALS === "1") {
+    await page.screenshot({
+      path: "outputs/phase4a/production-oriented.png",
+      fullPage: true,
+    });
+  }
   await page.getByRole("button", { name: "OLL cases" }).click();
   await page.getByLabel("Algorithm family").selectOption("pll");
   await expect(page.locator(".case-tile")).toHaveCount(21);
@@ -174,7 +178,9 @@ test("production two-look stages load lazily and preserve partial-goal playback 
   expect(requests.some(url=>/Algorithms-|CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
   await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await openCollection(page, "oll");await page.getByLabel('Learning variant').selectOption('two');await expect(page.locator('.case-tile')).toHaveCount(3);await expect(page.locator('twisty-player')).toHaveCount(0);
   await page.getByRole('button',{name:'Open Line',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await page.getByLabel('Playback speed').selectOption('2');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.viewer-status')).toHaveText('Edges oriented · corners may remain',{timeout:15000});
-  await page.screenshot({path:'outputs/phase4b/production-yellow-cross.png',fullPage:true});
+  if (process.env.CAPTURE_VISUALS === "1") {
+    await page.screenshot({path:'outputs/phase4b/production-yellow-cross.png',fullPage:true});
+  }
   await page.getByRole('button',{name:'2-Look OLL · Orient edges',exact:true}).click();await page.getByLabel('Algorithm family').selectOption('pll');await expect(page.locator('.case-tile')).toHaveCount(2);await page.getByRole('button',{name:'2. Permute edges'}).click();await expect(page.locator('.case-tile')).toHaveCount(4);expect(errors).toEqual([]);
 });
 test('production timer preview, statistics and pointer Space ownership work under CSP',async({page})=>{
@@ -204,4 +210,13 @@ test('production Execution stays lazy and saves an isolated self-timed variant u
 
 test('production Challenges create a fixed daily entry and recover it without a free retry',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.getByRole('button',{name:'Compete',exact:true}).first().click();await page.getByLabel('Compete sections').getByRole('button',{name:'Challenges',exact:true}).click();await page.getByRole('button',{name:'Start Daily'}).click();await expect(page.locator('.challenge-arena .timer-area')).toHaveAttribute('aria-disabled','false');await page.reload();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.locator('.challenge-arena')).toContainText('DNF');await page.getByTestId('mp-result-ok').click();await expect(page.locator('.challenge-arena')).toContainText('Attempt 2 of 5');expect(errors).toEqual([]);
+});
+
+test('production /#/dev/primitives redirects to /#/timer and never renders PrimitivesDemo', async ({
+  page,
+}) => {
+  await page.goto('/#/dev/primitives');
+  await expect(page).toHaveURL(/#\/timer/);
+  await expect(page.locator('.timer-page')).toBeVisible();
+  await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
 });
