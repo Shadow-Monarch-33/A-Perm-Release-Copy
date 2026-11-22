@@ -34,6 +34,7 @@ test("export and merge-only import via Settings preserve statistics, resolve con
   await page.keyboard.press("Space");
   await expect(page.locator(".solve-list > li")).toHaveCount(1);
   await page.getByRole("button", { name: "OK", exact: true }).click();
+  await expect.poll(() => networkCalls.length).toBeGreaterThanOrEqual(1);
 
   const statsBefore = await page.locator(".timer-statistics dd").allInnerTexts();
   const networkCountBeforeBackup = networkCalls.length;

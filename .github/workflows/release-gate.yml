@@ -1,0 +1,72 @@
+name: A Perm Release Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, "feature/multiplayer-phase9"]
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      frontend_url:
+        description: Deployed frontend URL (e.g. https://aperm.app)
+        required: true
+        type: string
+      api_url:
+        description: Deployed Worker API URL (e.g. https://api.aperm.app)
+        required: true
+        type: string
+
+jobs:
+  verify-and-build:
+    if: github.event_name != 'deployment_status'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix worker ci
+      - run: npm run typecheck
+      - run: npm run typecheck:worker
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:release
+
+  e2e-gate:
+    if: github.event_name != 'deployment_status'
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix worker ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:gate
+      - run: npm run build && npm run test:production
+
+  post-deploy-smoke:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'deployment_status' &&
+       github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.target_url != '' &&
+       vars.PRODUCTION_API_URL != '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Run post-deploy smoke checks
+        env:
+          FRONTEND_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.frontend_url || github.event.deployment_status.target_url }}
+          API_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.api_url || vars.PRODUCTION_API_URL }}
+        run: node scripts/post-deploy-smoke.mjs --strict-headers

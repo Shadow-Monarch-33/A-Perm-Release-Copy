@@ -115,11 +115,29 @@ export function startLocalMultiplayerServer(
     }
   }
 
+  function isAllowedLocalOrigin(origin?: string): boolean {
+    if (!origin) return true;
+    const configured = (process.env.ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0 && !s.includes("*"));
+    if (configured.includes(origin)) return true;
+    try {
+      const parsed = new URL(origin);
+      return (
+        parsed.protocol === "http:" &&
+        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+      );
+    } catch {
+      return false;
+    }
+  }
+
   function corsHeaders(origin?: string) {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (origin) {
+    if (origin && isAllowedLocalOrigin(origin)) {
       headers["Access-Control-Allow-Origin"] = origin;
       headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS";
       headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Delete-Token";
@@ -141,6 +159,16 @@ export function startLocalMultiplayerServer(
 
   const server = http.createServer(async (req, res) => {
     const origin = req.headers.origin;
+    if (origin && !isAllowedLocalOrigin(origin)) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: "FORBIDDEN_ORIGIN",
+          message: "Origin not allowed.",
+        }),
+      );
+      return;
+    }
     const headers = corsHeaders(origin);
     if (req.method === "OPTIONS") {
       res.writeHead(204, headers);
@@ -437,6 +465,12 @@ export function startLocalMultiplayerServer(
   });
 
   server.on("upgrade", (req, socket) => {
+    const origin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
+    if (origin && !isAllowedLocalOrigin(origin)) {
+      socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+      socket.destroy();
+      return;
+    }
     const ip = req.socket.remoteAddress ?? "local";
     if (!checkIp(`ws:${ip}`, 25)) {
       socket.write("HTTP/1.1 429 Too Many Requests\r\n\r\n");

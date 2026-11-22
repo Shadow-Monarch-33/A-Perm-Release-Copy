@@ -1,0 +1,122 @@
+# A Perm 2.0 — Public Beta Deployment Runbook (N22.7)
+
+> **Launch Status:** Code-side hardening (`N22.1`–`N22.6`) is implemented, while **production launch remains gated** on finalizing operator/legal contacts, domain DNS, Cloudflare Worker secrets, WAF rate limiting, and CSP / `ALLOWED_ORIGINS` exact-origin alignment.
+> Run `npm run check:release:prod` to verify all automated launch blockers are resolved before promoting to production.
+
+---
+
+## 1. Target Topology
+
+- **Frontend (Static SPA + PWA):** Vercel -> target domain `https://aperm.app`
+- **Backend API & WebSockets (Cloudflare Worker + Durable Objects):** separate API subdomain -> target domain `https://api.aperm.app`
+- **Local / Unconfigured Safety:**
+  - `VITE_MULTIPLAYER_URL` is intentionally **not hardcoded** into `vercel.json` or `wrangler.toml` until both domains exist.
+  - `worker/src/index.ts` fails closed when `ENVIRONMENT === "production"` if no exact non-local `https://` origin exists in `ALLOWED_ORIGINS`.
+  - Never use wildcard `*` in `Content-Security-Policy` or `ALLOWED_ORIGINS`.
+
+---
+
+## 2. Pre-Launch Owner & Legal Review Items
+
+### A. Finalize Legal & Contact Environment Variables (Blocker)
+Set non-placeholder production values in **Vercel Project Environment Variables** (Production & Preview if desired) and verify `/#/legal/contact` shows zero pending-configuration notices:
+- `VITE_LEGAL_OPERATOR_NAME`: Legal entity or maintainer name responsible for the beta.
+- `VITE_LEGAL_PRIVACY_EMAIL`: Dedicated mailbox for privacy / data deletion / minor-content requests (planned: `privacy@aperm.app`).
+- `VITE_LEGAL_ABUSE_EMAIL`: Dedicated mailbox for Community highlight removal & abuse reports (planned: `abuse@aperm.app`).
+- `VITE_LEGAL_EFFECTIVE_DATE`: ISO launch date (e.g. `2026-12-01`).
+
+### B. Qualified Legal Review Prior to Commercial Launch
+A Perm ships a transparent **Public Beta Draft** governed by the laws of **India** (`src/legal/LegalPage.tsx`). Before any non-beta / commercial release, obtain qualified legal review for:
+1. Liability limitation and indemnity wording applicable to consumer software.
+2. Minor-user applicability (including India Digital Personal Data Protection Act, Section 9, despite zero accounts, zero DOB collection, zero ads/tracking, and pseudonymous handles).
+3. Finalized court/city venue clause and formal privacy/grievance officer disclosures.
+
+---
+
+## 3. Infrastructure Configuration Checklist
+
+### Step 1 — DNS & Subdomains
+1. Point `aperm.app` (and `www.aperm.app` redirect) to Vercel.
+2. Add Cloudflare DNS custom domain / Worker route for `api.aperm.app` targeting the `aperm-multiplayer` Worker.
+
+### Step 2 — Configure Vercel Build Environment & Exact CSP
+In **Vercel**:
+1. Set Environment Variables:
+   - `VITE_MULTIPLAYER_URL=https://api.aperm.app`
+   - `VITE_LEGAL_OPERATOR_NAME=...`
+   - `VITE_LEGAL_PRIVACY_EMAIL=...`
+   - `VITE_LEGAL_ABUSE_EMAIL=...`
+   - `VITE_LEGAL_EFFECTIVE_DATE=...`
+2. Update `vercel.json` `Content-Security-Policy` `connect-src` from:
+   `connect-src 'self'`
+   to the exact origins only (no wildcards):
+   `connect-src 'self' https://api.aperm.app wss://api.aperm.app`
+   (Also keep `public/_headers` synchronized if used as a fallback.)
+
+### Step 3 — Configure Cloudflare Worker (`worker/wrangler.toml`) & Secrets
+In `worker/wrangler.toml`, uncomment and configure `[env.production.vars]`:
+```toml
+[env.production.vars]
+ENVIRONMENT = "production"
+APP_VERSION = "0.4.0"
+ALLOWED_ORIGINS = "https://aperm.app"
+```
+Set the fail-closed moderation secret (`>= 16` random characters):
+```bash
+npx wrangler secret put ADMIN_MODERATION_TOKEN --env production
+```
+Never store `ADMIN_MODERATION_TOKEN` in git, `.env.example`, or `wrangler.toml`.
+
+### Step 4 — Cloudflare-Native Edge Rate Limiting (Required Before Public Beta)
+A Perm intentionally **does not store hashed IPs or quota tables inside Community SQLite**, relying instead on ephemeral Worker RAM bounds plus Cloudflare-native WAF Rate Limiting rules at the edge:
+Configure WAF Rate Limiting rules in the Cloudflare Dashboard for `api.aperm.app`:
+- **`POST /api/community/solves`:** tight per-IP burst & daily cap (e.g., max `10 requests / 10 minutes` per IP).
+- **`POST /api/rooms` & `/join` & WebSocket upgrades (`/api/rooms/*/ws`):** e.g., max `25 requests / 1 minute` per IP.
+- **`DELETE /api/admin/*`:** strict low burst + IP/ASN restrictions if operated from a known admin location.
+
+---
+
+## 4. Verification Before Go-Live
+
+1. Run the strict production release config blocker locally with production env vars exported:
+   ```bash
+   VITE_MULTIPLAYER_URL="https://api.aperm.app" \
+   VITE_LEGAL_OPERATOR_NAME="..." \
+   VITE_LEGAL_PRIVACY_EMAIL="privacy@aperm.app" \
+   VITE_LEGAL_ABUSE_EMAIL="abuse@aperm.app" \
+   PROD_ALLOWED_ORIGINS="https://aperm.app" \
+   npm run build && npm run check:release:prod
+   ```
+   Verify exit code `0`.
+
+2. Deploy Worker to staging/production (`wrangler deploy --env production`) and Vercel frontend (`vercel --prod`).
+
+3. Run the post-deploy smoke suite against the live deployment:
+   ```bash
+   FRONTEND_URL="https://aperm.app" \
+   API_URL="https://api.aperm.app" \
+   node scripts/post-deploy-smoke.mjs --strict-headers
+   ```
+   All 10 checks (headers, CSP without `*`, PWA manifest/SW, license/dataset provenance, `/api/health`, 404 on unknown room, room create/join + WS post-connect `{ type: "auth" }` + ping/pong + leave, stripped internal Community fields, invalid scramble/handle `400`, untrusted Origin `403`, unauthenticated admin DELETE `401`) must pass.
+
+---
+
+## 5. Operations, Monitoring & Moderation
+
+### Privacy-Preserving Uptime & Telemetry
+- Configure external uptime monitoring (without cookies or user tracking) against `GET https://api.aperm.app/api/health` (`200 { ok: true, version }`) and `GET https://aperm.app/`.
+- Monitor **Cloudflare Workers Analytics** and **Durable Object SQLite storage/CPU aggregate metrics** (no client IP logging in app code).
+
+### Moderating / Deleting a Reported Highlight
+When a user reports a highlight via `/#/legal/contact?report=<id>` (abuse, privacy, minor-removal request, or lost browser deletion token):
+1. Locate the `<id>` from the report template or `GET https://api.aperm.app/api/community/solves`.
+2. Execute authenticated operator deletion:
+   ```bash
+   curl -i -X DELETE "https://api.aperm.app/api/admin/community/solves/<id>" \
+     -H "Authorization: Bearer ${ADMIN_MODERATION_TOKEN}"
+   ```
+3. Expect `HTTP/2 200 {"ok":true,"id":"<id>"}` (`404` if already pruned/expired).
+
+### Rollback Procedure
+- **Frontend:** Promote the previous known-good Vercel deployment immediately in Vercel Dashboard -> Deployments -> Instant Rollback.
+- **Backend Worker:** Run `npx wrangler rollback --env production` in `worker/` (check Durable Object migration tags in `worker/wrangler.toml` before any schema changes).
