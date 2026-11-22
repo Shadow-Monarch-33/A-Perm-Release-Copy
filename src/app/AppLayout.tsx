@@ -75,6 +75,7 @@ export function AppLayout({
   navigatePath,
   toggle,
   locked,
+  isSecondaryRoute = false,
   openSettings,
   children,
 }: {
@@ -89,6 +90,7 @@ export function AppLayout({
   navigatePath?: (path: string) => void;
   toggle: () => void;
   locked: boolean;
+  isSecondaryRoute?: boolean;
   openSettings: () => void;
   children: ReactNode;
 }) {
@@ -439,13 +441,14 @@ export function AppLayout({
         </div>
 
         <div
-          className={`sidebar-nav-scroll ${!collapsed && destination === "timer" && timerExpandedKeys.length > 0 ? "is-timer-peeking" : ""}`}
+          className={`sidebar-nav-scroll ${!collapsed && !isSecondaryRoute && destination === "timer" && timerExpandedKeys.length > 0 ? "is-timer-peeking" : ""}`}
         >
           <nav className="sidebar-nav" aria-label="Main navigation">
             {NAV_TREE.map((item) => {
               const Icon = DEST_ICONS[item.id];
-              const isDestActive = destination === item.id;
-              const isExact = isNavPathExactActive(item.path, currentPath);
+              const isDestActive = !isSecondaryRoute && destination === item.id;
+              const isExact =
+                !isSecondaryRoute && isNavPathExactActive(item.path, currentPath);
               const isAncestor = isDestActive && !isExact;
               const hasSubnav = Boolean(
                 item.expandKey && (item.children?.length || item.methods?.length),
@@ -603,13 +606,13 @@ export function AppLayout({
           </nav>
         </div>
 
-        {destination === "timer" && !collapsed && (
+        {destination === "timer" && !collapsed && !isSecondaryRoute && (
           <div className="sidebar-timer-workbench timer-history">
             {timerSidebar}
           </div>
         )}
 
-        {destination !== "timer" && (
+        {(destination !== "timer" || isSecondaryRoute) && (
           <div className="sidebar-spacer" aria-hidden="true" />
         )}
 
@@ -678,6 +681,18 @@ export function AppLayout({
             )}
           </button>
         </div>
+        {!collapsed && (
+          <div className="sidebar-legal-footer">
+            <button
+              type="button"
+              className="sidebar-legal-link"
+              disabled={locked}
+              onClick={(e) => handlePathClick("/legal/privacy", e.detail)}
+            >
+              Privacy · Terms · Licenses
+            </button>
+          </div>
+        )}
       </aside>
 
       {collapsed &&
@@ -792,7 +807,7 @@ export function AppLayout({
           <nav className="tablet-nav" aria-label="Tablet navigation">
             {NAV_TREE.map((item) => {
               const Icon = DEST_ICONS[item.id];
-              const active = destination === item.id;
+              const active = !isSecondaryRoute && destination === item.id;
               return (
                 <button
                   key={item.id}
@@ -836,7 +851,7 @@ export function AppLayout({
         <nav className="mobile-navigation" aria-label="Mobile navigation">
           {NAV_TREE.map((item) => {
             const Icon = DEST_ICONS[item.id];
-            const active = destination === item.id;
+            const active = !isSecondaryRoute && destination === item.id;
             return (
               <button
                 key={item.id}
@@ -854,7 +869,7 @@ export function AppLayout({
           })}
         </nav>
 
-        <div className="workspace-scramble" hidden={destination !== "timer"}>
+        <div className="workspace-scramble" hidden={destination !== "timer" || isSecondaryRoute}>
           {scramble}
         </div>
 
@@ -897,8 +912,9 @@ export function AppLayout({
             <nav className="sidebar-nav" aria-label="Drawer navigation">
               {NAV_TREE.map((item) => {
                 const Icon = DEST_ICONS[item.id];
-                const isDestActive = destination === item.id;
-                const isExact = isNavPathExactActive(item.path, currentPath);
+                const isDestActive = !isSecondaryRoute && destination === item.id;
+                const isExact =
+                  !isSecondaryRoute && isNavPathExactActive(item.path, currentPath);
                 const isAncestor = isDestActive && !isExact;
                 const hasSubnav = Boolean(
                   item.expandKey && (item.children?.length || item.methods?.length),
@@ -983,6 +999,14 @@ export function AppLayout({
           >
             <Settings size={17} />
             <span>Settings</span>
+          </button>
+          <button
+            type="button"
+            className="sidebar-legal-link"
+            disabled={locked}
+            onClick={(e) => handlePathClick("/legal/privacy", e.detail)}
+          >
+            Privacy · Terms · Licenses
           </button>
         </div>
       </Dialog>

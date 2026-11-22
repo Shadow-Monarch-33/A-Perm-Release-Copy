@@ -544,6 +544,29 @@
   flex-shrink: 0;
 }
 
+.sidebar-legal-footer {
+  display: flex;
+  justify-content: center;
+  padding: 4px 4px 0;
+}
+
+.sidebar-legal-link {
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--text-tertiary, var(--muted));
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.sidebar-legal-link:hover:not(:disabled) {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
 .sidebar-collapsed .sidebar-footer {
   position: relative;
   flex-direction: column;

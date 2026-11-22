@@ -1,5 +1,5 @@
 {
-  "source": "https://speedcubedb.com/a/3x3/OLL",
+  "source": "Geometric 3x3 OLL orientation masks cross-checked against public references (SpeedCubeDB & J Perm groups)",
   "convention": "Cubing UFR UBR UBL UFL / UF UR UB UL; mask U then F R B L strips, each face viewed directly. Top color mapped to yellow. Groups adapted from J Perm.",
   "cases": [
     {

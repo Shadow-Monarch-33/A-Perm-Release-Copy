@@ -9,6 +9,7 @@ import { Switch } from "./Switch";
 import { Dialog } from "./ui/Dialog";
 import { useOptionalInputCoordinator } from "../input/InputProvider";
 import { focusTimerSurface, isPointerActivation } from "../input/focus";
+import type { LegalSection } from "../app/routePaths";
 
 const DataTransfer = lazy(() => import("./DataTransfer"));
 
@@ -18,12 +19,14 @@ export function Settings({
   preferences,
   update,
   onDataImported,
+  onOpenLegal,
 }: {
   open: boolean;
   close: () => void;
   preferences: Preferences;
   update: (patch: Partial<Omit<Preferences, "version">>) => void;
   onDataImported?: () => Promise<void> | void;
+  onOpenLegal?: (section: LegalSection) => void;
 }) {
   const coordinator = useOptionalInputCoordinator();
   const pointerCloseRef = useRef(false);
@@ -249,7 +252,33 @@ export function Settings({
               <DataTransfer onImported={onDataImported} />
             </Suspense>
           )}
-          <p className="app-version">A Perm 2.0 · Timer &amp; algorithm library</p>
+          <p className="app-version">A Perm 2.0 (Beta) · Timer &amp; algorithm library</p>
+          <p className="settings-note wca-disclaimer">
+            A Perm is an independent, unofficial speedcubing tool and is not
+            affiliated with or endorsed by the World Cube Association (WCA).
+          </p>
+          {onOpenLegal && (
+            <div className="settings-legal-links" aria-label="Legal and licensing pages">
+              {(
+                [
+                  ["privacy", "Privacy Policy"],
+                  ["terms", "Terms of Use"],
+                  ["community", "Community Rules"],
+                  ["licenses", "Open Source & Licenses"],
+                  ["contact", "Contact & Removal"],
+                ] as const
+              ).map(([sec, label]) => (
+                <button
+                  key={sec}
+                  type="button"
+                  className="text-button legal-inline-link"
+                  onClick={() => onOpenLegal(sec)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <a
             className="regulations-link"
             href="https://www.worldcubeassociation.org/regulations/#A4d"

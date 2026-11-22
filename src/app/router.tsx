@@ -69,6 +69,8 @@ export function createAppRouter() {
         { path: "compete/ghost", element: null },
         { path: "compete/challenges", element: null },
         { path: "compete/community", element: null },
+        { path: "legal", element: null },
+        { path: "legal/:section", element: null },
         { path: "*", element: <LegacyOrFallbackRedirect /> },
       ],
     },

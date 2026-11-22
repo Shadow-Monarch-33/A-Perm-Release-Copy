@@ -43,15 +43,18 @@ import {
 import {
   competeSubmodeFromPathname,
   destinationFromPathname,
+  isLegalPath,
+  legalSectionFromPathname,
   pathForCompeteSubmode,
   pathForDestination,
+  pathForLegalSection,
   pathForPracticeMode,
   pathForProgressSubview,
   practiceModeFromPathname,
   progressSubviewFromPathname,
   roomCodeFromPathname,
-  type AppDestination,
   type CompeteRouteSubmode,
+  type LegalSection,
 } from "./app/routePaths";
 
 const Analytics = lazy(() =>
@@ -83,6 +86,13 @@ const Multiplayer = lazy(() =>
     ),
   })),
 );
+const LegalPage = lazy(() =>
+  import("./legal/LegalPage").catch(() => ({
+    default: () => (
+      <p role="alert">Legal and privacy details could not load. Reload to try again.</p>
+    ),
+  })),
+);
 export default function App() {
   const location = useLocation();
   const routerNavigate = useNavigate();
@@ -99,6 +109,8 @@ export default function App() {
   }, []);
 
   const destination = destinationFromPathname(location.pathname);
+  const onLegalRoute = isLegalPath(location.pathname);
+  const legalSection = legalSectionFromPathname(location.pathname);
   const practiceRouteMode = practiceModeFromPathname(location.pathname);
   const competeSubmode = competeSubmodeFromPathname(location.pathname);
   const progressSubview = progressSubviewFromPathname(location.pathname);
@@ -259,12 +271,13 @@ export default function App() {
     refresh(currentEvent);
   }, [currentEvent, refresh]);
 
-  const prevDestinationRef = useRef<AppDestination>(destination);
+  const prevRouteScreenRef = useRef<string>(onLegalRoute ? "legal" : destination);
   useEffect(() => {
-    if (prevDestinationRef.current === destination) return;
-    prevDestinationRef.current = destination;
+    const screenKey = onLegalRoute ? "legal" : destination;
+    if (prevRouteScreenRef.current === screenKey) return;
+    prevRouteScreenRef.current = screenKey;
     if (active || coordinator?.hasOpenOverlay()) return;
-    if (destination === "timer" && document.activeElement?.id === "timer") {
+    if (!onLegalRoute && destination === "timer" && document.activeElement?.id === "timer") {
       return;
     }
 
@@ -273,7 +286,7 @@ export default function App() {
     const focusRouteHeading = (): boolean => {
       if (cancelled || active || coordinator?.hasOpenOverlay()) return true;
       const container = document.querySelector<HTMLElement>(
-        `[data-screen="${destination}"]`,
+        `[data-screen="${screenKey}"]`,
       );
       if (!container || container.hidden) return false;
       if (
@@ -295,7 +308,7 @@ export default function App() {
 
     if (!focusRouteHeading()) {
       const container = document.querySelector<HTMLElement>(
-        `[data-screen="${destination}"]`,
+        `[data-screen="${screenKey}"]`,
       );
       if (container && typeof MutationObserver !== "undefined") {
         observer = new MutationObserver(() => {
@@ -312,7 +325,7 @@ export default function App() {
       cancelled = true;
       observer?.disconnect();
     };
-  }, [destination, active, coordinator]);
+  }, [destination, onLegalRoute, active, coordinator]);
 
   const changeEvent = (nextEvent: EventId) => {
     if (active) return; // switching protection during solve
@@ -365,6 +378,7 @@ export default function App() {
   const locked = active || history.pending;
   const enabled =
     destination === "timer" &&
+    !onLegalRoute &&
     !!scramble &&
     !loading &&
     !error &&
@@ -451,9 +465,10 @@ export default function App() {
       theme={theme}
       destination={destination}
       currentPath={location.pathname}
+      isSecondaryRoute={onLegalRoute}
       navigate={(next) => {
         if (active) return;
-        if (next === destination) {
+        if (next === destination && !onLegalRoute) {
           if (next === "algorithms" && location.pathname !== "/algorithms") {
             routerNavigate("/algorithms");
           }
@@ -485,13 +500,25 @@ export default function App() {
       <NavigationGuard />
       <UpdateNotice />
       <Outlet />
-      <div className="timer-page" data-screen="timer" hidden={destination !== "timer"}>
+      {onLegalRoute && (
+        <Suspense fallback={<p role="status">Loading legal details…</p>}>
+          <LegalPage
+            section={legalSection}
+            onNavigateSection={(nextSection: LegalSection) =>
+              routerNavigate(pathForLegalSection(nextSection))
+            }
+            onBackToTimer={() => routerNavigate("/timer")}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        </Suspense>
+      )}
+      <div className="timer-page" data-screen="timer" hidden={destination !== "timer" || onLegalRoute}>
         <div className="timer-primary">
           <div className="timer-layout">
             <TimerWorkspace
               scramble={scramble}
               enabled={enabled}
-              visible={destination === "timer"}
+              visible={destination === "timer" && !onLegalRoute}
               preferences={preferences}
               onActive={(next) => {
                 setSoloActive(next);
@@ -785,6 +812,10 @@ export default function App() {
         close={() => setSettingsOpen(false)}
         preferences={preferences}
         update={update}
+        onOpenLegal={(section) => {
+          setSettingsOpen(false);
+          routerNavigate(pathForLegalSection(section));
+        }}
         onDataImported={async () => {
           reloadPreferences();
           await history.reload();

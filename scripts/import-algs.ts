@@ -50,7 +50,8 @@ const fixtureReport={version:1,f2l:[...f2lFixtures.entries()],families:Object.fr
 await writeFile('data/imports/fixtures.json',JSON.stringify(fixtureReport,null,2)+'\n');
 const seenSignatures=new Set<string>();for(const c of records){const key=`${c.family}:${c.signature}`;if(seenSignatures.has(key))throw new Error(`Duplicate case signature: ${c.id}`);seenSignatures.add(key);}
 await writeFile('src/imports/counts.json',JSON.stringify(Object.fromEntries(['f2l','cmll','coll'].map(f=>[f,records.filter(r=>r.family===f).length])),null,2)+'\n');
-const provenance={version:1,source:config.logiqx,secondary:[config.tao,config.moishy],files};
+const sanitizeMeta=({root:_r,...rest}:{root?:string;[k:string]:unknown})=>rest;
+const provenance={version:1,source:sanitizeMeta(config.logiqx),secondary:[sanitizeMeta(config.tao),sanitizeMeta(config.moishy)],files};
 // Only reviewed output paths are writable; no input-derived path is used for writes.
 await mkdir('public/algorithms',{recursive:true});await writeFile('data/imports/imported-v1.json',JSON.stringify({version:1,provenance,cases:records},null,2)+'\n');
 for(const family of ['f2l','cmll','coll','oll','pll'])await writeFile(`public/algorithms/${family}-v1.json`,JSON.stringify({version:1,provenance,cases:records.filter(r=>r.family===family)},null,2)+'\n');

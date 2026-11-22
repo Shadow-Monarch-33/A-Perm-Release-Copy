@@ -82,6 +82,13 @@ export const Scramble = memo(function Scramble({
           <span
             className={`scramble-source-pill ${provenance.isOfficial ? "is-imported" : puzzle.officialWca ? "" : "is-unofficial"}`}
             data-testid="scramble-source-pill"
+            title={
+              provenance.isOfficial
+                ? "Imported scramble queue"
+                : puzzle.officialWca
+                  ? "WCA-style scramble notation (unofficial practice)"
+                  : "Unofficial community event notation"
+            }
           >
             {sourceLabel}
           </span>

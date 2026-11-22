@@ -115,6 +115,31 @@ export function progressSubviewFromPathname(
   return "summary";
 }
 
+export type LegalSection =
+  | "privacy"
+  | "terms"
+  | "community"
+  | "licenses"
+  | "contact";
+
+export function isLegalPath(pathname: string): boolean {
+  const path = normalizePathname(pathname);
+  return path === "/legal" || path.startsWith("/legal/");
+}
+
+export function legalSectionFromPathname(pathname: string): LegalSection {
+  const path = normalizePathname(pathname);
+  if (path === "/legal/terms") return "terms";
+  if (path === "/legal/community") return "community";
+  if (path === "/legal/licenses") return "licenses";
+  if (path === "/legal/contact") return "contact";
+  return "privacy";
+}
+
+export function pathForLegalSection(section: LegalSection): string {
+  return `/legal/${section}`;
+}
+
 export function pathForProgressSubview(subview: ProgressRouteSubview): string {
   return subview === "summary" ? "/progress" : `/progress/${subview}`;
 }

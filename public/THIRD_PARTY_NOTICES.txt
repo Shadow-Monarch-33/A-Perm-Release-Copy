@@ -1,19 +1,35 @@
-CubeLab uses the unmodified cubing.js package, version 0.63.8.
+A Perm uses the unmodified cubing.js package, version 0.63.8.
 Copyright the cubing.js contributors.
 License option used: Mozilla Public License 2.0 (MPL-2.0).
 License: https://www.mozilla.org/MPL/2.0/
 Corresponding source: https://github.com/cubing/cubing.js/tree/d02c02fc90f3410e612315141072a47af03feb97
 Exact distributed package and license: https://www.npmjs.com/package/cubing/v/0.63.8
-Exact published archive: https://registry.npmjs.org/cubing/-/cubing-0.63.8.tgz
-No modifications to cubing.js source files were made.
+Exact published archive: https://registry.npmjs.com/cubing/-/cubing-0.63.8.tgz
+No modifications to cubing.js source files were made. Files derived from
+cubing.js geometry retain MPL-2.0 notices in src/core/cubeGeometry.LICENSE.
 
-Other existing runtime dependencies retain their respective notices in their
-published packages: React (MIT), Lucide (ISC), Tailwind CSS (MIT), and IBM Plex
-Sans (SIL Open Font License 1.1). This notice does not replace their licenses.
-Algorithm and method reference attribution is documented in docs/ALGORITHM_CONTENT.md
-in the CubeLab source repository and linked from the library's case/method views.
+Other runtime and build dependencies retain their respective licenses in their
+published packages:
+- React & React DOM (MIT License)
+- React Router (MIT License)
+- Tailwind CSS & @tailwindcss/vite (MIT License)
+- Lucide Icons (ISC License)
+- IBM Plex Sans font files (SIL Open Font License 1.1)
+
+Algorithm and method reference attribution is documented in
+docs/ALGORITHM_CONTENT.md and docs/LICENSING.md in the A Perm repository.
 
 OLL primary move sequences are adapted from Tao Yu's Alg-Trainer OLL records,
 commit cb95945c3e4839ee1e4b058d4a79bc022615b220, under the MIT License.
-Copyright (c) 2017-2021 Tao Yu. Full required notice: licenses/alg-trainer-MIT.txt
+Copyright (c) 2017-2021 Tao Yu.
 Source: https://github.com/tao-yu/Alg-Trainer/blob/cb95945c3e4839ee1e4b058d4a79bc022615b220/js/alg_list.js
+
+Separated GPL-3.0-only Algorithm Datasets:
+The static JSON collections under /algorithms/ (f2l-v1.json, cmll-v1.json,
+coll-v1.json, oll-v1.json, pll-v1.json) contain curated literal move data
+adapted from Logiqx/cubing-algs, commit 24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6,
+under the GNU General Public License v3.0 (GPL-3.0-only).
+Source: https://github.com/Logiqx/cubing-algs
+Full GPL-3.0 license text: /algorithms/LICENSE-Logiqx.txt
+HTTP separation does not eliminate GPL-3.0 obligations; modified datasets and
+accompanying notices remain covered by GPL-3.0-only.
