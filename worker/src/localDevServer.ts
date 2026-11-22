@@ -9,6 +9,7 @@ import {
 } from "./protocol";
 import { RoomEngine, parseClientMessage } from "./roomEngine";
 import { validatePublicSolveInput, type PublicSolveRecord } from "./CommunityDurableObject";
+import { sha256Hex, timingSafeEqualStr } from "./crypto";
 
 interface ClientSocket {
   socket: Duplex;
@@ -19,7 +20,19 @@ interface ClientSocket {
 
 export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 6003)) {
   const rooms = new Map<string, RoomEngine>();
-  const communitySolves: (PublicSolveRecord & { deleteToken: string })[] = [];
+  const communitySolves: (PublicSolveRecord & {
+    clientDedupHash?: string;
+    deleteTokenHash: string;
+  })[] = [];
+  const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+  function pruneCommunitySolves(now = Date.now()) {
+    const cutoff = now - RETENTION_MS;
+    for (let i = communitySolves.length - 1; i >= 0; i--) {
+      if (communitySolves[i].publishedAt < cutoff) {
+        communitySolves.splice(i, 1);
+      }
+    }
+  }
   const socketsByRoom = new Map<string, Set<ClientSocket>>();
   const countdownTimers = new Map<string, NodeJS.Timeout>();
   const ipRates = new Map<string, { resetAt: number; count: number }>();
@@ -266,6 +279,7 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
           }
         }
       }
+      pruneCommunitySolves();
       const filtered = communitySolves.filter((s) => {
         if (s.effectiveMs === null || (s.inspectionPenalty as string) === "dnf" || (s.manualPenalty as string) === "dnf") {
           return false;
@@ -286,7 +300,7 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
       res.end(
         JSON.stringify({
           ok: true,
-          solves: slice.map(({ deleteToken: _dt, ...pub }) => pub),
+          solves: slice.map(({ deleteTokenHash: _dt, clientDedupHash: _cd, ...pub }) => pub),
           nextCursor,
         }),
       );
@@ -308,29 +322,37 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
           res.end(JSON.stringify({ error: validated.error, message: validated.message }));
           return;
         }
-        if (validated.data.clientSolveId) {
+        const { clientSolveId, ...solveData } = validated.data;
+        const clientDedupHash = clientSolveId ? await sha256Hex(clientSolveId) : undefined;
+        if (clientDedupHash) {
           const existing = communitySolves.find(
-            (s) => s.clientSolveId === validated.data.clientSolveId,
+            (s) => s.clientDedupHash === clientDedupHash,
           );
           if (existing) {
-            const { deleteToken: _dt, ...pub } = existing;
+            const { deleteTokenHash: _dt, clientDedupHash: _cd, ...pub } = existing;
             res.writeHead(200, headers);
             res.end(JSON.stringify({ ok: true, solve: pub, deduplicated: true }));
             return;
           }
         }
+        pruneCommunitySolves();
         const id = crypto.randomUUID();
         const deleteToken = crypto.randomUUID() + crypto.randomUUID().replace(/-/g, "");
+        const deleteTokenHash = await sha256Hex(deleteToken);
         const publishedAt = Date.now();
-        const record: PublicSolveRecord & { deleteToken: string } = {
+        const record: PublicSolveRecord & {
+          clientDedupHash?: string;
+          deleteTokenHash: string;
+        } = {
           id,
-          ...validated.data,
+          ...solveData,
           publishedAt,
-          deleteToken,
+          ...(clientDedupHash ? { clientDedupHash } : {}),
+          deleteTokenHash,
         };
         communitySolves.unshift(record);
         if (communitySolves.length > 500) communitySolves.length = 500;
-        const { deleteToken: _dt, ...pub } = record;
+        const { deleteTokenHash: _dt, clientDedupHash: _cd, ...pub } = record;
         res.writeHead(201, headers);
         res.end(JSON.stringify({ ok: true, solve: pub, deleteToken }));
       } catch (err) {
@@ -364,9 +386,42 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
         res.end(JSON.stringify({ error: "NOT_FOUND", message: "Solve not found." }));
         return;
       }
-      if (communitySolves[idx].deleteToken !== token) {
+      const tokenHash = await sha256Hex(token);
+      if (!timingSafeEqualStr(communitySolves[idx].deleteTokenHash, tokenHash)) {
         res.writeHead(403, headers);
         res.end(JSON.stringify({ error: "FORBIDDEN", message: "Invalid delete token." }));
+        return;
+      }
+      communitySolves.splice(idx, 1);
+      res.writeHead(200, headers);
+      res.end(JSON.stringify({ ok: true }));
+      return;
+    }
+
+    const adminDelMatch = /^\/api\/admin\/community\/solves\/([a-zA-Z0-9-]+)$/.exec(url.pathname);
+    if (adminDelMatch && req.method === "DELETE") {
+      const adminSecret = (process.env.ADMIN_MODERATION_TOKEN ?? "").trim();
+      if (adminSecret.length < 16) {
+        res.writeHead(503, headers);
+        res.end(JSON.stringify({ error: "ADMIN_UNCONFIGURED", message: "Moderation endpoint is not configured." }));
+        return;
+      }
+      const authHeader = req.headers.authorization ?? "";
+      const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      if (!bearer) {
+        res.writeHead(401, headers);
+        res.end(JSON.stringify({ error: "UNAUTHORIZED", message: "Moderation token required." }));
+        return;
+      }
+      if (!timingSafeEqualStr(bearer, adminSecret)) {
+        res.writeHead(403, headers);
+        res.end(JSON.stringify({ error: "FORBIDDEN", message: "Invalid moderation token." }));
+        return;
+      }
+      const idx = communitySolves.findIndex((s) => s.id === adminDelMatch[1]);
+      if (idx === -1) {
+        res.writeHead(404, headers);
+        res.end(JSON.stringify({ error: "NOT_FOUND", message: "Solve not found." }));
         return;
       }
       communitySolves.splice(idx, 1);

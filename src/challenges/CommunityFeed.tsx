@@ -334,6 +334,14 @@ export function CommunityFeed({
                         Raw {formatTime(s.durationMs)} · Published{" "}
                         {new Date(s.publishedAt).toLocaleString()}
                       </span>
+                      <div className="community-detail-links">
+                        <a
+                          className="community-report-link"
+                          href={`#/legal/contact?report=${encodeURIComponent(s.id)}`}
+                        >
+                          Report highlight
+                        </a>
+                      </div>
                     </div>
                   )}
                 </li>

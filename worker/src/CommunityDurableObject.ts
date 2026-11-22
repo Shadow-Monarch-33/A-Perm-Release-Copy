@@ -1,12 +1,17 @@
 import type { DurableObjectState, WorkerEnv } from "./cfTypes";
 import { getCommunityEventThresholdMs } from "../../src/core/communityThresholds";
+import {
+  generateCubingHandle,
+  isValidCubingHandle,
+} from "../../src/core/pseudonym";
+import { sha256Hex, timingSafeEqualStr } from "./crypto";
+import { validateEventScramble } from "./scrambleValidator";
 
 export type HighlightType = "pb" | "near_pb" | "fast";
 export type SourceMode = "timer" | "battle" | "challenge" | "ghost";
 
 export interface PublicSolveRecord {
   id: string;
-  clientSolveId?: string;
   eventId: string;
   scramble: string;
   durationMs: number;
@@ -41,12 +46,8 @@ const VALID_PENALTIES = new Set(["none", "+2", "dnf"]);
 const VALID_HIGHLIGHTS = new Set<HighlightType>(["pb", "near_pb", "fast"]);
 const VALID_SOURCES = new Set<SourceMode>(["timer", "battle", "challenge", "ghost"]);
 const MAX_STORED_SOLVES = 500;
-
-export function sanitizeDisplayName(raw: unknown): string {
-  if (typeof raw !== "string") return "Cuber";
-  const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 32);
-  return cleaned.length > 0 ? cleaned : "Cuber";
-}
+const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+const SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/;
 
 export function computeEffectiveMs(
   durationMs: number,
@@ -86,17 +87,17 @@ export function validatePublicSolveInput(body: unknown):
   if (typeof b.eventId !== "string" || thresholdMs === null) {
     return { ok: false, error: "INVALID_EVENT", message: "Unsupported puzzle event." };
   }
-  if (typeof b.scramble !== "string") {
-    return { ok: false, error: "INVALID_SCRAMBLE", message: "Scramble is required." };
-  }
-  const scramble = b.scramble.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
-  if (scramble.length === 0 || scramble.length > 1000) {
+
+  const scrambleCheck = validateEventScramble(b.eventId, b.scramble);
+  if (!scrambleCheck.ok) {
     return {
       ok: false,
       error: "INVALID_SCRAMBLE",
-      message: "Scramble must be 1 to 1000 characters.",
+      message: scrambleCheck.message,
     };
   }
+  const scramble = scrambleCheck.scramble;
+
   if (
     typeof b.durationMs !== "number" ||
     !Number.isFinite(b.durationMs) ||
@@ -137,6 +138,30 @@ export function validatePublicSolveInput(body: unknown):
     };
   }
 
+  let displayName: string;
+  if (b.displayName === undefined || b.displayName === null) {
+    displayName = generateCubingHandle();
+  } else if (typeof b.displayName !== "string") {
+    return {
+      ok: false,
+      error: "INVALID_HANDLE",
+      message: "Community highlights require a generated pseudonymous handle.",
+    };
+  } else {
+    const trimmedName = b.displayName.trim();
+    if (trimmedName.length === 0) {
+      displayName = generateCubingHandle();
+    } else if (!isValidCubingHandle(trimmedName)) {
+      return {
+        ok: false,
+        error: "INVALID_HANDLE",
+        message: "Community highlights require a generated pseudonymous handle.",
+      };
+    } else {
+      displayName = trimmedName;
+    }
+  }
+
   let clientSolveId: string | undefined;
   if (typeof b.clientSolveId === "string") {
     const cleanId = b.clientSolveId.trim();
@@ -146,7 +171,7 @@ export function validatePublicSolveInput(body: unknown):
   }
 
   // Note: highlightType (pb / near_pb) remains client-reported against the guest's local
-  // IndexedDB history, while eventId, scramble, penalties, effectiveMs, and thresholdMs
+  // IndexedDB history, while eventId, scramble, handle, penalties, effectiveMs, and thresholdMs
   // are enforced server-side.
   const highlightType: HighlightType =
     typeof b.highlightType === "string" && VALID_HIGHLIGHTS.has(b.highlightType as HighlightType)
@@ -170,7 +195,7 @@ export function validatePublicSolveInput(body: unknown):
       inspectionPenalty: insp,
       manualPenalty: man,
       effectiveMs,
-      displayName: sanitizeDisplayName(b.displayName),
+      displayName,
       highlightType,
       isFastSolve,
       sourceMode,
@@ -189,7 +214,6 @@ function rowToPublic(row: StoredRow): PublicSolveRecord {
       : "timer";
   return {
     id: row.id,
-    ...(row.client_solve_id ? { clientSolveId: row.client_solve_id } : {}),
     eventId: row.event_id,
     scramble: row.scramble,
     durationMs: row.duration_ms,
@@ -275,11 +299,20 @@ export class CommunityDurableObject {
     this.initialized = true;
   }
 
+  private pruneExpired(now: number) {
+    this.ctx.storage.sql.exec(
+      "DELETE FROM public_solves WHERE published_at < ?",
+      now - RETENTION_MS,
+    );
+  }
+
   async fetch(request: Request): Promise<Response> {
     this.ensureSchema();
     const url = new URL(request.url);
+    const now = Date.now();
 
     if (request.method === "GET" && url.pathname === "/internal/solves") {
+      this.pruneExpired(now);
       const event = url.searchParams.get("event");
       const highlight = url.searchParams.get("highlight") ?? "all";
       const rawLimit = Number(url.searchParams.get("limit") ?? 20);
@@ -371,11 +404,12 @@ export class CommunityDurableObject {
         sourceMode,
       } = validated.data;
 
-      if (clientSolveId) {
+      const dedupHash = clientSolveId ? await sha256Hex(clientSolveId) : null;
+      if (dedupHash) {
         const existing = this.ctx.storage.sql
           .exec<StoredRow>(
             "SELECT * FROM public_solves WHERE client_solve_id = ?",
-            clientSolveId,
+            dedupHash,
           )
           .toArray();
         if (existing.length > 0) {
@@ -390,9 +424,11 @@ export class CommunityDurableObject {
         }
       }
 
+      this.pruneExpired(now);
       const id = crypto.randomUUID();
       const deleteToken = crypto.randomUUID() + crypto.randomUUID().replace(/-/g, "");
-      const publishedAt = Date.now();
+      const deleteTokenHash = await sha256Hex(deleteToken);
+      const publishedAt = now;
 
       this.ctx.storage.sql.exec(
         `INSERT INTO public_solves (
@@ -401,7 +437,7 @@ export class CommunityDurableObject {
           is_fast_solve, source_mode, published_at, delete_token
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         id,
-        clientSolveId ?? null,
+        dedupHash,
         eventId,
         scramble,
         durationMs,
@@ -413,7 +449,7 @@ export class CommunityDurableObject {
         isFastSolve ? 1 : 0,
         sourceMode,
         publishedAt,
-        deleteToken,
+        deleteTokenHash,
       );
 
       this.ctx.storage.sql.exec(
@@ -426,7 +462,6 @@ export class CommunityDurableObject {
 
       const solve: PublicSolveRecord = {
         id,
-        ...(clientSolveId ? { clientSolveId } : {}),
         eventId,
         scramble,
         durationMs,
@@ -467,10 +502,38 @@ export class CommunityDurableObject {
           { status: 404 },
         );
       }
-      if (existing[0].delete_token !== token) {
+      const stored = existing[0].delete_token;
+      const candidate = SHA256_HEX_PATTERN.test(stored)
+        ? await sha256Hex(token)
+        : token;
+      if (!timingSafeEqualStr(stored, candidate)) {
         return Response.json(
           { error: "FORBIDDEN", message: "Invalid delete token." },
           { status: 403 },
+        );
+      }
+      this.ctx.storage.sql.exec("DELETE FROM public_solves WHERE id = ?", id);
+      return Response.json({ ok: true });
+    }
+
+    const adminDelMatch = /^\/internal\/admin\/solves\/([a-zA-Z0-9-]+)$/.exec(
+      url.pathname,
+    );
+    if (request.method === "DELETE" && adminDelMatch) {
+      if (request.headers.get("X-Admin-Verified") !== "1") {
+        return Response.json(
+          { error: "FORBIDDEN", message: "Operator verification required." },
+          { status: 403 },
+        );
+      }
+      const id = adminDelMatch[1];
+      const existing = this.ctx.storage.sql
+        .exec<{ id: string }>("SELECT id FROM public_solves WHERE id = ?", id)
+        .toArray();
+      if (existing.length === 0) {
+        return Response.json(
+          { error: "NOT_FOUND", message: "Solve not found." },
+          { status: 404 },
         );
       }
       this.ctx.storage.sql.exec("DELETE FROM public_solves WHERE id = ?", id);

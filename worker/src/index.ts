@@ -1,6 +1,7 @@
 import type { WorkerEnv } from "./cfTypes";
 import { RoomDurableObject } from "./RoomDurableObject";
 import { CommunityDurableObject } from "./CommunityDurableObject";
+import { timingSafeEqualStr } from "./crypto";
 import { generateRoomCode, isValidRoomCode } from "./protocol";
 
 export { RoomDurableObject, CommunityDurableObject };
@@ -272,6 +273,69 @@ export default {
         method: "DELETE",
         headers,
       });
+      return withCors(res, origin, env);
+    }
+
+    const adminDelMatch = /^\/api\/admin\/community\/solves\/([a-zA-Z0-9-]+)$/.exec(
+      url.pathname,
+    );
+    if (adminDelMatch && request.method === "DELETE") {
+      if (!checkIpRateLimit(`admin-del:${clientIp}`, 20)) {
+        return withCors(
+          Response.json(
+            { error: "RATE_LIMITED", message: "Too many moderation requests." },
+            { status: 429 },
+          ),
+          origin,
+          env,
+        );
+      }
+      const adminSecret = env.ADMIN_MODERATION_TOKEN?.trim() ?? "";
+      if (adminSecret.length < 16) {
+        return withCors(
+          Response.json(
+            {
+              error: "ADMIN_UNCONFIGURED",
+              message: "Moderation endpoint is not configured.",
+            },
+            { status: 503 },
+          ),
+          origin,
+          env,
+        );
+      }
+      const authHeader = request.headers.get("Authorization") ?? "";
+      const bearer = authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+      if (!bearer) {
+        return withCors(
+          Response.json(
+            { error: "UNAUTHORIZED", message: "Moderation token required." },
+            { status: 401 },
+          ),
+          origin,
+          env,
+        );
+      }
+      if (!timingSafeEqualStr(bearer, adminSecret)) {
+        return withCors(
+          Response.json(
+            { error: "FORBIDDEN", message: "Invalid moderation token." },
+            { status: 403 },
+          ),
+          origin,
+          env,
+        );
+      }
+      const stub = env.COMMUNITY.get(env.COMMUNITY.idFromName("global-v1"));
+      const res = await stub.fetch(
+        `https://community.internal/internal/admin/solves/${adminDelMatch[1]}`,
+        {
+          method: "DELETE",
+          headers: { "X-Admin-Verified": "1" },
+        },
+      );
       return withCors(res, origin, env);
     }
 

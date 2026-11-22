@@ -9,7 +9,6 @@ import type {
 
 export interface PublicSolve {
   id: string;
-  clientSolveId?: string;
   eventId: EventId;
   scramble: string;
   durationMs: number;
