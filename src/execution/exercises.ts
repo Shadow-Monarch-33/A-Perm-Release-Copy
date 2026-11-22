@@ -2,7 +2,7 @@ import {puzzles} from 'cubing/puzzles';
 import {algorithmCases} from '../algorithms/data/cases';
 import {casePattern,validateCase} from '../algorithms/cube';
 import {loadImported,asVariant} from '../imports/runtime';
-import {goal,prerequisite,signature,type ImportFamily,type ImportedCase} from '../imports/validation';
+import {goal,prerequisite,signature,type ImportFamily} from '../imports/validation';
 import type {AlgorithmVariant} from '../algorithms/types';
 import {isExercise,type Exercise} from './records';
 export type ExecutionTarget={family:string;caseId:string;variantId:string};
@@ -10,9 +10,9 @@ export type ExecutionCase={id:string;name:string;family:ImportFamily;variants:Al
 export const executionFamilies=['pll','oll','f2l','cmll','coll'] as const;
 export async function executionCases(family:string):Promise<ExecutionCase[]>{
  if(!executionFamilies.some(f=>f===family))throw new Error('Unsupported execution family');
- let imported:ImportedCase[]|undefined;try{imported=await loadImported(family);}catch{if(family!=='pll'&&family!=='oll')throw new Error('Execution collection unavailable');}
- if(family==='pll'||family==='oll')return algorithmCases.filter(c=>c.familyId===family).map(c=>({id:c.id,name:c.name,family,variants:[...c.variants,...(imported?.find(e=>e.id===c.id)?.variants.map(asVariant)??[])]}));
- return imported!.map(c=>({id:c.id,name:c.name,family:c.family,variants:c.variants.map(asVariant),signature:c.signature}));
+ if(family==='pll'||family==='oll')return algorithmCases.filter(c=>c.familyId===family).map(c=>({id:c.id,name:c.name,family,variants:[c.variants[0]]}));
+ const imported=await loadImported(family).catch(()=>{throw new Error('Execution collection unavailable');});
+ return imported.map(c=>({id:c.id,name:c.name,family:c.family,variants:[asVariant(c.variants[0])],signature:c.signature}));
 }
 async function digest(text:string){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(n=>n.toString(16).padStart(2,'0')).join('');}
 export async function prepareExercise(c:ExecutionCase,v:AlgorithmVariant):Promise<Exercise>{

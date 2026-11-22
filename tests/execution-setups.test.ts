@@ -2,8 +2,19 @@ import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {algorithmCases} from '../src/algorithms/data/cases';
 import {asVariant} from '../src/imports/runtime';
-import {prepareExercise} from '../src/execution/exercises';
+import {executionCases, prepareExercise} from '../src/execution/exercises';
 import type {ImportedCase} from '../src/imports/validation';
+it('exposes exactly one canonical primary algorithm per OLL/PLL case in Execution',async()=>{
+ for(const family of ['pll','oll'] as const){
+  const cases=await executionCases(family);
+  const expected=algorithmCases.filter(c=>c.familyId===family);
+  expect(cases).toHaveLength(expected.length);
+  for(const c of cases){
+   expect(c.variants).toHaveLength(1);
+   expect(c.variants[0].id).toBe(expected.find(x=>x.id===c.id)!.variants[0].id);
+  }
+ }
+});
 it('verifies all 78 primaries and 661 imported setups against their case and stage',async()=>{
  const inputs=JSON.parse(readFileSync('data/imports/imported-v1.json','utf8')).cases as ImportedCase[];let count=0;
  for(const c of algorithmCases)for(const v of c.variants){const e=await prepareExercise({id:c.id,name:c.name,family:c.familyId,variants:c.variants},v);expect(e.variantId).toBe(v.id);count++;}

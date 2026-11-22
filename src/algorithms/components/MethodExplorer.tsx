@@ -19,7 +19,6 @@ export function MethodExplorer({
   routeStage,
   routeCollection,
   routeCaseId,
-  routeVariantId,
   onNavigateRoute,
 }: {
   query: string;
@@ -33,7 +32,6 @@ export function MethodExplorer({
   routeStage?: string;
   routeCollection?: string;
   routeCaseId?: string;
-  routeVariantId?: string;
   onNavigateRoute?: (path: string, replace?: boolean) => void;
 }) {
   const method = methods.find((m) => m.id === selected);
@@ -51,7 +49,6 @@ export function MethodExplorer({
           routeStage={routeStage}
           routeCollection={routeCollection}
           routeCaseId={routeCaseId}
-          routeVariantId={routeVariantId}
           onNavigateRoute={onNavigateRoute}
         />
       );

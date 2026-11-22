@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Search, Star, ArrowLeft } from "lucide-react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { algorithmCases } from "./data/cases";
 import { matchesCase, sortCases } from "./browsing";
 import { families } from "./data/families";
@@ -20,13 +20,11 @@ function buildAlgorithmsPath({
   stage,
   collection,
   caseId,
-  variant,
 }: {
   method?: string | null;
   stage?: string | null;
   collection?: string | null;
   caseId?: string | null;
-  variant?: string | null;
 }): string {
   const parts = ["/algorithms"];
   if (method) {
@@ -41,11 +39,7 @@ function buildAlgorithmsPath({
       }
     }
   }
-  const base = parts.join("/");
-  if (variant && caseId) {
-    return `${base}?variant=${encodeURIComponent(variant)}`;
-  }
-  return base;
+  return parts.join("/");
 }
 
 export default function Algorithms({ visible, onPractice, onExecution, viewerAllowed = true }: { visible: boolean; onPractice: (id:string)=>void; onExecution:(target:ExecutionTarget)=>void;viewerAllowed?:boolean }) {
@@ -57,12 +51,8 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
     collection?: string;
     caseId?: string;
   }>();
-  const [searchParams] = useSearchParams();
   const activeUrlMatchesAlgorithms =
     visible && location.pathname.startsWith("/algorithms");
-  const routeVariant = activeUrlMatchesAlgorithms
-    ? searchParams.get("variant") ?? undefined
-    : undefined;
   const routeKey = activeUrlMatchesAlgorithms
     ? `${params.method ?? ""}|${params.stage ?? ""}|${params.collection ?? ""}|${params.caseId ?? ""}`
     : null;
@@ -285,15 +275,13 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
             family={imported}
             visible={visible}
             routeCaseId={activeUrlMatchesAlgorithms ? params.caseId : undefined}
-            routeVariantId={routeVariant}
-            onCaseNavigate={(caseId, variantId, replace) =>
+            onCaseNavigate={(caseId, replace) =>
               navigateAlgorithms(
                 buildAlgorithmsPath({
                   method: "library",
                   stage: imported,
                   collection: "full",
                   caseId,
-                  variant: variantId,
                 }),
                 replace,
               )
@@ -322,7 +310,6 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
             routeStage={activeUrlMatchesAlgorithms ? params.stage : undefined}
             routeCollection={activeUrlMatchesAlgorithms ? params.collection : undefined}
             routeCaseId={activeUrlMatchesAlgorithms ? params.caseId : undefined}
-            routeVariantId={routeVariant}
             onNavigateRoute={(nextPath, replace) => navigateAlgorithms(nextPath, replace)}
           />
         </>
@@ -334,19 +321,6 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
           entry={entry}
           favorite={favorites.includes(entry.id)}
           toggle={() => toggle(entry.id)}
-          selectedVariantId={routeVariant}
-          onVariantChange={(variantId) =>
-            navigateAlgorithms(
-              buildAlgorithmsPath({
-                method: "library",
-                stage: family,
-                collection: look,
-                caseId: entry.id,
-                variant: variantId,
-              }),
-              true,
-            )
-          }
           back={() => {
             setSelected(null);
             navigateAlgorithms(

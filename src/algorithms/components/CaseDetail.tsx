@@ -11,9 +11,6 @@ import {
 import type { VisualCase } from "../types";
 import type { StageRole, TwoLookStage } from "../twoLook";
 import { ScramblePreview } from "../../components/ScramblePreview";
-import { useEffect } from "react";
-import { loadImported, asVariant } from "../../imports/runtime";
-import type { AlgorithmVariant } from "../types";
 import { CaseDiagram } from "./CaseDiagram";
 import { F2LCaseDiagram } from "./F2LCaseDiagram";
 import { CMLLCaseDiagram } from "./CMLLCaseDiagram";
@@ -40,8 +37,6 @@ export function CaseDetail({
   role,
   onExecution,
   viewerAllowed = true,
-  selectedVariantId,
-  onVariantChange,
 }: {
   entry: VisualCase;
   favorite: boolean;
@@ -54,33 +49,10 @@ export function CaseDetail({
   role?: StageRole;
   onExecution?:(target:ExecutionTarget)=>void;
   viewerAllowed?:boolean;
-  selectedVariantId?: string;
-  onVariantChange?: (variantId: string) => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const [extras,setExtras]=useState<AlgorithmVariant[]>([]);
-  const [selection,setSelection]=useState(() =>
-    selectedVariantId && entry.variants.some((v) => v.id === selectedVariantId)
-      ? selectedVariantId
-      : entry.variants[0].id,
-  );
-  const [appliedRouteVariant, setAppliedRouteVariant] = useState<string | undefined>(
-    undefined,
-  );
-  useEffect(()=>{let stale=false;if(!stage&&(entry.familyId==='oll'||entry.familyId==='pll'))void loadImported(entry.familyId).then(rows=>{if(!stale)setExtras(rows.find(r=>r.id===entry.id)?.variants.map(asVariant)??[]);}).catch(()=>{});return()=>{stale=true;};},[entry.id,entry.familyId,stage]);
-  const variants=[...entry.variants,...extras];
-  if (
-    selectedVariantId &&
-    selectedVariantId !== appliedRouteVariant &&
-    variants.some((v) => v.id === selectedVariantId)
-  ) {
-    setAppliedRouteVariant(selectedVariantId);
-    if (selection !== selectedVariantId) {
-      setSelection(selectedVariantId);
-    }
-  }
-  const variant = variants.find(v=>v.id===selection)??variants[0];
+  const variant = entry.variants[0];
   async function copy() {
     try {
       await navigator.clipboard.writeText(variant.notation);
@@ -169,7 +141,7 @@ export function CaseDetail({
           </div>
           {stage && role && (<div className="stage-guidance"><p>{stage.prerequisite}</p><p>{role.recognition}</p><p>Goal: {stage.goal}. Shared {entry.name}{entry.familyId === "pll" ? " PLL" : ""} algorithm.</p></div>)}
           <div className="algorithm-heading">
-            <h3>{variants.length>1 ? "Algorithm" : "Recommended algorithm"}</h3>
+            <h3>Recommended algorithm</h3>
             <button
               className="text-button"
               onClick={() => void copy()}
@@ -179,7 +151,6 @@ export function CaseDetail({
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          {variants.length>1&&<label>Alternative<select aria-label="Algorithm alternative" value={variant.id} onChange={e=>{const nextId=e.target.value;setAppliedRouteVariant(nextId);setSelection(nextId);setCopied(false);onVariantChange?.(nextId);}}>{variants.map((v,i)=><option key={v.id} value={v.id}>{i===0?"Primary":`Alternative ${i}`} · {v.notation}</option>)}</select></label>}
           <p className="algorithm-notation" data-testid="algorithm-notation">
             {variant.notation}
           </p>

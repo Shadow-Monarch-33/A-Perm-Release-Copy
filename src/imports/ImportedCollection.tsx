@@ -11,7 +11,6 @@ export default function ImportedCollection({
   onExecution,
   viewerAllowed = true,
   routeCaseId,
-  routeVariantId,
   onCaseNavigate,
 }: {
   family: string;
@@ -20,8 +19,7 @@ export default function ImportedCollection({
   onExecution: (target: ExecutionTarget) => void;
   viewerAllowed?: boolean;
   routeCaseId?: string;
-  routeVariantId?: string;
-  onCaseNavigate?: (caseId: string | null, variantId?: string, replace?: boolean) => void;
+  onCaseNavigate?: (caseId: string | null, replace?: boolean) => void;
 }) {
   const [entries, setEntries] = useState<ImportedCase[]>([]),
     [error, setError] = useState(false),
@@ -81,15 +79,13 @@ export default function ImportedCollection({
           classification: entry.group,
           corners: [],
           edges: [],
-          variants: entry.variants.map(asVariant),
+          variants: [asVariant(entry.variants[0])],
           references: [],
           contentVersion: 1,
           subgroup: entry.group,
         }}
         favorite={favorites.includes(entry.id)}
         toggle={() => toggle(entry.id)}
-        selectedVariantId={routeVariantId}
-        onVariantChange={(variantId) => onCaseNavigate?.(entry.id, variantId, true)}
         back={() => {
           setSelected(null);
           onCaseNavigate?.(null);
@@ -165,7 +161,7 @@ export default function ImportedCollection({
             >
               <ScramblePreview scramble={e.variants[0].setup} />
               <strong>{e.name}</strong>
-              <span>{e.variants.length} algorithms</span>
+              <span>{e.group}</span>
             </button>
           ))}
           {!found.length && <p>No matching cases.</p>}

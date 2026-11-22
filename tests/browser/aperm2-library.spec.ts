@@ -58,37 +58,40 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full$/);
     await expect(page.getByLabel("Search cases")).toHaveValue("T");
 
-    // Reset filter, open T PLL, pick an alternative variant, verify URL + reload + Practice Execution round-trip
+    // Reset filter, open T PLL, verify single canonical Recommended algorithm UI, reload & Practice Execution round-trip
     await page.getByRole("button", { name: "All 21", exact: true }).click();
     await page.getByLabel("Search cases").fill("");
     await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
     await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t$/);
 
-    const variantSelect = page.getByLabel("Algorithm alternative");
-    await expect(variantSelect).toBeVisible();
-    const optionValues = await variantSelect
-      .locator("option")
-      .evaluateAll((opts) => opts.map((o) => (o as HTMLOptionElement).value));
-    expect(optionValues.length).toBeGreaterThan(1);
-    const chosenVariant = optionValues[1];
-    await variantSelect.selectOption(chosenVariant);
-    await expect(page).toHaveURL(
-      new RegExp(
-        `#\\/algorithms\\/cfop\\/pll\\/full\\/pll-t\\?variant=${encodeURIComponent(chosenVariant).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
-      ),
-    );
+    await expect(page.getByRole("heading", { name: "Recommended algorithm", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Algorithm alternative")).toHaveCount(0);
+    const primaryNotation = ((await page.getByTestId("algorithm-notation").textContent()) ?? "").trim();
+    expect(primaryNotation.length).toBeGreaterThan(0);
 
-    // Reload preserves selected case AND selected alternative variant
+    // Reload preserves selected case with its single primary algorithm
     await page.reload();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t\?variant=/);
-    await expect(page.getByLabel("Algorithm alternative")).toHaveValue(chosenVariant);
+    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t$/);
+    await expect(page.getByLabel("Algorithm alternative")).toHaveCount(0);
+    await expect(page.getByTestId("algorithm-notation")).toHaveText(primaryNotation);
 
     // Launch Practice Execution from this exact case & return via browser Back
     await page.getByRole("button", { name: "Practice Execution" }).click();
     await expect(page).toHaveURL(/#\/practice\/execution/);
+    await expect(page.getByLabel("Execution variant")).toHaveCount(0);
+    await page.getByRole("button", { name: "Reveal algorithm", exact: true }).click();
+    await expect(page.locator(".execution-reference .algorithm-notation")).toHaveText(primaryNotation);
     await page.goBack();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t\?variant=/);
-    await expect(page.getByLabel("Algorithm alternative")).toHaveValue(chosenVariant);
+    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t$/);
+    await expect(page.getByTestId("algorithm-notation")).toHaveText(primaryNotation);
+
+    // Imported COLL library hides alternative count badges and shows only primary algorithm on detail
+    await page.goto("/#/algorithms/library/coll");
+    await expect(page.locator(".case-tile")).toHaveCount(42, { timeout: 20000 });
+    await expect(page.locator(".case-tile").filter({ hasText: /\d+\s+algorithms/i })).toHaveCount(0);
+    await page.locator(".case-tile").first().click();
+    await expect(page.getByRole("heading", { name: "Recommended algorithm", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Algorithm alternative")).toHaveCount(0);
   });
 
   test("grid scroll return position, Roux CMLL route hierarchy, and 3D demo dialog lifecycle", async ({

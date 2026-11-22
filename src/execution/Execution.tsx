@@ -103,9 +103,7 @@ export default function Execution({
   const chosen =
     cases.find((c) => c.id === selection.caseId) ??
     (selection.caseId ? undefined : cases[0]);
-  const variant =
-    chosen?.variants.find((v) => v.id === selection.variantId) ??
-    (selection.variantId ? undefined : chosen?.variants[0]);
+  const variant = chosen?.variants[0];
 
   useEffect(() => {
     let stale = false;
@@ -230,29 +228,6 @@ export default function Execution({
             ))}
           </select>
         </label>
-        <label>
-          Algorithm
-          <select
-            aria-label="Execution variant"
-            value={variant?.id ?? ""}
-            onChange={(e) =>
-              choose({
-                ...selection,
-                caseId: chosen!.id,
-                variantId: e.target.value,
-              })
-            }
-          >
-            <option value="" disabled>
-              Select a verified variant
-            </option>
-            {chosen?.variants.map((v, i) => (
-              <option key={v.id} value={v.id}>
-                {i === 0 ? "Primary" : `Alternative ${i}`} · {v.notation}
-              </option>
-            ))}
-          </select>
-        </label>
       </fieldset>
 
       {selection.caseId && cases.length && !chosen ? (
@@ -261,12 +236,6 @@ export default function Execution({
           available case.
         </p>
       ) : null}
-      {chosen && selection.variantId && !variant && (
-        <p role="status">
-          This variant is no longer available. Its original history is retained;
-          choose a current variant.
-        </p>
-      )}
       {error && (
         <p role="alert">
           {error}{" "}
@@ -303,9 +272,7 @@ export default function Execution({
               <p className="muted">
                 {archive
                   ? "Saved variant snapshot · timing unavailable"
-                  : current.variantName.startsWith("Alternative")
-                    ? "Alternative algorithm"
-                    : "Primary algorithm"}
+                  : "Recommended algorithm"}
               </p>
               <details>
                 <summary>Physical setup · outside the timer</summary>

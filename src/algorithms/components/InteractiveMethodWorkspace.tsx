@@ -75,7 +75,6 @@ interface Props {
   routeStage?: string;
   routeCollection?: string;
   routeCaseId?: string;
-  routeVariantId?: string;
   onNavigateRoute?: (path: string, replace?: boolean) => void;
 }
 
@@ -90,7 +89,6 @@ export function InteractiveMethodWorkspace({
   routeStage,
   routeCollection,
   routeCaseId,
-  routeVariantId,
   onNavigateRoute,
 }: Props) {
   void _openFamily;
@@ -99,7 +97,6 @@ export function InteractiveMethodWorkspace({
     stage: string,
     collectionName?: string | null,
     caseId?: string | null,
-    variantId?: string | null,
     replace = false,
   ) {
     if (!onNavigateRoute) return;
@@ -110,9 +107,7 @@ export function InteractiveMethodWorkspace({
         parts.push(encodeURIComponent(caseId));
       }
     }
-    const base = parts.join("/");
-    const next = variantId && caseId ? `${base}?variant=${encodeURIComponent(variantId)}` : base;
-    onNavigateRoute(next, replace);
+    onNavigateRoute(parts.join("/"), replace);
   }
 
   // CFOP state
@@ -125,9 +120,6 @@ export function InteractiveMethodWorkspace({
   const [f2lGroupFilter, setF2lGroupFilter] = useState("all");
   const [selectedF2lCaseId, setSelectedF2lCaseId] = useState<string | null>(() =>
     method.id === "cfop" && routeStage === "f2l" ? routeCaseId ?? null : null,
-  );
-  const [selectedF2lVariantId, setSelectedF2lVariantId] = useState<string | null>(() =>
-    method.id === "cfop" && routeStage === "f2l" ? routeVariantId ?? null : null,
   );
   const [f2lCopied, setF2lCopied] = useState(false);
   const f2lGridScroll = useRef(0);
@@ -215,14 +207,13 @@ export function InteractiveMethodWorkspace({
   const lblGridScroll = useRef(0);
 
   const routeSyncKey = visible
-    ? `${method.id}|${routeStage ?? ""}|${routeCollection ?? ""}|${routeCaseId ?? ""}|${routeVariantId ?? ""}`
+    ? `${method.id}|${routeStage ?? ""}|${routeCollection ?? ""}|${routeCaseId ?? ""}`
     : null;
   const [lastRouteSyncKey, setLastRouteSyncKey] = useState<string | null>(routeSyncKey);
   if (routeSyncKey !== null && routeSyncKey !== lastRouteSyncKey) {
     setLastRouteSyncKey(routeSyncKey);
     if (!routeStage) {
       setSelectedF2lCaseId(null);
-      setSelectedF2lVariantId(null);
       setSelectedOllCaseId(null);
       setSelectedPllCaseId(null);
       setSelectedCmllCaseId(null);
@@ -234,7 +225,6 @@ export function InteractiveMethodWorkspace({
         setCfopStage(routeStage);
       }
       setSelectedF2lCaseId(routeStage === "f2l" ? routeCaseId ?? null : null);
-      setSelectedF2lVariantId(routeStage === "f2l" ? routeVariantId ?? null : null);
       if (routeCollection === "two" || routeCollection === "full") {
         setLook(routeCollection);
       }
@@ -448,13 +438,14 @@ export function InteractiveMethodWorkspace({
 
   const activeF2lVariants = useMemo<AlgorithmVariant[]>(() => {
     if (activeF2lImportedCase && activeF2lImportedCase.variants.length > 0) {
-      return activeF2lImportedCase.variants.map((v) => {
-        const mapped = asVariant(v);
-        return {
+      const primary = activeF2lImportedCase.variants[0];
+      const mapped = asVariant(primary);
+      return [
+        {
           ...mapped,
-          holding: v.holding || "Alg 1a - FR slot",
-        };
-      });
+          holding: primary.holding || "Alg 1a - FR slot",
+        } as AlgorithmVariant,
+      ];
     }
     return [
       {
@@ -465,17 +456,11 @@ export function InteractiveMethodWorkspace({
         status: "independently-cross-checked",
         reference: { title: "F2L Primary", url: "#" },
         holding: "Alg 1a - FR slot",
-      },
+      } as unknown as AlgorithmVariant,
     ];
   }, [activeF2lImportedCase, selectedF2lCaseId]);
 
-  const activeF2lVariant = useMemo<AlgorithmVariant>(() => {
-    if (!selectedF2lVariantId) return activeF2lVariants[0];
-    return (
-      activeF2lVariants.find((v) => v.id === selectedF2lVariantId) ||
-      activeF2lVariants[0]
-    );
-  }, [activeF2lVariants, selectedF2lVariantId]);
+  const activeF2lVariant = activeF2lVariants[0];
 
   // Roux CMLL cases
   const filteredCmllCases = useMemo(() => {
@@ -824,7 +809,6 @@ export function InteractiveMethodWorkspace({
                           onClick={() => {
                             f2lGridScroll.current = window.scrollY;
                             setSelectedF2lCaseId(c.id);
-                            setSelectedF2lVariantId(null);
                             pushRoute("f2l", "full", c.id);
                             window.scrollTo({ top: 0, behavior: "instant" });
                           }}
@@ -849,7 +833,6 @@ export function InteractiveMethodWorkspace({
                         className="text-button back-control"
                         onClick={() => {
                           setSelectedF2lCaseId(null);
-                          setSelectedF2lVariantId(null);
                           pushRoute("f2l", "full");
                         }}
                       >
@@ -868,7 +851,6 @@ export function InteractiveMethodWorkspace({
                                   if (idx > 0) {
                                     const prevId = filteredF2lCases[idx - 1].id;
                                     setSelectedF2lCaseId(prevId);
-                                    setSelectedF2lVariantId(null);
                                     pushRoute("f2l", "full", prevId);
                                   }
                                 }}
@@ -883,7 +865,6 @@ export function InteractiveMethodWorkspace({
                                   if (idx < filteredF2lCases.length - 1) {
                                     const nextId = filteredF2lCases[idx + 1].id;
                                     setSelectedF2lCaseId(nextId);
-                                    setSelectedF2lVariantId(null);
                                     pushRoute("f2l", "full", nextId);
                                   }
                                 }}
@@ -937,11 +918,7 @@ export function InteractiveMethodWorkspace({
 
                         {/* Algorithm Section */}
                         <div className="algorithm-heading">
-                          <h3>
-                            {activeF2lVariants.length > 1
-                              ? "Algorithm"
-                              : "Recommended algorithm"}
-                          </h3>
+                          <h3>Recommended algorithm</h3>
                           <button
                             className="text-button"
                             onClick={() => void copyText(activeF2lVariant.notation, setF2lCopied)}
@@ -951,27 +928,6 @@ export function InteractiveMethodWorkspace({
                             {f2lCopied ? "Copied" : "Copy"}
                           </button>
                         </div>
-
-                        {activeF2lVariants.length > 1 && (
-                          <label>
-                            Alternative
-                            <select
-                              aria-label="Algorithm alternative"
-                              value={activeF2lVariant.id}
-                              onChange={(e) => {
-                                const nextVar = e.target.value;
-                                setSelectedF2lVariantId(nextVar);
-                                pushRoute("f2l", "full", activeF2lCaseItem.id, nextVar, true);
-                              }}
-                            >
-                              {activeF2lVariants.map((v, i) => (
-                                <option key={v.id} value={v.id}>
-                                  {i === 0 ? "Primary" : `Alternative ${i}`} · {v.notation}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        )}
 
                         <p className="algorithm-notation" data-testid="algorithm-notation">
                           {activeF2lVariant.notation}
@@ -1340,10 +1296,6 @@ export function InteractiveMethodWorkspace({
                     role={look === "two" ? ollTwoLookStages[ollTwoLookStep]?.roles.find((r) => r.caseId === selectedOllCaseId) : undefined}
                     favorite={nativeFavorites.includes(activeOllCase.id)}
                     toggle={() => toggleNativeFav(activeOllCase.id)}
-                    selectedVariantId={routeVariantId}
-                    onVariantChange={(variantId) =>
-                      pushRoute("oll", look, activeOllCase.id, variantId, true)
-                    }
                     back={() => {
                       setSelectedOllCaseId(null);
                       pushRoute("oll", look);
@@ -1685,10 +1637,6 @@ export function InteractiveMethodWorkspace({
                     role={look === "two" ? pllTwoLookStages[pllTwoLookStep]?.roles.find((r) => r.caseId === selectedPllCaseId) : undefined}
                     favorite={nativeFavorites.includes(activePllCase.id)}
                     toggle={() => toggleNativeFav(activePllCase.id)}
-                    selectedVariantId={routeVariantId}
-                    onVariantChange={(variantId) =>
-                      pushRoute("pll", look, activePllCase.id, variantId, true)
-                    }
                     back={() => {
                       setSelectedPllCaseId(null);
                       pushRoute("pll", look);
@@ -2679,10 +2627,6 @@ export function InteractiveMethodWorkspace({
                         entry={activePllCase}
                         favorite={nativeFavorites.includes(activePllCase.id)}
                         toggle={() => toggleNativeFav(activePllCase.id)}
-                        selectedVariantId={routeVariantId}
-                        onVariantChange={(variantId) =>
-                          pushRoute("ll", "pll", activePllCase.id, variantId, true)
-                        }
                         back={() => {
                           setSelectedPllCaseId(null);
                           pushRoute("ll", "pll");
