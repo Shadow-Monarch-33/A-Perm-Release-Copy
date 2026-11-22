@@ -56,6 +56,7 @@ export function normalizeSolve(solve: Solve): Solve {
 export interface SolveRepository {
   list(): Promise<Solve[]>;
   put(solve: Solve): Promise<void>;
+  putMany(solves: readonly Solve[]): Promise<void>;
   setManualPenalty(id: string, penalty: Penalty): Promise<Solve>;
   remove(id: string): Promise<void>;
   clear(eventId?: EventId, sessionId?: string): Promise<void>;
@@ -110,6 +111,31 @@ export function createSolveRepository(name = "cubelab"): SolveRepository {
     async put(solve) {
       if (!isSolve(solve)) throw new Error("Invalid solve");
       await run("readwrite", (store) => store.put(normalizeSolve(solve)));
+    },
+    async putMany(solves) {
+      if (!solves.length) return;
+      const normalized = solves.map((solve) => {
+        if (!isSolve(solve)) throw new Error("Invalid solve");
+        return normalizeSolve(solve);
+      });
+      const db = await open();
+      return new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("solves", "readwrite");
+        const store = tx.objectStore("solves");
+        try {
+          for (const solve of normalized) {
+            store.put(solve);
+          }
+        } catch (err) {
+          tx.abort();
+          reject(err);
+          return;
+        }
+        tx.oncomplete = () => resolve();
+        tx.onabort = () =>
+          reject(tx.error ?? new Error("Storage transaction aborted"));
+        tx.onerror = () => reject(tx.error ?? new Error("Failed to write solves"));
+      });
     },
     async setManualPenalty(id, penalty) {
       if (!isPenalty(penalty)) throw new Error("Invalid penalty");

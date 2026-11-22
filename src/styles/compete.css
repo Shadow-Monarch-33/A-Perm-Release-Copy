@@ -1,0 +1,91 @@
+.community-page,
+.ghost-page,
+.challenges-page {
+  width: min(100%, 66rem);
+  margin: 0 auto;
+}
+
+.arena-state-pill {
+  font-weight: 600;
+  border-color: var(--accent-soft, var(--border));
+}
+
+.arena-state-pill.is-pending {
+  color: var(--status-warning, #b45309);
+}
+
+.arena-state-pill.is-running {
+  color: var(--accent-primary, inherit);
+}
+
+.arena-state-pill.is-done {
+  color: var(--status-success, #15803d);
+}
+
+.ghost-shared-panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-md, 0.75rem);
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg-surface, var(--surface));
+}
+
+.ghost-shared-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: flex-end;
+}
+
+.ghost-shared-form label {
+  flex: 1 1 18rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.ghost-shared-form input {
+  min-height: 2.35rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg-canvas, transparent);
+  color: inherit;
+}
+
+@media (max-width: 639px) {
+  .community-page,
+  .ghost-page,
+  .challenges-page {
+    padding-inline: 0.75rem;
+  }
+}
+
+.publication-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  font-size: 0.84rem;
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg-surface, var(--surface));
+}
+
+.publication-status.is-error {
+  border-color: var(--status-danger, #dc2626);
+  color: var(--status-danger, #dc2626);
+}
+
+.publication-status.is-published {
+  color: var(--status-success, #15803d);
+}
+
+.publication-status-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

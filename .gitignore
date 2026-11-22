@@ -12,3 +12,5 @@ test-results/
 .taste-skill/phase2/
 
 .impeccable/review/
+dev-dist/
+src-tauri/target/

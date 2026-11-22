@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import { effectiveResult, type Penalty } from "../core/penalties";
-import { isInspecting } from "../core/timer";
+import { formatTime, isInspecting } from "../core/timer";
 import type { Preferences } from "../data/preferences";
 import { useTimer, type UseTimerOptions } from "../hooks/useTimer";
 import { TimerFace } from "../components/TimerFace";
+import { useTimerInput } from "../input/useTimerInput";
 import type { RoundSubmission } from "./types";
 
 export interface PendingBattleSolve {
@@ -19,6 +20,8 @@ export function RaceTimer({
   scramble,
   roundId,
   enabled,
+  visible = true,
+  mode = "battle",
   preferences,
   pendingSolve,
   submittedResult,
@@ -31,10 +34,13 @@ export function RaceTimer({
   onSolveStopped,
   onSelectFinalPenalty,
   onEscapePress,
+  targetMs,
 }: {
   scramble: string;
   roundId: string;
   enabled: boolean;
+  visible?: boolean;
+  mode?: "battle" | "ghost" | "challenge";
   preferences: Preferences;
   pendingSolve?: PendingBattleSolve;
   submittedResult?: RoundSubmission;
@@ -51,8 +57,10 @@ export function RaceTimer({
   onSolveStopped: (durationMs: number, inspectionPenalty: Penalty) => void;
   onSelectFinalPenalty: (penalty: Penalty) => void;
   onEscapePress?: () => void;
+  targetMs?: number;
 }) {
   const canTime = enabled && !submittedResult && !pendingSolve && !serverSubmitted;
+  const surfaceRef = useRef<HTMLDivElement | null>(null);
   const lastReportedRef = useRef<string>("");
   const lastAttemptPhaseRef = useRef<string>("");
 
@@ -83,6 +91,22 @@ export function RaceTimer({
       restoreAttempt,
     },
   );
+
+  useTimerInput({
+    id: `race-timer-${mode}`,
+    mode,
+    rootRef: surfaceRef,
+    visible: visible && !submittedResult && !pendingSolve && !serverSubmitted,
+    ready: canTime,
+    phase: timer.state.phase,
+    allowCancel: false,
+    onPress: timer.controls.press,
+    onRelease: timer.controls.release,
+    onCancelPreStart: timer.controls.cancelPreStart,
+    onCancelAttempt: timer.controls.cancel,
+    onEscape: onEscapePress,
+    onWakeTick: timer.controls.tick,
+  });
 
   useEffect(() => {
     if (!canTime) return;
@@ -219,7 +243,9 @@ export function RaceTimer({
 
   return (
     <div className="battle-race-timer">
+      {targetMs!==undefined&&<p className="ghost-time-indicator" aria-live="off">{timer.state.phase==='running'?(timer.state.elapsed>=targetMs?'Ghost target time reached':`Time until ghost finishes: ${((targetMs-timer.state.elapsed)/1000).toFixed(1)}s`):`Ghost target: ${formatTime(targetMs)}`}</p>}
       <TimerFace
+        surfaceRef={surfaceRef}
         state={timer.state}
         enabled={canTime}
         controls={timer.controls}

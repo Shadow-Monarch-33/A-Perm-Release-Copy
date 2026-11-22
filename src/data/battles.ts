@@ -1,5 +1,5 @@
-import type { EventId } from "../core/events";
-import type { Penalty } from "../core/penalties";
+import { isEventId, type EventId } from "../core/events";
+import { isPenalty, type Penalty } from "../core/penalties";
 import type { PublicRoomState } from "../multiplayer/types";
 
 export interface CompletedBattleRound {
@@ -147,13 +147,71 @@ const DB_NAME = "aperm-battles";
 const STORE_NAME = "battles";
 const DB_VERSION = 1;
 
-function openBattleDb(): Promise<IDBDatabase> {
+export function isCompletedBattleRecord(
+  value: unknown,
+): value is CompletedBattleRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const r = value as Partial<CompletedBattleRecord>;
+  if (
+    typeof r.matchId !== "string" ||
+    !r.matchId ||
+    typeof r.roomCode !== "string" ||
+    !r.roomCode ||
+    !isEventId(r.eventId) ||
+    typeof r.completedAt !== "number" ||
+    !Number.isFinite(r.completedAt) ||
+    typeof r.yourId !== "string" ||
+    typeof r.yourNickname !== "string" ||
+    typeof r.opponentNickname !== "string" ||
+    typeof r.yourScore !== "number" ||
+    !Number.isFinite(r.yourScore) ||
+    typeof r.opponentScore !== "number" ||
+    !Number.isFinite(r.opponentScore) ||
+    (r.outcome !== "win" && r.outcome !== "loss" && r.outcome !== "tie") ||
+    typeof r.forfeited !== "boolean" ||
+    !Array.isArray(r.rounds)
+  ) {
+    return false;
+  }
+  return r.rounds.every((rd) => {
+    if (!rd || typeof rd !== "object") return false;
+    return (
+      typeof rd.roundId === "string" &&
+      rd.roundId.length > 0 &&
+      typeof rd.roundNumber === "number" &&
+      Number.isInteger(rd.roundNumber) &&
+      rd.roundNumber > 0 &&
+      typeof rd.scramble === "string" &&
+      (rd.yourDurationMs === null ||
+        (typeof rd.yourDurationMs === "number" &&
+          Number.isFinite(rd.yourDurationMs) &&
+          rd.yourDurationMs >= 0)) &&
+      isPenalty(rd.yourPenalty) &&
+      (rd.yourEffectiveMs === null ||
+        (typeof rd.yourEffectiveMs === "number" &&
+          Number.isFinite(rd.yourEffectiveMs) &&
+          rd.yourEffectiveMs >= 0)) &&
+      (rd.opponentDurationMs === null ||
+        (typeof rd.opponentDurationMs === "number" &&
+          Number.isFinite(rd.opponentDurationMs) &&
+          rd.opponentDurationMs >= 0)) &&
+      isPenalty(rd.opponentPenalty) &&
+      (rd.opponentEffectiveMs === null ||
+        (typeof rd.opponentEffectiveMs === "number" &&
+          Number.isFinite(rd.opponentEffectiveMs) &&
+          rd.opponentEffectiveMs >= 0)) &&
+      (rd.winner === "you" || rd.winner === "opponent" || rd.winner === "tie")
+    );
+  });
+}
+
+function openBattleDb(dbName = DB_NAME): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
       reject(new Error("IndexedDB unavailable"));
       return;
     }
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    const req = indexedDB.open(dbName, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -165,15 +223,19 @@ function openBattleDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function listCompletedBattles(): Promise<CompletedBattleRecord[]> {
+export async function listCompletedBattles(
+  dbName = DB_NAME,
+): Promise<CompletedBattleRecord[]> {
   try {
-    const db = await openBattleDb();
+    const db = await openBattleDb(dbName);
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
       const store = tx.objectStore(STORE_NAME);
       const req = store.getAll();
       req.onsuccess = () => {
-        const rows = (req.result as CompletedBattleRecord[]) ?? [];
+        const rows = ((req.result as unknown[]) ?? []).filter(
+          isCompletedBattleRecord,
+        );
         rows.sort((a, b) => b.completedAt - a.completedAt);
         resolve(rows);
       };
@@ -184,18 +246,60 @@ export async function listCompletedBattles(): Promise<CompletedBattleRecord[]> {
   }
 }
 
+export async function listCompletedBattlesStrict(
+  dbName = DB_NAME,
+): Promise<CompletedBattleRecord[]> {
+  const db = await openBattleDb(dbName);
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.getAll();
+    req.onsuccess = () => {
+      const rows = ((req.result as unknown[]) ?? []).filter(
+        isCompletedBattleRecord,
+      );
+      rows.sort((a, b) => b.completedAt - a.completedAt);
+      resolve(rows);
+    };
+    req.onerror = () => reject(req.error ?? new Error("Failed to list battles"));
+  });
+}
+
+export async function putCompletedBattles(
+  records: readonly CompletedBattleRecord[],
+  dbName = DB_NAME,
+): Promise<void> {
+  if (!records.length) return;
+  for (const r of records) {
+    if (!isCompletedBattleRecord(r)) {
+      throw new Error("Invalid battle record");
+    }
+  }
+  const db = await openBattleDb(dbName);
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    try {
+      for (const record of records) {
+        store.put(record);
+      }
+    } catch (err) {
+      tx.abort();
+      reject(err);
+      return;
+    }
+    tx.oncomplete = () => resolve();
+    tx.onabort = () =>
+      reject(tx.error ?? new Error("Battle storage transaction aborted"));
+    tx.onerror = () => reject(tx.error ?? new Error("Failed to write battles"));
+  });
+}
+
 export async function saveCompletedBattle(
   record: CompletedBattleRecord,
 ): Promise<void> {
   try {
-    const db = await openBattleDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const store = tx.objectStore(STORE_NAME);
-      store.put(record);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+    await putCompletedBattles([record]);
   } catch {
     // non-fatal if storage unavailable
   }

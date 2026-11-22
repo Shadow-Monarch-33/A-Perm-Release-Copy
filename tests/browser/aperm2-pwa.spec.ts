@@ -1,0 +1,107 @@
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const policy = readFileSync("public/_headers", "utf8")
+  .split("Content-Security-Policy: ")[1]
+  .trim();
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "document") {
+      try {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: { ...response.headers(), "content-security-policy": policy },
+        });
+      } catch {
+        await route.continue();
+      }
+    } else {
+      await route.continue();
+    }
+  });
+});
+
+test("PWA manifest, raster PNG icons, service worker activation, and offline reload work under strict CSP", async ({
+  page,
+  context,
+  request,
+}) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+
+  // 1. Verify manifest.webmanifest and all declared icons return HTTP 200
+  const manifestRes = await request.get("/manifest.webmanifest");
+  expect(manifestRes.status()).toBe(200);
+  const manifest = (await manifestRes.json()) as {
+    name: string;
+    display: string;
+    icons: Array<{ src: string; sizes: string; type: string; purpose?: string }>;
+  };
+  expect(manifest.name).toBe("A Perm");
+  expect(manifest.display).toBe("standalone");
+  expect(manifest.icons.some((i) => i.sizes === "192x192" && i.type === "image/png")).toBe(true);
+  expect(manifest.icons.some((i) => i.sizes === "512x512" && i.type === "image/png")).toBe(true);
+  expect(manifest.icons.some((i) => i.purpose === "maskable")).toBe(true);
+
+  for (const icon of manifest.icons) {
+    const iconRes = await request.get(`/${icon.src.replace(/^\.?\//, "")}`);
+    expect(iconRes.status(), `Icon ${icon.src} failed`).toBe(200);
+  }
+  const appleIcon = await request.get("/icons/apple-touch-icon-180.png");
+  expect(appleIcon.status()).toBe(200);
+
+  // 2. Load Timer V3 under CSP and verify Service Worker activates cleanly
+  await page.goto("/");
+  await expect(page.locator(".timer-area")).toHaveAttribute(
+    "aria-disabled",
+    "false",
+    { timeout: 30000 },
+  );
+  await expect(page.locator(".scramble-preview rect")).toHaveCount(54);
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          if (!("serviceWorker" in navigator)) return "unsupported";
+          const reg = await navigator.serviceWorker.ready;
+          return reg.active?.state ?? "none";
+        }),
+      { timeout: 15000 },
+    )
+    .toBe("activated");
+
+  // Reload once so the activated SW controls the document cleanly
+  await page.reload();
+  await expect(page.locator(".timer-area")).toHaveAttribute(
+    "aria-disabled",
+    "false",
+    { timeout: 20000 },
+  );
+  const controlled = await page.evaluate(
+    () => Boolean(navigator.serviceWorker.controller),
+  );
+  expect(controlled).toBe(true);
+
+  // 3. Go offline and reload: Timer V3 + 3x3 scramble + always-visible preview still boot cleanly
+  await context.setOffline(true);
+  try {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator(".timer-area")).toHaveAttribute(
+      "aria-disabled",
+      "false",
+      { timeout: 20000 },
+    );
+    await expect(page.locator(".scramble-preview rect")).toHaveCount(54);
+  } finally {
+    await context.setOffline(false);
+  }
+
+  expect(errors).toEqual([]);
+});

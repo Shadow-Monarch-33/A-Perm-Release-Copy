@@ -108,7 +108,7 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
       await pageA.getByRole("button", { name: "Close settings" }).click();
 
       // Player A creates a Battle
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
       await expect(pageA.getByTestId("mp-lobby-stage")).toBeVisible({

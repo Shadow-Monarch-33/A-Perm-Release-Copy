@@ -1,6 +1,6 @@
 import type { Penalty } from "../core/penalties";
 import type { EventId } from "../core/events";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   defaultSessionId,
   solveRepository as repo,
@@ -12,15 +12,20 @@ export function useSolves() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [unsaved, setUnsaved] = useState<Solve | null>(null);
-  useEffect(() => {
-    repo
-      .list()
-      .then(setSolves)
-      .catch(() =>
-        setError("Local history could not be loaded. Reload to try again."),
-      )
-      .finally(() => setLoading(false));
+  const reload = useCallback(async () => {
+    try {
+      const rows = await repo.list();
+      setSolves(rows);
+      setError("");
+    } catch {
+      setError("Local history could not be loaded. Reload to try again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
   async function save(solve: Solve) {
     setPending(true);
     try {
@@ -94,6 +99,7 @@ export function useSolves() {
     error,
     pending,
     unsaved,
+    reload,
     save,
     remove,
     clear,

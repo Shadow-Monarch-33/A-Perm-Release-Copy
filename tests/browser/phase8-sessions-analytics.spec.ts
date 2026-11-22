@@ -223,7 +223,7 @@ test.describe("Phase 8: Named Sessions & Advanced Performance Analytics", () => 
     await waitTimerReady(page);
 
     // Check empty Analytics state first
-    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Analytics" }).click();
+    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Progress" }).click();
     await expect(page.locator(".analytics-empty")).toBeVisible();
     await page.screenshot({ path: "outputs/phase8/analytics-empty-1440.png" });
 
@@ -232,8 +232,8 @@ test.describe("Phase 8: Named Sessions & Advanced Performance Analytics", () => 
     await page.reload();
     await waitTimerReady(page);
 
-    // Navigate to Analytics
-    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Analytics" }).click();
+    // Navigate to Analytics Summary first
+    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Progress" }).click();
     await expect(page.locator(".analytics-scope-banner")).toContainText(
       "Morning Practice",
     );
@@ -241,11 +241,11 @@ test.describe("Phase 8: Named Sessions & Advanced Performance Analytics", () => 
       "12 solves",
     );
 
-    // Verify all 3 charts + Session Comparison rendered
+    // Inspect Charts subview & switch Rolling Averages -> Ao12 & Distribution
+    await page.getByRole("tablist", { name: "Progress views" }).getByRole("tab", { name: "Charts" }).click();
     await expect(page.getByRole("heading", { name: "Solve Time Progression" })).toBeVisible();
+    await page.getByRole("button", { name: "Rolling Averages", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Rolling Averages" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Solve-Time Distribution" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Session Comparison/ })).toBeVisible();
 
     // Switch rolling average to Ao12
     const rollingCard = page
@@ -253,6 +253,16 @@ test.describe("Phase 8: Named Sessions & Advanced Performance Analytics", () => 
       .filter({ hasText: "Rolling Averages" });
     await rollingCard.getByRole("button", { name: "Ao12", exact: true }).click();
     await expect(rollingCard.locator(".chart-inspector")).toContainText("Ao12:");
+
+    await page.getByRole("button", { name: "Distribution", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Solve-Time Distribution" })).toBeVisible();
+
+    // Inspect Compare subview
+    await page.getByRole("tablist", { name: "Progress views" }).getByRole("tab", { name: "Compare" }).click();
+    await expect(page.getByRole("heading", { name: /Session Comparison/ })).toBeVisible();
+
+    // Return to Summary for screenshots and KPI assertions
+    await page.getByRole("tablist", { name: "Progress views" }).getByRole("tab", { name: "Summary" }).click();
 
     // Desktop light screenshot
     await page.screenshot({
@@ -279,23 +289,23 @@ test.describe("Phase 8: Named Sessions & Advanced Performance Analytics", () => 
     // Test date filter & All Sessions scope
     await page.getByRole("button", { name: "7D", exact: true }).click();
     await expect(page.locator(".analytics-scope-banner")).toContainText("Last 7 days");
-    await page.getByLabel("Analytics session scope").selectOption("__all__");
+    await page.getByLabel("Analysis scope").selectOption("__all__");
     await expect(page.locator(".analytics-scope-banner")).toContainText("18 solves");
-    await page.getByLabel("Analytics session scope").selectOption("custom-morning");
+    await page.getByLabel("Analysis scope").selectOption("custom-morning");
 
     // Edit penalty on Timer and verify Analytics updates
     await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Timer" }).click();
     await page.locator(".solve-list > li").first().locator("summary").click();
     await page.locator(".solve-list > li").first().locator(".penalty-select").selectOption("dnf");
 
-    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Analytics" }).click();
+    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Progress" }).click();
     await expect(page.locator(".analytics-kpi-grid")).toContainText("2 DNF");
 
     // Delete a solve and verify recalculation
     await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Timer" }).click();
     await page.locator(".solve-list > li").first().locator(".delete").click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete solve" }).click();
-    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Analytics" }).click();
+    await page.locator(".sidebar-nav .nav-item").filter({ hasText: "Progress" }).click();
     await expect(page.locator(".analytics-scope-banner")).toContainText("11 solves");
 
     // Mobile responsive checks: 390x844 and 320x640

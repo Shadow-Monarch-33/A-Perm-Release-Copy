@@ -30,6 +30,7 @@ export function ProgressionChart({
 }) {
   const [overlay, setOverlay] = useState<"none" | "ao5" | "ao12">("ao5");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [tableOpen, setTableOpen] = useState(false);
 
   const sampled = useMemo(
     () => downsampleSeries(series, (p) => p.effectiveMs, 220),
@@ -295,6 +296,44 @@ export function ProgressionChart({
           </text>
         </svg>
       </div>
+
+      <details
+        className="chart-data-disclosure"
+        open={tableOpen}
+        onToggle={(e) => setTableOpen(e.currentTarget.open)}
+      >
+        <summary>Progression data table ({series.length})</summary>
+        {tableOpen && (
+          <div className="chart-table-scroll">
+            <table className="chart-data-table" aria-label="Solve progression data">
+              <thead>
+                <tr>
+                  <th scope="col">Solve #</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">Ao5</th>
+                  <th scope="col">Ao12</th>
+                  <th scope="col">Scramble</th>
+                </tr>
+              </thead>
+              <tbody>
+                {series.map((p) => (
+                  <tr key={p.solve.id}>
+                    <td>#{p.index}</td>
+                    <td>
+                      {p.effectiveMs === null
+                        ? "DNF"
+                        : `${formatTime(p.effectiveMs)}${p.isPlus2 ? " (+2)" : ""}`}
+                    </td>
+                    <td>{p.ao5 === null ? "—" : formatStatistic(p.ao5)}</td>
+                    <td>{p.ao12 === null ? "—" : formatStatistic(p.ao12)}</td>
+                    <td>{p.solve.scramble}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
     </section>
   );
 }
@@ -306,6 +345,7 @@ export function RollingAveragesChart({
 }) {
   const [windowSize, setWindowSize] = useState<AverageWindow>(5);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [tableOpen, setTableOpen] = useState(false);
 
   const windowPoints = useMemo(() => {
     const raw = series
@@ -527,6 +567,36 @@ export function RollingAveragesChart({
               </text>
             </svg>
           </div>
+          <details
+            className="chart-data-disclosure"
+            open={tableOpen}
+            onToggle={(e) => setTableOpen(e.currentTarget.open)}
+          >
+            <summary>Rolling Ao{windowSize} data table ({windowPoints.length})</summary>
+            {tableOpen && (
+              <div className="chart-table-scroll">
+                <table
+                  className="chart-data-table"
+                  aria-label={`Rolling Ao${windowSize} data`}
+                >
+                  <thead>
+                    <tr>
+                      <th scope="col">Solve #</th>
+                      <th scope="col">Ao{windowSize}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {windowPoints.map((p) => (
+                      <tr key={p.id}>
+                        <td>#{p.index}</td>
+                        <td>{formatStatistic(p.value)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </details>
         </>
       )}
     </section>
@@ -535,9 +605,14 @@ export function RollingAveragesChart({
 
 export function DistributionChart({ solves }: { solves: readonly Solve[] }) {
   const [selectedBin, setSelectedBin] = useState<number | null>(null);
+  const [tableOpen, setTableOpen] = useState(false);
   const { bins, dnfCount, maxCount } = useMemo(
     () => buildHistogramBins(solves, 10),
     [solves],
+  );
+  const totalValid = useMemo(
+    () => bins.reduce((sum, bin) => sum + bin.count, 0),
+    [bins],
   );
 
   const histH = 185;
@@ -644,6 +719,39 @@ export function DistributionChart({ solves }: { solves: readonly Solve[] }) {
               })}
             </svg>
           </div>
+          <details
+            className="chart-data-disclosure"
+            open={tableOpen}
+            onToggle={(e) => setTableOpen(e.currentTarget.open)}
+          >
+            <summary>Distribution buckets table ({bins.length})</summary>
+            {tableOpen && (
+              <div className="chart-table-scroll">
+                <table className="chart-data-table" aria-label="Solve-time distribution data">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time range</th>
+                      <th scope="col">Solves</th>
+                      <th scope="col">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bins.map((bin) => (
+                      <tr key={bin.minMs}>
+                        <td>{bin.label}</td>
+                        <td>{bin.count}</td>
+                        <td>
+                          {totalValid > 0
+                            ? `${((bin.count / totalValid) * 100).toFixed(1)}%`
+                            : "0.0%"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </details>
         </>
       )}
     </section>

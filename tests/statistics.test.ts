@@ -2,8 +2,10 @@ import {expect,it} from 'vitest';
 import {
   average,
   buildHistogramBins,
+  computeMeanOf3,
   computeRollingSeries,
   computeSessionMetrics,
+  computeTimerSidebarStats,
   downsampleSeries,
   filterSolvesByDateRange,
   formatStatistic,
@@ -133,4 +135,39 @@ it('handles synthetic 1,000 and 10,000 solve histories accurately and fast', () 
     expect(metrics.pb).not.toBeNull();
     expect(elapsed).toBeLessThan(1500);
   }
+});
+
+it('computes WCA Mo3 and newest-first Timer V3 sidebar rows with accurate PB/Ao5/Ao12 flags', () => {
+  expect(computeMeanOf3([10000, 12000])).toBeNull();
+  expect(computeMeanOf3([10000, 12000, 14000])).toBe(12000);
+  expect(computeMeanOf3([10000, null, 14000])).toBe('DNF');
+
+  const solves: Solve[] = [
+    // Chronological oldest -> newest: 12s, 10s (PB), 11s(+2 -> 13s), DNF, 14s, 11s
+    { id: 's1', duration: 12000, scramble: 'R', completedAt: 1000 },
+    { id: 's2', duration: 10000, scramble: 'U', completedAt: 2000 },
+    { id: 's3', duration: 11000, scramble: 'F', completedAt: 3000, manualPenalty: '+2' },
+    { id: 's4', duration: 9000, scramble: 'D', completedAt: 4000, manualPenalty: 'dnf' },
+    { id: 's5', duration: 14000, scramble: 'L', completedAt: 5000 },
+    { id: 's6', duration: 11000, scramble: 'B', completedAt: 6000 },
+  ];
+
+  const { metrics, rows: sidebarRows } = computeTimerSidebarStats(solves);
+  expect(metrics.totalCount).toBe(6);
+  expect(metrics.validCount).toBe(5);
+  expect(metrics.pb).toBe(10000);
+  expect(metrics.latestTime).toBe(11000);
+  // Latest 3 are s4 (DNF), s5 (14000), s6 (11000) => Mo3 is DNF
+  expect(metrics.latestMo3).toBe('DNF');
+  // Best Mo3 is s1..s3: (12000 + 10000 + 13000) / 3 = 11666.666...
+  expect(metrics.bestMo3).toBeCloseTo(35000 / 3, 5);
+  // Newest-first row numbering
+  expect(sidebarRows.map((r) => r.index)).toEqual([6, 5, 4, 3, 2, 1]);
+  expect(sidebarRows.find((r) => r.solve.id === 's2')?.isBestSingle).toBe(true);
+  expect(sidebarRows.find((r) => r.solve.id === 's4')?.isBestSingle).toBe(false);
+  // Row 5 (s5) has first Ao5 over [12, 10, 13, DNF, 14] -> trim 10 & DNF -> avg(12, 13, 14) = 13000
+  expect(sidebarRows.find((r) => r.solve.id === 's5')?.ao5).toBe(13000);
+  // Row 6 (s6) has Ao5 over [10, 13, DNF, 14, 11] -> trim 10 & DNF -> avg(11, 13, 14) = 12666.666...
+  expect(sidebarRows.find((r) => r.solve.id === 's6')?.ao5).toBeCloseTo(38000 / 3, 5);
+  expect(sidebarRows.find((r) => r.solve.id === 's6')?.isBestAo5).toBe(true);
 });

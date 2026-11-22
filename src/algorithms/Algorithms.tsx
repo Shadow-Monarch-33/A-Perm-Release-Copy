@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Search, Star, ArrowLeft } from "lucide-react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { algorithmCases } from "./data/cases";
 import { matchesCase, sortCases } from "./browsing";
 import { families } from "./data/families";
@@ -7,19 +8,97 @@ import { methods } from "./data/methods";
 import { normalizeFavorites, favoritesKey } from "./favorites";
 import { TwoLookCollection } from "./components/TwoLookCollection";
 import { MethodExplorer } from "./components/MethodExplorer";
+import { CollectionBrowser } from "./components/CollectionBrowser";
 import { CaseDiagram } from "./components/CaseDiagram";
 import { CaseDetail } from "./components/CaseDetail";
-import type {ExecutionTarget} from "../execution/exercises";
+import type { ExecutionTarget } from "../execution/exercises";
 const ImportedCollection=lazy(()=>import("../imports/ImportedCollection"));
 const validIds = new Set(algorithmCases.map((c) => c.id));
+
+function buildAlgorithmsPath({
+  method,
+  stage,
+  collection,
+  caseId,
+  variant,
+}: {
+  method?: string | null;
+  stage?: string | null;
+  collection?: string | null;
+  caseId?: string | null;
+  variant?: string | null;
+}): string {
+  const parts = ["/algorithms"];
+  if (method) {
+    parts.push(encodeURIComponent(method));
+    if (stage) {
+      parts.push(encodeURIComponent(stage));
+      if (collection) {
+        parts.push(encodeURIComponent(collection));
+        if (caseId) {
+          parts.push(encodeURIComponent(caseId));
+        }
+      }
+    }
+  }
+  const base = parts.join("/");
+  if (variant && caseId) {
+    return `${base}?variant=${encodeURIComponent(variant)}`;
+  }
+  return base;
+}
+
 export default function Algorithms({ visible, onPractice, onExecution, viewerAllowed = true }: { visible: boolean; onPractice: (id:string)=>void; onExecution:(target:ExecutionTarget)=>void;viewerAllowed?:boolean }) {
-  const [imported,setImported]=useState<string|null>(null);
-  const [collection, setCollection] = useState(false);
+  const location = useLocation();
+  const routerNavigate = useNavigate();
+  const params = useParams<{
+    method?: string;
+    stage?: string;
+    collection?: string;
+    caseId?: string;
+  }>();
+  const [searchParams] = useSearchParams();
+  const activeUrlMatchesAlgorithms =
+    visible && location.pathname.startsWith("/algorithms");
+  const routeVariant = activeUrlMatchesAlgorithms
+    ? searchParams.get("variant") ?? undefined
+    : undefined;
+  const routeKey = activeUrlMatchesAlgorithms
+    ? `${params.method ?? ""}|${params.stage ?? ""}|${params.collection ?? ""}|${params.caseId ?? ""}`
+    : null;
+
+  const [imported,setImported]=useState<string|null>(() =>
+    activeUrlMatchesAlgorithms &&
+    params.method === "library" &&
+    params.stage &&
+    ["f2l", "cmll", "coll"].includes(params.stage)
+      ? params.stage
+      : null,
+  );
+  const [collection, setCollection] = useState(() =>
+    Boolean(
+      activeUrlMatchesAlgorithms &&
+        params.method === "library" &&
+        (!params.stage || !["f2l", "cmll", "coll"].includes(params.stage)),
+    ),
+  );
   const [methodQuery, setMethodQuery] = useState("");
-  const [method, setMethod] = useState<string | null>(null);
-    const [twoDetail, setTwoDetail] = useState(false);
-  const [look, setLook] = useState<"full" | "two">("full");
-  const [family, setFamily] = useState("pll");
+  const [method, setMethod] = useState<string | null>(() =>
+    activeUrlMatchesAlgorithms && params.method && params.method !== "library"
+      ? params.method
+      : null,
+  );
+  const [twoDetail, setTwoDetail] = useState(false);
+  const [look, setLook] = useState<"full" | "two">(() =>
+    activeUrlMatchesAlgorithms && params.collection === "two" ? "two" : "full",
+  );
+  const [family, setFamily] = useState(() =>
+    activeUrlMatchesAlgorithms &&
+    params.method === "library" &&
+    (params.stage === "oll" || params.stage === "pll")
+      ? params.stage
+      : "pll",
+  );
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("all");
   const [sort, setSort] = useState<"number" | "group">("number");
@@ -28,7 +107,51 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
   >({});
   const gridScroll = useRef(0);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(() =>
+    activeUrlMatchesAlgorithms &&
+    params.method === "library" &&
+    params.caseId
+      ? params.caseId
+      : null,
+  );
+  const [hydratedRouteKey, setHydratedRouteKey] = useState<string | null>(routeKey);
+  if (routeKey !== null && routeKey !== hydratedRouteKey) {
+    setHydratedRouteKey(routeKey);
+    if (!params.method) {
+      setMethod(null);
+      setCollection(false);
+      setImported(null);
+      setSelected(null);
+      setTwoDetail(false);
+    } else if (params.method === "library") {
+      setMethod(null);
+      if (params.stage && ["f2l", "cmll", "coll"].includes(params.stage)) {
+        setImported(params.stage);
+        setCollection(false);
+        setSelected(null);
+      } else {
+        setImported(null);
+        setCollection(true);
+        if (params.stage === "oll" || params.stage === "pll") {
+          setFamily(params.stage);
+        }
+        if (params.collection === "two" || params.collection === "full") {
+          setLook(params.collection);
+        }
+        setSelected(params.caseId ?? null);
+      }
+    } else {
+      setImported(null);
+      setCollection(false);
+      setSelected(null);
+      setMethod(params.method);
+    }
+  }
+
+  function navigateAlgorithms(nextPath: string, replace = false) {
+    if (!visible) return;
+    routerNavigate(nextPath, { replace });
+  }
   const [notice, setNotice] = useState("");
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -82,13 +205,22 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
     setSort(saved.sort);
   }
   function openFamily(id: string, variant: "full" | "two" = "full") {
-    if(["f2l","cmll","coll"].includes(id)){setImported(id);return;}
+    if(["f2l","cmll","coll"].includes(id)){
+      setImported(id);
+      navigateAlgorithms(
+        buildAlgorithmsPath({ method: "library", stage: id, collection: "full" }),
+      );
+      return;
+    }
     setLook(variant);
     window.scrollTo({ top: 0, behavior: "instant" });
     selectFamily(id);
     setCollection(true);
     setSelected(null);
     setFavoritesOnly(false);
+    navigateAlgorithms(
+      buildAlgorithmsPath({ method: "library", stage: id, collection: variant }),
+    );
   }
   const currentFamily = families.find((f) => f.id === family)!;
   const relatedMethods = methods.filter(
@@ -144,17 +276,54 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
           {notice}
         </p>
       )}
-      {imported ? <Suspense fallback={<p role="status">Loading collection…</p>}><ImportedCollection viewerAllowed={viewerAllowed} onExecution={onExecution} key={imported} family={imported} visible={visible} back={()=>setImported(null)}/></Suspense> : !collection ? (
+      {imported ? (
+        <Suspense fallback={<p role="status">Loading collection…</p>}>
+          <ImportedCollection
+            viewerAllowed={viewerAllowed}
+            onExecution={onExecution}
+            key={imported}
+            family={imported}
+            visible={visible}
+            routeCaseId={activeUrlMatchesAlgorithms ? params.caseId : undefined}
+            routeVariantId={routeVariant}
+            onCaseNavigate={(caseId, variantId, replace) =>
+              navigateAlgorithms(
+                buildAlgorithmsPath({
+                  method: "library",
+                  stage: imported,
+                  collection: "full",
+                  caseId,
+                  variant: variantId,
+                }),
+                replace,
+              )
+            }
+            back={() => {
+              setImported(null);
+              navigateAlgorithms("/algorithms");
+            }}
+          />
+        </Suspense>
+      ) : !collection ? (
         <>
           <MethodExplorer
             query={methodQuery}
             selected={method}
-            select={(id) => { setMethod(id); window.scrollTo({top:0,behavior:"instant"}); }}
+            select={(id) => {
+              setMethod(id);
+              window.scrollTo({ top: 0, behavior: "instant" });
+              navigateAlgorithms(buildAlgorithmsPath({ method: id }));
+            }}
             openFamily={openFamily}
             onExecution={onExecution}
             onPractice={onPractice}
             visible={visible}
             viewerAllowed={viewerAllowed}
+            routeStage={activeUrlMatchesAlgorithms ? params.stage : undefined}
+            routeCollection={activeUrlMatchesAlgorithms ? params.collection : undefined}
+            routeCaseId={activeUrlMatchesAlgorithms ? params.caseId : undefined}
+            routeVariantId={routeVariant}
+            onNavigateRoute={(nextPath, replace) => navigateAlgorithms(nextPath, replace)}
           />
         </>
       ) : entry ? (
@@ -165,157 +334,289 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
           entry={entry}
           favorite={favorites.includes(entry.id)}
           toggle={() => toggle(entry.id)}
-          back={() => setSelected(null)}
+          selectedVariantId={routeVariant}
+          onVariantChange={(variantId) =>
+            navigateAlgorithms(
+              buildAlgorithmsPath({
+                method: "library",
+                stage: family,
+                collection: look,
+                caseId: entry.id,
+                variant: variantId,
+              }),
+              true,
+            )
+          }
+          back={() => {
+            setSelected(null);
+            navigateAlgorithms(
+              buildAlgorithmsPath({
+                method: "library",
+                stage: family,
+                collection: look,
+              }),
+            );
+          }}
           previous={
             position > 0
-              ? () => setSelected(navigationCases[position - 1].id)
+              ? () => {
+                  const prevId = navigationCases[position - 1].id;
+                  setSelected(prevId);
+                  navigateAlgorithms(
+                    buildAlgorithmsPath({
+                      method: "library",
+                      stage: family,
+                      collection: look,
+                      caseId: prevId,
+                    }),
+                  );
+                }
               : null
           }
           next={
             position >= 0 && position < navigationCases.length - 1
-              ? () => setSelected(navigationCases[position + 1].id)
+              ? () => {
+                  const nextId = navigationCases[position + 1].id;
+                  setSelected(nextId);
+                  navigateAlgorithms(
+                    buildAlgorithmsPath({
+                      method: "library",
+                      stage: family,
+                      collection: look,
+                      caseId: nextId,
+                    }),
+                  );
+                }
               : null
           }
           visible={visible}
         />
       ) : (
-        <>
-          {!twoDetail && <button className="text-button back-control" onClick={() => {setCollection(false);setMethod("cfop");}}><ArrowLeft size={16}/>CFOP</button>}
-          {!twoDetail && <div className={`case-toolbar ${look === "two" ? "two-look-toolbar" : ""}`}>
-            <label>
-              Family
-              <select
-                aria-label="Algorithm family"
-                value={family}
-                onChange={(e) => {
-                  selectFamily(e.target.value);
-                }}
-              >
-                {families.filter(f=>f.availability === "available").map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                    {look === "two" && f.availability === "available" ? "" : f.availability === "available"
-                      ? ` · ${f.caseIds.length} cases`
-                      : " · overview"}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {currentFamily.availability === "available" && (
-              <>
-                <label>Variant<select aria-label="Learning variant" value={look} onChange={e=>{setLook(e.target.value as "full"|"two");setQuery("");setSelected(null);}}><option value="full">Full</option><option value="two">2-Look</option></select></label>
-                {look === "full" && <>
-
-                <label>
-                  Subgroup
-                  <select
-                    aria-label="Case subgroup"
-                    value={group}
-                    onChange={(e) => setGroup(e.target.value)}
-                  >
-                    <option value="all">All cases</option>
-                    {[
-                      ...new Set(
-                        algorithmCases
-                          .filter((c) => c.familyId === family)
-                          .map((c) => c.subgroup),
-                      ),
-                    ].map((g) => (
-                      <option key={g}>{g}</option>
-                    ))}
-                  </select>
-                </label>
-                {family === "oll" && (
-                  <label className="sort-control">
-                    Sort
-                    <select
-                      aria-label="Sort cases"
-                      value={sort}
-                      onChange={(e) =>
-                        setSort(e.target.value as "number" | "group")
-                      }
-                    >
-                      <option value="number">Number</option>
-                      <option value="group">Group</option>
-                    </select>
-                  </label>
-                )}
-                </>}
+        <CollectionBrowser
+          toolbar={
+            <>
+              {!twoDetail && (
                 <button
-                  className="favorite-filter"
-                  aria-label="Favorites"
-                  title="Show favorite cases only"
-                  aria-pressed={favoritesOnly}
-                  onClick={() => setFavoritesOnly((value) => !value)}
-                >
-                  <Star
-                    size={16}
-                    fill={favoritesOnly ? "currentColor" : "none"}
-                  />
-                  <span>Favorites</span>
-                </button>
-              </>
-            )}
-          </div>}
-          {look === "two" && currentFamily.availability === "available" ? <TwoLookCollection viewerAllowed={viewerAllowed} key={family} family={family} query={query} favorites={favorites} favoritesOnly={favoritesOnly} toggle={toggle} visible={visible} onPractice={onPractice} onDetail={setTwoDetail} resetFilters={()=>{setQuery("");setFavoritesOnly(false);}} /> : <>
-          <div className="library-section-heading">
-            <div>
-              <h2>{currentFamily.name}</h2>
-              <p>{currentFamily.description}</p>
-            </div>
-            {currentFamily.availability === "available" && (
-              <div className="collection-practice"><span>{found.length} cases</span><button className="text-button" onClick={()=>onPractice(`full-${family}`)}>Practice {currentFamily.name}</button></div>
-            )}
-          </div>
-          {found.length === 0 ? (
-            <div className="library-empty">
-              <h3>No matching cases</h3>
-              <p>
-                {favoritesOnly
-                  ? "Save a case with the star in its detail, or turn off Favorites."
-                  : "Try a case name, method, family or a different subgroup."}
-              </p>
-              <button
-                className="text-button"
-                onClick={() => {
-                  setQuery("");
-                  setGroup("all");
-                  setFavoritesOnly(false);
-                }}
-              >
-                Reset filters
-              </button>
-            </div>
-          ) : (
-            <div className="case-grid">
-              {found.map((c) => (
-                <button
-                  className="case-tile"
-                  key={c.id}
-                  aria-label={`Open ${c.name}${c.familyId === "pll" ? " PLL" : ""}`}
+                  className="text-button back-control"
                   onClick={() => {
-                    gridScroll.current = window.scrollY;
-                    setSelected(c.id);
+                    setCollection(false);
+                    setMethod("cfop");
+                    navigateAlgorithms("/algorithms/cfop");
                   }}
                 >
-                  <CaseDiagram entry={c} />
-                  <div>
-                    <strong>{c.name}</strong>
-                    {favorites.includes(c.id) && (
-                      <Star size={14} fill="currentColor" />
-                    )}
-                  </div>
-                  <span>
-                    {c.familyId === "oll" && c.nickname
-                      ? c.nickname
-                      : c.subgroup}
-                  </span>
+                  <ArrowLeft size={16} />
+                  CFOP
                 </button>
-              ))}
-            </div>
+              )}
+              {!twoDetail && (
+                <div className={`case-toolbar ${look === "two" ? "two-look-toolbar" : ""}`}>
+                  <label>
+                    Family
+                    <select
+                      aria-label="Algorithm family"
+                      value={family}
+                      onChange={(e) => {
+                        const nextFamily = e.target.value;
+                        selectFamily(nextFamily);
+                        navigateAlgorithms(
+                          buildAlgorithmsPath({
+                            method: "library",
+                            stage: nextFamily,
+                            collection: look,
+                          }),
+                        );
+                      }}
+                    >
+                      {families.filter((f) => f.availability === "available").map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name}
+                          {look === "two" && f.availability === "available"
+                            ? ""
+                            : f.availability === "available"
+                              ? ` · ${f.caseIds.length} cases`
+                              : " · overview"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {currentFamily.availability === "available" && (
+                    <>
+                      <label>
+                        Variant
+                        <select
+                          aria-label="Learning variant"
+                          value={look}
+                          onChange={(e) => {
+                            const nextLook = e.target.value as "full" | "two";
+                            setLook(nextLook);
+                            setQuery("");
+                            setSelected(null);
+                            navigateAlgorithms(
+                              buildAlgorithmsPath({
+                                method: "library",
+                                stage: family,
+                                collection: nextLook,
+                              }),
+                            );
+                          }}
+                        >
+                          <option value="full">Full</option>
+                          <option value="two">2-Look</option>
+                        </select>
+                      </label>
+                      {look === "full" && (
+                        <>
+                          <label>
+                            Subgroup
+                            <select
+                              aria-label="Case subgroup"
+                              value={group}
+                              onChange={(e) => setGroup(e.target.value)}
+                            >
+                              <option value="all">All cases</option>
+                              {[
+                                ...new Set(
+                                  algorithmCases
+                                    .filter((c) => c.familyId === family)
+                                    .map((c) => c.subgroup),
+                                ),
+                              ].map((g) => (
+                                <option key={g}>{g}</option>
+                              ))}
+                            </select>
+                          </label>
+                          {family === "oll" && (
+                            <label className="sort-control">
+                              Sort
+                              <select
+                                aria-label="Sort cases"
+                                value={sort}
+                                onChange={(e) =>
+                                  setSort(e.target.value as "number" | "group")
+                                }
+                              >
+                                <option value="number">Number</option>
+                                <option value="group">Group</option>
+                              </select>
+                            </label>
+                          )}
+                        </>
+                      )}
+                      <button
+                        className="favorite-filter"
+                        aria-label="Favorites"
+                        title="Show favorite cases only"
+                        aria-pressed={favoritesOnly}
+                        onClick={() => setFavoritesOnly((value) => !value)}
+                      >
+                        <Star
+                          size={16}
+                          fill={favoritesOnly ? "currentColor" : "none"}
+                        />
+                        <span>Favorites</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </>
+          }
+          emptyState={undefined}
+        >
+          {look === "two" && currentFamily.availability === "available" ? (
+            <TwoLookCollection
+              viewerAllowed={viewerAllowed}
+              key={family}
+              family={family}
+              query={query}
+              favorites={favorites}
+              favoritesOnly={favoritesOnly}
+              toggle={toggle}
+              visible={visible}
+              onPractice={onPractice}
+              onDetail={setTwoDetail}
+              resetFilters={() => {
+                setQuery("");
+                setFavoritesOnly(false);
+              }}
+            />
+          ) : (
+            <>
+              <div className="library-section-heading">
+                <div>
+                  <h2>{currentFamily.name}</h2>
+                  <p>{currentFamily.description}</p>
+                </div>
+                {currentFamily.availability === "available" && (
+                  <div className="collection-practice">
+                    <span>{found.length} cases</span>
+                    <button
+                      className="text-button"
+                      onClick={() => onPractice(`full-${family}`)}
+                    >
+                      Practice {currentFamily.name}
+                    </button>
+                  </div>
+                )}
+              </div>
+              {found.length === 0 ? (
+                <div className="library-empty">
+                  <h3>No matching cases</h3>
+                  <p>
+                    {favoritesOnly
+                      ? "Save a case with the star in its detail, or turn off Favorites."
+                      : "Try a case name, method, family or a different subgroup."}
+                  </p>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setQuery("");
+                      setGroup("all");
+                      setFavoritesOnly(false);
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              ) : (
+                <div className="case-grid">
+                  {found.map((c) => (
+                    <button
+                      className="case-tile"
+                      key={c.id}
+                      aria-label={`Open ${c.name}${c.familyId === "pll" ? " PLL" : ""}`}
+                      onClick={() => {
+                        gridScroll.current = window.scrollY;
+                        setSelected(c.id);
+                        navigateAlgorithms(
+                          buildAlgorithmsPath({
+                            method: "library",
+                            stage: family,
+                            collection: look,
+                            caseId: c.id,
+                          }),
+                        );
+                      }}
+                    >
+                      <CaseDiagram entry={c} />
+                      <div>
+                        <strong>{c.name}</strong>
+                        {favorites.includes(c.id) && (
+                          <Star size={14} fill="currentColor" />
+                        )}
+                      </div>
+                      <span>
+                        {c.familyId === "oll" && c.nickname
+                          ? c.nickname
+                          : c.subgroup}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           )}
-          </>}
-        </>
+        </CollectionBrowser>
       )}
     </section>
   );

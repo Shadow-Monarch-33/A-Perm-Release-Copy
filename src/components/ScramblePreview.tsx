@@ -32,7 +32,9 @@ export function ScramblePreview({
     setStickers(null);
     setVectorSvg(null);
 
-    if (eventId === "333") {
+    const useFast3x3Net = eventId === "333" || eventId === "333oh";
+
+    if (useFast3x3Net) {
       void scrambleStickers(scramble, whiteTop)
         .then((s) => {
           if (!stale) {
@@ -65,7 +67,7 @@ export function ScramblePreview({
     return <p role="status">Preview unavailable for this puzzle. The scramble notation remains valid.</p>;
   }
 
-  if (eventId === "333") {
+  if (eventId === "333" || eventId === "333oh") {
     if (!stickers) return <p role="status">Loading preview…</p>;
     const label = whiteTop
       ? "Scramble cube net: white U, yellow D, green F, orange R, blue B, red L"

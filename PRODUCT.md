@@ -1,16 +1,33 @@
-# CubeLab
-<!-- impeccable:product-schema 1 -->
-## Platform
-web
-## Stack
-User requested React, TypeScript, Vite, Tailwind, Lucide, cubing.js and IndexedDB.
-## Users
-The owner and a small group of friends timing physical 3×3 solves on phones and laptops.
-## Product Purpose
-A reliable, quiet speedcubing timer, algorithm reference and focused practice tool that opens directly into the Timer and works without accounts.
-## Capabilities and Constraints
-Phase 5B adds self-timed physical Execution practice with per-variant local records/statistics and verified setup snapshots, without automatic move recognition. Phase 5A adds Recognition and Algorithm Recall practice for Full OLL/PLL and four two-look stages, with real AUF presentations, balanced subsets, saved sessions, distinct objective/self-reported summaries and missed-case review. Expanded desktop Recent Solves persists across Timer, Algorithms and Practice; collapse is integrated into the brand header. Phase 4D added method-first navigation, audited descriptive versus validated collection relationships, a persisted collapsible desktop sidebar with history, full-width scramble header and lower-right preview. Phase 4C refined timer focus ownership, contextual post-solve penalties, Settings-only inspection, full-history Ao5/Ao12/PB and a collapsible accurate scramble net. Preserves hold/release timing, random-state scrambles, local history, optional WCA-style inspection, manual penalties, validated persistent settings and themes. Adds a 15-method explorer and 21 validated PLL and 57 validated OLL cases with diagrams, playback, search and favorites. Adds two-stage 2-look OLL/PLL references, reusing existing algorithms with stage-specific recognition and goals. Static hosting. Practice records use separate local IndexedDB storage; navigation pauses the current question and refresh restores saved progress without scoring its response speed. No backend, automatic physical algorithm completion detection, advanced progress dashboard or social features. Full PWA and offline support deferred.
-## Accessibility & Inclusion
-Keyboard and pointer access, readable contrast, responsive from 360px, reduced motion and zoom preserved.
-## Open decisions
-Theme defaults to System, as requested; existing explicit light/dark preferences are preserved.
+# PRODUCT.md — A Perm 2.0
+
+A Perm is a speedcubing training and competition workbench built as a fast, offline-capable Progressive Web App (with optional desktop and mobile wrappers), keeping timing accuracy, cubing mathematics, and user solve ownership front and center.
+
+## Core Capabilities
+
+1. **Timer (`#/timer`)**
+   - Hold-to-ready (`Space` / `Enter` / touch surface) and WCA-style 15s inspection timing with `8s` / `12s` visual and audio warnings, plus `+2` and `DNF` penalties.
+   - Multi-event WCA & popular puzzle scrambles powered by `cubing.js` workers, scramble previews (2D SVG / 54-sticker net for 3×3×3), optional official scramble import/provenance tools, per-event session management, and an integrated solve history.
+
+2. **Algorithms (`#/algorithms`)**
+   - Unified library organized around `Method → Stage → Collection → Case` across full OLL/PLL, Two-Look courses, solving method guides (CFOP, Roux, ZZ, Beginner), and curated collections (F2L, CMLL, COLL) with alternative algorithms, favorites, and lazy 3D playback (`twisty-player`).
+
+3. **Practice (`#/practice`)**
+   - Three distinct training modes sharing a unified Practice frame:
+     - **Recognition:** Objective case-identification drills from scrambled state previews.
+     - **Algorithm Recall:** Self-assessed recall drills with reveal/pass/miss logging.
+     - **Execution:** Variant-isolated physical execution timing, setups, penalty edits, and statistics.
+
+4. **Compete (`#/compete`)**
+   - **Live Battle (`#/compete/battle`):** 1v1 Best-of-Five head-to-head rooms via Cloudflare Workers & Durable Objects, synchronized scrambles, one-attempt-per-round enforcement, reconnect recovery, and local Battle History.
+   - **Ghost Race (`#/compete/ghost`):** Async head-to-head racing against personal bests, historical solves, shared portable links, or Community Highlights.
+   - **Challenges (`#/compete/challenges`):** Fixed-scramble sprints, Ao5 duels, PB hunts, daily UTC challenges, and portable challenge/ghost share links (`#aperm-share=...` / `?room=`).
+   - **Community (`#/compete/community`):** Opt-in public solve highlights and fast solves feed backed by Cloudflare Durable Objects, with local ownership deletion tokens, publication status/retry controls, and zero forced social publishing.
+
+5. **Progress & Data (`#/progress`, Settings)**
+   - Summary metrics, selectable progression/rolling-average/distribution charts with accessible data tables, explicit Recording Session vs. Analysis Scope selection, session comparison, session archiving/management, and versioned JSON backup export + merge-only conflict-safe import.
+
+## Engineering Commitments
+
+- Explicit single-owner keyboard & pointer input coordination (`InputProvider`) and centralized activity/navigation guards (`ActivityProvider`, React Router hash routing).
+- Local-first IndexedDB + `localStorage` persistence with strict preservation across upgrades; backend network calls stay opt-in for Battle and Community features.
+- Strict deployment Content Security Policy compatibility (`default-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self' blob:`) and zero unrequested 3D chunk eagerly loaded on the Timer screen.

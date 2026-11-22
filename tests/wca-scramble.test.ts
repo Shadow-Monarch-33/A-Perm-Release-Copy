@@ -13,18 +13,22 @@ import {
 } from "../src/core/officialScrambleImport";
 
 describe("WCA Scramble Audit & Compliance", () => {
-  it("provides comprehensive WCA audit data for all 11 supported events", () => {
+  it("provides comprehensive scramble audit data for all supported events and labels FTO unofficial", () => {
     for (const puzzle of PUZZLES) {
       const eid = puzzle.id;
       const audit = getWcaScrambleAudit(eid);
       expect(audit).toBeDefined();
       expect(audit.eventId).toBe(eid);
       expect(audit.name).toBeTruthy();
-      expect(audit.wcaRegulation).toMatch(/Regulation|Article 4/);
+      if (puzzle.officialWca) {
+        expect(audit.wcaRegulation).toMatch(/Regulation|Article 4/);
+        expect(audit.officialGenerator).toContain("TNoodle");
+      } else {
+        expect(audit.wcaRegulation).toBe("Unofficial (Non-WCA)");
+      }
       expect(["random-state", "random-moves"]).toContain(audit.scrambleType);
       expect(audit.notation).toBeTruthy();
       expect(audit.clientGenerator).toContain("cubing.js");
-      expect(audit.officialGenerator).toContain("TNoodle");
       expect(audit.complianceNotes).toBeTruthy();
     }
   });

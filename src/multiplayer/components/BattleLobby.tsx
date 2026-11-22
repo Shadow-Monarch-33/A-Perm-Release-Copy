@@ -1,0 +1,68 @@
+import { Users } from "lucide-react";
+import { BATTLE_EVENT_IDS, PUZZLES, type EventId } from "../../core/events";
+import type { PublicRoomState } from "../types";
+
+export function BattleLobby({
+  roomState,
+  isHost,
+  onSetEvent,
+  onStartMatch,
+}: {
+  roomState: PublicRoomState;
+  isHost: boolean;
+  onSetEvent: (eventId: EventId) => void;
+  onStartMatch: () => void;
+}) {
+  return (
+    <div className="battle-stage battle-lobby-stage" data-testid="mp-lobby-stage">
+      <div className="battle-lobby-info">
+        <Users size={22} strokeWidth={1.6} aria-hidden="true" />
+        <div>
+          <h2>
+            {roomState.players.length < 2
+              ? "Waiting for Opponent"
+              : "Ready to Battle"}
+          </h2>
+          <p>
+            {roomState.players.length < 2
+              ? `Share battle code ${roomState.roomCode} or copy the invite link.`
+              : isHost
+                ? "Choose the puzzle and start when you are both ready."
+                : "Host will start the battle shortly."}
+          </p>
+        </div>
+      </div>
+
+      <div className="battle-lobby-controls">
+        <label className="battle-field">
+          <span className="battle-field-label">Puzzle</span>
+          <select
+            className="battle-select"
+            value={roomState.eventId}
+            disabled={!isHost}
+            onChange={(e) => onSetEvent(e.target.value as EventId)}
+            data-testid="mp-lobby-event"
+          >
+            {PUZZLES.filter((p) => BATTLE_EVENT_IDS.includes(p.id)).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {isHost && (
+          <button
+            type="button"
+            className="battle-primary-btn"
+            disabled={roomState.players.length < 2}
+            onClick={onStartMatch}
+            data-testid="mp-start-match-btn"
+          >
+            Start Battle
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

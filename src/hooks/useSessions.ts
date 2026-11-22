@@ -4,6 +4,7 @@ import type { Solve } from "../data/solves";
 import {
   archiveSessionInState,
   createSessionInState,
+  deleteSessionInState,
   getActiveSessionId,
   readSessionsState,
   reconcileSessionsWithSolves,
@@ -104,12 +105,30 @@ export function useSessions(activeEvent: EventId, solves: readonly Solve[]) {
     [updateState],
   );
 
+  const deleteSession = useCallback(
+    (sessionId: string) => {
+      updateState((prev) => deleteSessionInState(prev, sessionId));
+    },
+    [updateState],
+  );
+
+  const reload = useCallback(() => {
+    setState(
+      reconcileSessionsWithSolves(
+        readSessionsState(localStorage, activeEvent),
+        solves,
+        activeEvent,
+      ),
+    );
+  }, [activeEvent, solves]);
+
   return {
     state,
     sessions: state.sessions,
     activeSessionId,
     activeSession,
     storageError,
+    reload,
     sessionsForEvent,
     getSessionIdForEvent: (eventId: EventId) =>
       getActiveSessionId(state, eventId),
@@ -118,5 +137,6 @@ export function useSessions(activeEvent: EventId, solves: readonly Solve[]) {
     selectSession,
     archiveSession,
     restoreSession,
+    deleteSession,
   };
 }

@@ -1,6 +1,8 @@
 import { useState, useMemo, lazy, Suspense, useEffect, useRef } from "react";
 import { ArrowLeft, Play, ChevronRight, ChevronLeft, Star, Copy, Check, Zap, Search } from "lucide-react";
 import type { SolvingMethod, AlgorithmVariant } from "../types";
+import { MethodOverview, type StageNavOption } from "./MethodOverview";
+import { MethodDemoDialog } from "./MethodDemoDialog";
 import { CFOP_CROSS_GUIDE } from "../data/cfopCross";
 import { F2L_DIAGRAM_DATA } from "../data/f2lDiagramData";
 import { F2LCaseDiagram } from "./F2LCaseDiagram";
@@ -42,6 +44,26 @@ const CubeViewer = lazy(() =>
   })),
 );
 
+const CFOP_STAGES: readonly StageNavOption[] = [
+  { id: "cross", label: "1. Cross", sublabel: "Overview" },
+  { id: "f2l", label: "2. F2L", sublabel: "41 Cases" },
+  { id: "oll", label: "3. OLL", sublabel: "57 Cases" },
+  { id: "pll", label: "4. PLL", sublabel: "21 Cases" },
+];
+
+const ROUX_STAGES: readonly StageNavOption[] = [
+  { id: "fb", label: "1. First Block (FB)" },
+  { id: "sb", label: "2. Second Block (SB)" },
+  { id: "cmll", label: "3. CMLL", sublabel: "42 Cases" },
+  { id: "lse", label: "4. Last Six Edges (LSE)" },
+];
+
+const ZZ_STAGES: readonly StageNavOption[] = [
+  { id: "eocross", label: "1. EOCross", sublabel: "Rules & Examples" },
+  { id: "f2l", label: "2. ZZ F2L", sublabel: "12 Rotationless Cases" },
+  { id: "ll", label: "3. Last Layer", sublabel: "OCLL & PLL" },
+];
+
 interface Props {
   method: SolvingMethod;
   onBack: () => void;
@@ -50,6 +72,11 @@ interface Props {
   onPractice?: (id: string) => void;
   visible?: boolean;
   viewerAllowed?: boolean;
+  routeStage?: string;
+  routeCollection?: string;
+  routeCaseId?: string;
+  routeVariantId?: string;
+  onNavigateRoute?: (path: string, replace?: boolean) => void;
 }
 
 export function InteractiveMethodWorkspace({
@@ -60,17 +87,55 @@ export function InteractiveMethodWorkspace({
   onPractice,
   visible = true,
   viewerAllowed = true,
+  routeStage,
+  routeCollection,
+  routeCaseId,
+  routeVariantId,
+  onNavigateRoute,
 }: Props) {
   void _openFamily;
+
+  function pushRoute(
+    stage: string,
+    collectionName?: string | null,
+    caseId?: string | null,
+    variantId?: string | null,
+    replace = false,
+  ) {
+    if (!onNavigateRoute) return;
+    const parts = ["/algorithms", encodeURIComponent(method.id), encodeURIComponent(stage)];
+    if (collectionName) {
+      parts.push(encodeURIComponent(collectionName));
+      if (caseId) {
+        parts.push(encodeURIComponent(caseId));
+      }
+    }
+    const base = parts.join("/");
+    const next = variantId && caseId ? `${base}?variant=${encodeURIComponent(variantId)}` : base;
+    onNavigateRoute(next, replace);
+  }
+
   // CFOP state
-  const [cfopStage, setCfopStage] = useState<"cross" | "f2l" | "oll" | "pll">("f2l");
+  const [cfopStage, setCfopStage] = useState<"cross" | "f2l" | "oll" | "pll">(() =>
+    method.id === "cfop" &&
+    (routeStage === "cross" || routeStage === "f2l" || routeStage === "oll" || routeStage === "pll")
+      ? routeStage
+      : "f2l",
+  );
   const [f2lGroupFilter, setF2lGroupFilter] = useState("all");
-  const [selectedF2lCaseId, setSelectedF2lCaseId] = useState<string | null>(null);
-  const [selectedF2lVariantId, setSelectedF2lVariantId] = useState<string | null>(null);
+  const [selectedF2lCaseId, setSelectedF2lCaseId] = useState<string | null>(() =>
+    method.id === "cfop" && routeStage === "f2l" ? routeCaseId ?? null : null,
+  );
+  const [selectedF2lVariantId, setSelectedF2lVariantId] = useState<string | null>(() =>
+    method.id === "cfop" && routeStage === "f2l" ? routeVariantId ?? null : null,
+  );
   const [f2lCopied, setF2lCopied] = useState(false);
+  const f2lGridScroll = useRef(0);
 
   // Shared variant state for in-stage OLL & PLL
-  const [look, setLook] = useState<"full" | "two">("full");
+  const [look, setLook] = useState<"full" | "two">(() =>
+    routeCollection === "two" || routeCollection === "full" ? routeCollection : "full",
+  );
   const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   // OLL in-stage state
@@ -78,7 +143,9 @@ export function InteractiveMethodWorkspace({
   const [ollQuery, setOllQuery] = useState("");
   const [ollSort, setOllSort] = useState<"number" | "group">("number");
   const [ollTwoLookStep, setOllTwoLookStep] = useState<0 | 1>(0);
-  const [selectedOllCaseId, setSelectedOllCaseId] = useState<string | null>(null);
+  const [selectedOllCaseId, setSelectedOllCaseId] = useState<string | null>(() =>
+    method.id === "cfop" && routeStage === "oll" ? routeCaseId ?? null : null,
+  );
   const ollGridScroll = useRef(0);
 
   // PLL in-stage state
@@ -86,29 +153,119 @@ export function InteractiveMethodWorkspace({
   const [pllQuery, setPllQuery] = useState("");
   const [pllSort, setPllSort] = useState<"number" | "group">("number");
   const [pllTwoLookStep, setPllTwoLookStep] = useState<0 | 1>(0);
-  const [selectedPllCaseId, setSelectedPllCaseId] = useState<string | null>(null);
+  const [selectedPllCaseId, setSelectedPllCaseId] = useState<string | null>(() =>
+    (method.id === "cfop" && routeStage === "pll") ||
+    (method.id === "zz" && routeStage === "ll" && routeCollection === "pll")
+      ? routeCaseId ?? null
+      : null,
+  );
   const pllGridScroll = useRef(0);
 
   // Roux state
-  const [rouxStage, setRouxStage] = useState<"fb" | "sb" | "cmll" | "lse">("cmll");
+  const [rouxStage, setRouxStage] = useState<"fb" | "sb" | "cmll" | "lse">(() =>
+    method.id === "roux" &&
+    (routeStage === "fb" || routeStage === "sb" || routeStage === "cmll" || routeStage === "lse")
+      ? routeStage
+      : "cmll",
+  );
   const [cmllGroupFilter, setCmllGroupFilter] = useState<string>("all");
-  const [selectedCmllCaseId, setSelectedCmllCaseId] = useState<string | null>(null);
+  const [selectedCmllCaseId, setSelectedCmllCaseId] = useState<string | null>(() =>
+    method.id === "roux" && routeStage === "cmll" ? routeCaseId ?? null : null,
+  );
   const [cmllCopied, setCmllCopied] = useState(false);
-  const [lseSubstep, setLseSubstep] = useState<"all" | "4a-eo" | "4b-ulur" | "4c-m-slice">("all");
+  const cmllGridScroll = useRef(0);
+  const [lseSubstep, setLseSubstep] = useState<"all" | "4a-eo" | "4b-ulur" | "4c-m-slice">(
+    "all",
+  );
 
   // ZZ state
-  const [zzStage, setZzStage] = useState<"eocross" | "f2l" | "ll">("eocross");
+  const [zzStage, setZzStage] = useState<"eocross" | "f2l" | "ll">(() =>
+    method.id === "zz" &&
+    (routeStage === "eocross" || routeStage === "f2l" || routeStage === "ll")
+      ? routeStage
+      : "eocross",
+  );
   const [zzF2lSlotFilter, setZzF2lSlotFilter] = useState<string>("all");
-  const [selectedZzF2lCaseId, setSelectedZzF2lCaseId] = useState<string | null>(null);
+  const [selectedZzF2lCaseId, setSelectedZzF2lCaseId] = useState<string | null>(() =>
+    method.id === "zz" && routeStage === "f2l" ? routeCaseId ?? null : null,
+  );
   const [zzF2lCopied, setZzF2lCopied] = useState(false);
-  const [zzLlTab, setZzLlTab] = useState<"ocll" | "pll">("ocll");
-  const [selectedZzOcllCaseId, setSelectedZzOcllCaseId] = useState<string | null>(null);
+  const zzF2lGridScroll = useRef(0);
+  const [zzLlTab, setZzLlTab] = useState<"ocll" | "pll">(() =>
+    method.id === "zz" && routeStage === "ll" && routeCollection === "pll" ? "pll" : "ocll",
+  );
+  const [selectedZzOcllCaseId, setSelectedZzOcllCaseId] = useState<string | null>(() =>
+    method.id === "zz" && routeStage === "ll" && routeCollection !== "pll"
+      ? routeCaseId ?? null
+      : null,
+  );
   const [zzOcllCopied, setZzOcllCopied] = useState(false);
+  const zzOcllGridScroll = useRef(0);
 
   // Beginner LBL state
-  const [lblStageId, setLblStageId] = useState<string>("cross");
-  const [selectedLblSituationId, setSelectedLblSituationId] = useState<string | null>(null);
+  const [lblStageId, setLblStageId] = useState<string>(() =>
+    method.id === "lbl" && routeStage && BEGINNER_STAGES.some((s) => s.id === routeStage)
+      ? routeStage
+      : "cross",
+  );
+  const [selectedLblSituationId, setSelectedLblSituationId] = useState<string | null>(() =>
+    method.id === "lbl" && routeStage ? routeCaseId ?? null : null,
+  );
   const [lblCopied, setLblCopied] = useState(false);
+  const lblGridScroll = useRef(0);
+
+  const routeSyncKey = visible
+    ? `${method.id}|${routeStage ?? ""}|${routeCollection ?? ""}|${routeCaseId ?? ""}|${routeVariantId ?? ""}`
+    : null;
+  const [lastRouteSyncKey, setLastRouteSyncKey] = useState<string | null>(routeSyncKey);
+  if (routeSyncKey !== null && routeSyncKey !== lastRouteSyncKey) {
+    setLastRouteSyncKey(routeSyncKey);
+    if (!routeStage) {
+      setSelectedF2lCaseId(null);
+      setSelectedF2lVariantId(null);
+      setSelectedOllCaseId(null);
+      setSelectedPllCaseId(null);
+      setSelectedCmllCaseId(null);
+      setSelectedZzF2lCaseId(null);
+      setSelectedZzOcllCaseId(null);
+      setSelectedLblSituationId(null);
+    } else if (method.id === "cfop") {
+      if (routeStage === "cross" || routeStage === "f2l" || routeStage === "oll" || routeStage === "pll") {
+        setCfopStage(routeStage);
+      }
+      setSelectedF2lCaseId(routeStage === "f2l" ? routeCaseId ?? null : null);
+      setSelectedF2lVariantId(routeStage === "f2l" ? routeVariantId ?? null : null);
+      if (routeCollection === "two" || routeCollection === "full") {
+        setLook(routeCollection);
+      }
+      setSelectedOllCaseId(routeStage === "oll" ? routeCaseId ?? null : null);
+      setSelectedPllCaseId(routeStage === "pll" ? routeCaseId ?? null : null);
+    } else if (method.id === "roux") {
+      if (routeStage === "fb" || routeStage === "sb" || routeStage === "cmll" || routeStage === "lse") {
+        setRouxStage(routeStage);
+      }
+      setSelectedCmllCaseId(routeStage === "cmll" ? routeCaseId ?? null : null);
+    } else if (method.id === "zz") {
+      if (routeStage === "eocross" || routeStage === "f2l" || routeStage === "ll") {
+        setZzStage(routeStage);
+      }
+      setSelectedZzF2lCaseId(routeStage === "f2l" ? routeCaseId ?? null : null);
+      if (routeStage === "ll") {
+        const nextTab = routeCollection === "pll" ? "pll" : "ocll";
+        setZzLlTab(nextTab);
+        setSelectedPllCaseId(nextTab === "pll" ? routeCaseId ?? null : null);
+        setSelectedZzOcllCaseId(nextTab === "ocll" ? routeCaseId ?? null : null);
+      } else {
+        setSelectedPllCaseId(null);
+        setSelectedZzOcllCaseId(null);
+      }
+    } else if (method.id === "lbl") {
+      if (BEGINNER_STAGES.some((s) => s.id === routeStage)) {
+        setLblStageId(routeStage);
+      }
+      setSelectedLblSituationId(routeCaseId ?? null);
+    }
+  }
 
   const isCfopCaseDetailOpen = Boolean(selectedF2lCaseId || selectedOllCaseId || selectedPllCaseId);
   const isRouxCaseDetailOpen = Boolean(selectedCmllCaseId);
@@ -123,6 +280,46 @@ export function InteractiveMethodWorkspace({
     isRouxCaseDetailOpen ||
     isZzCaseDetailOpen ||
     isLblCaseDetailOpen;
+
+  const activeStageKey =
+    method.id === "cfop"
+      ? `cfop:${cfopStage}`
+      : method.id === "roux"
+        ? `roux:${rouxStage}`
+        : method.id === "zz"
+          ? `zz:${zzStage}:${zzLlTab}`
+          : `lbl:${lblStageId}`;
+  const prevDetailOpenRef = useRef(isCaseDetailOpen);
+  const prevStageKeyRef = useRef(activeStageKey);
+  useEffect(() => {
+    const wasDetail = prevDetailOpenRef.current;
+    const prevStageKey = prevStageKeyRef.current;
+    prevDetailOpenRef.current = isCaseDetailOpen;
+    prevStageKeyRef.current = activeStageKey;
+    if (wasDetail && !isCaseDetailOpen && prevStageKey === activeStageKey) {
+      const targetScroll =
+        method.id === "cfop"
+          ? cfopStage === "oll"
+            ? ollGridScroll.current
+            : cfopStage === "pll"
+              ? pllGridScroll.current
+              : cfopStage === "f2l"
+                ? f2lGridScroll.current
+                : 0
+          : method.id === "roux"
+            ? rouxStage === "cmll"
+              ? cmllGridScroll.current
+              : 0
+            : method.id === "zz"
+              ? zzStage === "f2l"
+                ? zzF2lGridScroll.current
+                : zzStage === "ll" && zzLlTab === "pll"
+                  ? pllGridScroll.current
+                  : zzOcllGridScroll.current
+              : lblGridScroll.current;
+      window.scrollTo({ top: targetScroll, behavior: "instant" });
+    }
+  }, [isCaseDetailOpen, activeStageKey, method.id, cfopStage, rouxStage, zzStage, zzLlTab]);
 
   // Loaded imported datasets for alternatives and execution compatibility
   const [f2lImported, setF2lImported] = useState<ImportedCase[]>([]);
@@ -215,6 +412,7 @@ export function InteractiveMethodWorkspace({
     moves: string;
     setup: string;
     explanation?: string;
+    completionLabel?: string;
   } | null>(null);
 
   // CFOP F2L Cases list from precomputed diagram data
@@ -427,29 +625,97 @@ export function InteractiveMethodWorkspace({
     }
   }
 
+  const stageNavConfig =
+    method.id === "cfop"
+      ? {
+          stages: CFOP_STAGES,
+          activeStage: cfopStage,
+          onSelectStage: (stageId: string) => {
+            if (stageId === "cross") {
+              setCfopStage("cross");
+              setSelectedF2lCaseId(null);
+              setSelectedOllCaseId(null);
+              setSelectedPllCaseId(null);
+              pushRoute("cross");
+            } else if (stageId === "f2l") {
+              setCfopStage("f2l");
+              setSelectedOllCaseId(null);
+              setSelectedPllCaseId(null);
+              pushRoute("f2l", "full");
+            } else if (stageId === "oll") {
+              setCfopStage("oll");
+              setSelectedF2lCaseId(null);
+              setSelectedPllCaseId(null);
+              pushRoute("oll", look);
+            } else if (stageId === "pll") {
+              setCfopStage("pll");
+              setSelectedF2lCaseId(null);
+              setSelectedOllCaseId(null);
+              pushRoute("pll", look);
+            }
+          },
+        }
+      : method.id === "roux"
+        ? {
+            stages: ROUX_STAGES,
+            activeStage: rouxStage,
+            onSelectStage: (stageId: string) => {
+              if (stageId === "fb" || stageId === "sb" || stageId === "lse") {
+                setRouxStage(stageId);
+                setSelectedCmllCaseId(null);
+                pushRoute(stageId);
+              } else if (stageId === "cmll") {
+                setRouxStage("cmll");
+                pushRoute("cmll", "full");
+              }
+            },
+          }
+        : method.id === "zz"
+          ? {
+              stages: ZZ_STAGES,
+              activeStage: zzStage,
+              ariaLabel: "ZZ Method Stages",
+              onSelectStage: (stageId: string) => {
+                if (stageId === "eocross") {
+                  setZzStage("eocross");
+                  setSelectedZzF2lCaseId(null);
+                  setSelectedZzOcllCaseId(null);
+                  setSelectedPllCaseId(null);
+                  pushRoute("eocross");
+                } else if (stageId === "f2l") {
+                  setZzStage("f2l");
+                  setSelectedZzOcllCaseId(null);
+                  setSelectedPllCaseId(null);
+                  pushRoute("f2l", "full");
+                } else if (stageId === "ll") {
+                  setZzStage("ll");
+                  setSelectedZzF2lCaseId(null);
+                  pushRoute("ll", zzLlTab);
+                }
+              },
+            }
+          : {
+              stages: BEGINNER_STAGES.map((s) => ({ id: s.id, label: s.shortName })),
+              activeStage: lblStageId,
+              ariaLabel: "Beginner 7 Stages",
+              onSelectStage: (stageId: string) => {
+                setLblStageId(stageId);
+                setSelectedLblSituationId(null);
+                pushRoute(stageId, "full");
+              },
+            };
+
   return (
     <article className="method-workspace" aria-labelledby="method-workspace-title">
-      {/* Header bar */}
-      {!isCaseDetailOpen ? (
-        <nav className="method-workspace-header">
-          <button className="text-button back-control" onClick={onBack}>
-            <ArrowLeft size={16} /> All methods
-          </button>
-          <div className="method-title-meta method-intro">
-            <div className="method-heading-row">
-              <h1 id="method-workspace-title">{method.name}</h1>
-              <h2 style={{ display: "none" }}>{method.name}</h2>
-              <span className="method-category-pill">{method.category}</span>
-            </div>
-            {method.aliases.length > 0 && (
-              <span className="method-aliases">Also known as {method.aliases.join(" · ")}</span>
-            )}
-            <p className="method-desc">{method.description}</p>
-          </div>
-        </nav>
-      ) : (
-        <h1 id="method-workspace-title" className="sr-only">{method.name}</h1>
-      )}
+      <MethodOverview
+        method={method}
+        onBack={onBack}
+        hideHeader={isCaseDetailOpen}
+        stages={stageNavConfig.stages}
+        activeStage={stageNavConfig.activeStage}
+        onSelectStage={stageNavConfig.onSelectStage}
+        stageAriaLabel={stageNavConfig.ariaLabel}
+      />
 
       {favoriteNotice && (
         <p role="status" className="library-note">
@@ -466,52 +732,6 @@ export function InteractiveMethodWorkspace({
         {/* ================= CFOP WORKSPACE ================= */}
         {method.id === "cfop" && (
           <div className="cfop-workspace">
-            {/* CFOP Stage Selector Bar: strictly 4 stages */}
-            {!isCfopCaseDetailOpen && (
-              <div className="stage-selector-bar">
-                <button
-                  className={`stage-nav-pill ${cfopStage === "cross" ? "active" : ""}`}
-                  onClick={() => {
-                    setCfopStage("cross");
-                    setSelectedF2lCaseId(null);
-                    setSelectedOllCaseId(null);
-                    setSelectedPllCaseId(null);
-                  }}
-                >
-                  1. Cross <span className="pill-sub">Overview</span>
-                </button>
-              <button
-                className={`stage-nav-pill ${cfopStage === "f2l" ? "active" : ""}`}
-                onClick={() => {
-                  setCfopStage("f2l");
-                  setSelectedOllCaseId(null);
-                  setSelectedPllCaseId(null);
-                }}
-              >
-                2. F2L <span className="pill-sub">41 Cases</span>
-              </button>
-              <button
-                className={`stage-nav-pill ${cfopStage === "oll" ? "active" : ""}`}
-                onClick={() => {
-                  setCfopStage("oll");
-                  setSelectedF2lCaseId(null);
-                  setSelectedPllCaseId(null);
-                }}
-              >
-                3. OLL <span className="pill-sub">57 Cases</span>
-              </button>
-              <button
-                className={`stage-nav-pill ${cfopStage === "pll" ? "active" : ""}`}
-                onClick={() => {
-                  setCfopStage("pll");
-                  setSelectedF2lCaseId(null);
-                  setSelectedOllCaseId(null);
-                }}
-              >
-                4. PLL <span className="pill-sub">21 Cases</span>
-              </button>
-            </div>
-            )}
 
             {/* Stage 1: Cross */}
             {cfopStage === "cross" && (
@@ -602,8 +822,10 @@ export function InteractiveMethodWorkspace({
                           className="f2l-card case-tile"
                           aria-label={`Open ${c.name}`}
                           onClick={() => {
+                            f2lGridScroll.current = window.scrollY;
                             setSelectedF2lCaseId(c.id);
                             setSelectedF2lVariantId(null);
+                            pushRoute("f2l", "full", c.id);
                             window.scrollTo({ top: 0, behavior: "instant" });
                           }}
                         >
@@ -625,7 +847,11 @@ export function InteractiveMethodWorkspace({
                     <div className="case-detail-navigation">
                       <button
                         className="text-button back-control"
-                        onClick={() => setSelectedF2lCaseId(null)}
+                        onClick={() => {
+                          setSelectedF2lCaseId(null);
+                          setSelectedF2lVariantId(null);
+                          pushRoute("f2l", "full");
+                        }}
                       >
                         <ArrowLeft size={16} /> Back to F2L cases
                       </button>
@@ -640,8 +866,10 @@ export function InteractiveMethodWorkspace({
                                 disabled={idx <= 0}
                                 onClick={() => {
                                   if (idx > 0) {
-                                    setSelectedF2lCaseId(filteredF2lCases[idx - 1].id);
+                                    const prevId = filteredF2lCases[idx - 1].id;
+                                    setSelectedF2lCaseId(prevId);
                                     setSelectedF2lVariantId(null);
+                                    pushRoute("f2l", "full", prevId);
                                   }
                                 }}
                               >
@@ -653,8 +881,10 @@ export function InteractiveMethodWorkspace({
                                 disabled={idx >= filteredF2lCases.length - 1}
                                 onClick={() => {
                                   if (idx < filteredF2lCases.length - 1) {
-                                    setSelectedF2lCaseId(filteredF2lCases[idx + 1].id);
+                                    const nextId = filteredF2lCases[idx + 1].id;
+                                    setSelectedF2lCaseId(nextId);
                                     setSelectedF2lVariantId(null);
+                                    pushRoute("f2l", "full", nextId);
                                   }
                                 }}
                               >
@@ -728,7 +958,11 @@ export function InteractiveMethodWorkspace({
                             <select
                               aria-label="Algorithm alternative"
                               value={activeF2lVariant.id}
-                              onChange={(e) => setSelectedF2lVariantId(e.target.value)}
+                              onChange={(e) => {
+                                const nextVar = e.target.value;
+                                setSelectedF2lVariantId(nextVar);
+                                pushRoute("f2l", "full", activeF2lCaseItem.id, nextVar, true);
+                              }}
                             >
                               {activeF2lVariants.map((v, i) => (
                                 <option key={v.id} value={v.id}>
@@ -815,10 +1049,12 @@ export function InteractiveMethodWorkspace({
                           aria-label="Algorithm family"
                           value={cfopStage}
                           onChange={(e) => {
-                            setCfopStage(e.target.value as "cross" | "f2l" | "oll" | "pll");
+                            const nextStage = e.target.value as "cross" | "f2l" | "oll" | "pll";
+                            setCfopStage(nextStage);
                             setSelectedOllCaseId(null);
                             setSelectedPllCaseId(null);
                             setSelectedF2lCaseId(null);
+                            pushRoute(nextStage, nextStage === "cross" ? undefined : nextStage === "f2l" ? "full" : look);
                           }}
                         >
                           <option value="cross">Cross</option>
@@ -833,9 +1069,11 @@ export function InteractiveMethodWorkspace({
                           aria-label="Learning variant"
                           value={look}
                           onChange={(e) => {
-                            setLook(e.target.value as "full" | "two");
+                            const nextLook = e.target.value as "full" | "two";
+                            setLook(nextLook);
                             setSelectedOllCaseId(null);
                             setSelectedPllCaseId(null);
+                            pushRoute(cfopStage, nextLook);
                           }}
                         >
                           <option value="full">Full</option>
@@ -918,6 +1156,7 @@ export function InteractiveMethodWorkspace({
                           onClick={() => {
                             setLook("full");
                             setSelectedOllCaseId(null);
+                            pushRoute("oll", "full");
                           }}
                         >
                           Full OLL · 57 Cases
@@ -929,6 +1168,7 @@ export function InteractiveMethodWorkspace({
                           onClick={() => {
                             setLook("two");
                             setSelectedOllCaseId(null);
+                            pushRoute("oll", "two");
                           }}
                         >
                           2-Look OLL · 10 Cases
@@ -997,6 +1237,7 @@ export function InteractiveMethodWorkspace({
                                 onClick={() => {
                                   ollGridScroll.current = window.scrollY;
                                   setSelectedOllCaseId(c.id);
+                                  pushRoute("oll", "full", c.id);
                                   window.scrollTo({ top: 0, behavior: "instant" });
                                 }}
                               >
@@ -1074,6 +1315,7 @@ export function InteractiveMethodWorkspace({
                                     onClick={() => {
                                       ollGridScroll.current = window.scrollY;
                                       setSelectedOllCaseId(role.caseId);
+                                      pushRoute("oll", "two", role.caseId);
                                       window.scrollTo({ top: 0, behavior: "instant" });
                                     }}
                                   >
@@ -1098,28 +1340,55 @@ export function InteractiveMethodWorkspace({
                     role={look === "two" ? ollTwoLookStages[ollTwoLookStep]?.roles.find((r) => r.caseId === selectedOllCaseId) : undefined}
                     favorite={nativeFavorites.includes(activeOllCase.id)}
                     toggle={() => toggleNativeFav(activeOllCase.id)}
+                    selectedVariantId={routeVariantId}
+                    onVariantChange={(variantId) =>
+                      pushRoute("oll", look, activeOllCase.id, variantId, true)
+                    }
                     back={() => {
                       setSelectedOllCaseId(null);
+                      pushRoute("oll", look);
                       window.scrollTo({ top: ollGridScroll.current, behavior: "instant" });
                     }}
                     previous={(() => {
                       if (look === "two") {
                         const roles = ollTwoLookStages[ollTwoLookStep]?.roles || [];
                         const idx = roles.findIndex((r) => r.caseId === selectedOllCaseId);
-                        return idx > 0 ? () => setSelectedOllCaseId(roles[idx - 1].caseId) : null;
+                        return idx > 0
+                          ? () => {
+                              const prevId = roles[idx - 1].caseId;
+                              setSelectedOllCaseId(prevId);
+                              pushRoute("oll", "two", prevId);
+                            }
+                          : null;
                       }
                       const idx = filteredOllCases.findIndex((c) => c.id === activeOllCase.id);
-                      return idx > 0 ? () => setSelectedOllCaseId(filteredOllCases[idx - 1].id) : null;
+                      return idx > 0
+                        ? () => {
+                            const prevId = filteredOllCases[idx - 1].id;
+                            setSelectedOllCaseId(prevId);
+                            pushRoute("oll", "full", prevId);
+                          }
+                        : null;
                     })()}
                     next={(() => {
                       if (look === "two") {
                         const roles = ollTwoLookStages[ollTwoLookStep]?.roles || [];
                         const idx = roles.findIndex((r) => r.caseId === selectedOllCaseId);
-                        return idx < roles.length - 1 ? () => setSelectedOllCaseId(roles[idx + 1].caseId) : null;
+                        return idx < roles.length - 1
+                          ? () => {
+                              const nextId = roles[idx + 1].caseId;
+                              setSelectedOllCaseId(nextId);
+                              pushRoute("oll", "two", nextId);
+                            }
+                          : null;
                       }
                       const idx = filteredOllCases.findIndex((c) => c.id === activeOllCase.id);
                       return idx < filteredOllCases.length - 1
-                        ? () => setSelectedOllCaseId(filteredOllCases[idx + 1].id)
+                        ? () => {
+                            const nextId = filteredOllCases[idx + 1].id;
+                            setSelectedOllCaseId(nextId);
+                            pushRoute("oll", "full", nextId);
+                          }
                         : null;
                     })()}
                     visible={visible}
@@ -1151,10 +1420,12 @@ export function InteractiveMethodWorkspace({
                           aria-label="Algorithm family"
                           value={cfopStage}
                           onChange={(e) => {
-                            setCfopStage(e.target.value as "cross" | "f2l" | "oll" | "pll");
+                            const nextStage = e.target.value as "cross" | "f2l" | "oll" | "pll";
+                            setCfopStage(nextStage);
                             setSelectedOllCaseId(null);
                             setSelectedPllCaseId(null);
                             setSelectedF2lCaseId(null);
+                            pushRoute(nextStage, nextStage === "cross" ? undefined : nextStage === "f2l" ? "full" : look);
                           }}
                         >
                           <option value="cross">Cross</option>
@@ -1169,9 +1440,11 @@ export function InteractiveMethodWorkspace({
                           aria-label="Learning variant"
                           value={look}
                           onChange={(e) => {
-                            setLook(e.target.value as "full" | "two");
+                            const nextLook = e.target.value as "full" | "two";
+                            setLook(nextLook);
                             setSelectedOllCaseId(null);
                             setSelectedPllCaseId(null);
+                            pushRoute(cfopStage, nextLook);
                           }}
                         >
                           <option value="full">Full</option>
@@ -1244,6 +1517,7 @@ export function InteractiveMethodWorkspace({
                           onClick={() => {
                             setLook("full");
                             setSelectedPllCaseId(null);
+                            pushRoute("pll", "full");
                           }}
                         >
                           Full PLL · 21 Cases
@@ -1255,6 +1529,7 @@ export function InteractiveMethodWorkspace({
                           onClick={() => {
                             setLook("two");
                             setSelectedPllCaseId(null);
+                            pushRoute("pll", "two");
                           }}
                         >
                           2-Look PLL · 6 Cases
@@ -1307,6 +1582,7 @@ export function InteractiveMethodWorkspace({
                                 onClick={() => {
                                   pllGridScroll.current = window.scrollY;
                                   setSelectedPllCaseId(c.id);
+                                  pushRoute("pll", "full", c.id);
                                   window.scrollTo({ top: 0, behavior: "instant" });
                                 }}
                               >
@@ -1384,6 +1660,7 @@ export function InteractiveMethodWorkspace({
                                     onClick={() => {
                                       pllGridScroll.current = window.scrollY;
                                       setSelectedPllCaseId(role.caseId);
+                                      pushRoute("pll", "two", role.caseId);
                                       window.scrollTo({ top: 0, behavior: "instant" });
                                     }}
                                   >
@@ -1408,28 +1685,55 @@ export function InteractiveMethodWorkspace({
                     role={look === "two" ? pllTwoLookStages[pllTwoLookStep]?.roles.find((r) => r.caseId === selectedPllCaseId) : undefined}
                     favorite={nativeFavorites.includes(activePllCase.id)}
                     toggle={() => toggleNativeFav(activePllCase.id)}
+                    selectedVariantId={routeVariantId}
+                    onVariantChange={(variantId) =>
+                      pushRoute("pll", look, activePllCase.id, variantId, true)
+                    }
                     back={() => {
                       setSelectedPllCaseId(null);
+                      pushRoute("pll", look);
                       window.scrollTo({ top: pllGridScroll.current, behavior: "instant" });
                     }}
                     previous={(() => {
                       if (look === "two") {
                         const roles = pllTwoLookStages[pllTwoLookStep]?.roles || [];
                         const idx = roles.findIndex((r) => r.caseId === selectedPllCaseId);
-                        return idx > 0 ? () => setSelectedPllCaseId(roles[idx - 1].caseId) : null;
+                        return idx > 0
+                          ? () => {
+                              const prevId = roles[idx - 1].caseId;
+                              setSelectedPllCaseId(prevId);
+                              pushRoute("pll", "two", prevId);
+                            }
+                          : null;
                       }
                       const idx = filteredPllCases.findIndex((c) => c.id === activePllCase.id);
-                      return idx > 0 ? () => setSelectedPllCaseId(filteredPllCases[idx - 1].id) : null;
+                      return idx > 0
+                        ? () => {
+                            const prevId = filteredPllCases[idx - 1].id;
+                            setSelectedPllCaseId(prevId);
+                            pushRoute("pll", "full", prevId);
+                          }
+                        : null;
                     })()}
                     next={(() => {
                       if (look === "two") {
                         const roles = pllTwoLookStages[pllTwoLookStep]?.roles || [];
                         const idx = roles.findIndex((r) => r.caseId === selectedPllCaseId);
-                        return idx < roles.length - 1 ? () => setSelectedPllCaseId(roles[idx + 1].caseId) : null;
+                        return idx < roles.length - 1
+                          ? () => {
+                              const nextId = roles[idx + 1].caseId;
+                              setSelectedPllCaseId(nextId);
+                              pushRoute("pll", "two", nextId);
+                            }
+                          : null;
                       }
                       const idx = filteredPllCases.findIndex((c) => c.id === activePllCase.id);
                       return idx < filteredPllCases.length - 1
-                        ? () => setSelectedPllCaseId(filteredPllCases[idx + 1].id)
+                        ? () => {
+                            const nextId = filteredPllCases[idx + 1].id;
+                            setSelectedPllCaseId(nextId);
+                            pushRoute("pll", "full", nextId);
+                          }
                         : null;
                     })()}
                     visible={visible}
@@ -1445,44 +1749,6 @@ export function InteractiveMethodWorkspace({
         {/* ================= ROUX WORKSPACE ================= */}
         {method.id === "roux" && (
           <div className="roux-workspace">
-            {/* Roux Stages Navigation: strictly 4 clear stages */}
-            {!isRouxCaseDetailOpen && (
-              <div className="stage-selector-bar">
-                <button
-                  className={`stage-nav-pill ${rouxStage === "fb" ? "active" : ""}`}
-                  onClick={() => {
-                    setRouxStage("fb");
-                    setSelectedCmllCaseId(null);
-                  }}
-                >
-                  1. First Block (FB)
-                </button>
-                <button
-                  className={`stage-nav-pill ${rouxStage === "sb" ? "active" : ""}`}
-                  onClick={() => {
-                    setRouxStage("sb");
-                    setSelectedCmllCaseId(null);
-                  }}
-                >
-                  2. Second Block (SB)
-                </button>
-                <button
-                  className={`stage-nav-pill ${rouxStage === "cmll" ? "active" : ""}`}
-                  onClick={() => setRouxStage("cmll")}
-                >
-                  3. CMLL <span className="pill-sub">42 Cases</span>
-                </button>
-                <button
-                  className={`stage-nav-pill ${rouxStage === "lse" ? "active" : ""}`}
-                  onClick={() => {
-                    setRouxStage("lse");
-                    setSelectedCmllCaseId(null);
-                  }}
-                >
-                  4. Last Six Edges (LSE)
-                </button>
-              </div>
-            )}
 
             {/* Roux Stage 1: FB */}
             {rouxStage === "fb" && (
@@ -1497,7 +1763,7 @@ export function InteractiveMethodWorkspace({
                 <div className="guide-rules-card">
                   <h3>First Block Core Principles</h3>
                   <ul>
-                    <li>No cross prerequisite: You do not need a cross. Build directly onto the Left (Blue/Orange) face.</li>
+                    <li>No cross prerequisite: You do not need a cross. Build directly onto the Left (Orange) face.</li>
                     <li>Freedom of movement: With no other pieces solved, you can freely use M, U, F, B, R, and L turns.</li>
                     <li>Typical progression: Place the base DL edge first, then build and insert the front 1×2 pair and rear 1×2 pair.</li>
                   </ul>
@@ -1521,6 +1787,7 @@ export function InteractiveMethodWorkspace({
                             moves: ex.solution,
                             setup: ex.setup,
                             explanation: ex.explanation,
+                            completionLabel: "First Block piece solved · Right Block & U/M remain",
                           })
                         }
                       >
@@ -1569,6 +1836,7 @@ export function InteractiveMethodWorkspace({
                             moves: ex.solution,
                             setup: ex.setup,
                             explanation: ex.explanation,
+                            completionLabel: "Both Roux blocks solved · CMLL & LSE remain",
                           })
                         }
                       >
@@ -1624,7 +1892,9 @@ export function InteractiveMethodWorkspace({
                           className="cmll-card case-tile"
                           aria-label={`Open ${c.name}`}
                           onClick={() => {
+                            cmllGridScroll.current = window.scrollY;
                             setSelectedCmllCaseId(c.id);
+                            pushRoute("cmll", "full", c.id);
                             window.scrollTo({ top: 0, behavior: "instant" });
                           }}
                         >
@@ -1650,7 +1920,10 @@ export function InteractiveMethodWorkspace({
                     <div className="case-detail-navigation">
                       <button
                         className="text-button back-control"
-                        onClick={() => setSelectedCmllCaseId(null)}
+                        onClick={() => {
+                          setSelectedCmllCaseId(null);
+                          pushRoute("cmll", "full");
+                        }}
                       >
                         <ArrowLeft size={16} /> Back to CMLL cases
                       </button>
@@ -1664,7 +1937,11 @@ export function InteractiveMethodWorkspace({
                                 aria-label="Previous case"
                                 disabled={idx <= 0}
                                 onClick={() => {
-                                  if (idx > 0) setSelectedCmllCaseId(filteredCmllCases[idx - 1].id);
+                                  if (idx > 0) {
+                                    const prevId = filteredCmllCases[idx - 1].id;
+                                    setSelectedCmllCaseId(prevId);
+                                    pushRoute("cmll", "full", prevId);
+                                  }
                                 }}
                               >
                                 <ChevronLeft size={20} />
@@ -1675,7 +1952,9 @@ export function InteractiveMethodWorkspace({
                                 disabled={idx >= filteredCmllCases.length - 1}
                                 onClick={() => {
                                   if (idx < filteredCmllCases.length - 1) {
-                                    setSelectedCmllCaseId(filteredCmllCases[idx + 1].id);
+                                    const nextId = filteredCmllCases[idx + 1].id;
+                                    setSelectedCmllCaseId(nextId);
+                                    pushRoute("cmll", "full", nextId);
                                   }
                                 }}
                               >
@@ -1797,7 +2076,7 @@ export function InteractiveMethodWorkspace({
                               holding: activeCmllCaseItem.name,
                             } as unknown as AlgorithmVariant}
                             visible={visible && viewerAllowed}
-                            completionLabel="Corners solved · Roux blocks preserved"
+                            completionLabel="Corners solved · LSE edges remain"
                           />
                         </Suspense>
                       )}
@@ -1872,6 +2151,12 @@ export function InteractiveMethodWorkspace({
                             moves: lse.alg,
                             setup: lse.setup,
                             explanation: lse.explanation,
+                            completionLabel:
+                              lse.substep === "4a-eo"
+                                ? "All 6 edges oriented · UL/UR & M-slice remain"
+                                : lse.substep === "4b-ulur"
+                                  ? "UL & UR placed · 4c M-slice remains"
+                                  : "Solved · replay to watch again",
                           })
                         }
                       >
@@ -1888,41 +2173,6 @@ export function InteractiveMethodWorkspace({
         {/* ================= ZZ WORKSPACE ================= */}
         {method.id === "zz" && (
           <div className="zz-workspace">
-            {/* ZZ Stage Navigation Bar: strictly 3 clear stages */}
-            {!isZzCaseDetailOpen && (
-              <div className="stage-selector-bar" role="toolbar" aria-label="ZZ Method Stages">
-                <button
-                  className={`stage-nav-pill ${zzStage === "eocross" ? "active" : ""}`}
-                  onClick={() => {
-                    setZzStage("eocross");
-                    setSelectedZzF2lCaseId(null);
-                    setSelectedZzOcllCaseId(null);
-                    setSelectedPllCaseId(null);
-                  }}
-                >
-                  1. EOCross <span className="pill-sub">Rules & Examples</span>
-                </button>
-                <button
-                  className={`stage-nav-pill ${zzStage === "f2l" ? "active" : ""}`}
-                  onClick={() => {
-                    setZzStage("f2l");
-                    setSelectedZzOcllCaseId(null);
-                    setSelectedPllCaseId(null);
-                  }}
-                >
-                  2. ZZ F2L <span className="pill-sub">12 Rotationless Cases</span>
-                </button>
-                <button
-                  className={`stage-nav-pill ${zzStage === "ll" ? "active" : ""}`}
-                  onClick={() => {
-                    setZzStage("ll");
-                    setSelectedZzF2lCaseId(null);
-                  }}
-                >
-                  3. Last Layer <span className="pill-sub">OCLL & PLL</span>
-                </button>
-              </div>
-            )}
 
             {/* ZZ Stage 1: EOCross */}
             {zzStage === "eocross" && (
@@ -2020,7 +2270,10 @@ export function InteractiveMethodWorkspace({
                     <div className="case-detail-top-nav">
                       <button
                         className="text-button back-control"
-                        onClick={() => setSelectedZzF2lCaseId(null)}
+                        onClick={() => {
+                          setSelectedZzF2lCaseId(null);
+                          pushRoute("f2l", "full");
+                        }}
                       >
                         <ArrowLeft size={16} /> Back to ZZ F2L
                       </button>
@@ -2034,7 +2287,11 @@ export function InteractiveMethodWorkspace({
                                 aria-label="Previous case"
                                 disabled={idx <= 0}
                                 onClick={() => {
-                                  if (idx > 0) setSelectedZzF2lCaseId(filteredZzF2lCases[idx - 1].id);
+                                  if (idx > 0) {
+                                    const prevId = filteredZzF2lCases[idx - 1].id;
+                                    setSelectedZzF2lCaseId(prevId);
+                                    pushRoute("f2l", "full", prevId);
+                                  }
                                 }}
                               >
                                 <ChevronLeft size={20} />
@@ -2044,7 +2301,11 @@ export function InteractiveMethodWorkspace({
                                 aria-label="Next case"
                                 disabled={idx >= filteredZzF2lCases.length - 1}
                                 onClick={() => {
-                                  if (idx < filteredZzF2lCases.length - 1) setSelectedZzF2lCaseId(filteredZzF2lCases[idx + 1].id);
+                                  if (idx < filteredZzF2lCases.length - 1) {
+                                    const nextId = filteredZzF2lCases[idx + 1].id;
+                                    setSelectedZzF2lCaseId(nextId);
+                                    pushRoute("f2l", "full", nextId);
+                                  }
                                 }}
                               >
                                 <ChevronRight size={20} />
@@ -2176,7 +2437,9 @@ export function InteractiveMethodWorkspace({
                           className="zz-f2l-card case-tile"
                           aria-label={`Open ${c.name}`}
                           onClick={() => {
+                            zzF2lGridScroll.current = window.scrollY;
                             setSelectedZzF2lCaseId(c.id);
+                            pushRoute("f2l", "full", c.id);
                             window.scrollTo({ top: 0, behavior: "instant" });
                           }}
                         >
@@ -2223,6 +2486,7 @@ export function InteractiveMethodWorkspace({
                       onClick={() => {
                         setZzLlTab("ocll");
                         setSelectedPllCaseId(null);
+                        pushRoute("ll", "ocll");
                       }}
                     >
                       OCLL · 7 Cases (Corners Orientation)
@@ -2232,6 +2496,7 @@ export function InteractiveMethodWorkspace({
                       onClick={() => {
                         setZzLlTab("pll");
                         setSelectedZzOcllCaseId(null);
+                        pushRoute("ll", "pll");
                       }}
                     >
                       PLL · 21 Cases (Permutation)
@@ -2247,7 +2512,10 @@ export function InteractiveMethodWorkspace({
                         <div className="case-detail-top-nav">
                           <button
                             className="text-button back-control"
-                            onClick={() => setSelectedZzOcllCaseId(null)}
+                            onClick={() => {
+                              setSelectedZzOcllCaseId(null);
+                              pushRoute("ll", "ocll");
+                            }}
                           >
                             <ArrowLeft size={16} /> Back to OCLL Cases
                           </button>
@@ -2261,7 +2529,11 @@ export function InteractiveMethodWorkspace({
                                     aria-label="Previous case"
                                     disabled={idx <= 0}
                                     onClick={() => {
-                                      if (idx > 0) setSelectedZzOcllCaseId(ZZ_OCLL_CASES[idx - 1].id);
+                                      if (idx > 0) {
+                                        const prevId = ZZ_OCLL_CASES[idx - 1].id;
+                                        setSelectedZzOcllCaseId(prevId);
+                                        pushRoute("ll", "ocll", prevId);
+                                      }
                                     }}
                                   >
                                     <ChevronLeft size={20} />
@@ -2271,7 +2543,11 @@ export function InteractiveMethodWorkspace({
                                     aria-label="Next case"
                                     disabled={idx >= ZZ_OCLL_CASES.length - 1}
                                     onClick={() => {
-                                      if (idx < ZZ_OCLL_CASES.length - 1) setSelectedZzOcllCaseId(ZZ_OCLL_CASES[idx + 1].id);
+                                      if (idx < ZZ_OCLL_CASES.length - 1) {
+                                        const nextId = ZZ_OCLL_CASES[idx + 1].id;
+                                        setSelectedZzOcllCaseId(nextId);
+                                        pushRoute("ll", "ocll", nextId);
+                                      }
                                     }}
                                   >
                                     <ChevronRight size={20} />
@@ -2369,7 +2645,9 @@ export function InteractiveMethodWorkspace({
                               className="ocll-card case-tile"
                               aria-label={`Open ${c.name}`}
                               onClick={() => {
+                                zzOcllGridScroll.current = window.scrollY;
                                 setSelectedZzOcllCaseId(c.id);
+                                pushRoute("ll", "ocll", c.id);
                                 window.scrollTo({ top: 0, behavior: "instant" });
                               }}
                             >
@@ -2401,17 +2679,32 @@ export function InteractiveMethodWorkspace({
                         entry={activePllCase}
                         favorite={nativeFavorites.includes(activePllCase.id)}
                         toggle={() => toggleNativeFav(activePllCase.id)}
+                        selectedVariantId={routeVariantId}
+                        onVariantChange={(variantId) =>
+                          pushRoute("ll", "pll", activePllCase.id, variantId, true)
+                        }
                         back={() => {
                           setSelectedPllCaseId(null);
+                          pushRoute("ll", "pll");
                         }}
                         previous={(() => {
                           const idx = filteredPllCases.findIndex((c) => c.id === activePllCase.id);
-                          return idx > 0 ? () => setSelectedPllCaseId(filteredPllCases[idx - 1].id) : null;
+                          return idx > 0
+                            ? () => {
+                                const prevId = filteredPllCases[idx - 1].id;
+                                setSelectedPllCaseId(prevId);
+                                pushRoute("ll", "pll", prevId);
+                              }
+                            : null;
                         })()}
                         next={(() => {
                           const idx = filteredPllCases.findIndex((c) => c.id === activePllCase.id);
                           return idx < filteredPllCases.length - 1
-                            ? () => setSelectedPllCaseId(filteredPllCases[idx + 1].id)
+                            ? () => {
+                                const nextId = filteredPllCases[idx + 1].id;
+                                setSelectedPllCaseId(nextId);
+                                pushRoute("ll", "pll", nextId);
+                              }
                             : null;
                         })()}
                         visible={visible}
@@ -2441,7 +2734,9 @@ export function InteractiveMethodWorkspace({
                               className="case-tile"
                               aria-label={`Open ${c.name}`}
                               onClick={() => {
+                                pllGridScroll.current = window.scrollY;
                                 setSelectedPllCaseId(c.id);
+                                pushRoute("ll", "pll", c.id);
                                 window.scrollTo({ top: 0, behavior: "instant" });
                               }}
                             >
@@ -2465,31 +2760,16 @@ export function InteractiveMethodWorkspace({
         {/* ================= BEGINNER LBL WORKSPACE ================= */}
         {method.id === "lbl" && (
           <div className="lbl-workspace">
-            {/* 7-Stage Navigation Bar */}
-            {!isLblCaseDetailOpen && (
-              <div className="stage-selector-bar" role="toolbar" aria-label="Beginner 7 Stages">
-                {BEGINNER_STAGES.map((s) => (
-                  <button
-                    key={s.id}
-                    className={`stage-nav-pill ${lblStageId === s.id ? "active" : ""}`}
-                    onClick={() => {
-                      setLblStageId(s.id);
-                      setSelectedLblSituationId(null);
-                    }}
-                  >
-                    {s.shortName}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {/* Beginner Situation Detail View */}
             {activeLblSituation ? (
               <div className="case-detail-in-stage">
                 <div className="case-detail-top-nav">
                   <button
                     className="text-button back-control"
-                    onClick={() => setSelectedLblSituationId(null)}
+                    onClick={() => {
+                      setSelectedLblSituationId(null);
+                      pushRoute(lblStageId, "full");
+                    }}
                   >
                     <ArrowLeft size={16} /> Back to {currentLblStage.shortName}
                   </button>
@@ -2503,7 +2783,11 @@ export function InteractiveMethodWorkspace({
                             aria-label="Previous technique"
                             disabled={idx <= 0}
                             onClick={() => {
-                              if (idx > 0) setSelectedLblSituationId(currentLblStage.situations[idx - 1].id);
+                              if (idx > 0) {
+                                const prevId = currentLblStage.situations[idx - 1].id;
+                                setSelectedLblSituationId(prevId);
+                                pushRoute(lblStageId, "full", prevId);
+                              }
                             }}
                           >
                             <ChevronLeft size={20} />
@@ -2513,7 +2797,11 @@ export function InteractiveMethodWorkspace({
                             aria-label="Next technique"
                             disabled={idx >= currentLblStage.situations.length - 1}
                             onClick={() => {
-                              if (idx < currentLblStage.situations.length - 1) setSelectedLblSituationId(currentLblStage.situations[idx + 1].id);
+                              if (idx < currentLblStage.situations.length - 1) {
+                                const nextId = currentLblStage.situations[idx + 1].id;
+                                setSelectedLblSituationId(nextId);
+                                pushRoute(lblStageId, "full", nextId);
+                              }
                             }}
                           >
                             <ChevronRight size={20} />
@@ -2663,7 +2951,9 @@ export function InteractiveMethodWorkspace({
                       className="lbl-situation-card case-tile"
                       aria-label={`Open ${sit.name}`}
                       onClick={() => {
+                        lblGridScroll.current = window.scrollY;
                         setSelectedLblSituationId(sit.id);
+                        pushRoute(lblStageId, "full", sit.id);
                         window.scrollTo({ top: 0, behavior: "instant" });
                       }}
                     >
@@ -2690,55 +2980,11 @@ export function InteractiveMethodWorkspace({
       </div>
 
       {/* 3D Demo Modal for technique demonstrations */}
-      {active3dDemo && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActive3dDemo(null);
-          }}
-        >
-          <div className="modal-card demo-3d-modal">
-            <header className="modal-header">
-              <h3>{active3dDemo.title}</h3>
-              <button
-                className="icon-button close-button"
-                onClick={() => setActive3dDemo(null)}
-                aria-label="Close demo"
-              >
-                &times;
-              </button>
-            </header>
-            <div className="demo-3d-body">
-              <Suspense
-                fallback={
-                  <p role="status" className="viewer-loading">
-                    Loading 3D cube…
-                  </p>
-                }
-              >
-                <CubeViewer
-                  variant={{
-                    id: "demo-3d",
-                    notation: active3dDemo.moves,
-                    setup: active3dDemo.setup,
-                    status: "independently-cross-checked",
-                    reference: { title: active3dDemo.title, url: "#" },
-                    holding: active3dDemo.title,
-                  } as unknown as AlgorithmVariant}
-                  visible={visible && viewerAllowed}
-                  revealOnMount={true}
-                />
-              </Suspense>
-              <div className="demo-3d-meta">
-                <code>{active3dDemo.moves}</code>
-                {active3dDemo.explanation && <p>{active3dDemo.explanation}</p>}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <MethodDemoDialog
+        demo={active3dDemo}
+        onClose={() => setActive3dDemo(null)}
+        viewerActive={visible && viewerAllowed}
+      />
     </article>
   );
 }

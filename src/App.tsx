@@ -6,23 +6,52 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
-import { Shell } from "./components/Shell";
+import { Outlet, useLocation, useNavigate } from "react-router";
+import { ListOrdered, X } from "lucide-react";
+import { AppLayout } from "./app/AppLayout";
 import { Scramble, ScramblePreviewControl } from "./components/Scramble";
 import { SessionSelector } from "./components/SessionSelector";
-import { History } from "./components/History";
+import { TimerSidebarPanel } from "./components/TimerSidebarPanel";
 import { Settings } from "./components/Settings";
-import { Statistics } from "./components/Statistics";
 import { TimerWorkspace } from "./components/TimerWorkspace";
+import { Dialog } from "./components/ui/Dialog";
+import { focusTimerSurface } from "./input/focus";
 import { useTheme } from "./hooks/useTheme";
+import { useOptionalInputCoordinator } from "./input/InputProvider";
 import { usePreferences } from "./hooks/usePreferences";
 import { useSolves } from "./hooks/useSolves";
 import { useSessions } from "./hooks/useSessions";
-import { defaultSessionId } from "./data/solves";
+import { defaultSessionId, type Solve } from "./data/solves";
 import { latestScrambleRequest } from "./core/scramble";
 import type { Penalty } from "./core/penalties";
 import type { EventId } from "./core/events";
 import type { ExecutionTarget } from "./execution/exercises";
+import { usePublicationSync } from "./community/usePublicationSync";
+import { ChallengesLoader } from "./challenges/ChallengesLoader";
+import { useActivity, useSyncActivity } from "./app/ActivityProvider";
+import { NavigationGuard } from "./app/NavigationGuard";
+import { UpdateNotice } from "./pwa/UpdateNotice";
+import {
+  getPendingShareHash,
+  peekLegacyShareType,
+  setPendingShareHash,
+  subscribePendingShare,
+} from "./app/legacyLinks";
+import {
+  competeSubmodeFromPathname,
+  destinationFromPathname,
+  pathForCompeteSubmode,
+  pathForDestination,
+  pathForPracticeMode,
+  pathForProgressSubview,
+  practiceModeFromPathname,
+  progressSubviewFromPathname,
+  roomCodeFromPathname,
+  type AppDestination,
+  type CompeteRouteSubmode,
+} from "./app/routePaths";
 
 const Analytics = lazy(() =>
   import("./analytics/Analytics").catch(() => ({
@@ -47,26 +76,39 @@ const Practice = lazy(() =>
   })),
 );
 const Multiplayer = lazy(() =>
-  import("./multiplayer/Multiplayer").catch(() => ({
+  import("./multiplayer/BattleModes").catch(() => ({
     default: () => (
       <p role="alert">Multiplayer could not load. Reload to try again.</p>
     ),
   })),
 );
-
-function readInitialRoomParam(): string | null {
-  if (typeof window === "undefined") return null;
-  const raw = new URLSearchParams(window.location.search).get("room");
-  if (!raw) return null;
-  const clean = raw.trim().toUpperCase();
-  return /^[A-Z0-9]{6}$/.test(clean) ? clean : null;
-}
-
 export default function App() {
-  const [initialRoomCode, setInitialRoomCode] = useState<string | null>(() =>
-    readInitialRoomParam(),
+  const location = useLocation();
+  const routerNavigate = useNavigate();
+  const activity = useActivity();
+  const pendingShareHash = useSyncExternalStore(
+    subscribePendingShare,
+    getPendingShareHash,
   );
-  const { preferences, update, error: preferencesError } = usePreferences();
+  const shareType = pendingShareHash
+    ? peekLegacyShareType(pendingShareHash)
+    : null;
+  const consumePendingShareHash = useCallback(() => {
+    setPendingShareHash(null);
+  }, []);
+
+  const destination = destinationFromPathname(location.pathname);
+  const practiceRouteMode = practiceModeFromPathname(location.pathname);
+  const competeSubmode = competeSubmodeFromPathname(location.pathname);
+  const progressSubview = progressSubviewFromPathname(location.pathname);
+  const routeRoomCode = roomCodeFromPathname(location.pathname);
+
+  const {
+    preferences,
+    update,
+    reload: reloadPreferences,
+    error: preferencesError,
+  } = usePreferences();
   const theme = useTheme(preferences.theme);
   const history = useSolves();
   const currentEvent = preferences.currentEvent ?? "333";
@@ -75,27 +117,92 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [scrambleModalOpen, setScrambleModalOpen] = useState(false);
   const [completedSolveId, setCompletedSolveId] = useState<string | null>(null);
   const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
-  const [active, setActive] = useState(false);
-  const [destination, setDestination] = useState<
-    "timer" | "analytics" | "algorithms" | "practice" | "multiplayer"
-  >(() => (initialRoomCode ? "multiplayer" : "timer"));
-  const [analyticsVisited, setAnalyticsVisited] = useState(false);
+
+  const [soloActive, setSoloActive] = useState(false);
+  const [practiceActive, setPracticeActive] = useState(false);
+  const [battleActive, setBattleActive] = useState(false);
+  const [battleRoomJoined, setBattleRoomJoined] = useState(false);
+  const [challengesActive, setChallengesActive] = useState(false);
+
+  useSyncActivity("solo-timer", soloActive, "timer", "Solo timer");
+  useSyncActivity("practice-activity", practiceActive, "timer", "Practice session");
+  useSyncActivity("battle-timer", battleActive, "timer", "Battle timer");
+  useSyncActivity("battle-room", battleRoomJoined, "room", "Live Battle room");
+  useSyncActivity(
+    "challenges-timer",
+    challengesActive,
+    "timer",
+    "Challenge or Ghost Race timer",
+  );
+
+  const active = activity.hasActiveTimer;
+  const [analyticsVisited, setAnalyticsVisited] = useState(
+    () => destination === "progress",
+  );
   const [practiceLaunch, setPracticeLaunch] = useState<{
     id?: string;
     serial: number;
     execution?: ExecutionTarget;
   }>();
-  const [practiceVisited, setPracticeVisited] = useState(false);
-  const [libraryVisited, setLibraryVisited] = useState(false);
-  const [multiplayerVisited, setMultiplayerVisited] = useState(() =>
-    Boolean(initialRoomCode),
+  const [practiceVisited, setPracticeVisited] = useState(
+    () => destination === "practice",
   );
+  const [libraryVisited, setLibraryVisited] = useState(
+    () => destination === "algorithms",
+  );
+  const [multiplayerVisited, setMultiplayerVisited] = useState(
+    () =>
+      (destination === "compete" && competeSubmode !== "challenges") ||
+      Boolean(routeRoomCode) ||
+      shareType === "ghost",
+  );
+  const [challengesVisited, setChallengesVisited] = useState(
+    () =>
+      (destination === "compete" && competeSubmode === "challenges") ||
+      shareType === "challenge",
+  );
+
+  if (destination === "progress" && !analyticsVisited) {
+    setAnalyticsVisited(true);
+  }
+  if (destination === "practice" && !practiceVisited) {
+    setPracticeVisited(true);
+  }
+  if (destination === "algorithms" && !libraryVisited) {
+    setLibraryVisited(true);
+  }
+  if (
+    ((destination === "compete" && competeSubmode !== "challenges") ||
+      Boolean(routeRoomCode) ||
+      shareType === "ghost") &&
+    !multiplayerVisited
+  ) {
+    setMultiplayerVisited(true);
+  }
+  if (
+    ((destination === "compete" && competeSubmode === "challenges") ||
+      shareType === "challenge") &&
+    !challengesVisited
+  ) {
+    setChallengesVisited(true);
+  }
   const request = useRef(latestScrambleRequest());
+  const coordinator = useOptionalInputCoordinator();
   const attemptContextRef = useRef<{ eventId: EventId; sessionId: string } | null>(null);
+  const lastAlgorithmsPathRef = useRef<string>("/algorithms");
+  if (location.pathname.startsWith("/algorithms")) {
+    lastAlgorithmsPathRef.current = location.pathname + location.search;
+  }
+  const publication = usePublicationSync({
+    sharePublicSolves: preferences.sharePublicSolves,
+    publicDisplayName: preferences.publicDisplayName ?? "",
+  });
   const [reloadRecovery, setReloadRecovery] = useState<{
     wallSeconds: number;
     eventId: EventId;
@@ -143,6 +250,61 @@ export default function App() {
     refresh(currentEvent);
   }, [currentEvent, refresh]);
 
+  const prevDestinationRef = useRef<AppDestination>(destination);
+  useEffect(() => {
+    if (prevDestinationRef.current === destination) return;
+    prevDestinationRef.current = destination;
+    if (active || coordinator?.hasOpenOverlay()) return;
+    if (destination === "timer" && document.activeElement?.id === "timer") {
+      return;
+    }
+
+    let cancelled = false;
+    let observer: MutationObserver | null = null;
+    const focusRouteHeading = (): boolean => {
+      if (cancelled || active || coordinator?.hasOpenOverlay()) return true;
+      const container = document.querySelector<HTMLElement>(
+        `[data-screen="${destination}"]`,
+      );
+      if (!container || container.hidden) return false;
+      if (
+        document.activeElement &&
+        container.contains(document.activeElement)
+      ) {
+        return true;
+      }
+      const heading = container.querySelector<HTMLElement>(
+        "[data-route-heading], h1, h2",
+      );
+      if (!heading) return false;
+      if (!heading.hasAttribute("tabindex")) {
+        heading.setAttribute("tabindex", "-1");
+      }
+      heading.focus({ preventScroll: true });
+      return document.activeElement === heading;
+    };
+
+    if (!focusRouteHeading()) {
+      const container = document.querySelector<HTMLElement>(
+        `[data-screen="${destination}"]`,
+      );
+      if (container && typeof MutationObserver !== "undefined") {
+        observer = new MutationObserver(() => {
+          if (focusRouteHeading()) {
+            observer?.disconnect();
+            observer = null;
+          }
+        });
+        observer.observe(container, { childList: true, subtree: true });
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [destination, active, coordinator]);
+
   const changeEvent = (nextEvent: EventId) => {
     if (active) return; // switching protection during solve
     update({ currentEvent: nextEvent });
@@ -162,18 +324,22 @@ export default function App() {
     const id = crypto.randomUUID();
     setCompletedSolveId(id);
     setPenaltyTarget(id);
-    void history.save({
+    const solveRecord: Solve = {
       id,
       duration,
       scramble: exactScramble,
       completedAt: Date.now(),
-      resultVersion: 2,
+      resultVersion: 2 as const,
       inspectionPenalty,
-      manualPenalty: "none",
+      manualPenalty: "none" as const,
       eventId: ctx.eventId,
       sessionId: ctx.sessionId,
       ...(inspectionDuration !== undefined ? { inspectionDuration } : {}),
-    });
+    };
+    const priorSnapshot = history.solves;
+    void history.save(solveRecord);
+    // Wait for OK/+2/DNF confirmation (or next solve/navigation) before publishing.
+    publication.stagePendingSolve(solveRecord, priorSnapshot);
     refresh(ctx.eventId);
   };
 
@@ -197,27 +363,70 @@ export default function App() {
     !history.pending &&
     !history.unsaved &&
     !dialogOpen &&
+    !mobileDrawerOpen &&
     !sessionOpen &&
-    !settingsOpen;
+    !settingsOpen &&
+    !scrambleModalOpen;
+
+  const handleDeleteSession = async (eventId: EventId, sessionId: string) => {
+    const target = sessions.sessions.find(
+      (s) => s.id === sessionId && s.eventId === eventId,
+    );
+    if (!target) return;
+    const remainingActive = sessions
+      .sessionsForEvent(eventId, false)
+      .filter((s) => s.id !== sessionId);
+    if (!target.archived && remainingActive.length === 0) return;
+    await history.clear(eventId, sessionId);
+    sessions.deleteSession(sessionId);
+  };
+
+  const sessionSelectorNode = (
+    <SessionSelector
+      currentEvent={currentEvent}
+      sessions={sessions.sessionsForEvent(currentEvent, true)}
+      activeSessionId={sessions.activeSessionId}
+      solves={history.solves}
+      disabled={locked}
+      onSelect={(id) => sessions.selectSession(currentEvent, id)}
+      onCreate={(name) => sessions.createSession(currentEvent, name)}
+      onRename={sessions.renameSession}
+      onArchive={sessions.archiveSession}
+      onRestore={sessions.restoreSession}
+      onDelete={(id) => handleDeleteSession(currentEvent, id)}
+      onOpenChange={setSessionOpen}
+    />
+  );
+
+  const handleSetHistoryPenalty = async (id: string, value: Penalty) => {
+    const ok = await history.setPenalty(id, value);
+    if (!ok) return false;
+    const target = history.solves.find((s) => s.id === id);
+    if (target) {
+      publication.syncSolvedPenalty(target, value, history.solves);
+    }
+    return true;
+  };
+
+  const timerSidebarNode = (
+    <TimerSidebarPanel
+      solves={sessionSolves}
+      activeSessionName={sessions.activeSession?.name}
+      loading={history.loading}
+      locked={locked}
+      remove={history.remove}
+      clear={() => history.clear(currentEvent, sessions.activeSessionId)}
+      onDialog={setDialogOpen}
+      setPenalty={handleSetHistoryPenalty}
+      sessionControl={sessionSelectorNode}
+    />
+  );
 
   return (
-    <Shell
+    <AppLayout
       collapsed={preferences.sidebarCollapsed}
       setCollapsed={(sidebarCollapsed) => update({ sidebarCollapsed })}
-      renderHistory={(host) => (
-        <History
-          host={host}
-          solves={sessionSolves}
-          activeEvent={currentEvent}
-          activeSessionName={sessions.activeSession?.name}
-          loading={history.loading}
-          locked={locked}
-          remove={history.remove}
-          clear={() => history.clear(currentEvent, sessions.activeSessionId)}
-          onDialog={setDialogOpen}
-          setPenalty={history.setPenalty}
-        />
-      )}
+      timerSidebar={timerSidebarNode}
       scramble={
         <Scramble
           value={scramble}
@@ -227,48 +436,59 @@ export default function App() {
           refresh={() => refresh(currentEvent)}
           currentEvent={currentEvent}
           onEventChange={changeEvent}
-          sessionControl={
-            <SessionSelector
-              currentEvent={currentEvent}
-              sessions={sessions.sessionsForEvent(currentEvent, true)}
-              activeSessionId={sessions.activeSessionId}
-              solves={history.solves}
-              disabled={locked}
-              onSelect={(id) => sessions.selectSession(currentEvent, id)}
-              onCreate={(name) => sessions.createSession(currentEvent, name)}
-              onRename={sessions.renameSession}
-              onArchive={sessions.archiveSession}
-              onRestore={sessions.restoreSession}
-              onOpenChange={setSessionOpen}
-            />
-          }
+          onOptionsOpenChange={setScrambleModalOpen}
         />
       }
       theme={theme}
       destination={destination}
+      currentPath={location.pathname}
       navigate={(next) => {
-        if (!active) {
-          setDestination(next);
-          if (next === "analytics") setAnalyticsVisited(true);
-          if (next === "algorithms") setLibraryVisited(true);
-          if (next === "practice") setPracticeVisited(true);
-          if (next === "multiplayer") setMultiplayerVisited(true);
+        if (active) return;
+        if (next === destination) {
+          if (next === "algorithms" && location.pathname !== "/algorithms") {
+            routerNavigate("/algorithms");
+          }
+          return;
         }
+        publication.flushPending();
+        if (next === "algorithms") {
+          routerNavigate(lastAlgorithmsPathRef.current);
+          return;
+        }
+        routerNavigate(pathForDestination(next));
+      }}
+      navigatePath={(nextPath) => {
+        if (active) return;
+        const nextDest = destinationFromPathname(nextPath);
+        if (nextDest !== destination) {
+          publication.flushPending();
+        }
+        if (nextDest === "progress") setAnalyticsVisited(true);
+        if (nextDest === "algorithms") setLibraryVisited(true);
+        if (nextDest === "practice") setPracticeVisited(true);
+        if (nextDest === "compete") setMultiplayerVisited(true);
+        routerNavigate(nextPath);
       }}
       toggle={() => update({ theme: theme === "light" ? "dark" : "light" })}
-      locked={active}
+      locked={activity.isLocked}
       openSettings={() => setSettingsOpen(true)}
     >
-      <div className="timer-page" hidden={destination !== "timer"}>
-        <div className="timer-layout">
-          <div className="timer-stack">
+      <NavigationGuard />
+      <UpdateNotice />
+      <Outlet />
+      <div className="timer-page" data-screen="timer" hidden={destination !== "timer"}>
+        <div className="timer-primary">
+          <div className="timer-layout">
             <TimerWorkspace
               scramble={scramble}
               enabled={enabled}
+              visible={destination === "timer"}
               preferences={preferences}
               onActive={(next) => {
-                setActive(next);
+                setSoloActive(next);
                 if (next) {
+                  publication.flushPending();
+                  publication.beginNewAttempt();
                   setReloadRecovery(null);
                   attemptContextRef.current = {
                     eventId: currentEvent,
@@ -303,51 +523,76 @@ export default function App() {
                   ? history.unsaved
                   : undefined)
               }
+              penaltySolve={
+                penaltyTarget && !active
+                  ? sessionSolves.find((s) => s.id === penaltyTarget)
+                  : undefined
+              }
+              penaltyLocked={locked}
+              sessionSolves={sessionSolves}
+              publicationStatus={publication.status}
+              onRetryPublication={publication.retryLastFailed}
+              onDismissPublication={publication.dismissStatus}
+              onSelectPenalty={async (targetSolve, value, pointerTriggered) => {
+                if (await history.setPenalty(targetSolve.id, value)) {
+                  setPenaltyTarget((current) =>
+                    current === targetSolve.id ? null : current,
+                  );
+                  if (pointerTriggered) {
+                    queueMicrotask(() =>
+                      focusTimerSurface(coordinator, "solo-timer"),
+                    );
+                  }
+                  publication.syncSolvedPenalty(targetSolve, value, history.solves);
+                }
+              }}
             />
-            <div className="post-solve-slot">
-              {penaltyTarget &&
-                sessionSolves.some((s) => s.id === penaltyTarget) &&
-                !active && (
-                  <div className="post-solve-actions" aria-label="Result penalty">
-                    {([
-                      ["none", "OK"],
-                      ["+2", "+2"],
-                      ["dnf", "DNF"],
-                    ] as const).map(([value, label]) => (
-                      <button
-                        key={value}
-                        className={`result-${value}`}
-                        disabled={locked}
-                        onClick={async () => {
-                          const id = penaltyTarget;
-                          if (await history.setPenalty(id, value))
-                            setPenaltyTarget((current) =>
-                              current === id ? null : current,
-                            );
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                    {sessionSolves.find((s) => s.id === penaltyTarget)
-                      ?.inspectionPenalty !== "none" && (
-                      <span>Inspection penalty retained</span>
-                    )}
-                  </div>
-                )}
-            </div>
-            <Statistics solves={sessionSolves} />
+          </div>
+          <div className="timer-dock" data-testid="timer-dock">
+            <button
+              type="button"
+              className="timer-mobile-drawer-trigger"
+              disabled={locked}
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label={`Open stats and solve history (${sessionSolves.length} solves)`}
+              data-testid="timer-mobile-drawer-btn"
+            >
+              <ListOrdered size={16} />
+              <span>Stats &amp; History ({sessionSolves.length})</span>
+            </button>
+            <ScramblePreviewControl
+              value={scramble}
+              loading={loading}
+              error={error}
+              eventId={currentEvent}
+            />
           </div>
         </div>
-        <ScramblePreviewControl
-          value={scramble}
-          loading={loading}
-          error={error}
-          eventId={currentEvent}
-        />
+        <Dialog
+          open={mobileDrawerOpen}
+          onClose={() => setMobileDrawerOpen(false)}
+          ariaLabelledBy="timer-mobile-drawer-title"
+          className="timer-mobile-drawer"
+        >
+          <header className="timer-mobile-drawer-header">
+            <h2 id="timer-mobile-drawer-title">Stats &amp; History</h2>
+            <button
+              type="button"
+              autoFocus
+              className="icon-button"
+              aria-label="Close stats and history"
+              onClick={() => setMobileDrawerOpen(false)}
+            >
+              <X size={18} />
+            </button>
+          </header>
+          <div className="timer-mobile-drawer-body">
+            {mobileDrawerOpen && timerSidebarNode}
+          </div>
+        </Dialog>
       </div>
       {analyticsVisited && (
-        <div hidden={destination !== "analytics"}>
+        <div data-screen="progress" hidden={destination !== "progress"}>
           <Suspense fallback={<p role="status">Loading analytics…</p>}>
             <Analytics
               currentEvent={currentEvent}
@@ -360,14 +605,19 @@ export default function App() {
               onRenameSession={sessions.renameSession}
               onArchiveSession={sessions.archiveSession}
               onRestoreSession={sessions.restoreSession}
-              onGoToTimer={() => setDestination("timer")}
+              onDeleteSession={handleDeleteSession}
+              onGoToTimer={() => routerNavigate("/timer")}
               onDialog={setDialogOpen}
+              routeSubview={progressSubview}
+              onRouteSubviewChange={(subview) =>
+                routerNavigate(pathForProgressSubview(subview))
+              }
             />
           </Suspense>
         </div>
       )}
       {libraryVisited && (
-        <div hidden={destination !== "algorithms"}>
+        <div data-screen="algorithms" hidden={destination !== "algorithms"}>
           <Suspense fallback={<p role="status">Loading algorithm library…</p>}>
             <Algorithms
               viewerAllowed={destination !== "practice"}
@@ -377,7 +627,7 @@ export default function App() {
                   serial: (previous?.serial ?? 0) + 1,
                 }));
                 setPracticeVisited(true);
-                setDestination("practice");
+                routerNavigate("/practice/execution");
               }}
               visible={destination === "algorithms"}
               onPractice={(id) => {
@@ -386,47 +636,117 @@ export default function App() {
                   serial: (previous?.serial ?? 0) + 1,
                 }));
                 setPracticeVisited(true);
-                setDestination("practice");
+                routerNavigate("/practice/recognition");
               }}
             />
           </Suspense>
         </div>
       )}
       {practiceVisited && (
-        <div hidden={destination !== "practice"}>
+        <div data-screen="practice" hidden={destination !== "practice"}>
           <Suspense fallback={<p role="status">Loading practice…</p>}>
             <Practice
               preferences={preferences}
-              onActive={setActive}
+              onActive={setPracticeActive}
               launch={practiceLaunch}
               visible={destination === "practice"}
               blocked={settingsOpen || dialogOpen}
+              routeMode={practiceRouteMode}
+              onRouteModeChange={(mode) =>
+                routerNavigate(pathForPracticeMode(mode))
+              }
             />
           </Suspense>
         </div>
       )}
-      {multiplayerVisited && (
-        <div hidden={destination !== "multiplayer"}>
-          <Suspense fallback={<p role="status">Loading multiplayer…</p>}>
-            <Multiplayer
-              preferences={preferences}
-              initialRoomCode={initialRoomCode}
-              isVisible={destination === "multiplayer"}
-              onClearRoomParam={() => {
-                setInitialRoomCode(null);
-                if (typeof window !== "undefined") {
-                  const url = new URL(window.location.href);
-                  if (url.searchParams.has("room")) {
-                    url.searchParams.delete("room");
-                    window.history.replaceState({}, "", url.toString());
-                  }
+      <div
+        className="compete-page"
+        data-screen="compete"
+        hidden={destination !== "compete"}
+      >
+        {!battleRoomJoined && !active && (
+          <nav className="compete-subnav" aria-label="Compete sections">
+            {(
+              [
+                ["battle", "Live Battle"],
+                ["ghost", "Ghost Race"],
+                ["challenges", "Challenges"],
+                ["community", "Community"],
+              ] as readonly [CompeteRouteSubmode, string][]
+            ).map(([submode, label]) => {
+              const selected = competeSubmode === submode;
+              return (
+                <button
+                  key={submode}
+                  type="button"
+                  className={`compete-subnav-item ${selected ? "active" : ""}`}
+                  aria-current={selected ? "page" : undefined}
+                  disabled={active}
+                  onClick={() => routerNavigate(pathForCompeteSubmode(submode))}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+        {multiplayerVisited && (
+          <div
+            hidden={
+              destination !== "compete" || competeSubmode === "challenges"
+            }
+          >
+            <Suspense fallback={<p role="status">Loading multiplayer…</p>}>
+              <Multiplayer
+                preferences={preferences}
+                solves={history.solves}
+                sessions={sessions.sessions}
+                initialGhost={shareType === "ghost"}
+                initialRoomCode={routeRoomCode}
+                hideInternalModeBar
+                routeSubmode={
+                  competeSubmode === "challenges" ? null : competeSubmode
                 }
-              }}
-              onActiveChange={setActive}
+                onRouteSubmodeChange={(submode) =>
+                  routerNavigate(pathForCompeteSubmode(submode))
+                }
+                isVisible={
+                  destination === "compete" && competeSubmode !== "challenges"
+                }
+                onClearRoomParam={() => {
+                  if (routeRoomCode) {
+                    routerNavigate("/compete/battle", { replace: true });
+                  }
+                }}
+                onActiveChange={setBattleActive}
+                onRoomJoinedChange={setBattleRoomJoined}
+                onOpenSettings={() => setSettingsOpen(true)}
+                incomingShareHash={pendingShareHash}
+                onConsumeShareHash={consumePendingShareHash}
+              />
+            </Suspense>
+          </div>
+        )}
+        {challengesVisited && (
+          <div
+            hidden={
+              destination !== "compete" || competeSubmode !== "challenges"
+            }
+          >
+            <ChallengesLoader
+              preferences={preferences}
+              solves={history.solves}
+              visible={
+                destination === "compete" && competeSubmode === "challenges"
+              }
+              onActive={setChallengesActive}
+              onOpenSettings={() => setSettingsOpen(true)}
+              incomingShareHash={pendingShareHash}
+              onConsumeShareHash={consumePendingShareHash}
             />
-          </Suspense>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
       {(history.error || preferencesError) && (
         <div role="alert" className="error-banner">
           {history.error || preferencesError}
@@ -456,7 +776,13 @@ export default function App() {
         close={() => setSettingsOpen(false)}
         preferences={preferences}
         update={update}
+        onDataImported={async () => {
+          reloadPreferences();
+          await history.reload();
+          sessions.reload();
+          window.dispatchEvent(new CustomEvent("aperm:data-imported"));
+        }}
       />
-    </Shell>
+    </AppLayout>
   );
 }

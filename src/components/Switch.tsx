@@ -3,11 +3,13 @@ export function Switch({
   checked,
   onChange,
   disabled = false,
+  className = "",
 }: {
   label: string;
   checked: boolean;
   onChange: () => void;
   disabled?: boolean;
+  className?: string;
 }) {
   return (
     <button
@@ -17,9 +19,9 @@ export function Switch({
       aria-checked={checked}
       disabled={disabled}
       onClick={onChange}
-      className="switch"
+      className={`ui-switch ${className}`.trim()}
     >
-      <span />
+      <span className="ui-switch-thumb" aria-hidden="true" />
     </button>
   );
 }

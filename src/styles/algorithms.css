@@ -1,0 +1,70 @@
+/* A Perm 2.0 unified Algorithms workspace styles */
+.algorithm-library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.method-workspace-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.stage-selector-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.stage-nav-pill {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.stage-nav-pill:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.stage-nav-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.stage-section-header {
+  margin-bottom: var(--space-4);
+}
+
+.stage-section-header h2 {
+  margin: 0 0 var(--space-1);
+}
+
+.stage-section-header p {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: var(--measure-prose);
+}
+
+.collection-browser {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

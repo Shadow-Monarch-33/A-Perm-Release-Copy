@@ -8,6 +8,7 @@ import {
   type ServerMessage,
 } from "./protocol";
 import { RoomEngine, parseClientMessage } from "./roomEngine";
+import { validatePublicSolveInput, type PublicSolveRecord } from "./CommunityDurableObject";
 
 interface ClientSocket {
   socket: Duplex;
@@ -18,6 +19,7 @@ interface ClientSocket {
 
 export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 6003)) {
   const rooms = new Map<string, RoomEngine>();
+  const communitySolves: (PublicSolveRecord & { deleteToken: string })[] = [];
   const socketsByRoom = new Map<string, Set<ClientSocket>>();
   const countdownTimers = new Map<string, NodeJS.Timeout>();
   const ipRates = new Map<string, { resetAt: number; count: number }>();
@@ -97,8 +99,8 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
     };
     if (origin) {
       headers["Access-Control-Allow-Origin"] = origin;
-      headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
-      headers["Access-Control-Allow-Headers"] = "Content-Type";
+      headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS";
+      headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Delete-Token";
       headers["Vary"] = "Origin";
     }
     return headers;
@@ -222,6 +224,141 @@ export function startLocalMultiplayerServer(port = Number(process.env.PORT ?? 60
         res.writeHead(400, headers);
         res.end(JSON.stringify({ error: "INVALID_REQUEST", message: "Invalid JSON body." }));
       }
+      return;
+    }
+
+    if (url.pathname === "/api/community/solves" && req.method === "GET") {
+      if (!checkIp(`c-get:${ip}`, 60)) {
+        res.writeHead(429, headers);
+        res.end(JSON.stringify({ error: "RATE_LIMITED", message: "Too many requests." }));
+        return;
+      }
+      const event = url.searchParams.get("event");
+      const highlight = url.searchParams.get("highlight") ?? "all";
+      const rawLimit = Number(url.searchParams.get("limit") ?? 20);
+      const limit = Number.isFinite(rawLimit)
+        ? Math.min(50, Math.max(1, Math.floor(rawLimit)))
+        : 20;
+      const beforeParam = url.searchParams.get("before");
+      let beforeTime: number | null = null;
+      let beforeId: string | null = null;
+      if (beforeParam) {
+        const sep = beforeParam.indexOf(":");
+        if (sep > 0) {
+          const t = Number(beforeParam.slice(0, sep));
+          const id = beforeParam.slice(sep + 1);
+          if (Number.isFinite(t) && id) {
+            beforeTime = t;
+            beforeId = id;
+          }
+        }
+      }
+      const filtered = communitySolves.filter((s) => {
+        if (s.effectiveMs === null || (s.inspectionPenalty as string) === "dnf" || (s.manualPenalty as string) === "dnf") {
+          return false;
+        }
+        if (event && s.eventId !== event) return false;
+        if (highlight === "pb" && s.highlightType !== "pb") return false;
+        if (highlight === "fast" && !s.isFastSolve && s.highlightType !== "fast") return false;
+        if (beforeTime !== null && beforeId !== null) {
+          return s.publishedAt < beforeTime || (s.publishedAt === beforeTime && s.id < beforeId);
+        }
+        return true;
+      });
+      const slice = filtered.slice(0, limit);
+      const hasMore = filtered.length > limit;
+      const last = slice[slice.length - 1];
+      const nextCursor = hasMore && last ? `${last.publishedAt}:${last.id}` : null;
+      res.writeHead(200, headers);
+      res.end(
+        JSON.stringify({
+          ok: true,
+          solves: slice.map(({ deleteToken: _dt, ...pub }) => pub),
+          nextCursor,
+        }),
+      );
+      return;
+    }
+
+    if (url.pathname === "/api/community/solves" && req.method === "POST") {
+      if (!checkIp(`c-post:${ip}`, 15)) {
+        res.writeHead(429, headers);
+        res.end(JSON.stringify({ error: "RATE_LIMITED", message: "Too many public solve submissions." }));
+        return;
+      }
+      try {
+        const raw = await readBody(req);
+        const body = raw ? JSON.parse(raw) : null;
+        const validated = validatePublicSolveInput(body);
+        if (!validated.ok) {
+          res.writeHead(400, headers);
+          res.end(JSON.stringify({ error: validated.error, message: validated.message }));
+          return;
+        }
+        if (validated.data.clientSolveId) {
+          const existing = communitySolves.find(
+            (s) => s.clientSolveId === validated.data.clientSolveId,
+          );
+          if (existing) {
+            const { deleteToken: _dt, ...pub } = existing;
+            res.writeHead(200, headers);
+            res.end(JSON.stringify({ ok: true, solve: pub, deduplicated: true }));
+            return;
+          }
+        }
+        const id = crypto.randomUUID();
+        const deleteToken = crypto.randomUUID() + crypto.randomUUID().replace(/-/g, "");
+        const publishedAt = Date.now();
+        const record: PublicSolveRecord & { deleteToken: string } = {
+          id,
+          ...validated.data,
+          publishedAt,
+          deleteToken,
+        };
+        communitySolves.unshift(record);
+        if (communitySolves.length > 500) communitySolves.length = 500;
+        const { deleteToken: _dt, ...pub } = record;
+        res.writeHead(201, headers);
+        res.end(JSON.stringify({ ok: true, solve: pub, deleteToken }));
+      } catch (err) {
+        const status = err instanceof Error && err.message === "PAYLOAD_TOO_LARGE" ? 413 : 400;
+        res.writeHead(status, headers);
+        res.end(JSON.stringify({ error: "INVALID_REQUEST", message: "Invalid solve submission." }));
+      }
+      return;
+    }
+
+    const communityDelMatch = /^\/api\/community\/solves\/([a-zA-Z0-9-]+)$/.exec(url.pathname);
+    if (communityDelMatch && req.method === "DELETE") {
+      if (!checkIp(`c-del:${ip}`, 30)) {
+        res.writeHead(429, headers);
+        res.end(JSON.stringify({ error: "RATE_LIMITED", message: "Too many delete requests." }));
+        return;
+      }
+      const id = communityDelMatch[1];
+      const authHeader = req.headers.authorization ?? "";
+      const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      const xToken = typeof req.headers["x-delete-token"] === "string" ? req.headers["x-delete-token"].trim() : "";
+      const token = bearer || xToken;
+      if (!token) {
+        res.writeHead(401, headers);
+        res.end(JSON.stringify({ error: "UNAUTHORIZED", message: "Delete token required." }));
+        return;
+      }
+      const idx = communitySolves.findIndex((s) => s.id === id);
+      if (idx === -1) {
+        res.writeHead(404, headers);
+        res.end(JSON.stringify({ error: "NOT_FOUND", message: "Solve not found." }));
+        return;
+      }
+      if (communitySolves[idx].deleteToken !== token) {
+        res.writeHead(403, headers);
+        res.end(JSON.stringify({ error: "FORBIDDEN", message: "Invalid delete token." }));
+        return;
+      }
+      communitySolves.splice(idx, 1);
+      res.writeHead(200, headers);
+      res.end(JSON.stringify({ ok: true }));
       return;
     }
 

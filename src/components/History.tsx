@@ -5,7 +5,9 @@ import { type Solve } from "../data/solves";
 import { formatTime } from "../core/timer";
 import { effectiveResult, type Penalty } from "../core/penalties";
 import { PenaltyControl } from "./PenaltyControl";
-import { getPuzzle, type EventId } from "../core/events";
+import { useOptionalInputCoordinator } from "../input/InputProvider";
+import { focusTimerSurface, isPointerActivation } from "../input/focus";
+import { Dialog } from "./ui/Dialog";
 
 export function History({
   host,
@@ -16,10 +18,9 @@ export function History({
   clear,
   onDialog,
   setPenalty,
-  activeEvent = "333",
   activeSessionName,
 }: {
-  host: HTMLDivElement | null;
+  host?: HTMLDivElement | null;
   setPenalty: (id: string, penalty: Penalty) => Promise<unknown>;
   solves: Solve[];
   loading: boolean;
@@ -27,17 +28,15 @@ export function History({
   remove: (id: string) => Promise<void>;
   clear: () => Promise<void>;
   onDialog: (open: boolean) => void;
-  activeEvent?: EventId;
   activeSessionName?: string;
 }) {
   const [target, setTarget] = useState<Solve | "all" | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const pointerCloseRef = useRef(false);
+  const coordinator = useOptionalInputCoordinator();
 
   useEffect(() => {
-    if (target) dialog.current?.showModal();
-    else dialog.current?.close();
-    onDialog(!!target);
+    onDialog(Boolean(target));
   }, [target, onDialog, host]);
 
   useEffect(() => {
@@ -48,18 +47,19 @@ export function History({
   }, [solves]);
 
   const close = () => {
-    dialog.current?.close();
     onDialog(false);
     setTarget(null);
   };
 
-  if (!host) return null;
+  if (host === null) return null;
 
-  return createPortal(
+  const content = (
     <section className="history" aria-labelledby="history-title">
       <div className="section-line">
         <div className="history-heading">
-          <h2 id="history-title">Recent solves</h2>
+          <h2 id="history-title" tabIndex={-1}>
+            Recent solves
+          </h2>
           <span className="count">{solves.length}</span>
         </div>
         <button
@@ -78,7 +78,9 @@ export function History({
       ) : solves.length === 0 ? (
         <div className="history-status">
           <p className="empty">No solves yet</p>
-          <span className="empty-subtext">Completed solve times will be recorded here</span>
+          <span className="empty-subtext">
+            Completed solve times will be recorded here
+          </span>
         </div>
       ) : (
         <ol className="solve-list">
@@ -131,7 +133,18 @@ export function History({
                       );
                     }}
                   >
-                    <summary className="solve-summary">View scramble</summary>
+                    <summary
+                      className="solve-summary"
+                      onClick={(e) => {
+                        if (isPointerActivation(e)) {
+                          queueMicrotask(() =>
+                            focusTimerSurface(coordinator, "solo-timer"),
+                          );
+                        }
+                      }}
+                    >
+                      View scramble
+                    </summary>
                     <div className="solve-drawer">
                       <p className="solve-scramble-code">{s.scramble}</p>
                       <span className="solve-detail">
@@ -140,7 +153,11 @@ export function History({
                           ? ` · Inspection ${(Math.floor(s.inspectionDuration) / 1000).toFixed(3)}s`
                           : ""}
                       </span>
-                      <PenaltyControl solve={s} locked={locked} change={setPenalty} />
+                      <PenaltyControl
+                        solve={s}
+                        locked={locked}
+                        change={setPenalty}
+                      />
                     </div>
                   </details>
                 </div>
@@ -156,44 +173,57 @@ export function History({
         </p>
       )}
 
-      <dialog
-        ref={dialog}
-        onCancel={close}
+      <Dialog
+        open={Boolean(target)}
         onClose={close}
-        aria-labelledby="confirm-title"
+        ariaLabelledBy="confirm-title"
+        returnFocusTo={() =>
+          document.getElementById("history-title") ??
+          document.getElementById("timer")
+        }
+        onRestoreFocus={(_origin, pointerBackdrop) => {
+          const pointer = pointerCloseRef.current || pointerBackdrop;
+          pointerCloseRef.current = false;
+          if (pointer) {
+            return focusTimerSurface(coordinator, "solo-timer");
+          }
+          return false;
+        }}
       >
         <h2 id="confirm-title">
-          {target === "all"
-            ? activeSessionName
-              ? `Clear ${getPuzzle(activeEvent).name} (${activeSessionName}) history?`
-              : `Clear ${getPuzzle(activeEvent).name} history?`
-            : "Delete this solve?"}
+          {target === "all" ? "Clear session solves?" : "Delete solve?"}
         </h2>
         <p>
           {target === "all"
-            ? activeSessionName
-              ? `All saved solves in "${activeSessionName}" for ${getPuzzle(activeEvent).name} on this device will be permanently removed. Other sessions and puzzles will not be affected.`
-              : `All saved solves for ${getPuzzle(activeEvent).name} on this device will be permanently removed. Solves for other puzzles will not be affected.`
-            : "This solve and its scramble will be permanently removed."}
+            ? `Delete all solves in ‘${activeSessionName ?? "Main Session"}’? This cannot be undone.`
+            : "Delete this solve? This cannot be undone."}
         </p>
         <div className="dialog-actions">
-          <button autoFocus onClick={close}>
-            Keep {target === "all" ? "history" : "solve"}
+          <button
+            autoFocus
+            onClick={(e) => {
+              pointerCloseRef.current = isPointerActivation(e);
+              close();
+            }}
+          >
+            Cancel
           </button>
           <button
             className="danger-button"
-            onClick={async () => {
+            onClick={async (e) => {
+              pointerCloseRef.current = isPointerActivation(e);
               const selected = target;
               close();
               if (selected === "all") await clear();
               else if (selected) await remove(selected.id);
             }}
           >
-            {target === "all" ? "Clear history" : "Delete solve"}
+            {target === "all" ? "Clear solves" : "Delete solve"}
           </button>
         </div>
-      </dialog>
-    </section>,
-    host,
+      </Dialog>
+    </section>
   );
+
+  return host ? createPortal(content, host) : content;
 }

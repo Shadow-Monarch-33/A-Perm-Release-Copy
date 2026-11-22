@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   archiveSessionInState,
+  canDeleteSessionInState,
   createInitialSessionsState,
   createSessionInState,
+  deleteSessionInState,
   getActiveSessionId,
   normalizeSessionsState,
   readSessionsState,
@@ -176,5 +178,33 @@ describe("sessions and legacy solve migration", () => {
 
     const normalizedBad = normalizeSessionsState({ version: 99 }, "pyram", 1400);
     expect(getActiveSessionId(normalizedBad, "pyram")).toBe("default-pyram");
+  });
+
+  it("deletes custom/archived sessions safely while protecting the last active session per event", () => {
+    let state = createInitialSessionsState("333", 1000);
+    // Cannot delete sole active session
+    expect(canDeleteSessionInState(state, "default-333")).toBe(false);
+    expect(deleteSessionInState(state, "default-333")).toBe(state);
+
+    // Create two more sessions (one active, one archived) + a 2x2 session
+    state = createSessionInState(state, "333", "OH Drills", 1100, "s-oh");
+    state = createSessionInState(state, "333", "Old Prep", 1200, "s-old");
+    state = archiveSessionInState(state, "s-old", 1250);
+    state = createSessionInState(state, "222", "CLL", 1300, "s-222");
+
+    // Can delete currently selected custom session and fall back cleanly
+    state = selectSessionInState(state, "333", "s-oh");
+    expect(canDeleteSessionInState(state, "s-oh")).toBe(true);
+    state = deleteSessionInState(state, "s-oh");
+    expect(state.sessions.some((s) => s.id === "s-oh")).toBe(false);
+    expect(getActiveSessionId(state, "333")).toBe("default-333");
+
+    // Can delete archived session even when only one active session remains
+    expect(canDeleteSessionInState(state, "s-old")).toBe(true);
+    state = deleteSessionInState(state, "s-old");
+    expect(state.sessions.some((s) => s.id === "s-old")).toBe(false);
+
+    // Other event sessions remain untouched
+    expect(state.sessions.some((s) => s.id === "s-222")).toBe(true);
   });
 });

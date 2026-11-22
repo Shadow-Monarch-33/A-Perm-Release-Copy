@@ -35,23 +35,31 @@ export interface LSECase {
   explanation: string;
 }
 
+// Stage-authentic post-step scrambles that preserve completed Roux invariants
+// while leaving later-stage pieces genuinely scrambled (never CFOP F2L-complete).
+export const ROUX_FB_POST_SCRAMBLE = "R U M' U2 R' U' M R2 U' M2 U R' U2";
+export const ROUX_SB_POST_SCRAMBLE = "R U2 R' U' R U R' U' R U' R' M' U M' U2 M U M'";
+export const ROUX_CMLL_POST_SCRAMBLE = "M' U M' U2 M U M' U2 M2 U2";
+export const ROUX_LSE_4A_POST_SCRAMBLE = "M2 U M2 U'";
+export const ROUX_LSE_4B_POST_SCRAMBLE = "U2 M2 U2";
+
 export const ROUX_FB_EXAMPLES: RouxBlockExample[] = [
   {
     id: "roux-fb-dl-edge",
     name: "First Block · Base Edge (DL)",
     stage: "first-block",
-    goal: "Place the White-Blue (DL) edge on the bottom left.",
-    setup: "L F'",
+    goal: "Place the White-Orange (DL) edge on the bottom left.",
+    setup: `${ROUX_FB_POST_SCRAMBLE} L F'`,
     solution: "F L'",
     moves: ["F", "L'"],
-    explanation: "Aligns the DL edge with the blue center and drops it to the bottom layer without disturbing other faces.",
+    explanation: "Aligns the DL edge with the orange center and drops it into the left 1×2×3 block without disturbing other faces.",
   },
   {
     id: "roux-fb-pair-insert",
     name: "First Block · 1×2 Pair Insertion",
     stage: "first-block",
     goal: "Pair the DFL corner (White-Green-Orange) with the FL edge (Green-Orange) and insert into DL.",
-    setup: "U L' U' L",
+    setup: `${ROUX_FB_POST_SCRAMBLE} U L' U' L`,
     solution: "L' U L",
     moves: ["L'", "U", "L"],
     explanation: "Forms the 1×2 corner-edge pair in the top layer and drops it directly into the left 1×2×3 block.",
@@ -64,7 +72,7 @@ export const ROUX_SB_EXAMPLES: RouxBlockExample[] = [
     name: "Second Block · <r, R, U, M> Pair Insertion",
     stage: "second-block",
     goal: "Solve the FR edge and DFR corner without breaking the completed Left 1×2×3 block.",
-    setup: "r U' r'",
+    setup: `${ROUX_SB_POST_SCRAMBLE} r U' r'`,
     solution: "r U r'",
     moves: ["r", "U", "r'"],
     explanation: "Wide r turns utilize the M slice to manipulate the right-hand pieces while leaving the left block untouched.",
@@ -73,8 +81,9 @@ export const ROUX_SB_EXAMPLES: RouxBlockExample[] = [
 
 // All 42 standard non-skip CMLL cases across the 8 canonical families:
 // O (2), H (4), Pi (6), U (6), T (6), L (6), S (6), AS (6) = 42 cases.
-// Every algorithm is mathematically verified with applyAlg() to preserve both Roux blocks!
-export const CMLL_42_CASES: CMLLCase[] = [
+// Every algorithm is mathematically verified with applyAlg() to preserve both Roux blocks
+// while leaving the Last Six Edges (LSE) genuinely unresolved!
+const RAW_CMLL_42_CASES: CMLLCase[] = [
   {
     "id": "cmll-o1",
     "group": "O",
@@ -455,33 +464,38 @@ export const CMLL_42_CASES: CMLLCase[] = [
   }
 ];
 
+export const CMLL_42_CASES: CMLLCase[] = RAW_CMLL_42_CASES.map((c) => ({
+  ...c,
+  setup: `${ROUX_CMLL_POST_SCRAMBLE} ${c.setup}`,
+}));
+
 export const ROUX_LSE_CASES: LSECase[] = [
   {
     id: "lse-4a-arrow",
     name: "4a · Arrow Case (3 Top / 1 Bottom)",
     substep: "4a-eo",
     pattern: "3 bad edges on U layer and 1 bad edge on DF/DB.",
-    alg: "M' U M'",
-    setup: "M U' M",
-    explanation: "Aligns the lone good edge on U and inverts the bad edges with an M slice turn.",
+    alg: "M' U M' U2 M' U M'",
+    setup: `${ROUX_LSE_4A_POST_SCRAMBLE} M' U' M U2' M' U' M`,
+    explanation: "Converts the Arrow (3 top / 1 bottom) pattern into 4-bad on U and orients all 6 LSE edges, leaving UL/UR and M-slice for 4b/4c.",
   },
   {
     id: "lse-4a-4-bad",
     name: "4a · 4-Bad Case",
     substep: "4a-eo",
     pattern: "All 4 top layer edges are disoriented.",
-    alg: "M' U2 M'",
-    setup: "M U2' M",
-    explanation: "Turns the 4 top bad edges into an oriented group via M slice.",
+    alg: "M' U M'",
+    setup: `${ROUX_LSE_4A_POST_SCRAMBLE} M U' M`,
+    explanation: "Orients all 6 LSE edges in 3 moves via <M, U> while leaving UL/UR and M-slice for 4b/4c.",
   },
   {
     id: "lse-4b-ulur",
     name: "4b · UL and UR Placement",
     substep: "4b-ulur",
-    pattern: "Edges oriented; UL and UR must be placed on their respective side blocks.",
-    alg: "M2",
-    setup: "M2'",
-    explanation: "Brings UL and UR to their home slots without disrupting orientation.",
+    pattern: "Edges oriented; UL and UR sit in DF/DB and must be placed on their respective side blocks.",
+    alg: "M2 U",
+    setup: `${ROUX_LSE_4B_POST_SCRAMBLE} U' M2'`,
+    explanation: "Brings UL and UR from the D layer into their home L/R slots without disrupting orientation, leaving 4c M-slice.",
   },
   {
     id: "lse-4c-m-slice",

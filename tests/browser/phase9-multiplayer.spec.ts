@@ -97,7 +97,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     try {
       // Player A opens Battle and creates a room
       await pageA.goto("/");
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
 
@@ -293,7 +293,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
       // Reload page and confirm Battle History persists without duplication
       await pageA.reload();
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("battle-tab-history").click();
       await expect(pageA.getByTestId("battle-stat-total")).toHaveText("1");
       await expect(pageA.getByTestId("battle-history-item")).toHaveCount(1);
@@ -314,7 +314,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     const page = await mobileContext.newPage();
     try {
       await page.goto("/");
-      await page.getByRole("button", { name: "Battle" }).click();
+      await page.getByRole("button", { name: "Compete", exact: true }).first().click();
 
       // Wrong room code
       await page.getByTestId("mp-nickname-input").fill("MobileUser");
@@ -365,7 +365,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
     try {
       await pageA.goto("/");
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
       const roomCode = (
@@ -373,7 +373,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       ).trim();
 
       await pageB.goto("/");
-      await pageB.getByRole("button", { name: "Battle" }).click();
+      await pageB.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageB.getByTestId("mp-join-code-input").fill(roomCode);
       await pageB.getByTestId("mp-nickname-input").fill("Bob");
       await pageB.getByTestId("mp-join-btn").click();
@@ -411,7 +411,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
       // Reload pageA before tapping OK -> pending result is restored, no free retry!
       await pageA.reload();
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await expect(pageA.getByTestId("mp-result-ok")).toBeVisible({
         timeout: 15000,
       });
@@ -445,7 +445,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       await pageA.getByRole("switch", { name: "Inspection enabled" }).click();
       await pageA.getByRole("button", { name: "Close settings" }).click();
 
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
       const roomCode = (
@@ -453,7 +453,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       ).trim();
 
       await pageB.goto("/");
-      await pageB.getByRole("button", { name: "Battle" }).click();
+      await pageB.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageB.getByTestId("mp-join-code-input").fill(roomCode);
       await pageB.getByTestId("mp-nickname-input").fill("Bob");
       await pageB.getByTestId("mp-join-btn").click();
@@ -511,7 +511,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
     try {
       await pageA.goto("/");
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
       const roomCode = (
@@ -519,7 +519,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       ).trim();
 
       await pageB.goto("/");
-      await pageB.getByRole("button", { name: "Battle" }).click();
+      await pageB.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageB.getByTestId("mp-join-code-input").fill(roomCode);
       await pageB.getByTestId("mp-nickname-input").fill("Bob");
       await pageB.getByTestId("mp-join-btn").click();
@@ -555,7 +555,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
       // Refreshing Alice while Bob is still solving MUST keep Alice locked on Round 1!
       await pageA.reload();
-      await pageA.getByRole("button", { name: "Battle" }).click();
+      await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await expect(pageA.getByTestId("mp-submitted-time")).toContainText(
         "Waiting for opponent…",

@@ -10,6 +10,8 @@ export type Preferences = {
   sidebarCollapsed: boolean;
   theme: "system" | "light" | "dark";
   currentEvent: EventId;
+  sharePublicSolves: boolean;
+  publicDisplayName: string;
 };
 
 export const defaultPreferences: Preferences = {
@@ -22,6 +24,8 @@ export const defaultPreferences: Preferences = {
   sidebarCollapsed: false,
   theme: "system",
   currentEvent: "333",
+  sharePublicSolves: false,
+  publicDisplayName: "",
 };
 
 export const preferencesKey = "cubelab-preferences";
@@ -47,6 +51,12 @@ export function normalizePreferences(value: unknown): Preferences {
     sidebarCollapsed: typeof p.sidebarCollapsed === "boolean" ? p.sidebarCollapsed : false,
     theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
     currentEvent: isEventId(p.currentEvent) ? p.currentEvent : "333",
+    sharePublicSolves:
+      typeof p.sharePublicSolves === "boolean" ? p.sharePublicSolves : false,
+    publicDisplayName:
+      typeof p.publicDisplayName === "string"
+        ? p.publicDisplayName.slice(0, 32)
+        : "",
   };
 }
 

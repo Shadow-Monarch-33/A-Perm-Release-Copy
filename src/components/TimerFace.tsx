@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import {
   formatTime,
   isInspecting,
@@ -6,6 +6,7 @@ import {
   type TimerState,
 } from "../core/timer";
 import { effectiveResult } from "../core/penalties";
+
 const labels = {
   idle: "Hold to get ready",
   "inspection-start": "Keep holding to inspect…",
@@ -15,6 +16,7 @@ const labels = {
   running: "Solving · press to stop",
   stopped: "Hold for your next solve",
 };
+
 export type TimerControls = {
   press: (source: string, eventTime?: number) => void;
   release: (source: string) => void;
@@ -22,7 +24,9 @@ export type TimerControls = {
   cancelPreStart?: () => void;
   lost: (source: string) => void;
   inspect: () => void;
+  tick?: () => void;
 };
+
 export function TimerFace({
   state,
   kind = "solve",
@@ -33,6 +37,7 @@ export function TimerFace({
   hideRunningTime,
   warnings,
   stoppedResult,
+  surfaceRef,
 }: {
   state: TimerState;
   kind?: "solve" | "execution";
@@ -43,9 +48,14 @@ export function TimerFace({
   hideRunningTime: boolean;
   warnings: boolean;
   stoppedResult?: string;
+  surfaceRef?: RefObject<HTMLDivElement | null>;
 }) {
   const inspecting = isInspecting(state);
-  const isImmersive = kind === "solve" && (inspecting || state.phase === "running");
+  const isImmersive =
+    kind === "solve" && (inspecting || state.phase === "running");
+  const activePointerRef = useRef<number | null>(null);
+  const phaseRef = useRef(state.phase);
+  phaseRef.current = state.phase;
 
   useEffect(() => {
     if (isImmersive) {
@@ -56,6 +66,35 @@ export function TimerFace({
       };
     }
   }, [isImmersive]);
+
+  useEffect(() => {
+    const onGlobalPointerUp = (e: PointerEvent) => {
+      if (activePointerRef.current !== e.pointerId) return;
+      activePointerRef.current = null;
+      controls.release(`pointer-${e.pointerId}`);
+    };
+    const onGlobalPointerCancel = (e: PointerEvent) => {
+      if (activePointerRef.current !== e.pointerId) return;
+      activePointerRef.current = null;
+      const phase = phaseRef.current;
+      if (phase === "running") return;
+      if (
+        phase === "arming" ||
+        phase === "ready" ||
+        phase === "inspection-start"
+      ) {
+        controls.cancelPreStart?.();
+      } else {
+        controls.cancel();
+      }
+    };
+    window.addEventListener("pointerup", onGlobalPointerUp);
+    window.addEventListener("pointercancel", onGlobalPointerCancel);
+    return () => {
+      window.removeEventListener("pointerup", onGlobalPointerUp);
+      window.removeEventListener("pointercancel", onGlobalPointerCancel);
+    };
+  }, [controls]);
 
   const penalty =
     state.inspectionElapsed >= 17000
@@ -82,23 +121,50 @@ export function TimerFace({
         : formatTime(state.elapsed);
 
   const displayPhase = state.phase;
+  const readinessMessage =
+    enabled || state.phase === "running"
+      ? state.phase === "idle" && inspectionEnabled
+        ? "Press Space or tap to inspect"
+        : kind === "execution"
+          ? labels[state.phase]
+              .replace("Solving", "Executing")
+              .replace("solve", "execution")
+          : labels[state.phase]
+      : "Preparing your timer…";
 
   return (
     <div
+      ref={surfaceRef}
       id={kind === "execution" ? "execution-timer" : "timer"}
       className={`timer-area ${displayPhase} ${isImmersive ? "immersive-timer" : ""} ${inspecting ? "inspection" : ""} ${inspecting ? penalty : ""}`}
+      data-timer-ready={enabled ? "true" : "false"}
+      data-immersive={isImmersive ? "true" : "false"}
+      data-phase={state.phase}
       role="button"
       tabIndex={0}
-      aria-label={`${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or press and hold here, release when ready, then press to stop.`}
+      aria-label={`${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or Enter when focused, or press and hold here, release when ready, then press to stop.`}
       aria-disabled={!enabled && state.phase !== "running"}
       onPointerDown={(e) => {
         if (e.pointerType === "mouse" && e.button !== 0) return;
+        activePointerRef.current = e.pointerId;
         controls.press(`pointer-${e.pointerId}`, e.timeStamp);
       }}
-      onPointerUp={(e) => controls.release(`pointer-${e.pointerId}`)}
-      onPointerCancel={() => {
+      onPointerUp={(e) => {
+        if (activePointerRef.current === e.pointerId) {
+          activePointerRef.current = null;
+        }
+        controls.release(`pointer-${e.pointerId}`);
+      }}
+      onPointerCancel={(e) => {
+        if (activePointerRef.current === e.pointerId) {
+          activePointerRef.current = null;
+        }
         if (state.phase === "running") return;
-        if (state.phase === "arming" || state.phase === "ready") {
+        if (
+          state.phase === "arming" ||
+          state.phase === "ready" ||
+          state.phase === "inspection-start"
+        ) {
           controls.cancelPreStart?.();
         } else {
           controls.cancel();
@@ -106,13 +172,12 @@ export function TimerFace({
       }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className={`timer-status ${isImmersive ? "sr-only" : ""}`} aria-live="polite">
+      <div
+        className={`timer-status ${isImmersive ? "sr-only" : ""}`}
+        aria-live="polite"
+      >
         <span className="status-dot" />
-        {enabled || state.phase === "running"
-          ? state.phase === "idle" && inspectionEnabled
-            ? "Press Space or tap to inspect"
-            : kind === "execution" ? labels[state.phase].replace("Solving", "Executing").replace("solve", "execution") : labels[state.phase]
-          : "Preparing your timer…"}
+        {readinessMessage}
       </div>
       <div
         className={`timer-digits ${isImmersive ? "immersive-digits" : ""} ${value.includes(":") ? "minutes" : ""} ${value === "Solving" ? "hidden-time" : ""}`}
@@ -120,7 +185,13 @@ export function TimerFace({
       >
         {value}
       </div>
-      <p className={`inspection-warning ${isImmersive ? "sr-only" : ""}`} aria-live="polite">
+      <span className="sr-only" aria-live="polite">
+        {state.phase === "stopped" ? `Result ${value}` : ""}
+      </span>
+      <p
+        className={`inspection-warning ${isImmersive ? "sr-only" : ""}`}
+        aria-live="polite"
+      >
         {inspecting
           ? warnings
             ? inspectionStage(state.inspectionElapsed)
@@ -136,9 +207,7 @@ export function TimerFace({
               <span className="keyboard-hint">
                 Press <kbd>space</kbd> to inspect
               </span>
-              <span className="touch-hint">
-                Tap to inspect
-              </span>
+              <span className="touch-hint">Tap to inspect</span>
             </>
           ) : (
             <>
@@ -152,7 +221,10 @@ export function TimerFace({
           )}
         </p>
       )}
-      <p className={`interruption ${isImmersive ? "sr-only" : ""}`} role="status">
+      <p
+        className={`interruption ${isImmersive ? "sr-only" : ""}`}
+        role="status"
+      >
         {notice}
       </p>
     </div>

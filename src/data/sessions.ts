@@ -353,3 +353,39 @@ export function restoreSessionInState(
     ),
   };
 }
+
+export function canDeleteSessionInState(
+  state: SessionsState,
+  sessionId: string,
+): boolean {
+  const target = state.sessions.find((s) => s.id === sessionId);
+  if (!target) return false;
+  if (target.archived) return true;
+  const remainingActive = state.sessions.filter(
+    (s) => s.eventId === target.eventId && s.id !== sessionId && !s.archived,
+  );
+  return remainingActive.length > 0;
+}
+
+export function deleteSessionInState(
+  state: SessionsState,
+  sessionId: string,
+): SessionsState {
+  const target = state.sessions.find((s) => s.id === sessionId);
+  if (!target || !canDeleteSessionInState(state, sessionId)) return state;
+  const remainingActive = state.sessions.filter(
+    (s) => s.eventId === target.eventId && s.id !== sessionId && !s.archived,
+  );
+  const sessions = state.sessions.filter((s) => s.id !== sessionId);
+  const selectedByEvent = { ...state.selectedByEvent };
+  if (selectedByEvent[target.eventId] === sessionId) {
+    const next =
+      remainingActive.find((s) => s.isDefault) ?? remainingActive[0];
+    if (next) {
+      selectedByEvent[target.eventId] = next.id;
+    } else {
+      delete selectedByEvent[target.eventId];
+    }
+  }
+  return { version: 1, sessions, selectedByEvent };
+}

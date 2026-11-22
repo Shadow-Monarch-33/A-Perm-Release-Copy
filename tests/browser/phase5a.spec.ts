@@ -1,13 +1,12 @@
 import {test,expect} from '@playwright/test';
-test('integrated sidebar control and persistent history remain functional on Algorithms',async({page})=>{
+test('integrated sidebar control and persistent history remain scoped to Timer',async({page})=>{
  await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});
  await expect(page.locator('.sidebar-header').getByRole('button',{name:'Collapse sidebar',exact:true})).toBeVisible();await expect(page.locator('.topbar .sidebar-toggle')).toHaveCount(0);
  await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await page.keyboard.press('Space');await expect(page.locator('.solve-list>li')).toHaveCount(1);
- await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await expect(page.locator('.sidebar-history .history')).toBeVisible();
- await page.locator('.solve-list summary').click();await page.keyboard.press('Space');await expect(page.locator('.timer-area')).toHaveClass(/stopped/);
- await page.getByRole('button',{name:/Delete solve/}).click();await page.getByRole('button',{name:'Keep solve',exact:true}).click();await expect(page.locator('.solve-list>li')).toHaveCount(1);
- await page.getByRole('button',{name:'Practice',exact:true}).first().click();await expect(page.locator('.sidebar-history .solve-list>li')).toBeVisible();
- await page.locator('.solve-list summary').click();await page.locator('.solve-list select').selectOption('+2');await expect(page.locator('.solve-list strong')).toContainText('+');
+ await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await expect(page.locator('.timer-history')).toBeHidden();await expect(page.locator('.sidebar-history')).toHaveCount(0);
+ await page.getByRole('button',{name:'Timer',exact:true}).first().click();await expect(page.locator('.timer-history .history')).toBeVisible();
+ await page.locator('.solve-list summary').click();await page.getByRole('button',{name:/Delete solve/}).click();await page.getByRole('button',{name:'Keep solve',exact:true}).click();await expect(page.locator('.solve-list>li')).toHaveCount(1);
+ await page.locator('.solve-list select').selectOption('+2');await expect(page.locator('.solve-list strong')).toContainText('+');
  await page.getByRole('button',{name:/Delete solve/}).click();await page.getByRole('dialog').getByRole('button',{name:'Delete solve',exact:true}).click();await expect(page.locator('.solve-list>li')).toHaveCount(0);
 });
 async function practice(page:import('@playwright/test').Page){await page.goto('/');await page.getByRole('button',{name:'Practice',exact:true}).first().click();await expect(page.getByRole('button',{name:'Start practice',exact:true})).toBeEnabled();}
@@ -18,7 +17,7 @@ test('all six Recognition collections have neutral diagrams and appropriate uniq
  for(const [id,count] of [['full-pll',4],['full-oll',4],['eo',3],['co',4],['cp',2],['ep',4]] as const){
   await page.getByLabel('Practice collection',{exact:true}).selectOption(id);await page.getByRole('button',{name:'Start practice',exact:true}).click();await readyQuestion(page);
   await expect(page.locator('.practice-answers button')).toHaveCount(count);await expect(page.locator('.practice-diagram svg')).toHaveAttribute('aria-label','Practice cube, yellow up, white down, green front at bottom');await expect(page.locator('.practice-solution')).toHaveCount(0);
-  const s=await saved(page),q=s.question!;const c=await import('../../src/practice/collections');await page.locator('.practice-answers').getByRole('button',{name:c.collection(id).label(q.caseId)+(id==='full-pll'?' perm':''),exact:true}).click();await expect(page.locator('.practice-feedback h3')).toHaveText('Correct');await expect(page.locator('.sidebar-history .history')).toBeVisible();
+  const s=await saved(page),q=s.question!;const c=await import('../../src/practice/collections');await page.locator('.practice-answers').getByRole('button',{name:c.collection(id).label(q.caseId)+(id==='full-pll'?' perm':''),exact:true}).click();await expect(page.locator('.practice-feedback h3')).toHaveText('Correct');await expect(page.locator('.timer-history')).toBeHidden();
   await page.keyboard.press('Space');await expect(page.locator('.timer-area')).toHaveClass(/idle/);await page.getByRole('button',{name:'End session',exact:true}).click();await page.getByRole('button',{name:'New session',exact:true}).click();
  }
 });
@@ -66,7 +65,7 @@ test('Practice visual matrix shows focused states and persistent sidebar history
   const capture=async(name:string,width=1440)=>{await page.setViewportSize({width,height:width<=390?667:900});await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(240);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`outputs/phase5a/${name}-${theme}-${width}.png`,fullPage:true});};
   await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await page.keyboard.press('Space');await expect(page.locator('.solve-list>li')).toHaveCount(1);await capture('sidebar-expanded');
   await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();await page.waitForTimeout(70);await page.screenshot({path:`outputs/phase5a/sidebar-transition-${theme}.png`});await capture('sidebar-collapsed');await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();
-  await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await expect(page.locator('.sidebar-history .solve-list>li')).toBeVisible();await capture('algorithms-history');await page.getByRole('button',{name:'Practice',exact:true}).first().click();
+  await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await expect(page.locator('.timer-history')).toBeHidden();await capture('algorithms-history');await page.getByRole('button',{name:'Practice',exact:true}).first().click();
   for(const width of [360,390,768,1280,1440])await capture('setup',width);
   await page.getByRole('button',{name:'Start practice',exact:true}).click();await readyQuestion(page);
   for(const width of [360,390,768,1280,1440])await capture('recognition',width);

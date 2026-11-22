@@ -46,8 +46,9 @@ test("production worker, lazy viewer and complete solve work under the deploymen
   await page.waitForTimeout(200);
   await page.keyboard.press("Space");
   await expect(page.locator(".solve-list>li")).toHaveCount(1);
-  await page.locator(".solve-list summary").click();
-  await expect(page.locator(".solve-list details p")).toHaveText(scramble!);
+  await page.locator(".timer-history-row-btn").first().click();
+  await expect(page.getByTestId("solve-detail-scramble")).toHaveText(scramble!);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page
     .getByRole("button", { name: "Algorithms", exact: true })
     .first()
@@ -177,7 +178,7 @@ test("production two-look stages load lazily and preserve partial-goal playback 
   await page.getByRole('button',{name:'2-Look OLL · Orient edges',exact:true}).click();await page.getByLabel('Algorithm family').selectOption('pll');await expect(page.locator('.case-tile')).toHaveCount(2);await page.getByRole('button',{name:'2. Permute edges'}).click();await expect(page.locator('.case-tile')).toHaveCount(4);expect(errors).toEqual([]);
 });
 test('production timer preview, statistics and pointer Space ownership work under CSP',async({page})=>{
- const errors:string[]=[];const requests:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});await page.getByText('Cube preview',{exact:true}).click();await expect(page.locator('.scramble-preview rect')).toHaveCount(54);expect(requests.some(url=>/CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
+ const errors:string[]=[];const requests:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});await expect(page.locator('.scramble-preview rect')).toHaveCount(54);expect(requests.some(url=>/CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
  await page.getByRole('button',{name:'New scramble',exact:true}).click();await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false');await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await expect(page.locator('.timer-area')).toHaveClass(/running/);await page.keyboard.press('Space');await expect(page.locator('.post-solve-actions')).toBeVisible();await page.getByRole('button',{name:'+2',exact:true}).click();await expect(page.getByTestId('timer-digits')).toContainText('+');await expect(page.locator('.timer-statistics dd').last()).not.toHaveText('—');expect(errors).toEqual([]);
 });
 test('production Practice stays lazy, saves both modes and plays randomized stage setups under CSP',async({page})=>{
@@ -199,4 +200,8 @@ test('production imported data stays lazy and alternatives play under CSP',async
 test('production Execution stays lazy and saves an isolated self-timed variant under CSP',async({page})=>{
  const urls:string[]=[],errors:string[]=[];page.on('request',r=>urls.push(r.url()));page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.locator('.timer-page .timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(urls.some(u=>/Execution-/.test(u))).toBe(false);
  await page.getByRole('button',{name:'Practice',exact:true}).first().click();await page.getByLabel('Practice mode').filter({visible:true}).selectOption('execution');await expect(page.locator('#execution-timer')).toHaveAttribute('aria-disabled','false');expect(urls.some(u=>/twisty-dynamic-3d/.test(u))).toBe(false);await page.keyboard.down('Space');await expect(page.locator('#execution-timer')).toHaveClass(/ready/);await page.keyboard.up('Space');await expect(page.locator('#execution-timer')).toHaveClass(/running/);await expect(page.getByRole('button',{name:'Algorithms',exact:true}).first()).toBeDisabled();await page.keyboard.press('Space');await expect(page.locator('.execution-history li')).toHaveCount(1);await page.getByLabel('Execution variant').selectOption({index:2});await expect(page.locator('.execution-history li')).toHaveCount(0);await expect(page.locator('.timer-page .timer-area')).toHaveClass(/idle/);expect(errors).toEqual([]);
+});
+
+test('production Challenges create a fixed daily entry and recover it without a free retry',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.getByRole('button',{name:'Compete',exact:true}).first().click();await page.getByLabel('Compete sections').getByRole('button',{name:'Challenges',exact:true}).click();await page.getByRole('button',{name:'Start Daily'}).click();await expect(page.locator('.challenge-arena .timer-area')).toHaveAttribute('aria-disabled','false');await page.reload();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.locator('.challenge-arena')).toContainText('DNF');await page.getByTestId('mp-result-ok').click();await expect(page.locator('.challenge-arena')).toContainText('Attempt 2 of 5');expect(errors).toEqual([]);
 });

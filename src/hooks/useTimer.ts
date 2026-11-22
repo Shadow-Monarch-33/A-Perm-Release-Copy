@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   initialTimer,
   transition,
@@ -11,32 +11,7 @@ import { type Penalty } from "../core/penalties";
 import { type Preferences } from "../data/preferences";
 import { createInspectionAudio } from "../core/inspectionAudio";
 export { isActive } from "../core/timer";
-
-const NON_STOP_KEYS = new Set([
-  "Shift",
-  "Control",
-  "Alt",
-  "Meta",
-  "AltGraph",
-  "CapsLock",
-  "NumLock",
-  "ScrollLock",
-  "Fn",
-  "FnLock",
-  "Hyper",
-  "Super",
-  "Symbol",
-  "SymbolLock",
-  "ContextMenu",
-  "WakeUp",
-]);
-
-export function isStoppableKeyEvent(e: KeyboardEvent): boolean {
-  if (e.repeat || e.isComposing || e.keyCode === 229) return false;
-  if (e.ctrlKey || e.metaKey || e.altKey) return false;
-  if (NON_STOP_KEYS.has(e.key)) return false;
-  return true;
-}
+export { isStoppableKeyEvent } from "../input/policy";
 
 export interface UseTimerOptions {
   allowCancel?: boolean;
@@ -61,9 +36,10 @@ export function useTimer(
   ) => void,
   preferences: Preferences,
   onActive: (active: boolean) => void,
-  shortcutScope?: RefObject<HTMLElement | null>,
+  _legacyScope?: unknown,
   timerOptions?: UseTimerOptions,
 ) {
+  void _legacyScope;
   const [state, setState] = useState(initialTimer);
   const [notice, setNotice] = useState("");
   const current = useRef(state);
@@ -96,10 +72,7 @@ export function useTimer(
   const attemptPreferences = useRef(preferences);
   const warned = useRef(0);
   const audio = useRef<ReturnType<typeof createInspectionAudio> | null>(null);
-  const activePointers = useRef<Set<number>>(new Set());
-  const solveStartSource = useRef<string | null>(null);
   const solveStartedAt = useRef<number>(0);
-  const startingPointers = useRef<Set<number>>(new Set());
   const restoredRef = useRef(false);
   const attemptLockedRef = useRef(false);
 
@@ -112,8 +85,6 @@ export function useTimer(
         ? Math.max(0, now - before.inspectionStartedAt)
         : 17000;
     owner.current = null;
-    startingPointers.current.clear();
-    solveStartSource.current = null;
     const stopped: TimerState = {
       ...initialTimer,
       phase: "stopped",
@@ -142,8 +113,6 @@ export function useTimer(
       attemptPreferences.current = options.current.preferences;
       activeScramble.current = options.current.scramble;
       warned.current = 0;
-      startingPointers.current.clear();
-      solveStartSource.current = null;
       if (
         attemptPreferences.current.warningSound &&
         attemptPreferences.current.inspectionWarnings
@@ -208,8 +177,6 @@ export function useTimer(
         attemptLockedRef.current = true;
       }
       owner.current = null;
-      startingPointers.current.clear();
-      solveStartSource.current = null;
       options.current.complete(
         after.elapsed,
         activeScramble.current,
@@ -220,6 +187,7 @@ export function useTimer(
       );
     }
   }
+
   const controls = useRef({
     press(source: string, eventTime?: number) {
       if (attemptLockedRef.current) return;
@@ -257,8 +225,6 @@ export function useTimer(
     },
     cancelPreStart() {
       owner.current = null;
-      startingPointers.current.clear();
-      solveStartSource.current = null;
       const phase = current.current.phase;
       if (phase === "running" || phase === "inspecting") return;
       if (phase === "arming" || phase === "ready") {
@@ -276,14 +242,16 @@ export function useTimer(
     cancel() {
       if (!options.current.allowCancel) return;
       owner.current = null;
-      startingPointers.current.clear();
-      solveStartSource.current = null;
       if (isActive(current.current)) {
         send("cancel");
-        setNotice("Attempt cancelled. No solve was saved.");
+        setNotice("");
       }
     },
+    tick() {
+      send("tick");
+    },
   }).current;
+
   useEffect(() => {
     let frame: number;
     function update() {
@@ -291,120 +259,8 @@ export function useTimer(
       frame = requestAnimationFrame(update);
     }
     frame = requestAnimationFrame(update);
-    let pointerFocus = false;
-    let pointerTarget: Element | null = null;
-    const pointer = (e: PointerEvent) => {
-      activePointers.current.add(e.pointerId);
-      pointerFocus = true;
-      pointerTarget = e.target instanceof Element ? e.target.closest('button, a, summary, [role="button"]') : null;
-    };
-    const pointerEnd = (e: PointerEvent) => {
-      activePointers.current.delete(e.pointerId);
-      startingPointers.current.delete(e.pointerId);
-      if (activePointers.current.size === 0) {
-        solveStartSource.current = null;
-      }
-    };
-    const focus = (e: FocusEvent) => {
-      if (e.target !== pointerTarget) {
-        pointerFocus = pointerFocus && !!pointerTarget?.closest('dialog');
-        pointerTarget = e.target instanceof Element ? e.target : null;
-      }
-    };
-    const protectedTarget = (target: EventTarget | null) => {
-      if (!(target instanceof Element)) return false;
-      const off=target.closest('[data-timer-shortcuts="off"]');
-      return !!target.closest('input, textarea, select, [contenteditable], dialog') || !!off && (!shortcutScope || !!shortcutScope.current?.contains(off));
-    };
-    const interactive = (target: EventTarget | null) => protectedTarget(target) || target instanceof Element && !!target.closest('button, a, summary');
-    function down(e: KeyboardEvent) {
-      if (document.hidden) return;
-      if (shortcutScope && e.code === "Escape" && isActive(current.current)) {
-        if (!options.current.allowCancel) {
-          options.current.onEscapePress?.();
-          return;
-        }
-        controls.cancel();
-        return;
-      }
-      if (shortcutScope && !(e.target instanceof Node && shortcutScope.current?.contains(e.target))) return;
-      if (e.key === "Tab") pointerFocus = false;
-      if (!options.current.enabled && !isActive(current.current)) return;
-      if (e.code === "Escape") {
-        if (!options.current.allowCancel) {
-          options.current.onEscapePress?.();
-          return;
-        }
-        controls.cancel();
-        return;
-      }
-      if (current.current.phase === "running") {
-        if (isStoppableKeyEvent(e)) {
-          e.preventDefault();
-          controls.press("keyboard");
-        }
-        return;
-      }
-      const protectedControl = protectedTarget(e.target);
-      if (e.code !== "Space" || protectedControl || (interactive(e.target) && !pointerFocus)) {
-        return;
-      }
-      e.preventDefault();
-      if (!e.repeat) controls.press("keyboard");
-    }
-    function up(e: KeyboardEvent) {
-      // A stop can disable starting while its save/scramble is pending; still release the held key.
-      if (
-        !options.current.enabled &&
-        !isActive(current.current) &&
-        owner.current !== "keyboard"
-      )
-        return;
-      if (e.code === "Space") {
-        if (owner.current === "keyboard" || !interactive(e.target)) e.preventDefault();
-        controls.release("keyboard");
-      }
-    }
-    const visibility = () => {
-      if (document.hidden) {
-        // Never interrupt running or inspecting solves on tab switch.
-        // Only clear an unfinished pre-start key/pointer hold if the user leaves before releasing.
-        if (owner.current !== null && current.current.phase !== "running" && current.current.phase !== "inspecting") {
-          controls.cancelPreStart();
-        }
-      } else {
-        send("tick");
-      }
-    };
-    const onWindowBlur = () => {
-      // Never cancel running or inspecting solves on window blur; only release an unstarted hold.
-      if (owner.current !== null && current.current.phase !== "running" && current.current.phase !== "inspecting") {
-        controls.cancelPreStart();
-      }
-    };
-    const onWindowFocus = () => {
-      send("tick");
-    };
-    document.addEventListener("pointerdown", pointer, true);
-    document.addEventListener("pointerup", pointerEnd, true);
-    document.addEventListener("pointercancel", pointerEnd, true);
-    document.addEventListener("focusin", focus, true);
-    window.addEventListener("keydown", down);
-    window.addEventListener("keyup", up);
-    window.addEventListener("blur", onWindowBlur);
-    window.addEventListener("focus", onWindowFocus);
-    document.addEventListener("visibilitychange", visibility);
     return () => {
       cancelAnimationFrame(frame);
-      document.removeEventListener("pointerdown", pointer, true);
-      document.removeEventListener("pointerup", pointerEnd, true);
-      document.removeEventListener("pointercancel", pointerEnd, true);
-      document.removeEventListener("focusin", focus, true);
-      window.removeEventListener("keydown", down);
-      window.removeEventListener("keyup", up);
-      window.removeEventListener("blur", onWindowBlur);
-      window.removeEventListener("focus", onWindowFocus);
-      document.removeEventListener("visibilitychange", visibility);
       audio.current?.dispose();
     };
   }, [controls]);

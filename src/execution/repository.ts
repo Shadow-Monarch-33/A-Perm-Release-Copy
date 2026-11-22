@@ -7,6 +7,16 @@ export function createExecutionRepository(name='cubelab-execution'){
  return {
   async list(variantKey?:string){const rows:unknown[]=await run('readonly',s=>variantKey?s.index('variantKey').getAll(variantKey):s.getAll());if(rows.some(a=>!isAttempt(a)))throw new Error('Invalid execution history');return rows as ExecutionAttempt[];},
   async put(a:ExecutionAttempt){if(!isAttempt(a))throw new Error('Invalid execution attempt');await run('readwrite',s=>s.add(a));},
+  async upsertMany(attempts:readonly ExecutionAttempt[]){
+   if(!attempts.length)return;
+   for(const a of attempts){if(!isAttempt(a))throw new Error('Invalid execution attempt');}
+   const db=await open();
+   return new Promise<void>((resolve,reject)=>{
+    const tx=db.transaction('attempts','readwrite'),s=tx.objectStore('attempts');
+    try{for(const a of attempts)s.put(a);}catch(err){tx.abort();reject(err);return;}
+    tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error??new Error('Execution transaction failed'));tx.onerror=()=>reject(tx.error??new Error('Execution import failed'));
+   });
+  },
   async remove(id:string){await run('readwrite',s=>s.delete(id));},
   async penalty(id:string,penalty:Penalty){if(!isPenalty(penalty))throw new Error('Invalid penalty');const db=await open();return new Promise<ExecutionAttempt>((resolve,reject)=>{const tx=db.transaction('attempts','readwrite'),s=tx.objectStore('attempts');let result:ExecutionAttempt;const r=s.get(id);r.onsuccess=()=>{if(!isAttempt(r.result)){tx.abort();return;}result={...r.result,manualPenalty:penalty};try{s.put(result);}catch{tx.abort();}};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(new Error('Execution edit failed'));tx.onerror=()=>reject(tx.error);});},
  };

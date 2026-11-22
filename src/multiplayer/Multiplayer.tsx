@@ -1,23 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./battle.css";
 import {
-  ArrowLeft,
   Check,
   Copy,
-  Eye,
-  EyeOff,
   History as HistoryIcon,
   LogOut,
-  RefreshCw,
   Swords,
-  Trophy,
-  Users,
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { PUZZLES, getPuzzle, type EventId } from "../core/events";
-import { effectiveResult, type Penalty } from "../core/penalties";
-import { formatTime } from "../core/timer";
+import { BATTLE_EVENT_IDS, PUZZLES, getPuzzle, type EventId } from "../core/events";
+import type { Penalty } from "../core/penalties";
 import type { Preferences } from "../data/preferences";
 import {
   buildCompletedBattleRecord,
@@ -26,9 +19,12 @@ import {
   saveCompletedBattle,
   type CompletedBattleRecord,
 } from "../data/battles";
-import { ScramblePreview } from "../components/ScramblePreview";
-import { ScrambleDisplay } from "../components/ScrambleDisplay";
-import { RaceTimer, type PendingBattleSolve } from "./RaceTimer";
+import type { PendingBattleSolve } from "./RaceTimer";
+import { BattleArena } from "./components/BattleArena";
+import { BattleHistory } from "./components/BattleHistory";
+import { BattleLobby } from "./components/BattleLobby";
+import { BattleResults } from "./components/BattleResults";
+import { getOpponentActivityText } from "./components/battleDisplay";
 import {
   MultiplayerApiError,
   RoomSocketClient,
@@ -44,77 +40,10 @@ import {
 } from "./client";
 import type {
   ConnectionStatus,
-  PastRoundRecord,
-  PublicPlayer,
   PublicRoomState,
-  PublicRound,
   RoomCredentials,
   RoundSubmission,
 } from "./types";
-
-function getSubmissionDisplay(
-  round: PublicRound | PastRoundRecord | null,
-  playerId: string,
-): { label: string; penaltyClass: string } {
-  if (!round || !round.submissions) return { label: "—", penaltyClass: "" };
-  const sub = round.submissions[playerId];
-  if (!sub) return { label: "—", penaltyClass: "" };
-  const res = effectiveResult({
-    duration: sub.durationMs,
-    manualPenalty: sub.penalty,
-    inspectionPenalty: sub.inspectionPenalty,
-  });
-  const penaltyClass =
-    res.label === "DNF"
-      ? "penalty-dnf"
-      : res.added > 0
-        ? "penalty-plus2"
-        : "";
-  return { label: res.label, penaltyClass };
-}
-
-function getRecordedRoundDisplay(
-  durationMs: number | null,
-  penalty: Penalty,
-): { label: string; penaltyClass: string } {
-  if (durationMs === null) return { label: "—", penaltyClass: "" };
-  const res = effectiveResult({ duration: durationMs, manualPenalty: penalty });
-  const penaltyClass =
-    res.label === "DNF"
-      ? "penalty-dnf"
-      : res.added > 0
-        ? "penalty-plus2"
-        : "";
-  return { label: res.label, penaltyClass };
-}
-
-function getOpponentActivityText(
-  opponent: PublicPlayer | undefined,
-  phase: PublicRoomState["phase"],
-  submittedIds: string[],
-  finalizedIds: string[] = [],
-): string {
-  if (!opponent) return "Waiting…";
-  if (!opponent.connected) return "Reconnecting…";
-  if (phase === "lobby") return opponent.isHost ? "Host" : "Joined";
-  if (phase === "solving" || phase === "awaiting_results") {
-    if (
-      finalizedIds.includes(opponent.id) ||
-      submittedIds.includes(opponent.id) ||
-      opponent.activity === "finished"
-    ) {
-      return "Finished";
-    }
-    if (opponent.activity === "solving") return "Solving…";
-    if (opponent.activity === "inspecting") return "Inspecting…";
-    return "Scrambling…";
-  }
-  if (phase === "round_complete") return "Finished";
-  if (phase === "match_complete") {
-    return opponent.rematchApproved ? "Rematch Ready" : "Complete";
-  }
-  return "Closed";
-}
 
 export default function Multiplayer({
   preferences,
@@ -122,18 +51,22 @@ export default function Multiplayer({
   isVisible = true,
   onClearRoomParam,
   onActiveChange,
+  onRoomActiveChange,
 }: {
   preferences: Preferences;
   initialRoomCode?: string | null;
   isVisible?: boolean;
   onClearRoomParam?: () => void;
   onActiveChange?: (active: boolean) => void;
+  onRoomActiveChange?: (joined: boolean) => void;
 }) {
   const apiBaseUrl = resolveMultiplayerBaseUrl();
   const [viewTab, setViewTab] = useState<"battle" | "history">("battle");
   const [nickname, setNickname] = useState(() => loadSavedNickname());
   const [selectedEvent, setSelectedEvent] = useState<EventId>(
-    preferences.currentEvent ?? "333",
+    preferences.currentEvent && BATTLE_EVENT_IDS.includes(preferences.currentEvent)
+      ? preferences.currentEvent
+      : "333",
   );
   const [joinCode, setJoinCode] = useState(
     () => initialRoomCode?.toUpperCase() ?? "",
@@ -143,6 +76,7 @@ export default function Multiplayer({
   const [roomError, setRoomError] = useState<string | null>(null);
   const [creds, setCreds] = useState<RoomCredentials | null>(null);
   const [roomState, setRoomState] = useState<PublicRoomState | null>(null);
+  useEffect(() => { onRoomActiveChange?.(!!creds); }, [creds,onRoomActiveChange]);
   const [status, setStatus] = useState<ConnectionStatus>("disconnected");
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -930,163 +864,12 @@ export default function Multiplayer({
         </header>
 
         {viewTab === "history" ? (
-          <div className="battle-history-view" data-testid="battle-history-view">
-            <div className="battle-stats-strip">
-              <div className="battle-stat-cell">
-                <span className="battle-stat-label">Battles</span>
-                <strong className="battle-stat-val tabular-nums" data-testid="battle-stat-total">
-                  {battleStats.total}
-                </strong>
-              </div>
-              <div className="battle-stat-cell">
-                <span className="battle-stat-label">Wins</span>
-                <strong className="battle-stat-val tabular-nums" data-testid="battle-stat-wins">
-                  {battleStats.wins}
-                </strong>
-              </div>
-              <div className="battle-stat-cell">
-                <span className="battle-stat-label">Losses</span>
-                <strong className="battle-stat-val tabular-nums" data-testid="battle-stat-losses">
-                  {battleStats.losses}
-                </strong>
-              </div>
-              <div className="battle-stat-cell">
-                <span className="battle-stat-label">Win Rate</span>
-                <strong className="battle-stat-val tabular-nums">
-                  {battleStats.winRate}%
-                </strong>
-              </div>
-              <div className="battle-stat-cell">
-                <span className="battle-stat-label">Streak</span>
-                <strong className="battle-stat-val tabular-nums">
-                  {battleStats.currentWinStreak}
-                </strong>
-              </div>
-              <div className="battle-stat-cell">
-                <span className="battle-stat-label">Best Streak</span>
-                <strong className="battle-stat-val tabular-nums">
-                  {battleStats.bestWinStreak}
-                </strong>
-              </div>
-            </div>
-
-            {selectedBattle ? (
-              <div className="battle-detail-panel" data-testid="battle-history-detail">
-                <div className="battle-detail-top">
-                  <button
-                    type="button"
-                    className="battle-ghost-btn"
-                    onClick={() => setSelectedBattleId(null)}
-                  >
-                    <ArrowLeft size={14} />
-                    <span>All Battles</span>
-                  </button>
-                  <span className={`battle-outcome-pill outcome-${selectedBattle.outcome}`}>
-                    {selectedBattle.outcome === "win"
-                      ? "Victory"
-                      : selectedBattle.outcome === "loss"
-                        ? "Defeat"
-                        : "Tie"}
-                  </span>
-                </div>
-                <div className="battle-detail-summary">
-                  <div>
-                    <h2>
-                      {selectedBattle.yourNickname} vs {selectedBattle.opponentNickname}
-                    </h2>
-                    <p>
-                      {getPuzzle(selectedBattle.eventId).name} ·{" "}
-                      {new Date(selectedBattle.completedAt).toLocaleString([], {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                      {selectedBattle.forfeited ? " · Forfeit" : ""}
-                    </p>
-                  </div>
-                  <div className="battle-detail-score tabular-nums">
-                    {selectedBattle.yourScore} – {selectedBattle.opponentScore}
-                  </div>
-                </div>
-                <div className="battle-detail-rounds">
-                  {selectedBattle.rounds.map((r) => {
-                    const yours = getRecordedRoundDisplay(r.yourDurationMs, r.yourPenalty);
-                    const opp = getRecordedRoundDisplay(r.opponentDurationMs, r.opponentPenalty);
-                    return (
-                      <div key={r.roundId} className="battle-detail-round-row">
-                        <div className="battle-detail-round-head">
-                          <span className="battle-round-num">Round {r.roundNumber}</span>
-                          <span className="battle-round-win-tag">
-                            {r.winner === "tie"
-                              ? "Tie"
-                              : r.winner === "you"
-                                ? "Won"
-                                : "Lost"}
-                          </span>
-                        </div>
-                        <div className="battle-detail-round-times">
-                          <span className={`tabular-nums ${yours.penaltyClass}`}>
-                            You: <strong>{yours.label}</strong>
-                          </span>
-                          <span className={`tabular-nums ${opp.penaltyClass}`}>
-                            {selectedBattle.opponentNickname}: <strong>{opp.label}</strong>
-                          </span>
-                        </div>
-                        <p className="battle-detail-round-scramble">{r.scramble}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : battleHistory.length === 0 ? (
-              <div className="battle-empty-history">
-                <Trophy size={24} strokeWidth={1.5} aria-hidden="true" />
-                <h2>No completed battles yet</h2>
-                <p>
-                  Finish a Best-of-Five battle to record your win/loss stats and round-by-round times.
-                </p>
-              </div>
-            ) : (
-              <div className="battle-history-list" data-testid="battle-history-list">
-                {battleHistory.map((item) => {
-                  const puzzle = getPuzzle(item.eventId);
-                  return (
-                    <button
-                      key={item.matchId}
-                      type="button"
-                      className="battle-history-row"
-                      onClick={() => setSelectedBattleId(item.matchId)}
-                      data-testid="battle-history-item"
-                    >
-                      <div className="battle-history-left">
-                        <span className={`battle-outcome-pill outcome-${item.outcome}`}>
-                          {item.outcome === "win"
-                            ? "Won"
-                            : item.outcome === "loss"
-                              ? "Lost"
-                              : "Tie"}
-                        </span>
-                        <div className="battle-history-meta">
-                          <strong>vs {item.opponentNickname}</strong>
-                          <span>
-                            {puzzle.name} ·{" "}
-                            {new Date(item.completedAt).toLocaleDateString([], {
-                              month: "short",
-                              day: "numeric",
-                            })}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="battle-history-score tabular-nums">
-                        {item.yourScore} – {item.opponentScore}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <BattleHistory
+            battleStats={battleStats}
+            battleHistory={battleHistory}
+            selectedBattle={selectedBattle}
+            onSelectBattle={setSelectedBattleId}
+          />
         ) : (
           <>
             {backendUnavailable && (
@@ -1135,7 +918,7 @@ export default function Multiplayer({
                     onChange={(e) => setSelectedEvent(e.target.value as EventId)}
                     data-testid="mp-create-event"
                   >
-                    {PUZZLES.map((p) => (
+                    {PUZZLES.filter((p) => BATTLE_EVENT_IDS.includes(p.id)).map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
                       </option>
@@ -1391,251 +1174,60 @@ export default function Multiplayer({
 
       {/* Lobby */}
       {roomState.phase === "lobby" && (
-        <div className="battle-stage battle-lobby-stage" data-testid="mp-lobby-stage">
-          <div className="battle-lobby-info">
-            <Users size={22} strokeWidth={1.6} aria-hidden="true" />
-            <div>
-              <h2>
-                {roomState.players.length < 2
-                  ? "Waiting for Opponent"
-                  : "Ready to Battle"}
-              </h2>
-              <p>
-                {roomState.players.length < 2
-                  ? `Share battle code ${roomState.roomCode} or copy the invite link.`
-                  : isHost
-                    ? "Choose the puzzle and start when you are both ready."
-                    : "Host will start the battle shortly."}
-              </p>
-            </div>
-          </div>
-
-          <div className="battle-lobby-controls">
-            <label className="battle-field">
-              <span className="battle-field-label">Puzzle</span>
-              <select
-                className="battle-select"
-                value={roomState.eventId}
-                disabled={!isHost}
-                onChange={(e) =>
-                  socketRef.current?.send({
-                    type: "set_event",
-                    eventId: e.target.value as EventId,
-                  })
-                }
-                data-testid="mp-lobby-event"
-              >
-                {PUZZLES.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {isHost && (
-              <button
-                type="button"
-                className="battle-primary-btn"
-                disabled={roomState.players.length < 2}
-                onClick={() => socketRef.current?.send({ type: "start_match" })}
-                data-testid="mp-start-match-btn"
-              >
-                Start Battle
-              </button>
-            )}
-          </div>
-        </div>
+        <BattleLobby
+          roomState={roomState}
+          isHost={isHost}
+          onSetEvent={(eventId) =>
+            socketRef.current?.send({
+              type: "set_event",
+              eventId,
+            })
+          }
+          onStartMatch={() => socketRef.current?.send({ type: "start_match" })}
+        />
       )}
 
       {/* Independent Active Race Stage */}
       {isActiveRace && currentRound && (
-        <div className="battle-race-stage" data-testid="mp-solving-stage">
-          <div className="battle-scramble-header">
-            <div className="battle-scramble-main">
-              <ScrambleDisplay
-                value={currentRound.scramble}
-                eventId={roomState.eventId}
-                variant="battle"
-                textTestId="mp-scramble-text"
-                headerLeft={
-                  <span className="battle-round-tag">
-                    Round {currentRound.roundNumber} · {puzzle.name}
-                  </span>
-                }
-                actions={
-                  <div className="battle-scramble-actions">
-                    <button
-                      type="button"
-                      className="battle-icon-btn"
-                      onClick={() => void handleCopyScramble(currentRound.scramble)}
-                      aria-label={copiedScramble ? "Scramble copied" : "Copy scramble"}
-                    >
-                      {copiedScramble ? <Check size={13} /> : <Copy size={13} />}
-                      <span>{copiedScramble ? "Copied" : "Copy"}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="battle-icon-btn battle-preview-toggle"
-                      onClick={() => setShowMobilePreview((v) => !v)}
-                      aria-expanded={showMobilePreview}
-                    >
-                      {showMobilePreview ? <EyeOff size={13} /> : <Eye size={13} />}
-                      <span>Preview</span>
-                    </button>
-                  </div>
-                }
-              />
-            </div>
-
-            <div
-              className={`battle-compact-preview ${showMobilePreview ? "open" : ""}`}
-              data-testid="battle-compact-preview"
-            >
-              <ScramblePreview
-                scramble={currentRound.scramble}
-                eventId={roomState.eventId}
-              />
-            </div>
-          </div>
-
-          <div className="battle-opponent-bar">
-            <span>Opponent</span>
-            <strong data-testid="mp-live-opponent-status">
-              {getOpponentActivityText(
-                opponent,
-                roomState.phase,
-                submittedIds,
-                finalizedIds,
-              )}
-            </strong>
-          </div>
-
-          {timerActive && immersionDismissed && (
-            <div className="battle-banner battle-banner-warning" role="status">
-              <span>Attempt in progress — stop your timer to record your result.</span>
-            </div>
-          )}
-
-          <RaceTimer
-            key={currentRound.roundId}
-            scramble={currentRound.scramble}
-            roundId={currentRound.roundId}
-            enabled={isVisible && isActiveRace}
-            preferences={preferences}
-            pendingSolve={activePendingSolve}
-            submittedResult={yourSubmission}
-            serverSubmitted={
-              submittedIds.includes(youId) || finalizedIds.includes(youId)
-            }
-            inspectionDnfNotice={inspectionDnfNotice}
-            restoreAttempt={activeRestoreAttempt}
-            onActiveChange={setTimerActive}
-            onActivityChange={handleActivityChange}
-            onAttemptStart={handleAttemptStart}
-            onSolveStopped={handleSolveStopped}
-            onSelectFinalPenalty={handleSelectFinalPenalty}
-            onEscapePress={handleEscapePress}
-          />
-        </div>
+        <BattleArena
+          currentRound={currentRound}
+          roomState={roomState}
+          puzzle={puzzle}
+          copiedScramble={copiedScramble}
+          showMobilePreview={showMobilePreview}
+          onToggleMobilePreview={() => setShowMobilePreview((v) => !v)}
+          onCopyScramble={(scramble) => void handleCopyScramble(scramble)}
+          opponent={opponent}
+          submittedIds={submittedIds}
+          finalizedIds={finalizedIds}
+          timerActive={timerActive}
+          immersionDismissed={immersionDismissed}
+          isVisible={isVisible}
+          isActiveRace={isActiveRace}
+          preferences={preferences}
+          activePendingSolve={activePendingSolve}
+          yourSubmission={yourSubmission}
+          youId={youId}
+          inspectionDnfNotice={inspectionDnfNotice}
+          activeRestoreAttempt={activeRestoreAttempt}
+          onActiveChange={setTimerActive}
+          onActivityChange={handleActivityChange}
+          onAttemptStart={handleAttemptStart}
+          onSolveStopped={handleSolveStopped}
+          onSelectFinalPenalty={handleSelectFinalPenalty}
+          onEscapePress={handleEscapePress}
+        />
       )}
 
-      {/* Match Complete */}
-      {roomState.phase === "match_complete" && (
-        <div className="battle-stage battle-complete-stage" data-testid="mp-match-complete-stage">
-          <div className="battle-trophy-row">
-            <Trophy size={26} strokeWidth={1.75} aria-hidden="true" />
-            <div>
-              <h2>
-                {roomState.matchWinnerId === youId
-                  ? "Battle Victory"
-                  : `${opponent?.nickname ?? "Opponent"} Wins the Battle`}
-              </h2>
-              <p>
-                Final Score: {you?.score ?? 0} – {opponent?.score ?? 0} (Best of 5)
-              </p>
-            </div>
-          </div>
-
-          <div className="battle-stage-actions">
-            <button
-              type="button"
-              className="battle-primary-btn"
-              disabled={Boolean(you?.rematchApproved)}
-              onClick={() =>
-                socketRef.current?.send({ type: "approve_rematch" })
-              }
-              data-testid="mp-rematch-btn"
-            >
-              <RefreshCw size={14} />
-              <span>
-                {you?.rematchApproved ? "Rematch Requested" : "Play Again"}
-              </span>
-            </button>
-            <span className="battle-waiting-note" data-testid="mp-rematch-status">
-              {you?.rematchApproved && !opponent?.rematchApproved
-                ? `Waiting for ${opponent?.nickname ?? "opponent"} to accept…`
-                : !you?.rematchApproved && opponent?.rematchApproved
-                  ? `${opponent.nickname} wants to play again!`
-                  : "Both players must accept to start a rematch."}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Current Battle Round Breakdown */}
-      {allRoundsForMatch.length > 0 && (
-        <div className="battle-rounds-summary" data-testid="mp-battle-rounds">
-          <div className="battle-rounds-header">
-            <h3>Battle Rounds</h3>
-            <span className="battle-rounds-count tabular-nums">
-              {allRoundsForMatch.length} {allRoundsForMatch.length === 1 ? "round" : "rounds"}
-            </span>
-          </div>
-          <div className="battle-rounds-table" role="table" aria-label="Battle rounds">
-            {allRoundsForMatch.map((round) => {
-              const yours = getSubmissionDisplay(round, youId);
-              const opp = opponent
-                ? getSubmissionDisplay(round, opponent.id)
-                : { label: "—", penaltyClass: "" };
-              const youWon = !round.isTie && round.winnerId === youId;
-              const oppWon = !round.isTie && Boolean(opponent) && round.winnerId === opponent?.id;
-              const outcomeText = round.isTie ? "Tie" : youWon ? "Won" : "Lost";
-              const outcomeClass = round.isTie ? "tie" : youWon ? "won" : "lost";
-              return (
-                <div
-                  key={round.roundId}
-                  className="battle-round-row"
-                  role="row"
-                  data-testid={`mp-round-row-${round.roundNumber}`}
-                >
-                  <span className="battle-round-num" role="cell">
-                    R{round.roundNumber}
-                  </span>
-                  <div className={`battle-round-cell ${youWon ? "is-winner" : ""}`} role="cell">
-                    <span className="battle-round-player">{you?.nickname ?? "You"}</span>
-                    <strong className={`battle-round-time tabular-nums ${yours.penaltyClass}`}>
-                      {yours.label}
-                    </strong>
-                  </div>
-                  <div className={`battle-round-cell ${oppWon ? "is-winner" : ""}`} role="cell">
-                    <span className="battle-round-player">{opponent?.nickname ?? "Opponent"}</span>
-                    <strong className={`battle-round-time tabular-nums ${opp.penaltyClass}`}>
-                      {opp.label}
-                    </strong>
-                  </div>
-                  <span className={`battle-round-win-tag outcome-${outcomeClass}`} role="cell">
-                    {outcomeText}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* Match Complete + Battle Rounds Summary */}
+      <BattleResults
+        roomState={roomState}
+        youId={youId}
+        you={you}
+        opponent={opponent}
+        allRoundsForMatch={allRoundsForMatch}
+        onApproveRematch={() => socketRef.current?.send({ type: "approve_rematch" })}
+      />
     </section>
   );
 }
-
-// Keep formatTime referenced cleanly if needed for future extensions
-void formatTime;

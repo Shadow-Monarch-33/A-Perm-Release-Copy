@@ -1,6 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Check, X } from "lucide-react";
-import { PUZZLES, getPuzzle, type EventId, type PuzzleDefinition } from "../core/events";
+import {
+  EVENT_SELECTOR_ORDER,
+  PENDING_EVENTS,
+  PUZZLES,
+  getPuzzle,
+  isEventId,
+  type EventId,
+  type PendingEventDefinition,
+  type PuzzleDefinition,
+} from "../core/events";
+import { Popover } from "./ui/Popover";
+
+const PUZZLE_BY_ID = new Map<EventId, PuzzleDefinition>(
+  PUZZLES.map((p) => [p.id, p]),
+);
+const PENDING_BY_ID = new Map<string, PendingEventDefinition>(
+  PENDING_EVENTS.map((p) => [p.id, p]),
+);
 
 export function PuzzleSelector({
   currentEvent,
@@ -13,7 +30,6 @@ export function PuzzleSelector({
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
   const activePuzzle = getPuzzle(currentEvent);
 
   useEffect(() => {
@@ -22,56 +38,11 @@ export function PuzzleSelector({
     }
   }, [disabled, open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
-
-  const cubes = PUZZLES.filter((p) => p.category === "cubes");
-  const side = PUZZLES.filter((p) => p.category === "side");
-  const special = PUZZLES.filter((p) => p.category === "special");
-
   const choose = (id: EventId) => {
     if (disabled) return;
     onSelect(id);
     setOpen(false);
-    triggerRef.current?.focus();
   };
-
-  const renderGroup = (title: string, items: readonly PuzzleDefinition[]) => (
-    <div className="puzzle-group" key={title}>
-      <h4 className="puzzle-group-title">{title}</h4>
-      <div className="puzzle-group-grid">
-        {items.map((p) => {
-          const isSelected = p.id === currentEvent;
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className={`puzzle-option ${isSelected ? "selected" : ""}`}
-              onClick={() => choose(p.id)}
-              aria-selected={isSelected}
-              role="option"
-            >
-              <span className="puzzle-option-badge">{p.glyph}</span>
-              <div className="puzzle-option-meta">
-                <strong className="puzzle-option-name">{p.name}</strong>
-                <span className="puzzle-option-desc">{p.description}</span>
-              </div>
-              {isSelected && <Check size={16} className="puzzle-option-check" />}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
 
   return (
     <div className="puzzle-selector-wrapper">
@@ -87,44 +58,93 @@ export function PuzzleSelector({
       >
         <span className="puzzle-trigger-badge">{activePuzzle.glyph}</span>
         <span className="puzzle-trigger-name">{activePuzzle.name}</span>
-        <ChevronDown size={14} className={`puzzle-chevron ${open ? "open" : ""}`} />
+        <ChevronDown
+          size={14}
+          className={`puzzle-chevron ${open ? "open" : ""}`}
+        />
       </button>
 
-      {open && (
-        <>
-          <div
-            className="puzzle-backdrop"
+      <Popover
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+        ariaLabel="Select puzzle"
+        className="puzzle-popover"
+        backdropClassName="puzzle-backdrop"
+      >
+        <div className="puzzle-popover-header">
+          <span className="puzzle-popover-title">Events</span>
+          <button
+            type="button"
+            className="icon-button puzzle-close-btn"
             onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <div
-            ref={popoverRef}
-            className="puzzle-popover"
-            role="dialog"
-            aria-label="Select puzzle"
+            aria-label="Close puzzle selector"
           >
-            <div className="puzzle-popover-header">
-              <span className="puzzle-popover-title">Puzzles</span>
-              <button
-                type="button"
-                className="icon-button puzzle-close-btn"
-                onClick={() => {
-                  setOpen(false);
-                  triggerRef.current?.focus();
-                }}
-                aria-label="Close puzzle selector"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="puzzle-popover-body" role="listbox">
-              {renderGroup("Cubes", cubes)}
-              {renderGroup("Side Events", side)}
-              {renderGroup("Special", special)}
-            </div>
+            <X size={16} />
+          </button>
+        </div>
+        <div className="puzzle-popover-body" role="listbox">
+          <div className="puzzle-event-list">
+            {EVENT_SELECTOR_ORDER.map((id) => {
+              if (isEventId(id)) {
+                const p = PUZZLE_BY_ID.get(id)!;
+                const isSelected = p.id === currentEvent;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`puzzle-option ${isSelected ? "selected" : ""}`}
+                    onClick={() => choose(p.id)}
+                    aria-selected={isSelected}
+                    role="option"
+                  >
+                    <span className="puzzle-option-badge">{p.glyph}</span>
+                    <div className="puzzle-option-meta">
+                      <strong className="puzzle-option-name">
+                        {p.name}
+                        {!p.officialWca && (
+                          <span className="puzzle-unofficial-tag">
+                            Unofficial
+                          </span>
+                        )}
+                      </strong>
+                      <span className="puzzle-option-desc">{p.description}</span>
+                    </div>
+                    {isSelected && (
+                      <Check size={16} className="puzzle-option-check" />
+                    )}
+                  </button>
+                );
+              }
+              const pending = PENDING_BY_ID.get(id);
+              if (!pending) return null;
+              return (
+                <button
+                  key={pending.id}
+                  type="button"
+                  className="puzzle-option puzzle-option--pending"
+                  disabled
+                  aria-disabled="true"
+                  role="option"
+                  aria-selected="false"
+                  title={pending.description}
+                >
+                  <span className="puzzle-option-badge">{pending.glyph}</span>
+                  <div className="puzzle-option-meta">
+                    <strong className="puzzle-option-name">
+                      {pending.name}
+                      <span className="puzzle-pending-tag">{pending.badge}</span>
+                    </strong>
+                    <span className="puzzle-option-desc">
+                      {pending.description}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </>
-      )}
+        </div>
+      </Popover>
     </div>
   );
 }

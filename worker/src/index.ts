@@ -1,8 +1,9 @@
 import type { WorkerEnv } from "./cfTypes";
 import { RoomDurableObject } from "./RoomDurableObject";
+import { CommunityDurableObject } from "./CommunityDurableObject";
 import { generateRoomCode, isValidRoomCode } from "./protocol";
 
-export { RoomDurableObject };
+export { RoomDurableObject, CommunityDurableObject };
 
 const ipRateMap = new Map<string, { resetAt: number; count: number }>();
 
@@ -36,8 +37,8 @@ function withCors(
   if (!allowed) return response;
   const headers = new Headers(response.headers);
   headers.set("Access-Control-Allow-Origin", allowed);
-  headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  headers.set("Access-Control-Allow-Headers", "Content-Type");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Delete-Token");
   headers.set("Vary", "Origin");
   return new Response(response.body, {
     status: response.status,
@@ -176,6 +177,68 @@ export default {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
+      });
+      return withCors(res, origin, env);
+    }
+
+    if (url.pathname === "/api/community/solves" && request.method === "GET") {
+      if (!checkIpRateLimit(`c-get:${clientIp}`, 60)) {
+        return withCors(
+          Response.json({ error: "RATE_LIMITED", message: "Too many requests." }, { status: 429 }),
+          origin,
+          env,
+        );
+      }
+      const stub = env.COMMUNITY.get(env.COMMUNITY.idFromName("global-v1"));
+      const target = new URL("https://community.internal/internal/solves");
+      target.search = url.search;
+      const res = await stub.fetch(target.toString(), { method: "GET" });
+      return withCors(res, origin, env);
+    }
+
+    if (url.pathname === "/api/community/solves" && request.method === "POST") {
+      if (!checkIpRateLimit(`c-post:${clientIp}`, 15)) {
+        return withCors(
+          Response.json({ error: "RATE_LIMITED", message: "Too many public solve submissions." }, { status: 429 }),
+          origin,
+          env,
+        );
+      }
+      const rawBody = await request.text();
+      if (rawBody.length > 4096) {
+        return withCors(
+          Response.json({ error: "PAYLOAD_TOO_LARGE", message: "Request body too large." }, { status: 413 }),
+          origin,
+          env,
+        );
+      }
+      const stub = env.COMMUNITY.get(env.COMMUNITY.idFromName("global-v1"));
+      const res = await stub.fetch("https://community.internal/internal/solves", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: rawBody,
+      });
+      return withCors(res, origin, env);
+    }
+
+    const communityDelMatch = /^\/api\/community\/solves\/([a-zA-Z0-9-]+)$/.exec(url.pathname);
+    if (communityDelMatch && request.method === "DELETE") {
+      if (!checkIpRateLimit(`c-del:${clientIp}`, 30)) {
+        return withCors(
+          Response.json({ error: "RATE_LIMITED", message: "Too many delete requests." }, { status: 429 }),
+          origin,
+          env,
+        );
+      }
+      const stub = env.COMMUNITY.get(env.COMMUNITY.idFromName("global-v1"));
+      const headers = new Headers();
+      const auth = request.headers.get("Authorization");
+      const token = request.headers.get("X-Delete-Token");
+      if (auth) headers.set("Authorization", auth);
+      if (token) headers.set("X-Delete-Token", token);
+      const res = await stub.fetch(`https://community.internal/internal/solves/${communityDelMatch[1]}`, {
+        method: "DELETE",
+        headers,
       });
       return withCors(res, origin, env);
     }

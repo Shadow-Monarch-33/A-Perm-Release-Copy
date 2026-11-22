@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { Archive, ArchiveRestore, Check, Pencil, Plus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Archive, ArchiveRestore, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { getPuzzle, type EventId } from "../core/events";
 import type { SolvingSession } from "../data/sessions";
 import { defaultSessionId, type Solve } from "../data/solves";
+import { Dialog } from "../components/ui/Dialog";
+import { DeleteSessionDialog } from "../components/ui/DeleteSessionDialog";
 
 export function SessionManagerModal({
   open,
@@ -16,6 +18,7 @@ export function SessionManagerModal({
   onRename,
   onArchive,
   onRestore,
+  onDelete,
 }: {
   open: boolean;
   close: () => void;
@@ -28,18 +31,18 @@ export function SessionManagerModal({
   onRename: (id: string, name: string) => void;
   onArchive: (id: string) => void;
   onRestore: (id: string) => void;
+  onDelete?: (id: string) => void | Promise<void>;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [newName, setNewName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<SolvingSession | null>(null);
 
   useEffect(() => {
-    if (open) dialogRef.current?.showModal();
-    else {
-      dialogRef.current?.close();
+    if (!open) {
       setEditingId(null);
       setNewName("");
+      setDeleteTarget(null);
     }
   }, [open]);
 
@@ -55,12 +58,11 @@ export function SessionManagerModal({
     ).length;
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="session-manager-dialog"
-      onCancel={close}
+    <Dialog
+      open={open}
       onClose={close}
-      aria-labelledby="session-manager-title"
+      className="session-manager-dialog"
+      ariaLabelledBy="session-manager-title"
     >
       <div className="session-manager-header">
         <div>
@@ -71,6 +73,7 @@ export function SessionManagerModal({
         </div>
         <button
           type="button"
+          autoFocus
           className="icon-button"
           onClick={close}
           aria-label="Close session manager"
@@ -179,6 +182,17 @@ export function SessionManagerModal({
                     >
                       <Archive size={13} />
                     </button>
+                    {onDelete && (
+                      <button
+                        type="button"
+                        className="icon-button delete"
+                        disabled={activeSessions.length <= 1}
+                        aria-label={`Delete ${session.name}`}
+                        onClick={() => setDeleteTarget(session)}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -199,20 +213,40 @@ export function SessionManagerModal({
                     {countFor(session.id)} solves
                   </span>
                 </div>
-                <button
-                  type="button"
-                  className="text-button"
-                  aria-label={`Restore ${session.name}`}
-                  onClick={() => onRestore(session.id)}
-                >
-                  <ArchiveRestore size={14} />
-                  <span>Restore</span>
-                </button>
+                <div className="session-row-actions">
+                  <button
+                    type="button"
+                    className="text-button"
+                    aria-label={`Restore ${session.name}`}
+                    onClick={() => onRestore(session.id)}
+                  >
+                    <ArchiveRestore size={14} />
+                    <span>Restore</span>
+                  </button>
+                  {onDelete && (
+                    <button
+                      type="button"
+                      className="icon-button delete"
+                      aria-label={`Delete ${session.name}`}
+                      onClick={() => setDeleteTarget(session)}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
         </div>
       )}
-    </dialog>
+
+      {onDelete && (
+        <DeleteSessionDialog
+          session={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={onDelete}
+        />
+      )}
+    </Dialog>
   );
 }

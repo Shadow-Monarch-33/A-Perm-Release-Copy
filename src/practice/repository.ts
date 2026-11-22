@@ -20,6 +20,37 @@ export function createPracticeRepository(name='cubelab-practice'){
     tx.oncomplete=()=>invalid?reject(new Error('Stored practice data is invalid')):resolve(result);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);
    });
   },
+  async listAll():Promise<{sessions:Session[];latestId:string|null}>{
+   const db=await open();
+   return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['sessions','meta'],'readonly');
+    const allReq=tx.objectStore('sessions').getAll();
+    const latestReq=tx.objectStore('meta').get('latest');
+    let sessions:Session[]=[];
+    let latestId:string|null=null;
+    allReq.onsuccess=()=>{sessions=((allReq.result as unknown[])??[]).filter(isSession);};
+    latestReq.onsuccess=()=>{latestId=typeof latestReq.result==='string'?latestReq.result:null;};
+    tx.oncomplete=()=>resolve({sessions,latestId});
+    tx.onabort=()=>reject(tx.error??new Error('Practice storage aborted'));
+    tx.onerror=()=>reject(tx.error??new Error('Practice read failed'));
+   });
+  },
+  async importSessions(sessions:readonly Session[],latestId?:string|null):Promise<void>{
+   if(!sessions.length&&!latestId)return;
+   for(const s of sessions){if(!isSession(s))throw new Error('Invalid practice record');}
+   const db=await open();
+   return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['sessions','meta'],'readwrite');
+    const store=tx.objectStore('sessions');
+    try{
+     for(const s of sessions)store.put(s);
+     if(latestId)tx.objectStore('meta').put(latestId,'latest');
+    }catch(err){tx.abort();reject(err);return;}
+    tx.oncomplete=()=>resolve();
+    tx.onabort=()=>reject(tx.error??new Error('Practice import aborted'));
+    tx.onerror=()=>reject(tx.error??new Error('Practice import failed'));
+   });
+  },
   async save(next:Session,expectedRevision:number):Promise<Session>{
    if(!isSession(next)||next.revision!==expectedRevision+1)throw new Error('Invalid practice record');
    const db=await open();

@@ -19,6 +19,21 @@ export const AVERAGE_TRIM_COUNT: Record<AverageWindow, number> = {
   100: 5,
 };
 
+export function computeMeanOf3(
+  effectiveValues: readonly (number | null)[],
+): Statistic {
+  if (effectiveValues.length < 3) return null;
+  let sum = 0;
+  for (let i = 0; i < 3; i++) {
+    const v = effectiveValues[i];
+    if (v === null || !Number.isFinite(v)) {
+      return "DNF";
+    }
+    sum += v;
+  }
+  return sum / 3;
+}
+
 export function computeWindowAverage(
   effectiveValues: readonly (number | null)[],
   count: AverageWindow,
@@ -82,11 +97,14 @@ export interface SessionMetrics {
   dnfCount: number;
   plus2Count: number;
   dnfPercentage: number;
+  latestTime: Statistic;
   pb: number | null;
   worst: number | null;
   mean: number | null;
   median: number | null;
   stdDev: number | null;
+  latestMo3: Statistic;
+  bestMo3: Statistic;
   latestAo5: Statistic;
   bestAo5: Statistic;
   latestAo12: Statistic;
@@ -103,10 +121,17 @@ export interface RollingPoint {
   effectiveMs: number | null;
   isDnf: boolean;
   isPlus2: boolean;
+  mo3: Statistic;
   ao5: Statistic;
   ao12: Statistic;
   ao50: Statistic;
   ao100: Statistic;
+}
+
+export interface TimerHistoryRow extends RollingPoint {
+  isBestSingle: boolean;
+  isBestAo5: boolean;
+  isBestAo12: boolean;
 }
 
 export function orderSolvesChronological(solves: readonly Solve[]): Solve[] {
@@ -138,6 +163,8 @@ export function computeRollingSeries(
     const ms = res.duration;
     effective[i] = ms;
 
+    const mo3 =
+      i + 1 >= 3 ? computeMeanOf3(effective.slice(i - 2, i + 1)) : null;
     const ao5 =
       i + 1 >= 5
         ? computeWindowAverage(effective.slice(i - 4, i + 1), 5)
@@ -161,6 +188,7 @@ export function computeRollingSeries(
       effectiveMs: ms,
       isDnf: ms === null,
       isPlus2: res.added > 0 && ms !== null,
+      mo3,
       ao5,
       ao12,
       ao50,
@@ -180,11 +208,14 @@ export function computeSessionMetrics(solves: readonly Solve[]): SessionMetrics 
       dnfCount: 0,
       plus2Count: 0,
       dnfPercentage: 0,
+      latestTime: null,
       pb: null,
       worst: null,
       mean: null,
       median: null,
       stdDev: null,
+      latestMo3: null,
+      bestMo3: null,
       latestAo5: null,
       bestAo5: null,
       latestAo12: null,
@@ -244,6 +275,7 @@ export function computeSessionMetrics(solves: readonly Solve[]): SessionMetrics 
   }
 
   const series = computeRollingSeries(chronological);
+  let bestMo3: Statistic = null;
   let bestAo5: Statistic = null;
   let bestAo12: Statistic = null;
   let bestAo50: Statistic = null;
@@ -251,6 +283,7 @@ export function computeSessionMetrics(solves: readonly Solve[]): SessionMetrics 
 
   for (let i = 0; i < series.length; i++) {
     const pt = series[i];
+    bestMo3 = bestOfStatistics(bestMo3, pt.mo3);
     bestAo5 = bestOfStatistics(bestAo5, pt.ao5);
     bestAo12 = bestOfStatistics(bestAo12, pt.ao12);
     bestAo50 = bestOfStatistics(bestAo50, pt.ao50);
@@ -258,6 +291,7 @@ export function computeSessionMetrics(solves: readonly Solve[]): SessionMetrics 
   }
 
   const last = series[series.length - 1];
+  const latestTime: Statistic = last.isDnf ? "DNF" : last.effectiveMs;
 
   return {
     totalCount,
@@ -265,11 +299,14 @@ export function computeSessionMetrics(solves: readonly Solve[]): SessionMetrics 
     dnfCount,
     plus2Count,
     dnfPercentage: (dnfCount / totalCount) * 100,
+    latestTime,
     pb,
     worst,
     mean,
     median,
     stdDev,
+    latestMo3: last.mo3,
+    bestMo3,
     latestAo5: last.ao5,
     bestAo5,
     latestAo12: last.ao12,
@@ -279,6 +316,38 @@ export function computeSessionMetrics(solves: readonly Solve[]): SessionMetrics 
     latestAo100: last.ao100,
     bestAo100,
   };
+}
+
+export function computeTimerSidebarStats(solves: readonly Solve[]): {
+  metrics: SessionMetrics;
+  rows: TimerHistoryRow[];
+} {
+  const metrics = computeSessionMetrics(solves);
+  if (solves.length === 0) {
+    return { metrics, rows: [] };
+  }
+  const chronological = orderSolvesChronological(solves);
+  const series = computeRollingSeries(chronological);
+  const rows: TimerHistoryRow[] = new Array(series.length);
+  for (let i = 0; i < series.length; i++) {
+    const pt = series[series.length - 1 - i];
+    rows[i] = {
+      ...pt,
+      isBestSingle:
+        metrics.pb !== null &&
+        pt.effectiveMs !== null &&
+        pt.effectiveMs === metrics.pb,
+      isBestAo5:
+        typeof metrics.bestAo5 === "number" &&
+        typeof pt.ao5 === "number" &&
+        pt.ao5 === metrics.bestAo5,
+      isBestAo12:
+        typeof metrics.bestAo12 === "number" &&
+        typeof pt.ao12 === "number" &&
+        pt.ao12 === metrics.bestAo12,
+    };
+  }
+  return { metrics, rows };
 }
 
 export function startOfLocalDaysAgo(now: number, daysAgo: number): number {

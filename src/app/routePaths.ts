@@ -1,0 +1,120 @@
+export type AppDestination =
+  | "timer"
+  | "algorithms"
+  | "practice"
+  | "compete"
+  | "progress";
+
+export type PracticeRouteMode = "recognition" | "recall" | "execution";
+export type CompeteRouteSubmode = "battle" | "ghost" | "challenges" | "community";
+export type ProgressRouteSubview = "summary" | "charts" | "compare" | "sessions";
+
+export function normalizePathname(pathname: string): string {
+  const trimmed = pathname.trim();
+  if (!trimmed || trimmed === "/") return "/";
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+}
+
+export function destinationFromPathname(pathname: string): AppDestination {
+  const path = normalizePathname(pathname);
+  if (path === "/" || path === "/timer" || path.startsWith("/timer/")) {
+    return "timer";
+  }
+  if (path === "/algorithms" || path.startsWith("/algorithms/")) {
+    return "algorithms";
+  }
+  if (path === "/practice" || path.startsWith("/practice/")) {
+    return "practice";
+  }
+  if (path === "/compete" || path.startsWith("/compete/")) {
+    return "compete";
+  }
+  if (path === "/progress" || path.startsWith("/progress/")) {
+    return "progress";
+  }
+  return "timer";
+}
+
+export function pathForDestination(destination: AppDestination): string {
+  switch (destination) {
+    case "timer":
+      return "/timer";
+    case "algorithms":
+      return "/algorithms";
+    case "practice":
+      return "/practice";
+    case "compete":
+      return "/compete/battle";
+    case "progress":
+      return "/progress";
+  }
+}
+
+export function practiceModeFromPathname(
+  pathname: string,
+): PracticeRouteMode | null {
+  const path = normalizePathname(pathname);
+  if (path === "/practice/execution") return "execution";
+  if (path === "/practice/recall") return "recall";
+  if (path === "/practice/recognition") return "recognition";
+  return null;
+}
+
+export function pathForPracticeMode(mode: PracticeRouteMode): string {
+  return `/practice/${mode}`;
+}
+
+export function competeSubmodeFromPathname(
+  pathname: string,
+): CompeteRouteSubmode {
+  const path = normalizePathname(pathname);
+  if (path === "/compete/challenges" || path.startsWith("/compete/challenges/")) {
+    return "challenges";
+  }
+  if (path === "/compete/ghost" || path.startsWith("/compete/ghost/")) {
+    return "ghost";
+  }
+  if (path === "/compete/community" || path.startsWith("/compete/community/")) {
+    return "community";
+  }
+  return "battle";
+}
+
+export function pathForCompeteSubmode(submode: CompeteRouteSubmode): string {
+  switch (submode) {
+    case "battle":
+      return "/compete/battle";
+    case "ghost":
+      return "/compete/ghost";
+    case "challenges":
+      return "/compete/challenges";
+    case "community":
+      return "/compete/community";
+  }
+}
+
+export function roomCodeFromPathname(pathname: string): string | null {
+  const path = normalizePathname(pathname);
+  const match = /^\/compete\/battle\/([A-Za-z0-9]{6})(?:\/|$)/.exec(path);
+  return match ? match[1].toUpperCase() : null;
+}
+
+export function progressSubviewFromPathname(
+  pathname: string,
+): ProgressRouteSubview {
+  const path = normalizePathname(pathname);
+  if (path === "/progress/charts" || path.startsWith("/progress/charts/")) {
+    return "charts";
+  }
+  if (path === "/progress/compare" || path.startsWith("/progress/compare/")) {
+    return "compare";
+  }
+  if (path === "/progress/sessions" || path.startsWith("/progress/sessions/")) {
+    return "sessions";
+  }
+  return "summary";
+}
+
+export function pathForProgressSubview(subview: ProgressRouteSubview): string {
+  return subview === "summary" ? "/progress" : `/progress/${subview}`;
+}

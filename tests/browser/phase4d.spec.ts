@@ -38,7 +38,7 @@ test('sidebar reversal, persistence, active timer and keyboard ownership stay in
  await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});
  const workspace=page.locator('.workspace');const expanded=(await workspace.boundingBox())!.width;
  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();await expect(page.locator('.app-shell')).toHaveClass(/sidebar-collapsed/);
- await expect(page.locator('.sidebar-history')).toBeHidden();await page.waitForTimeout(250);expect((await workspace.boundingBox())!.width).toBeGreaterThan(expanded+150);
+ await expect(page.locator('.sidebar-history')).toHaveCount(0);await page.waitForTimeout(250);expect((await workspace.boundingBox())!.width).toBeGreaterThan(expanded+150);
  await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();
  await page.waitForTimeout(250);await expect(page.getByRole('button',{name:'Expand sidebar',exact:true})).toHaveAttribute('aria-expanded','false');
  await page.reload();await expect(page.locator('.app-shell')).toHaveClass(/sidebar-collapsed/);
@@ -47,16 +47,16 @@ test('sidebar reversal, persistence, active timer and keyboard ownership stay in
  await page.getByRole('button',{name:'Copy scramble',exact:true}).click();await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');
  await page.getByRole('button',{name:'Collapse sidebar',exact:true}).dispatchEvent('click');await expect(page.locator('.timer-area')).toHaveClass(/running/);await expect(page.getByRole('button',{name:'Algorithms',exact:true}).first()).toBeDisabled();
  await page.keyboard.press('Space');await expect(page.locator('.post-solve-actions')).toBeVisible();await expect(page.locator('.solve-list>li')).toHaveCount(1);
- await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();await expect(page.locator('.sidebar-history .solve-list>li')).toBeVisible();
+ await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();await expect(page.locator('.timer-history .solve-list>li')).toBeVisible();
 });
 test('history moves intact between desktop and phone including an open confirmation',async({page})=>{
  await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});
- await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await page.keyboard.press('Space');await expect(page.locator('.sidebar-history .solve-list>li')).toHaveCount(1);
+ await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await page.keyboard.press('Space');await expect(page.locator('.timer-history .solve-list>li')).toHaveCount(1);
  await page.locator('.solve-list summary').click();await page.getByRole('button',{name:/Delete solve/}).click();
  await page.setViewportSize({width:390,height:667});await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Keep solve',exact:true}).click();
- await expect(page.locator('.mobile-history .solve-list>li')).toBeVisible();await expect(page.locator('.solve-list details')).toHaveAttribute('open','');
+ await expect(page.locator('.timer-history .solve-list>li')).toBeVisible();await expect(page.locator('.solve-list details')).toHaveAttribute('open','');
  await page.getByRole('button',{name:'Clear history',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Clear history',exact:true}).click();await expect(page.locator('.history .empty')).toHaveText('No solves yet');
- await page.locator('.timer-area').focus();await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await page.keyboard.press('Space');await expect(page.locator('.mobile-history .solve-list>li')).toHaveCount(1);
+ await page.locator('.timer-area').focus();await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await page.keyboard.press('Space');await expect(page.locator('.timer-history .solve-list>li')).toHaveCount(1);
 });
 test('Phase 4D visual matrix covers short phones, sidebar transitions and all navigation surfaces',async({browser})=>{
  test.setTimeout(120000);
@@ -69,7 +69,7 @@ test('Phase 4D visual matrix covers short phones, sidebar transitions and all na
   await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();await page.waitForTimeout(70);await page.screenshot({path:`outputs/phase4d/sidebar-transition-${theme}.png`});await capture('timer-collapsed');
   await page.getByRole('button',{name:'Expand sidebar',exact:true}).click();await page.getByText('Cube preview',{exact:true}).click();
   await page.evaluate(async()=>{await new Promise<void>((resolve,reject)=>{const r=indexedDB.open('cubelab',1);r.onsuccess=()=>{const db=r.result,tx=db.transaction('solves','readwrite');for(let i=0;i<26;i++)tx.objectStore('solves').put({id:`layout-${i}`,duration:12340+i*150,scramble:'R U',completedAt:Date.now()-i*1000});tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>reject(tx.error);};});});await page.reload();await expect(page.locator('.solve-list>li')).toHaveCount(20);
-  await capture('history');expect(await page.locator('.sidebar-history .solve-list').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+  await capture('history');expect(await page.locator('.timer-history .solve-list').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
   await capture('history',390,667);await page.getByRole('button',{name:'Algorithms',exact:true}).last().click();await capture('methods',390,667);await capture('methods');
   await page.locator('.method-row').filter({has:page.getByText('Belt',{exact:true})}).click();await capture('belt');await capture('belt',390,667);await page.getByRole('button',{name:'All methods',exact:true}).click();
   await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();await capture('cfop');await capture('cfop',390,667);

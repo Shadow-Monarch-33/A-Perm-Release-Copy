@@ -35,5 +35,6 @@ export interface DurableObjectNamespace {
 
 export interface WorkerEnv {
   ROOMS: DurableObjectNamespace;
+  COMMUNITY: DurableObjectNamespace;
   ALLOWED_ORIGINS?: string;
 }

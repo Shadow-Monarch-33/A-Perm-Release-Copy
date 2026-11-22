@@ -5,7 +5,7 @@ export function usePractice(){
  const [session,setSession]=useState<Session|null>(null),[loading,setLoading]=useState(true),[pending,setPending]=useState(false),[error,setError]=useState('');
  const [restoredId,setRestoredId]=useState<string|null>(null);
  const [retry,setRetry]=useState<Session|null>(null);const busy=useRef(false);
- useEffect(()=>{let disposed=false;repo.latest().then(s=>{if(!disposed){setSession(s);setRestoredId(s?.question?.id??null);}}).catch(()=>{if(!disposed)setError('Previous practice could not load. Saved records have not been deleted. You can start a new session.');}).finally(()=>{if(!disposed)setLoading(false);});return()=>{disposed=true;};},[]);
+ useEffect(()=>{let disposed=false;const load=()=>repo.latest().then(s=>{if(!disposed){setSession(s);setRestoredId(s?.question?.id??null);}}).catch(()=>{if(!disposed)setError('Previous practice could not load. Saved records have not been deleted. You can start a new session.');}).finally(()=>{if(!disposed)setLoading(false);});void load();const onImported=()=>{if(!busy.current&&!retry)void load();};window.addEventListener('aperm:data-imported',onImported);return()=>{disposed=true;window.removeEventListener('aperm:data-imported',onImported);};},[retry]);
  async function write(next:Session,expected:number){
   if(busy.current)return false;busy.current=true;setPending(true);
   try{const saved=await repo.save(next,expected);setSession(saved);setRetry(null);setError('');return true;}

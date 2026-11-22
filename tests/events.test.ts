@@ -1,13 +1,22 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
-import { PUZZLES, getPuzzle, isEventId, type EventId } from "../src/core/events";
+import {
+  EVENT_SELECTOR_ORDER,
+  PENDING_EVENTS,
+  PUZZLES,
+  getPuzzle,
+  isEventId,
+  type EventId,
+} from "../src/core/events";
 import { generateScramble, latestScrambleRequest } from "../src/core/scramble";
 import { normalizePreferences } from "../src/data/preferences";
 import { createSolveRepository, normalizeSolve } from "../src/data/solves";
 
 describe("Multi-Puzzle Registry & Events", () => {
-  it("defines exactly 11 WCA puzzles with full metadata", () => {
-    expect(PUZZLES).toHaveLength(11);
+  it("defines all 16 timed events and 2 pending special-scoring events with accurate WCA flags", () => {
+    expect(PUZZLES).toHaveLength(16);
+    expect(PENDING_EVENTS).toHaveLength(2);
+    expect(EVENT_SELECTOR_ORDER).toHaveLength(18);
     const expectedIds: EventId[] = [
       "333",
       "222",
@@ -15,13 +24,21 @@ describe("Multi-Puzzle Registry & Events", () => {
       "555",
       "666",
       "777",
+      "333bf",
+      "333oh",
+      "clock",
+      "minx",
       "pyram",
       "skewb",
-      "minx",
+      "fto",
       "sq1",
-      "clock",
+      "444bf",
+      "555bf",
     ];
     expect(PUZZLES.map((p) => p.id)).toEqual(expectedIds);
+    expect(getPuzzle("fto").officialWca).toBe(false);
+    expect(getPuzzle("333").officialWca).toBe(true);
+    expect(PENDING_EVENTS.map((p) => p.id)).toEqual(["333fm", "333mbf"]);
 
     for (const puzzle of PUZZLES) {
       expect(puzzle.name).toBeTruthy();

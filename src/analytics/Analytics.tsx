@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3, Layers, Timer } from "lucide-react";
 import { PuzzleSelector } from "../components/PuzzleSelector";
+import { ScreenHeader } from "../components/ui/ScreenHeader";
+import { Tabs, type TabOption } from "../components/ui/Tabs";
+import type { ProgressRouteSubview } from "../app/routePaths";
 import { getPuzzle, type EventId } from "../core/events";
 import {
   computeRollingSeries,
@@ -20,6 +23,21 @@ import {
 import { SessionComparison } from "./SessionComparison";
 import { SessionManagerModal } from "./SessionManagerModal";
 
+type ChartView = "progression" | "rolling" | "distribution";
+
+const PROGRESS_SUBVIEW_TABS: readonly TabOption<ProgressRouteSubview>[] = [
+  { id: "summary", label: "Summary" },
+  { id: "charts", label: "Charts" },
+  { id: "compare", label: "Compare" },
+  { id: "sessions", label: "Sessions" },
+];
+
+const CHART_VIEW_OPTIONS: readonly { id: ChartView; label: string }[] = [
+  { id: "progression", label: "Progression" },
+  { id: "rolling", label: "Rolling Averages" },
+  { id: "distribution", label: "Distribution" },
+];
+
 export default function Analytics({
   currentEvent,
   onEventChange,
@@ -31,8 +49,11 @@ export default function Analytics({
   onRenameSession,
   onArchiveSession,
   onRestoreSession,
+  onDeleteSession,
   onGoToTimer,
   onDialog,
+  routeSubview = "summary",
+  onRouteSubviewChange,
 }: {
   currentEvent: EventId;
   onEventChange: (eventId: EventId) => void;
@@ -44,12 +65,17 @@ export default function Analytics({
   onRenameSession: (sessionId: string, name: string) => void;
   onArchiveSession: (sessionId: string) => void;
   onRestoreSession: (sessionId: string) => void;
+  onDeleteSession?: (eventId: EventId, sessionId: string) => void | Promise<void>;
   onGoToTimer: () => void;
   onDialog: (open: boolean) => void;
+  routeSubview?: ProgressRouteSubview;
+  onRouteSubviewChange?: (subview: ProgressRouteSubview) => void;
 }) {
   const [scopeSessionId, setScopeSessionId] = useState<string>(activeSessionId);
   const [dateRange, setDateRange] = useState<DateRangeFilter>("all");
+  const [chartView, setChartView] = useState<ChartView>("progression");
   const [managerOpen, setManagerOpen] = useState(false);
+  const prevActiveSessionRef = useRef(activeSessionId);
 
   const eventSessions = useMemo(
     () => sessions.filter((s) => s.eventId === currentEvent),
@@ -64,9 +90,12 @@ export default function Analytics({
     });
   }, [eventSessions, activeSessionId]);
 
-  // Keep scope synced when user switches active session on Timer
   useEffect(() => {
-    setScopeSessionId((prev) => (prev === "__all__" ? prev : activeSessionId));
+    const prevActive = prevActiveSessionRef.current;
+    prevActiveSessionRef.current = activeSessionId;
+    if (prevActive !== activeSessionId) {
+      setScopeSessionId((prev) => (prev === prevActive ? activeSessionId : prev));
+    }
   }, [activeSessionId]);
 
   useEffect(() => {
@@ -101,11 +130,13 @@ export default function Analytics({
     [chronological],
   );
 
+  const selectedScopeSession = eventSessions.find((s) => s.id === scopeSessionId);
   const scopeLabel =
     scopeSessionId === "__all__"
       ? `All ${puzzle.shortName} Sessions`
-      : eventSessions.find((s) => s.id === scopeSessionId)?.name ??
-        "Main Session";
+      : selectedScopeSession?.name ?? "Main Session";
+  const recordingSessionName =
+    eventSessions.find((s) => s.id === activeSessionId)?.name ?? "Main Session";
 
   const rangeLabel =
     dateRange === "7d"
@@ -114,19 +145,49 @@ export default function Analytics({
         ? "Last 30 days"
         : "All time";
 
+  function selectSubview(next: ProgressRouteSubview) {
+    onRouteSubviewChange?.(next);
+  }
+
   return (
     <div className="analytics-page">
       <header className="analytics-header">
-        <div className="analytics-title-group">
-          <div className="analytics-heading-row">
-            <BarChart3 size={22} className="analytics-heading-icon" />
-            <h1>Analytics</h1>
-          </div>
+        <ScreenHeader
+          title="Progress"
+          subtitle="Explore solves by analysis scope without changing which session the Timer records to."
+          actions={
+            <button
+              type="button"
+              className="text-button analytics-manage-btn"
+              onClick={() => setManagerOpen(true)}
+            >
+              <Layers size={15} />
+              <span>Manage sessions</span>
+            </button>
+          }
+        />
+
+        <div className="analytics-scope-strip">
           <p className="analytics-scope-banner" aria-live="polite">
-            Showing <strong>{puzzle.name}</strong> ·{" "}
+            Analysis scope: <strong>{puzzle.name}</strong> ·{" "}
             <strong>{scopeLabel}</strong> · {rangeLabel} ({metrics.totalCount}{" "}
             {metrics.totalCount === 1 ? "solve" : "solves"})
           </p>
+          <span className="analytics-recording-badge" data-testid="progress-recording-badge">
+            Recording session (Timer): <strong>{recordingSessionName}</strong>
+            {scopeSessionId !== "__all__" &&
+              scopeSessionId !== activeSessionId &&
+              selectedScopeSession &&
+              !selectedScopeSession.archived && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => onSelectSession(currentEvent, scopeSessionId)}
+                >
+                  Set as recording session
+                </button>
+              )}
+          </span>
         </div>
 
         <div className="analytics-controls">
@@ -136,20 +197,11 @@ export default function Analytics({
           />
 
           <label className="analytics-select-wrap">
-            <span className="sr-only">Analytics session scope</span>
+            <span>Analysis scope</span>
             <select
-              aria-label="Analytics session scope"
+              aria-label="Analysis scope"
               value={scopeSessionId}
-              onChange={(e) => {
-                const val = e.target.value;
-                setScopeSessionId(val);
-                if (
-                  val !== "__all__" &&
-                  eventSessions.some((s) => s.id === val && !s.archived)
-                ) {
-                  onSelectSession(currentEvent, val);
-                }
-              }}
+              onChange={(e) => setScopeSessionId(e.target.value)}
             >
               {eventSessions.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -184,150 +236,278 @@ export default function Analytics({
               </button>
             ))}
           </div>
+        </div>
 
-          <button
-            type="button"
-            className="text-button analytics-manage-btn"
-            onClick={() => setManagerOpen(true)}
-          >
-            <Layers size={15} />
-            <span>Manage sessions</span>
-          </button>
+        <div className="progress-subview-tabs">
+          <Tabs
+            ariaLabel="Progress views"
+            idPrefix="progress-subview"
+            items={PROGRESS_SUBVIEW_TABS}
+            value={routeSubview}
+            onChange={selectSubview}
+          />
         </div>
       </header>
 
-      {metrics.totalCount === 0 ? (
-        <section className="analytics-empty" aria-label="No analytics data">
-          <BarChart3 size={32} className="analytics-empty-icon" />
-          <h2>No solves in {scopeLabel}</h2>
-          <p>
-            {dateRange !== "all"
-              ? `No ${puzzle.name} solves recorded in ${rangeLabel.toLowerCase()}. Try switching to All time or completing a solve.`
-              : `Complete solves on the Timer for ${puzzle.name} (${scopeLabel}) and your progression, rolling averages, and distribution will appear here.`}
-          </p>
-          <div className="analytics-empty-actions">
-            {dateRange !== "all" && (
+      {routeSubview === "summary" && (
+        metrics.totalCount === 0 ? (
+          <section className="analytics-empty" aria-label="No analytics data">
+            <BarChart3 size={32} className="analytics-empty-icon" />
+            <h2>No solves in {scopeLabel}</h2>
+            <p>
+              {dateRange !== "all"
+                ? `No ${puzzle.name} solves recorded in ${rangeLabel.toLowerCase()}. Try switching to All time or completing a solve.`
+                : `Complete solves on the Timer for ${puzzle.name} (${scopeLabel}) and your progression, rolling averages, and distribution will appear here.`}
+            </p>
+            <div className="analytics-empty-actions">
+              {dateRange !== "all" && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setDateRange("all")}
+                >
+                  Show All time
+                </button>
+              )}
               <button
                 type="button"
-                className="text-button"
-                onClick={() => setDateRange("all")}
+                className="primary-action-btn"
+                onClick={onGoToTimer}
               >
-                Show All time
+                <Timer size={16} />
+                <span>Go to Timer</span>
               </button>
-            )}
+            </div>
+          </section>
+        ) : (
+          <>
+            <section
+              className="analytics-kpi-grid"
+              aria-label="Summary statistics"
+            >
+              <div className="kpi-card">
+                <span className="kpi-label">PB Single</span>
+                <strong className="kpi-value">
+                  {formatStatistic(metrics.pb)}
+                </strong>
+                <span className="kpi-sub">
+                  Slowest: {formatStatistic(metrics.worst)}
+                </span>
+              </div>
+
+              <div className="kpi-card">
+                <span className="kpi-label">Ao5 (Latest / Best)</span>
+                <strong className="kpi-value">
+                  {formatStatistic(metrics.latestAo5)}
+                </strong>
+                <span className="kpi-sub">
+                  Best: {formatStatistic(metrics.bestAo5)}
+                </span>
+              </div>
+
+              <div className="kpi-card">
+                <span className="kpi-label">Ao12 (Latest / Best)</span>
+                <strong className="kpi-value">
+                  {formatStatistic(metrics.latestAo12)}
+                </strong>
+                <span className="kpi-sub">
+                  Best: {formatStatistic(metrics.bestAo12)}
+                </span>
+              </div>
+
+              <div className="kpi-card">
+                <span className="kpi-label">Ao50 (Latest / Best)</span>
+                <strong className="kpi-value">
+                  {formatStatistic(metrics.latestAo50)}
+                </strong>
+                <span className="kpi-sub">
+                  Best: {formatStatistic(metrics.bestAo50)}
+                </span>
+              </div>
+
+              <div className="kpi-card">
+                <span className="kpi-label">Ao100 (Latest / Best)</span>
+                <strong className="kpi-value">
+                  {formatStatistic(metrics.latestAo100)}
+                </strong>
+                <span className="kpi-sub">
+                  Best: {formatStatistic(metrics.bestAo100)}
+                </span>
+              </div>
+
+              <div className="kpi-card">
+                <span className="kpi-label">Mean / Median</span>
+                <strong className="kpi-value">
+                  {formatStatistic(metrics.mean)}
+                </strong>
+                <span className="kpi-sub">
+                  Median: {formatStatistic(metrics.median)}
+                </span>
+              </div>
+
+              <div className="kpi-card">
+                <span className="kpi-label">Consistency (σ)</span>
+                <strong className="kpi-value">
+                  {formatStatistic(metrics.stdDev)}
+                </strong>
+                <span className="kpi-sub">
+                  Valid: {metrics.validCount}/{metrics.totalCount}
+                </span>
+              </div>
+
+              <div className="kpi-card">
+                <span className="kpi-label">Penalties</span>
+                <strong className="kpi-value">
+                  {metrics.dnfPercentage.toFixed(1)}% DNF
+                </strong>
+                <span className="kpi-sub">
+                  {metrics.dnfCount} DNF · {metrics.plus2Count} +2
+                </span>
+              </div>
+            </section>
+
+            <div className="progress-summary-next">
+              <span className="muted">
+                Inspect trends and accessible tables in Charts, or compare two sessions side-by-side.
+              </span>
+              <div className="progress-chart-switcher">
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => selectSubview("charts")}
+                >
+                  Open Charts
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => selectSubview("compare")}
+                >
+                  Compare Sessions
+                </button>
+              </div>
+            </div>
+          </>
+        )
+      )}
+
+      {routeSubview === "charts" && (
+        metrics.totalCount === 0 ? (
+          <section className="analytics-empty" aria-label="No chart data">
+            <BarChart3 size={32} className="analytics-empty-icon" />
+            <h2>No solves in {scopeLabel}</h2>
+            <p>Record solves in this scope or select another Analysis scope to inspect charts.</p>
+          </section>
+        ) : (
+          <section aria-label="Progress charts">
+            <div
+              className="progress-chart-switcher"
+              role="group"
+              aria-label="Chart view"
+            >
+              {CHART_VIEW_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`analytics-pill ${chartView === opt.id ? "active" : ""}`}
+                  aria-pressed={chartView === opt.id}
+                  onClick={() => setChartView(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="analytics-charts-stack">
+              {chartView === "progression" && (
+                <ProgressionChart series={rollingSeries} pbMs={metrics.pb} />
+              )}
+              {chartView === "rolling" && (
+                <RollingAveragesChart series={rollingSeries} />
+              )}
+              {chartView === "distribution" && (
+                <DistributionChart solves={scopedSolves} />
+              )}
+            </div>
+          </section>
+        )
+      )}
+
+      {routeSubview === "compare" && (
+        <SessionComparison
+          eventId={currentEvent}
+          sessions={eventSessions}
+          solves={solves}
+          activeSessionId={activeSessionId}
+        />
+      )}
+
+      {routeSubview === "sessions" && (
+        <section className="progress-sessions-panel" aria-label="Progress sessions">
+          <div>
+            <h2>{puzzle.name} Sessions</h2>
+            <p className="muted">
+              Choose which session to inspect in Progress, or explicitly change where the Timer records new solves.
+            </p>
+          </div>
+          <ul className="progress-sessions-list">
+            {eventSessions.map((s) => {
+              const count = solves.filter(
+                (item) =>
+                  (item.eventId ?? "333") === currentEvent &&
+                  (item.sessionId ?? defaultSessionId(currentEvent)) === s.id,
+              ).length;
+              const isRecording = s.id === activeSessionId;
+              const isAnalyzing = s.id === scopeSessionId;
+              return (
+                <li key={s.id} className="progress-session-row">
+                  <div className="progress-session-meta">
+                    <strong>
+                      {s.name}
+                      {s.archived ? " (Archived)" : ""}
+                    </strong>
+                    <span className="muted">
+                      {count} {count === 1 ? "solve" : "solves"}
+                      {isRecording ? " · Timer recording here" : ""}
+                      {isAnalyzing ? " · Current analysis scope" : ""}
+                    </span>
+                  </div>
+                  <div className="progress-session-actions">
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setScopeSessionId(s.id);
+                        selectSubview("summary");
+                      }}
+                    >
+                      Analyze
+                    </button>
+                    {!s.archived && !isRecording && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => onSelectSession(currentEvent, s.id)}
+                      >
+                        Record here
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div>
             <button
               type="button"
-              className="primary-action-btn"
-              onClick={onGoToTimer}
+              className="text-button"
+              onClick={() => setManagerOpen(true)}
             >
-              <Timer size={16} />
-              <span>Go to Timer</span>
+              Create, rename, or archive sessions
             </button>
           </div>
         </section>
-      ) : (
-        <>
-          <section
-            className="analytics-kpi-grid"
-            aria-label="Summary statistics"
-          >
-            <div className="kpi-card">
-              <span className="kpi-label">PB Single</span>
-              <strong className="kpi-value">
-                {formatStatistic(metrics.pb)}
-              </strong>
-              <span className="kpi-sub">
-                Slowest: {formatStatistic(metrics.worst)}
-              </span>
-            </div>
-
-            <div className="kpi-card">
-              <span className="kpi-label">Ao5 (Latest / Best)</span>
-              <strong className="kpi-value">
-                {formatStatistic(metrics.latestAo5)}
-              </strong>
-              <span className="kpi-sub">
-                Best: {formatStatistic(metrics.bestAo5)}
-              </span>
-            </div>
-
-            <div className="kpi-card">
-              <span className="kpi-label">Ao12 (Latest / Best)</span>
-              <strong className="kpi-value">
-                {formatStatistic(metrics.latestAo12)}
-              </strong>
-              <span className="kpi-sub">
-                Best: {formatStatistic(metrics.bestAo12)}
-              </span>
-            </div>
-
-            <div className="kpi-card">
-              <span className="kpi-label">Ao50 (Latest / Best)</span>
-              <strong className="kpi-value">
-                {formatStatistic(metrics.latestAo50)}
-              </strong>
-              <span className="kpi-sub">
-                Best: {formatStatistic(metrics.bestAo50)}
-              </span>
-            </div>
-
-            <div className="kpi-card">
-              <span className="kpi-label">Ao100 (Latest / Best)</span>
-              <strong className="kpi-value">
-                {formatStatistic(metrics.latestAo100)}
-              </strong>
-              <span className="kpi-sub">
-                Best: {formatStatistic(metrics.bestAo100)}
-              </span>
-            </div>
-
-            <div className="kpi-card">
-              <span className="kpi-label">Mean / Median</span>
-              <strong className="kpi-value">
-                {formatStatistic(metrics.mean)}
-              </strong>
-              <span className="kpi-sub">
-                Median: {formatStatistic(metrics.median)}
-              </span>
-            </div>
-
-            <div className="kpi-card">
-              <span className="kpi-label">Consistency (σ)</span>
-              <strong className="kpi-value">
-                {formatStatistic(metrics.stdDev)}
-              </strong>
-              <span className="kpi-sub">
-                Valid: {metrics.validCount}/{metrics.totalCount}
-              </span>
-            </div>
-
-            <div className="kpi-card">
-              <span className="kpi-label">Penalties</span>
-              <strong className="kpi-value">
-                {metrics.dnfPercentage.toFixed(1)}% DNF
-              </strong>
-              <span className="kpi-sub">
-                {metrics.dnfCount} DNF · {metrics.plus2Count} +2
-              </span>
-            </div>
-          </section>
-
-          <div className="analytics-charts-stack">
-            <ProgressionChart series={rollingSeries} pbMs={metrics.pb} />
-            <div className="analytics-charts-two-col">
-              <RollingAveragesChart series={rollingSeries} />
-              <DistributionChart solves={scopedSolves} />
-            </div>
-          </div>
-        </>
       )}
-
-      <SessionComparison
-        eventId={currentEvent}
-        sessions={eventSessions}
-        solves={solves}
-        activeSessionId={activeSessionId}
-      />
 
       <SessionManagerModal
         open={managerOpen}
@@ -341,6 +521,9 @@ export default function Analytics({
         onRename={onRenameSession}
         onArchive={onArchiveSession}
         onRestore={onRestoreSession}
+        onDelete={
+          onDeleteSession ? (id) => onDeleteSession(currentEvent, id) : undefined
+        }
       />
     </div>
   );

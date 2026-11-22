@@ -27,5 +27,13 @@ export function usePreferences() {
       );
     }
   }
-  return { preferences, update, error };
+  function reload() {
+    try {
+      setPreferences(readPreferences(localStorage));
+      setError("");
+    } catch {
+      // keep current preferences
+    }
+  }
+  return { preferences, update, reload, error };
 }

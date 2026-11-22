@@ -1,9 +1,13 @@
-import { Copy, RefreshCw, Check } from "lucide-react";
+import { Copy, RefreshCw, Check, SlidersHorizontal } from "lucide-react";
 import { ScramblePreview } from "./ScramblePreview";
 import { memo, useState, type ReactNode } from "react";
 import { PuzzleSelector } from "./PuzzleSelector";
 import { ScrambleDisplay } from "./ScrambleDisplay";
+import { OfficialScrambleModal } from "./OfficialScrambleModal";
 import { getPuzzle, type EventId } from "../core/events";
+import { getActiveScrambleProvenance } from "../core/scramble";
+import { useOptionalInputCoordinator } from "../input/InputProvider";
+import { focusTimerSurface, isPointerActivation } from "../input/focus";
 
 export const Scramble = memo(function Scramble({
   value,
@@ -14,6 +18,7 @@ export const Scramble = memo(function Scramble({
   currentEvent = "333",
   onEventChange,
   sessionControl,
+  onOptionsOpenChange,
 }: {
   value: string;
   loading: boolean;
@@ -23,9 +28,25 @@ export const Scramble = memo(function Scramble({
   currentEvent?: EventId;
   onEventChange?: (id: EventId) => void;
   sessionControl?: ReactNode;
+  onOptionsOpenChange?: (open: boolean) => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const coordinator = useOptionalInputCoordinator();
+
+  const puzzle = getPuzzle(currentEvent);
+  const provenance = getActiveScrambleProvenance(currentEvent);
+  const sourceLabel = provenance.isOfficial
+    ? `Imported ${Math.min((provenance.currentIndex ?? 0) + 1, provenance.total ?? 1)}/${provenance.total ?? 1}`
+    : puzzle.officialWca
+      ? "WCA"
+      : "Unofficial";
+
+  function setOptions(open: boolean) {
+    setOptionsOpen(open);
+    onOptionsOpenChange?.(open);
+  }
 
   async function copy() {
     try {
@@ -48,7 +69,9 @@ export const Scramble = memo(function Scramble({
       headingId="scramble-title"
       headerLeft={
         <>
-          <h2 id="scramble-title">Scramble</h2>
+          <h2 id="scramble-title" className="sr-only" data-route-heading tabIndex={-1}>
+            Scramble
+          </h2>
           {onEventChange && (
             <PuzzleSelector
               currentEvent={currentEvent}
@@ -56,35 +79,74 @@ export const Scramble = memo(function Scramble({
               disabled={locked}
             />
           )}
+          <span
+            className={`scramble-source-pill ${provenance.isOfficial ? "is-imported" : puzzle.officialWca ? "" : "is-unofficial"}`}
+            data-testid="scramble-source-pill"
+          >
+            {sourceLabel}
+          </span>
           {sessionControl}
         </>
       }
       actions={
         <>
           <button
+            type="button"
             className="icon-button"
             aria-label={copied ? "Scramble copied" : "Copy scramble"}
+            title={copied ? "Scramble copied" : "Copy scramble"}
             disabled={!value || loading || locked}
-            onClick={() => void copy()}
+            onClick={(e) => {
+              void copy();
+              if (isPointerActivation(e)) {
+                focusTimerSurface(coordinator, "solo-timer");
+              }
+            }}
           >
-            {copied ? <Check size={17} /> : <Copy size={17} />}
+            {copied ? <Check size={16} /> : <Copy size={16} />}
           </button>
           <button
+            type="button"
             className="text-button"
             disabled={locked || loading}
-            onClick={refresh}
+            onClick={(e) => {
+              refresh();
+              if (isPointerActivation(e)) {
+                queueMicrotask(() =>
+                  focusTimerSurface(coordinator, "solo-timer"),
+                );
+              }
+            }}
           >
-            <RefreshCw size={15} />{" "}
+            <RefreshCw size={14} />{" "}
             <span>{error ? "Retry" : "New scramble"}</span>
+          </button>
+          <button
+            type="button"
+            className="icon-button scramble-options-btn"
+            aria-label="Scramble options"
+            title="Import scrambles"
+            disabled={locked}
+            onClick={() => setOptions(true)}
+          >
+            <SlidersHorizontal size={16} />
           </button>
         </>
       }
       footer={
-        copyError ? (
-          <p role="status" className="muted">
-            Copy unavailable. You can select and copy the notation.
-          </p>
-        ) : undefined
+        <>
+          {copyError && (
+            <p role="status" className="muted">
+              Copy unavailable. You can select and copy the notation.
+            </p>
+          )}
+          <OfficialScrambleModal
+            currentEvent={currentEvent}
+            isOpen={optionsOpen}
+            onClose={() => setOptions(false)}
+            onQueueUpdated={refresh}
+          />
+        </>
       }
     />
   );
@@ -101,31 +163,33 @@ export function ScramblePreviewControl({
   error: boolean;
   eventId?: EventId;
 }) {
-  const [open, setOpen] = useState(false);
   const puzzle = getPuzzle(eventId);
   return (
-    <details
-      className="scramble-preview-disclosure"
-      onToggle={(e) => setOpen(e.currentTarget.open)}
+    <div
+      className="timer-preview-surface"
+      aria-label={
+        eventId === "333" ? "Cube preview" : `${puzzle.name} preview`
+      }
+      data-testid="timer-scramble-preview"
     >
-      <summary>
-        {eventId === "333" ? "Cube preview" : `${puzzle.name} preview`}
-      </summary>
-      {open &&
-        (loading ? (
-          <p role="status">Generating scramble…</p>
-        ) : error ? (
-          <p role="status">Scramble unavailable.</p>
-        ) : (
-          value && (
-            <ScramblePreview
-              key={`${eventId}-${value}`}
-              scramble={value}
-              eventId={eventId}
-              whiteTop
-            />
-          )
-        ))}
-    </details>
+      {loading ? (
+        <p role="status" className="timer-preview-status">
+          Generating scramble…
+        </p>
+      ) : error ? (
+        <p role="status" className="timer-preview-status">
+          Scramble unavailable.
+        </p>
+      ) : (
+        value && (
+          <ScramblePreview
+            key={`${eventId}-${value}`}
+            scramble={value}
+            eventId={eventId}
+            whiteTop
+          />
+        )
+      )}
+    </div>
   );
 }

@@ -16,6 +16,11 @@ export function MethodExplorer({
   onPractice,
   visible = true,
   viewerAllowed = true,
+  routeStage,
+  routeCollection,
+  routeCaseId,
+  routeVariantId,
+  onNavigateRoute,
 }: {
   query: string;
   selected: string | null;
@@ -25,6 +30,11 @@ export function MethodExplorer({
   onPractice?: (id: string) => void;
   visible?: boolean;
   viewerAllowed?: boolean;
+  routeStage?: string;
+  routeCollection?: string;
+  routeCaseId?: string;
+  routeVariantId?: string;
+  onNavigateRoute?: (path: string, replace?: boolean) => void;
 }) {
   const method = methods.find((m) => m.id === selected);
   if (method) {
@@ -38,6 +48,11 @@ export function MethodExplorer({
           onPractice={onPractice}
           visible={visible}
           viewerAllowed={viewerAllowed}
+          routeStage={routeStage}
+          routeCollection={routeCollection}
+          routeCaseId={routeCaseId}
+          routeVariantId={routeVariantId}
+          onNavigateRoute={onNavigateRoute}
         />
       );
     }

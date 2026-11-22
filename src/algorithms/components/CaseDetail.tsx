@@ -40,6 +40,8 @@ export function CaseDetail({
   role,
   onExecution,
   viewerAllowed = true,
+  selectedVariantId,
+  onVariantChange,
 }: {
   entry: VisualCase;
   favorite: boolean;
@@ -52,13 +54,32 @@ export function CaseDetail({
   role?: StageRole;
   onExecution?:(target:ExecutionTarget)=>void;
   viewerAllowed?:boolean;
+  selectedVariantId?: string;
+  onVariantChange?: (variantId: string) => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [extras,setExtras]=useState<AlgorithmVariant[]>([]);
-  const [selection,setSelection]=useState(entry.variants[0].id);
+  const [selection,setSelection]=useState(() =>
+    selectedVariantId && entry.variants.some((v) => v.id === selectedVariantId)
+      ? selectedVariantId
+      : entry.variants[0].id,
+  );
+  const [appliedRouteVariant, setAppliedRouteVariant] = useState<string | undefined>(
+    undefined,
+  );
   useEffect(()=>{let stale=false;if(!stage&&(entry.familyId==='oll'||entry.familyId==='pll'))void loadImported(entry.familyId).then(rows=>{if(!stale)setExtras(rows.find(r=>r.id===entry.id)?.variants.map(asVariant)??[]);}).catch(()=>{});return()=>{stale=true;};},[entry.id,entry.familyId,stage]);
   const variants=[...entry.variants,...extras];
+  if (
+    selectedVariantId &&
+    selectedVariantId !== appliedRouteVariant &&
+    variants.some((v) => v.id === selectedVariantId)
+  ) {
+    setAppliedRouteVariant(selectedVariantId);
+    if (selection !== selectedVariantId) {
+      setSelection(selectedVariantId);
+    }
+  }
   const variant = variants.find(v=>v.id===selection)??variants[0];
   async function copy() {
     try {
@@ -158,7 +179,7 @@ export function CaseDetail({
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          {variants.length>1&&<label>Alternative<select aria-label="Algorithm alternative" value={variant.id} onChange={e=>{setSelection(e.target.value);setCopied(false);}}>{variants.map((v,i)=><option key={v.id} value={v.id}>{i===0?"Primary":`Alternative ${i}`} · {v.notation}</option>)}</select></label>}
+          {variants.length>1&&<label>Alternative<select aria-label="Algorithm alternative" value={variant.id} onChange={e=>{const nextId=e.target.value;setAppliedRouteVariant(nextId);setSelection(nextId);setCopied(false);onVariantChange?.(nextId);}}>{variants.map((v,i)=><option key={v.id} value={v.id}>{i===0?"Primary":`Alternative ${i}`} · {v.notation}</option>)}</select></label>}
           <p className="algorithm-notation" data-testid="algorithm-notation">
             {variant.notation}
           </p>

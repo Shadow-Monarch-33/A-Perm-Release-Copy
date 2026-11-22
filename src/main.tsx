@@ -1,7 +1,31 @@
 import { createRoot } from "react-dom/client";
+import { RouterProvider } from "react-router";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "./styles.css";
-import App from "./App";
-createRoot(document.getElementById("root")!).render(<App />);
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/shell.css";
+import "./styles/timer.css";
+import "./styles/algorithms.css";
+import "./styles/practice.css";
+import "./styles/progress.css";
+import "./styles/compete.css";
+import { InputProvider } from "./input/InputProvider";
+import { ActivityProvider } from "./app/ActivityProvider";
+import { normalizeLegacyUrlBeforeRouter } from "./app/legacyLinks";
+import { createAppRouter } from "./app/router";
+import { initPwaRegistration } from "./pwa/register";
+
+normalizeLegacyUrlBeforeRouter();
+initPwaRegistration();
+const router = createAppRouter();
+
+createRoot(document.getElementById("root")!).render(
+  <InputProvider>
+    <ActivityProvider>
+      <RouterProvider router={router} />
+    </ActivityProvider>
+  </InputProvider>,
+);
