@@ -28,6 +28,8 @@ import { Settings } from "../components/Settings";
 import { LivingCubeProvider } from "./cube/LivingCubeContext";
 import { V3Shell } from "./shell/V3Shell";
 import { SolveView } from "./solve/SolveView";
+import { LearnView } from "./learn/LearnView";
+import type { ExecutionTarget } from "../execution/exercises";
 
 const LegalPage = lazy(() =>
   import("../legal/LegalPage").catch(() => ({
@@ -404,7 +406,28 @@ export default function Aperm3App() {
           </div>
         )}
 
-        {!onLegalRoute && mode !== "solve" && (
+        {!onLegalRoute && mode === "learn" && (
+          <LearnView
+            visible={true}
+            onTrainExecution={(target: ExecutionTarget) => {
+              publication.flushPending();
+              const q = new URLSearchParams({
+                family: target.family,
+                case: target.caseId,
+              });
+              routerNavigate(`/train/execution?${q.toString()}`);
+            }}
+            onTrainRecognition={(collection?: string) => {
+              publication.flushPending();
+              const q = collection
+                ? `?collection=${encodeURIComponent(collection)}`
+                : "";
+              routerNavigate(`/train/recognition${q}`);
+            }}
+          />
+        )}
+
+        {!onLegalRoute && mode !== "solve" && mode !== "learn" && (
           <div className="v3-stage-container" data-testid={`v3-screen-${mode}`}>
             <h1 data-v3-screen-heading>{mode.toUpperCase()}</h1>
             <p>{currentEvent} · Loading workspace</p>
