@@ -29,6 +29,7 @@ import { LivingCubeProvider } from "./cube/LivingCubeContext";
 import { V3Shell } from "./shell/V3Shell";
 import { SolveView } from "./solve/SolveView";
 import { LearnView } from "./learn/LearnView";
+import { TrainView } from "./train/TrainView";
 import type { ExecutionTarget } from "../execution/exercises";
 
 const LegalPage = lazy(() =>
@@ -69,6 +70,7 @@ export default function Aperm3App() {
   const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
 
   const [soloActive, setSoloActive] = useState(false);
+  const [execActive, setExecActive] = useState(false);
   const battleRoomJoined = false;
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -78,6 +80,7 @@ export default function Aperm3App() {
   const [nestedHistoryDialog, setNestedHistoryDialog] = useState(false);
 
   useSyncActivity("v3-solo-timer", soloActive, "timer", "Solo timer");
+  useSyncActivity("v3-exec-timer", execActive, "timer", "Execution timer");
 
   const [reloadRecovery, setReloadRecovery] = useState<{
     wallSeconds: number;
@@ -427,7 +430,16 @@ export default function Aperm3App() {
           />
         )}
 
-        {!onLegalRoute && mode !== "solve" && mode !== "learn" && (
+        {!onLegalRoute && mode === "train" && (
+          <TrainView
+            visible={true}
+            settingsOpen={settingsOpen}
+            preferences={preferences}
+            onExecutionTimerActive={setExecActive}
+          />
+        )}
+
+        {!onLegalRoute && mode !== "solve" && mode !== "learn" && mode !== "train" && (
           <div className="v3-stage-container" data-testid={`v3-screen-${mode}`}>
             <h1 data-v3-screen-heading>{mode.toUpperCase()}</h1>
             <p>{currentEvent} · Loading workspace</p>
