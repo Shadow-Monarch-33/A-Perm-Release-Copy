@@ -497,6 +497,111 @@
 }
 
 /* ==========================================================================
+   Living Cube — Tactile 3D Speedcube & 2D SVG Fallback
+   ========================================================================== */
+
+.v3-living-cube {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.v3-cube-scene {
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.v3-cube-scene.is-dragging {
+  cursor: grabbing;
+}
+
+.v3-cube-body {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 280ms var(--v3-ease);
+}
+
+.v3-cube-scene.is-dragging .v3-cube-body {
+  transition: none;
+}
+
+.v3-cube-scene.is-pb-snap .v3-cube-body {
+  transition: transform 420ms var(--v3-ease);
+}
+
+.v3-cube-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 3px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #171918;
+  border: 1px solid #0b0c0b;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.v3-face-F { transform: translateZ(var(--v3-cube-half)); }
+.v3-face-U { transform: rotateX(90deg) translateZ(var(--v3-cube-half)); }
+.v3-face-D { transform: rotateX(-90deg) translateZ(var(--v3-cube-half)); }
+.v3-face-R { transform: rotateY(90deg) translateZ(var(--v3-cube-half)); }
+.v3-face-L { transform: rotateY(-90deg) translateZ(var(--v3-cube-half)); }
+.v3-face-B { transform: rotateY(180deg) translateZ(var(--v3-cube-half)); }
+
+.v3-sticker {
+  display: block;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  transition: background-color 180ms ease;
+}
+
+.v3-sticker.is-masked {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  opacity: 0.9;
+}
+
+.v3-living-cube-2d {
+  display: grid;
+  place-items: center;
+  min-width: 156px;
+  min-height: 118px;
+}
+
+.v3-living-cube-2d .scramble-preview {
+  max-width: 196px;
+  width: 100%;
+  height: auto;
+}
+
+.v3-cube-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--v3-line);
+  border-radius: 999px;
+  background: var(--v3-surface);
+  color: var(--v3-ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v3-cube-toggle:hover {
+  color: var(--v3-ink);
+  border-color: var(--v3-line-strong);
+}
+
+/* ==========================================================================
    Reduced Motion
    ========================================================================== */
 

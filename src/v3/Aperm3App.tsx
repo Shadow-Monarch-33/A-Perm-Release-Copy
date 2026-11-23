@@ -17,6 +17,7 @@ import { useTheme } from "../hooks/useTheme";
 import { useSolves } from "../hooks/useSolves";
 import { useSessions } from "../hooks/useSessions";
 import { Settings } from "../components/Settings";
+import { LivingCubeProvider } from "./cube/LivingCubeContext";
 import { V3Shell } from "./shell/V3Shell";
 
 const LegalPage = lazy(() =>
@@ -75,58 +76,60 @@ export default function Aperm3App() {
   }, [mode, onLegalRoute, activity.hasActiveTimer, settingsOpen]);
 
   return (
-    <V3Shell
-      mode={mode}
-      receded={activity.hasActiveTimer}
-      isSecondaryRoute={onLegalRoute}
-      locked={activity.isLocked}
-      theme={theme}
-      onNavigateMode={handleNavigateMode}
-      onToggleTheme={() => update({ theme: theme === "light" ? "dark" : "light" })}
-      onOpenSettings={() => setSettingsOpen(true)}
-    >
-      <NavigationGuard />
-      <UpdateNotice />
-      <Outlet />
+    <LivingCubeProvider>
+      <V3Shell
+        mode={mode}
+        receded={activity.hasActiveTimer}
+        isSecondaryRoute={onLegalRoute}
+        locked={activity.isLocked}
+        theme={theme}
+        onNavigateMode={handleNavigateMode}
+        onToggleTheme={() => update({ theme: theme === "light" ? "dark" : "light" })}
+        onOpenSettings={() => setSettingsOpen(true)}
+      >
+        <NavigationGuard />
+        <UpdateNotice />
+        <Outlet />
 
-      {onLegalRoute && (
-        <div className="v3-stage-container">
-          <Suspense fallback={<p role="status">Loading legal details…</p>}>
-            <LegalPage
-              section={legalSection}
-              onNavigateSection={(next: LegalSection) =>
-                routerNavigate(pathForLegalSection(next))
-              }
-              onBackToTimer={() => routerNavigate("/solve")}
-              onOpenSettings={() => setSettingsOpen(true)}
-            />
-          </Suspense>
-        </div>
-      )}
+        {onLegalRoute && (
+          <div className="v3-stage-container">
+            <Suspense fallback={<p role="status">Loading legal details…</p>}>
+              <LegalPage
+                section={legalSection}
+                onNavigateSection={(next: LegalSection) =>
+                  routerNavigate(pathForLegalSection(next))
+                }
+                onBackToTimer={() => routerNavigate("/solve")}
+                onOpenSettings={() => setSettingsOpen(true)}
+              />
+            </Suspense>
+          </div>
+        )}
 
-      {!onLegalRoute && (
-        <div className="v3-stage-container" data-testid={`v3-screen-${mode}`}>
-          <h1 data-v3-screen-heading>{mode.toUpperCase()}</h1>
-          <p>{preferences.currentEvent ?? "333"} · Loading workspace</p>
-        </div>
-      )}
+        {!onLegalRoute && (
+          <div className="v3-stage-container" data-testid={`v3-screen-${mode}`}>
+            <h1 data-v3-screen-heading>{mode.toUpperCase()}</h1>
+            <p>{preferences.currentEvent ?? "333"} · Loading workspace</p>
+          </div>
+        )}
 
-      <Settings
-        open={settingsOpen}
-        close={() => setSettingsOpen(false)}
-        preferences={preferences}
-        update={update}
-        onOpenLegal={(section) => {
-          setSettingsOpen(false);
-          routerNavigate(pathForLegalSection(section));
-        }}
-        onDataImported={async () => {
-          reloadPreferences();
-          await history.reload();
-          sessions.reload();
-          window.dispatchEvent(new CustomEvent("aperm:data-imported"));
-        }}
-      />
-    </V3Shell>
+        <Settings
+          open={settingsOpen}
+          close={() => setSettingsOpen(false)}
+          preferences={preferences}
+          update={update}
+          onOpenLegal={(section) => {
+            setSettingsOpen(false);
+            routerNavigate(pathForLegalSection(section));
+          }}
+          onDataImported={async () => {
+            reloadPreferences();
+            await history.reload();
+            sessions.reload();
+            window.dispatchEvent(new CustomEvent("aperm:data-imported"));
+          }}
+        />
+      </V3Shell>
+    </LivingCubeProvider>
   );
 }

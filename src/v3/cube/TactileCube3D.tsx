@@ -1,0 +1,213 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { scrambleStickers } from "../../core/cubePreview";
+import {
+  buildStagePresetStickers,
+  type CubeFaceId,
+  type CubeSticker,
+  type StagePresetId,
+  type StickerColorCode,
+} from "./stagePresets";
+
+const CUBE_STICKER_HEX: Record<StickerColorCode, string> = {
+  U: "#f2cc26",
+  D: "#f7f6f1",
+  F: "#189660",
+  R: "#d63b38",
+  B: "#2563d8",
+  L: "#eb7822",
+  N: "#2c2e2b",
+};
+
+const DEFAULT_ANGLES = { x: -25, y: -34 };
+const FACES: readonly CubeFaceId[] = ["U", "R", "F", "D", "L", "B"];
+
+export function TactileCube3D({
+  scramble,
+  whiteTop = false,
+  stagePreset = "solved",
+  snapSolvedSerial = 0,
+  suspended = false,
+  size = 152,
+  interactive = true,
+  ariaLabel,
+}: {
+  scramble?: string;
+  whiteTop?: boolean;
+  stagePreset?: StagePresetId;
+  snapSolvedSerial?: number;
+  suspended?: boolean;
+  size?: number;
+  interactive?: boolean;
+  ariaLabel?: string;
+}) {
+  const [rot, setRot] = useState(DEFAULT_ANGLES);
+  const [dragging, setDragging] = useState(false);
+  const [snappingSolved, setSnappingSolved] = useState(false);
+  const [turnTick, setTurnTick] = useState(0);
+  const [liveStickers, setLiveStickers] = useState<CubeSticker[] | null>(null);
+  const dragStartRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    baseRotX: number;
+    baseRotY: number;
+  } | null>(null);
+  const prevSnapSerialRef = useRef(snapSolvedSerial);
+  const prevScrambleRef = useRef(scramble);
+
+  // Resolve real 54 stickers when scramble is supplied
+  useEffect(() => {
+    let stale = false;
+    if (!scramble) {
+      setLiveStickers(null);
+      return;
+    }
+    void scrambleStickers(scramble, whiteTop)
+      .then((rows) => {
+        if (!stale) {
+          setLiveStickers(
+            rows.map((r) => ({
+              face: r.face as CubeFaceId,
+              row: r.row,
+              col: r.col,
+              color: r.color as StickerColorCode,
+            })),
+          );
+        }
+      })
+      .catch(() => {
+        if (!stale) setLiveStickers(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [scramble, whiteTop]);
+
+  // Brief quarter-turn visual cue when a fresh scramble arrives
+  useEffect(() => {
+    if (scramble && scramble !== prevScrambleRef.current && !suspended) {
+      prevScrambleRef.current = scramble;
+      setTurnTick((t) => t + 1);
+    } else {
+      prevScrambleRef.current = scramble;
+    }
+  }, [scramble, suspended]);
+
+  // Brief solved-snap pulse when a PB lands
+  useEffect(() => {
+    if (snapSolvedSerial > prevSnapSerialRef.current && !suspended) {
+      prevSnapSerialRef.current = snapSolvedSerial;
+      setSnappingSolved(true);
+      const timer = window.setTimeout(() => setSnappingSolved(false), 620);
+      return () => window.clearTimeout(timer);
+    }
+    prevSnapSerialRef.current = snapSolvedSerial;
+  }, [snapSolvedSerial, suspended]);
+
+  useEffect(() => {
+    if (suspended) {
+      setSnappingSolved(false);
+      dragStartRef.current = null;
+      setDragging(false);
+    }
+  }, [suspended]);
+
+  const displayedStickers = useMemo(() => {
+    if (snappingSolved) return buildStagePresetStickers("solved");
+    if (scramble && liveStickers) return liveStickers;
+    return buildStagePresetStickers(stagePreset);
+  }, [snappingSolved, scramble, liveStickers, stagePreset]);
+
+  const byFace = useMemo(() => {
+    const map = new Map<CubeFaceId, CubeSticker[]>();
+    for (const face of FACES) map.set(face, []);
+    for (const s of displayedStickers) {
+      map.get(s.face)?.push(s);
+    }
+    for (const face of FACES) {
+      map
+        .get(face)
+        ?.sort((a, b) => (a.row !== b.row ? a.row - b.row : a.col - b.col));
+    }
+    return map;
+  }, [displayedStickers]);
+
+  const half = size / 2;
+  const spinOffset = turnTick % 2 === 1 ? 6 : 0;
+
+  return (
+    <div
+      className={`v3-cube-scene ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
+      style={{
+        width: size * 1.42,
+        height: size * 1.42,
+        perspective: `${size * 5.2}px`,
+      }}
+      role="img"
+      aria-label={ariaLabel ?? "Interactive 3x3 cube preview. Drag to inspect faces."}
+      data-testid="v3-tactile-cube"
+      onDoubleClick={() => {
+        if (!interactive || suspended) return;
+        setRot(DEFAULT_ANGLES);
+      }}
+      onPointerDown={(e) => {
+        if (!interactive || suspended) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragStartRef.current = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          baseRotX: rot.x,
+          baseRotY: rot.y,
+        };
+        setDragging(true);
+      }}
+      onPointerMove={(e) => {
+        const drag = dragStartRef.current;
+        if (!drag || drag.pointerId !== e.pointerId || suspended) return;
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        setRot({
+          x: Math.max(-68, Math.min(68, drag.baseRotX - dy * 0.55)),
+          y: drag.baseRotY + dx * 0.6,
+        });
+      }}
+      onPointerUp={(e) => {
+        if (dragStartRef.current?.pointerId === e.pointerId) {
+          dragStartRef.current = null;
+          setDragging(false);
+        }
+      }}
+      onPointerCancel={() => {
+        dragStartRef.current = null;
+        setDragging(false);
+      }}
+    >
+      <div
+        className="v3-cube-body"
+        style={{
+          width: size,
+          height: size,
+          transform: suspended
+            ? undefined
+            : `rotateX(${rot.x}deg) rotateY(${rot.y + spinOffset}deg) scale(${snappingSolved ? 1.07 : 1})`,
+          ["--v3-cube-half" as string]: `${half}px`,
+        }}
+      >
+        {FACES.map((face) => (
+          <div key={face} className={`v3-cube-face v3-face-${face}`}>
+            {(byFace.get(face) ?? []).map((st) => (
+              <span
+                key={`${st.face}-${st.row}-${st.col}`}
+                className={`v3-sticker ${st.color === "N" ? "is-masked" : ""}`}
+                style={{ backgroundColor: CUBE_STICKER_HEX[st.color] }}
+                data-color={st.color}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
