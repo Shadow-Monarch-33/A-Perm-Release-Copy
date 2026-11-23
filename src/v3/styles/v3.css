@@ -60,6 +60,7 @@
   --v3-blue-soft: #e5edfb;
 
   /* Map existing shared components cleanly into the Chalk Mat palette */
+  --bg: var(--v3-canvas);
   --surface: var(--v3-surface);
   --bg-surface: var(--v3-surface);
   --bg-canvas: var(--v3-canvas);
@@ -122,6 +123,7 @@
   --v3-blue: #60a5fa;
   --v3-blue-soft: rgba(96, 165, 250, 0.14);
 
+  --bg: var(--v3-canvas);
   --surface: var(--v3-surface);
   --bg-surface: var(--v3-surface);
   --bg-canvas: var(--v3-canvas);
@@ -2468,6 +2470,162 @@
   .v3-exec-case-stage {
     flex-direction: column;
     text-align: center;
+  }
+}
+
+/* ==========================================================================
+   P5: RACE ("Competitive Hub & Focused Battle Arena")
+   ========================================================================== */
+
+.v3-race-page[hidden] {
+  display: none !important;
+}
+
+.v3-race-battle {
+  max-width: 1380px;
+}
+
+.v3-race-hero {
+  padding: 24px 26px;
+  border: 1px solid var(--v3-line);
+  border-radius: 20px;
+  background: var(--v3-surface);
+  margin-bottom: 16px;
+}
+
+.v3-race-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 68ch;
+}
+
+.v3-race-title-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v3-race-title-line h2 {
+  margin: 0;
+  font-family: var(--v3-font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.v3-race-accent {
+  color: var(--v3-red);
+}
+
+.v3-race-hero-copy p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--v3-ink-2);
+}
+
+.v3-race-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.v3-race-join-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-race-code-input {
+  width: 124px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--v3-line);
+  border-radius: 12px;
+  background: var(--v3-canvas);
+  color: var(--v3-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.v3-race-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.v3-race-tile {
+  padding: 18px 20px;
+  border: 1px solid var(--v3-line);
+  border-radius: 18px;
+  background: var(--v3-surface);
+  color: var(--v3-ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    border-color var(--v3-dur) var(--v3-ease),
+    transform 120ms var(--v3-ease);
+}
+
+.v3-race-tile:hover {
+  border-color: var(--v3-line-strong);
+  transform: translateY(-1px);
+}
+
+.v3-race-tile-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--v3-ink-2);
+}
+
+.v3-race-tile strong {
+  font-family: var(--v3-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.v3-race-tile p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--v3-ink-2);
+}
+
+.v3-race-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--v3-line);
+}
+
+.v3-race-arena-wrap .battle-page {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+@media (max-width: 767px) {
+  .v3-race-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v3-race-hero {
+    padding: 18px 16px;
   }
 }
 

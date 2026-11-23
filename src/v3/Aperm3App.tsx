@@ -30,7 +30,14 @@ import { V3Shell } from "./shell/V3Shell";
 import { SolveView } from "./solve/SolveView";
 import { LearnView } from "./learn/LearnView";
 import { TrainView } from "./train/TrainView";
+import { RaceView } from "./race/RaceView";
 import type { ExecutionTarget } from "../execution/exercises";
+import {
+  getPendingShareHash,
+  parseRoomQuery,
+  setPendingShareHash,
+  subscribePendingShare,
+} from "../app/legacyLinks";
 
 const LegalPage = lazy(() =>
   import("../legal/LegalPage").catch(() => ({
@@ -71,7 +78,11 @@ export default function Aperm3App() {
 
   const [soloActive, setSoloActive] = useState(false);
   const [execActive, setExecActive] = useState(false);
-  const battleRoomJoined = false;
+  const [raceActive, setRaceActive] = useState(false);
+  const [battleRoomJoined, setBattleRoomJoined] = useState(false);
+  const [pendingShareHash, setLocalShareHash] = useState<string | null>(() =>
+    getPendingShareHash(),
+  );
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
@@ -81,6 +92,12 @@ export default function Aperm3App() {
 
   useSyncActivity("v3-solo-timer", soloActive, "timer", "Solo timer");
   useSyncActivity("v3-exec-timer", execActive, "timer", "Execution timer");
+  useSyncActivity("v3-race-timer", raceActive, "timer", "Race timer");
+
+  useEffect(() => {
+    setLocalShareHash(getPendingShareHash());
+    return subscribePendingShare(() => setLocalShareHash(getPendingShareHash()));
+  }, []);
 
   const [reloadRecovery, setReloadRecovery] = useState<{
     wallSeconds: number;
@@ -439,7 +456,31 @@ export default function Aperm3App() {
           />
         )}
 
-        {!onLegalRoute && mode !== "solve" && mode !== "learn" && mode !== "train" && (
+        {!onLegalRoute && mode === "race" && (
+          <RaceView
+            visible={true}
+            preferences={preferences}
+            solves={history.solves}
+            sessions={sessions.sessions}
+            incomingShareHash={pendingShareHash}
+            onConsumeShareHash={() => setPendingShareHash(null)}
+            onClearRoomParam={() => {
+              if (parseRoomQuery(location.search)) {
+                routerNavigate(
+                  { pathname: location.pathname, search: "" },
+                  { replace: true },
+                );
+              }
+            }}
+            onRaceTimerActive={setRaceActive}
+            onRoomJoinedChange={setBattleRoomJoined}
+            roomJoined={battleRoomJoined}
+            raceActive={raceActive}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        )}
+
+        {!onLegalRoute && mode !== "solve" && mode !== "learn" && mode !== "train" && mode !== "race" && (
           <div className="v3-stage-container" data-testid={`v3-screen-${mode}`}>
             <h1 data-v3-screen-heading>{mode.toUpperCase()}</h1>
             <p>{currentEvent} · Loading workspace</p>
