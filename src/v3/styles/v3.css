@@ -292,6 +292,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  min-height: 38px;
+  min-width: 38px;
   width: 38px;
   height: 38px;
   border-radius: 10px;
@@ -299,7 +302,12 @@
   background: transparent;
   color: var(--v3-ink-2);
   cursor: pointer;
+  flex-shrink: 0;
   transition: background-color var(--v3-dur) var(--v3-ease), color var(--v3-dur) var(--v3-ease);
+}
+
+.v3-icon-btn svg {
+  flex-shrink: 0;
 }
 
 .v3-icon-btn:hover:not(:disabled) {
@@ -401,6 +409,7 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
+    padding: 4px 2px;
     min-height: 48px;
     border: 0;
     border-radius: 10px;
@@ -723,11 +732,27 @@
 
 .v3-solve-center {
   width: 100%;
-  max-width: 920px;
+  max-width: 960px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(16px, 3vw, 44px);
+}
+
+@media (min-width: 960px) {
+  .v3-solve-center {
+    max-width: 1040px;
+    grid-template-columns: 204px minmax(0, 1fr) 204px;
+  }
+
+  .v3-timer-column {
+    grid-column: 2;
+  }
+
+  .v3-cube-companion {
+    grid-column: 3;
+    justify-self: center;
+  }
 }
 
 .v3-timer-column {
@@ -1727,8 +1752,10 @@
   position: absolute;
   top: 10px;
   right: 10px;
-  width: 28px;
-  height: 28px;
+  padding: 0;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -2390,6 +2417,49 @@
 }
 
 @media (max-width: 767px) {
+  .v3-train-head {
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+
+  .v3-train-head .v3-section-sub {
+    display: none;
+  }
+
+  .v3-train-bar {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    gap: 8px;
+  }
+
+  .v3-train-bar .v3-pill-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .v3-train-bar .v3-filter-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .v3-train-stage {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
+  .v3-train-cube-center .case-diagram {
+    width: 108px;
+    height: 108px;
+  }
+
+  .v3-choice-card {
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+
   .v3-choice-grid,
   .v3-baseline-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));

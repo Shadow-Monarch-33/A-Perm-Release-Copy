@@ -36,7 +36,7 @@ const HERO_METHODS: readonly HeroMethodSpec[] = [
     accentColor: "var(--v3-amber)",
   },
   {
-    id: "beginner-lbl",
+    id: "lbl",
     preset: "lbl-layers",
     tagline: "Step-by-step layer-by-layer path to your first reliable solve.",
     stagesSummary: "Cross → Corners → Middle → Last Layer",

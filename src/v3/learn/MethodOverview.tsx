@@ -178,7 +178,7 @@ function buildMethodStages(methodId: string): MethodStageEntry[] {
     ];
   }
 
-  if (methodId === "beginner-lbl") {
+  if (methodId === "lbl" || methodId === "beginner-lbl") {
     return BEGINNER_STAGES.map((stage) => ({
       id: stage.id,
       label: stage.shortName,

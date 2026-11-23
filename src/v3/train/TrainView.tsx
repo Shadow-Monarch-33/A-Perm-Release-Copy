@@ -54,6 +54,25 @@ function mapLearnCollectionToPractice(col: string | null): string {
   }
 }
 
+function formatPracticePillLabel(id: string, fallback: string): string {
+  switch (id) {
+    case "full-oll":
+      return "Full OLL";
+    case "full-pll":
+      return "Full PLL";
+    case "eo":
+      return "2L · EO";
+    case "co":
+      return "2L · CO";
+    case "cp":
+      return "2L · CP";
+    case "ep":
+      return "2L · EP";
+    default:
+      return fallback;
+  }
+}
+
 function pathForTrainMode(mode: PracticeRouteMode, search = ""): string {
   return `/train/${mode}${search}`;
 }
@@ -462,13 +481,15 @@ export function TrainView({
                   type="button"
                   className={`v3-filter-pill ${selectedPracticeCol === col.id ? "is-active" : ""}`}
                   data-testid={`v3-train-col-${col.id}`}
+                  aria-label={col.name}
+                  title={col.name}
                   onClick={() => {
                     setSelectedPracticeCol(col.id);
                     autoStartKeyRef.current = "";
                     void startPracticeSession(routeMode, col.id);
                   }}
                 >
-                  {col.name}
+                  {formatPracticePillLabel(col.id, col.name)}
                 </button>
               ))}
             </div>
