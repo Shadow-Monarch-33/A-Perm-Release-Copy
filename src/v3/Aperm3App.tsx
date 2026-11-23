@@ -31,6 +31,7 @@ import { SolveView } from "./solve/SolveView";
 import { LearnView } from "./learn/LearnView";
 import { TrainView } from "./train/TrainView";
 import { RaceView } from "./race/RaceView";
+import { MeView } from "./me/MeView";
 import type { ExecutionTarget } from "../execution/exercises";
 import {
   getPendingShareHash,
@@ -241,19 +242,19 @@ export default function Aperm3App() {
   );
 
   const handleDeleteSession = useCallback(
-    async (sessionId: string) => {
+    async (eventId: EventId, sessionId: string) => {
       const target = sessions.sessions.find(
-        (s) => s.id === sessionId && s.eventId === currentEvent,
+        (s) => s.id === sessionId && s.eventId === eventId,
       );
       if (!target) return;
       const remainingActive = sessions
-        .sessionsForEvent(currentEvent, false)
+        .sessionsForEvent(eventId, false)
         .filter((s) => s.id !== sessionId);
       if (!target.archived && remainingActive.length === 0) return;
-      await history.clear(currentEvent, sessionId);
+      await history.clear(eventId, sessionId);
       sessions.deleteSession(sessionId);
     },
-    [sessions, currentEvent, history],
+    [sessions, history],
   );
 
   const handleNavigateMode = useCallback(
@@ -392,7 +393,7 @@ export default function Aperm3App() {
           onRenameSession={sessions.renameSession}
           onArchiveSession={sessions.archiveSession}
           onRestoreSession={sessions.restoreSession}
-          onDeleteSession={handleDeleteSession}
+          onDeleteSession={(id) => handleDeleteSession(currentEvent, id)}
           onRetryPublication={publication.retryLastFailed}
           onDismissPublication={publication.dismissStatus}
           onSessionOpenChange={setSessionOpen}
@@ -480,11 +481,30 @@ export default function Aperm3App() {
           />
         )}
 
-        {!onLegalRoute && mode !== "solve" && mode !== "learn" && mode !== "train" && mode !== "race" && (
-          <div className="v3-stage-container" data-testid={`v3-screen-${mode}`}>
-            <h1 data-v3-screen-heading>{mode.toUpperCase()}</h1>
-            <p>{currentEvent} · Loading workspace</p>
-          </div>
+        {!onLegalRoute && mode === "me" && (
+          <MeView
+            visible={true}
+            currentEvent={currentEvent}
+            onEventChange={changeEvent}
+            solves={history.solves}
+            sessions={sessions.sessions}
+            activeSessionId={sessions.activeSessionId}
+            onSelectSession={sessions.selectSession}
+            onCreateSession={sessions.createSession}
+            onRenameSession={sessions.renameSession}
+            onArchiveSession={sessions.archiveSession}
+            onRestoreSession={sessions.restoreSession}
+            onDeleteSession={handleDeleteSession}
+            onGoToSolve={() => handleNavigateMode("solve")}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenLegal={(section) => routerNavigate(pathForLegalSection(section))}
+            onCompareV2={() => {
+              if (activity.isLocked) return;
+              publication.flushPending();
+              routerNavigate("/v2/timer");
+            }}
+            onAnalyticsDialog={setNestedHistoryDialog}
+          />
         )}
 
         <Settings
