@@ -73,7 +73,7 @@ export function CaseVisual({
       />
     );
   }
-  if (collection === "coll") {
+  if (collection === "coll" || entry.corners.length === 0 || entry.edges.length === 0) {
     return (
       <div className="v3-coll-preview" aria-label={`${entry.name} preview`}>
         <ScramblePreview scramble={entry.variants[0]?.setup ?? ""} eventId="333" />

@@ -16,6 +16,7 @@ import { effectiveResult, type Penalty } from "../../core/penalties";
 import { formatStatistic } from "../../core/statistics";
 import { formatTime } from "../../core/timer";
 import { CaseDiagram } from "../../algorithms/components/CaseDiagram";
+import { algorithmCases } from "../../algorithms/data/cases";
 import { collection, collections } from "../../practice/collections";
 import { presentation } from "../../practice/presentation";
 import {
@@ -753,18 +754,20 @@ export function TrainView({
                       ? execFamily
                       : "oll") as LearnCollectionId
                   }
-                  entry={{
-                    id: activeExecCase.id,
-                    name: activeExecCase.name,
-                    familyId: execFamily,
-                    classification: activeExecCase.family.toUpperCase(),
-                    corners: [],
-                    edges: [],
-                    variants: activeExecCase.variants,
-                    references: [],
-                    contentVersion: 1,
-                    subgroup: activeExecCase.family.toUpperCase(),
-                  }}
+                  entry={
+                    algorithmCases.find((c) => c.id === activeExecCase.id) ?? {
+                      id: activeExecCase.id,
+                      name: activeExecCase.name,
+                      familyId: execFamily,
+                      classification: activeExecCase.family.toUpperCase(),
+                      corners: [],
+                      edges: [],
+                      variants: activeExecCase.variants,
+                      references: [],
+                      contentVersion: 1,
+                      subgroup: activeExecCase.family.toUpperCase(),
+                    }
+                  }
                   size={112}
                 />
                 <div className="v3-exec-alg-info">
