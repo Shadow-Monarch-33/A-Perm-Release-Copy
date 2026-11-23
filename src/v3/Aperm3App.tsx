@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { NavigationGuard } from "../app/NavigationGuard";
 import { UpdateNotice } from "../pwa/UpdateNotice";
@@ -11,14 +11,23 @@ import {
   type LegalSection,
   type V3Mode,
 } from "../app/routePaths";
-import { useActivity } from "../app/ActivityProvider";
+import { useActivity, useSyncActivity } from "../app/ActivityProvider";
+import { useOptionalInputCoordinator } from "../input/InputProvider";
+import { focusTimerSurface } from "../input/focus";
 import { usePreferences } from "../hooks/usePreferences";
 import { useTheme } from "../hooks/useTheme";
 import { useSolves } from "../hooks/useSolves";
 import { useSessions } from "../hooks/useSessions";
+import { defaultSessionId, type Solve } from "../data/solves";
+import { latestScrambleRequest } from "../core/scramble";
+import type { EventId } from "../core/events";
+import type { Penalty } from "../core/penalties";
+import { generateCubingHandle, isValidCubingHandle } from "../core/pseudonym";
+import { usePublicationSync } from "../community/usePublicationSync";
 import { Settings } from "../components/Settings";
 import { LivingCubeProvider } from "./cube/LivingCubeContext";
 import { V3Shell } from "./shell/V3Shell";
+import { SolveView } from "./solve/SolveView";
 
 const LegalPage = lazy(() =>
   import("../legal/LegalPage").catch(() => ({
@@ -34,6 +43,7 @@ export default function Aperm3App() {
   const location = useLocation();
   const routerNavigate = useNavigate();
   const activity = useActivity();
+  const coordinator = useOptionalInputCoordinator();
 
   const mode = v3ModeFromPathname(location.pathname);
   const onLegalRoute = isLegalPath(location.pathname);
@@ -46,22 +56,196 @@ export default function Aperm3App() {
   } = usePreferences();
   const theme = useTheme(preferences.theme);
   const history = useSolves();
-  const currentEvent = preferences.currentEvent ?? "333";
+  const currentEvent: EventId = preferences.currentEvent ?? "333";
   const sessions = useSessions(currentEvent, history.solves);
 
+  const [scramble, setScramble] = useState("");
+  const [scrambleLoading, setScrambleLoading] = useState(true);
+  const [scrambleError, setScrambleError] = useState(false);
+
+  const [completedSolveId, setCompletedSolveId] = useState<string | null>(null);
+  const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
+
+  const [soloActive, setSoloActive] = useState(false);
+  const battleRoomJoined = false;
+
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sessionOpen, setSessionOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [nestedHistoryDialog, setNestedHistoryDialog] = useState(false);
+
+  useSyncActivity("v3-solo-timer", soloActive, "timer", "Solo timer");
+
+  const [reloadRecovery, setReloadRecovery] = useState<{
+    wallSeconds: number;
+    eventId: EventId;
+  } | null>(() => {
+    try {
+      const raw = sessionStorage.getItem("aperm-active-attempt-v1");
+      if (!raw) return null;
+      sessionStorage.removeItem("aperm-active-attempt-v1");
+      const parsed = JSON.parse(raw) as {
+        startedWallMs?: number;
+        eventId?: EventId;
+      };
+      if (
+        typeof parsed.startedWallMs === "number" &&
+        Number.isFinite(parsed.startedWallMs)
+      ) {
+        return {
+          wallSeconds: Math.max(0.1, (Date.now() - parsed.startedWallMs) / 1000),
+          eventId: parsed.eventId ?? "333",
+        };
+      }
+    } catch {
+      // sessionStorage unavailable
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    if (
+      preferences.sharePublicSolves &&
+      !isValidCubingHandle(preferences.publicDisplayName)
+    ) {
+      update({ publicDisplayName: generateCubingHandle() });
+    }
+  }, [preferences.sharePublicSolves, preferences.publicDisplayName, update]);
+
+  const publication = usePublicationSync({
+    sharePublicSolves: preferences.sharePublicSolves,
+    publicDisplayName: preferences.publicDisplayName,
+  });
+
+  const requestRef = useRef(latestScrambleRequest());
+  const attemptContextRef = useRef<{ eventId: EventId; sessionId: string } | null>(
+    null,
+  );
+
+  const refreshScramble = useCallback(
+    (targetEvent: EventId = currentEvent) => {
+      setScrambleLoading(true);
+      setScrambleError(false);
+      void requestRef.current(
+        targetEvent,
+        (value: string) => {
+          setScramble(value);
+          setScrambleLoading(false);
+        },
+        () => {
+          setScrambleError(true);
+          setScrambleLoading(false);
+        },
+      );
+    },
+    [currentEvent],
+  );
+
+  useEffect(() => {
+    refreshScramble(currentEvent);
+  }, [currentEvent, refreshScramble]);
+
+  const changeEvent = useCallback(
+    (nextEvent: EventId) => {
+      if (activity.isLocked) return;
+      publication.flushPending();
+      update({ currentEvent: nextEvent });
+      refreshScramble(nextEvent);
+    },
+    [activity.isLocked, publication, update, refreshScramble],
+  );
+
+  const completeSolve = useCallback(
+    (
+      duration: number,
+      exactScramble: string,
+      inspectionPenalty: Penalty,
+      inspectionDuration?: number,
+    ) => {
+      const ctx = attemptContextRef.current ?? {
+        eventId: currentEvent,
+        sessionId: sessions.activeSessionId,
+      };
+      const id = crypto.randomUUID();
+      setCompletedSolveId(id);
+      setPenaltyTarget(id);
+      const solveRecord: Solve = {
+        id,
+        duration,
+        scramble: exactScramble,
+        completedAt: Date.now(),
+        resultVersion: 2 as const,
+        inspectionPenalty,
+        manualPenalty: "none",
+        inspectionDuration,
+        eventId: ctx.eventId,
+        sessionId: ctx.sessionId,
+      };
+      const priorSnapshot = history.solves;
+      void history.save(solveRecord);
+      publication.stagePendingSolve(solveRecord, priorSnapshot);
+      refreshScramble(ctx.eventId);
+    },
+    [currentEvent, sessions.activeSessionId, history, publication, refreshScramble],
+  );
+
+  const sessionSolves = useMemo(
+    () =>
+      history.solves.filter((s) => {
+        const ev = s.eventId ?? "333";
+        const sid = s.sessionId ?? defaultSessionId(ev);
+        return ev === currentEvent && sid === sessions.activeSessionId;
+      }),
+    [history.solves, currentEvent, sessions.activeSessionId],
+  );
+
+  const penaltySolve = useMemo(() => {
+    if (!penaltyTarget || activity.isLocked) return undefined;
+    return sessionSolves.find((s) => s.id === penaltyTarget);
+  }, [penaltyTarget, activity.isLocked, sessionSolves]);
+
+  const handleSetHistoryPenalty = useCallback(
+    async (id: string, value: Penalty) => {
+      const ok = await history.setPenalty(id, value);
+      if (!ok) return false;
+      const target = history.solves.find((s) => s.id === id);
+      if (target) {
+        publication.syncSolvedPenalty(target, value, history.solves);
+      }
+      return true;
+    },
+    [history, publication],
+  );
+
+  const handleDeleteSession = useCallback(
+    async (sessionId: string) => {
+      const target = sessions.sessions.find(
+        (s) => s.id === sessionId && s.eventId === currentEvent,
+      );
+      if (!target) return;
+      const remainingActive = sessions
+        .sessionsForEvent(currentEvent, false)
+        .filter((s) => s.id !== sessionId);
+      if (!target.archived && remainingActive.length === 0) return;
+      await history.clear(currentEvent, sessionId);
+      sessions.deleteSession(sessionId);
+    },
+    [sessions, currentEvent, history],
+  );
 
   const handleNavigateMode = useCallback(
     (nextMode: V3Mode) => {
       if (activity.isLocked) return;
+      publication.flushPending();
       routerNavigate(pathForV3Mode(nextMode));
     },
-    [activity.isLocked, routerNavigate],
+    [activity.isLocked, publication, routerNavigate],
   );
 
-  // Sync page focus on top-level mode switches
+  // Sync page focus on non-solve mode switches
   useEffect(() => {
-    if (activity.hasActiveTimer || settingsOpen) return;
+    if (activity.hasActiveTimer || settingsOpen || drawerOpen) return;
     if (mode === "solve" && !onLegalRoute) return;
     const id = requestAnimationFrame(() => {
       const heading = document.querySelector<HTMLElement>(
@@ -73,23 +257,137 @@ export default function Aperm3App() {
       }
     });
     return () => cancelAnimationFrame(id);
-  }, [mode, onLegalRoute, activity.hasActiveTimer, settingsOpen]);
+  }, [mode, onLegalRoute, activity.hasActiveTimer, settingsOpen, drawerOpen]);
+
+  const onSolveScreen = mode === "solve" && !onLegalRoute;
+  const solveEnabled =
+    onSolveScreen &&
+    !settingsOpen &&
+    !sessionOpen &&
+    !optionsOpen &&
+    !drawerOpen &&
+    !nestedHistoryDialog &&
+    !history.loading &&
+    !history.pending &&
+    !history.unsaved &&
+    !scrambleLoading &&
+    !scrambleError &&
+    Boolean(scramble);
+
+  const errorBanner = history.error || sessions.storageError;
 
   return (
     <LivingCubeProvider>
       <V3Shell
         mode={mode}
-        receded={activity.hasActiveTimer}
+        receded={activity.hasActiveTimer || battleRoomJoined}
         isSecondaryRoute={onLegalRoute}
         locked={activity.isLocked}
         theme={theme}
         onNavigateMode={handleNavigateMode}
-        onToggleTheme={() => update({ theme: theme === "light" ? "dark" : "light" })}
+        onToggleTheme={() =>
+          update({ theme: theme === "light" ? "dark" : "light" })
+        }
         onOpenSettings={() => setSettingsOpen(true)}
       >
         <NavigationGuard />
         <UpdateNotice />
         <Outlet />
+
+        <SolveView
+          visible={onSolveScreen}
+          currentEvent={currentEvent}
+          scramble={scramble}
+          loading={scrambleLoading}
+          error={scrambleError}
+          locked={activity.isLocked}
+          enabled={solveEnabled}
+          preferences={preferences}
+          sessionSolves={sessionSolves}
+          allSolves={history.solves}
+          historyLoading={history.loading}
+          sessions={sessions.sessionsForEvent(currentEvent, true)}
+          activeSessionId={sessions.activeSessionId}
+          activeSessionName={sessions.activeSession?.name}
+          completedSolveId={completedSolveId}
+          penaltySolve={penaltySolve}
+          publicationStatus={publication.status}
+          onEventChange={changeEvent}
+          onRefreshScramble={() => refreshScramble(currentEvent)}
+          onActiveChange={(next) => {
+            setSoloActive(next);
+            if (next) {
+              publication.flushPending();
+              publication.beginNewAttempt();
+              setReloadRecovery(null);
+              attemptContextRef.current = {
+                eventId: currentEvent,
+                sessionId: sessions.activeSessionId,
+              };
+              try {
+                sessionStorage.setItem(
+                  "aperm-active-attempt-v1",
+                  JSON.stringify({
+                    startedWallMs: Date.now(),
+                    eventId: currentEvent,
+                    sessionId: sessions.activeSessionId,
+                  }),
+                );
+              } catch {
+                // ignore
+              }
+              setPenaltyTarget(null);
+            } else {
+              attemptContextRef.current = null;
+              try {
+                sessionStorage.removeItem("aperm-active-attempt-v1");
+              } catch {
+                // ignore
+              }
+            }
+          }}
+          onComplete={completeSolve}
+          onSelectPenalty={async (targetSolve, value, pointerTriggered) => {
+            if (await history.setPenalty(targetSolve.id, value)) {
+              setPenaltyTarget((current) =>
+                current === targetSolve.id ? null : current,
+              );
+              if (pointerTriggered) {
+                queueMicrotask(() =>
+                  focusTimerSurface(coordinator, "solo-timer"),
+                );
+              }
+              publication.syncSolvedPenalty(targetSolve, value, history.solves);
+            }
+          }}
+          onSetHistoryPenalty={handleSetHistoryPenalty}
+          onRemoveSolve={history.remove}
+          onClearSession={() =>
+            history.clear(currentEvent, sessions.activeSessionId)
+          }
+          onSelectSession={(id) => sessions.selectSession(currentEvent, id)}
+          onCreateSession={(name) => sessions.createSession(currentEvent, name)}
+          onRenameSession={sessions.renameSession}
+          onArchiveSession={sessions.archiveSession}
+          onRestoreSession={sessions.restoreSession}
+          onDeleteSession={handleDeleteSession}
+          onRetryPublication={publication.retryLastFailed}
+          onDismissPublication={publication.dismissStatus}
+          onSessionOpenChange={setSessionOpen}
+          onOptionsOpenChange={setOptionsOpen}
+          onDrawerOpenChange={setDrawerOpen}
+          onNestedHistoryDialog={setNestedHistoryDialog}
+          reloadRecovery={reloadRecovery}
+          onDismissRecovery={() => setReloadRecovery(null)}
+          errorBanner={errorBanner}
+          unsavedSolve={history.unsaved}
+          onRetrySave={() => {
+            if (history.unsaved) {
+              void history.save(history.unsaved);
+            }
+          }}
+          retryDisabled={history.pending || history.loading}
+        />
 
         {onLegalRoute && (
           <div className="v3-stage-container">
@@ -106,10 +404,10 @@ export default function Aperm3App() {
           </div>
         )}
 
-        {!onLegalRoute && (
+        {!onLegalRoute && mode !== "solve" && (
           <div className="v3-stage-container" data-testid={`v3-screen-${mode}`}>
             <h1 data-v3-screen-heading>{mode.toUpperCase()}</h1>
-            <p>{preferences.currentEvent ?? "333"} · Loading workspace</p>
+            <p>{currentEvent} · Loading workspace</p>
           </div>
         )}
 
