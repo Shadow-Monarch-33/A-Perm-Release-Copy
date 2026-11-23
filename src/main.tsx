@@ -12,6 +12,7 @@ import "./styles/algorithms.css";
 import "./styles/practice.css";
 import "./styles/progress.css";
 import "./styles/compete.css";
+import "./v3/styles/v3.css";
 import { InputProvider } from "./input/InputProvider";
 import { ActivityProvider } from "./app/ActivityProvider";
 import { normalizeLegacyUrlBeforeRouter } from "./app/legacyLinks";

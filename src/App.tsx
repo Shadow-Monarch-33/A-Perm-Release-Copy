@@ -53,6 +53,7 @@ import {
   practiceModeFromPathname,
   progressSubviewFromPathname,
   roomCodeFromPathname,
+  stripV2Prefix,
   type CompeteRouteSubmode,
   type LegalSection,
 } from "./app/routePaths";
@@ -93,9 +94,23 @@ const LegalPage = lazy(() =>
     ),
   })),
 );
-export default function App() {
+export default function App({ routePrefix = "" }: { routePrefix?: string } = {}) {
   const location = useLocation();
-  const routerNavigate = useNavigate();
+  const rawNavigate = useNavigate();
+  const appPathname =
+    routePrefix && location.pathname.startsWith(routePrefix)
+      ? stripV2Prefix(location.pathname)
+      : location.pathname;
+  const routerNavigate = useCallback(
+    (to: string, opts?: { replace?: boolean }) => {
+      if (routePrefix && to.startsWith("/")) {
+        rawNavigate(`${routePrefix}${to}`, opts);
+        return;
+      }
+      rawNavigate(to, opts);
+    },
+    [rawNavigate, routePrefix],
+  );
   const activity = useActivity();
   const pendingShareHash = useSyncExternalStore(
     subscribePendingShare,
@@ -108,13 +123,13 @@ export default function App() {
     setPendingShareHash(null);
   }, []);
 
-  const destination = destinationFromPathname(location.pathname);
-  const onLegalRoute = isLegalPath(location.pathname);
-  const legalSection = legalSectionFromPathname(location.pathname);
-  const practiceRouteMode = practiceModeFromPathname(location.pathname);
-  const competeSubmode = competeSubmodeFromPathname(location.pathname);
-  const progressSubview = progressSubviewFromPathname(location.pathname);
-  const routeRoomCode = roomCodeFromPathname(location.pathname);
+  const destination = destinationFromPathname(appPathname);
+  const onLegalRoute = isLegalPath(appPathname);
+  const legalSection = legalSectionFromPathname(appPathname);
+  const practiceRouteMode = practiceModeFromPathname(appPathname);
+  const competeSubmode = competeSubmodeFromPathname(appPathname);
+  const progressSubview = progressSubviewFromPathname(appPathname);
+  const routeRoomCode = roomCodeFromPathname(appPathname);
 
   const {
     preferences,
@@ -209,8 +224,8 @@ export default function App() {
   const coordinator = useOptionalInputCoordinator();
   const attemptContextRef = useRef<{ eventId: EventId; sessionId: string } | null>(null);
   const lastAlgorithmsPathRef = useRef<string>("/algorithms");
-  if (location.pathname.startsWith("/algorithms")) {
-    lastAlgorithmsPathRef.current = location.pathname + location.search;
+  if (appPathname.startsWith("/algorithms")) {
+    lastAlgorithmsPathRef.current = appPathname + location.search;
   }
   const publication = usePublicationSync({
     sharePublicSolves: preferences.sharePublicSolves,
@@ -465,12 +480,12 @@ export default function App() {
       }
       theme={theme}
       destination={destination}
-      currentPath={location.pathname}
+      currentPath={appPathname}
       isSecondaryRoute={onLegalRoute}
       navigate={(next) => {
         if (active) return;
         if (next === destination && !onLegalRoute) {
-          if (next === "algorithms" && location.pathname !== "/algorithms") {
+          if (next === "algorithms" && appPathname !== "/algorithms") {
             routerNavigate("/algorithms");
           }
           return;

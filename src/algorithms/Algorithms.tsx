@@ -51,8 +51,13 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
     collection?: string;
     caseId?: string;
   }>();
+  const routePrefix = location.pathname.startsWith("/v2") ? "/v2" : "";
+  const effectivePathname =
+    routePrefix && location.pathname.startsWith(routePrefix)
+      ? location.pathname.slice(routePrefix.length) || "/"
+      : location.pathname;
   const activeUrlMatchesAlgorithms =
-    visible && location.pathname.startsWith("/algorithms");
+    visible && effectivePathname.startsWith("/algorithms");
   const routeKey = activeUrlMatchesAlgorithms
     ? `${params.method ?? ""}|${params.stage ?? ""}|${params.collection ?? ""}|${params.caseId ?? ""}`
     : null;
@@ -140,7 +145,10 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
 
   function navigateAlgorithms(nextPath: string, replace = false) {
     if (!visible) return;
-    routerNavigate(nextPath, { replace });
+    routerNavigate(
+      routePrefix && nextPath.startsWith("/") ? `${routePrefix}${nextPath}` : nextPath,
+      { replace },
+    );
   }
   const [notice, setNotice] = useState("");
   const [favorites, setFavorites] = useState<string[]>(() => {

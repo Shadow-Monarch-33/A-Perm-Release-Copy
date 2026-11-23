@@ -143,3 +143,76 @@ export function pathForLegalSection(section: LegalSection): string {
 export function pathForProgressSubview(subview: ProgressRouteSubview): string {
   return subview === "summary" ? "/progress" : `/progress/${subview}`;
 }
+
+export type V3Mode = "solve" | "learn" | "train" | "race" | "me";
+
+export function isV2Path(pathname: string): boolean {
+  const path = normalizePathname(pathname);
+  return path === "/v2" || path.startsWith("/v2/");
+}
+
+export function stripV2Prefix(pathname: string): string {
+  const path = normalizePathname(pathname);
+  if (path === "/v2") return "/";
+  if (path.startsWith("/v2/")) return path.slice(3) || "/";
+  return path;
+}
+
+export function v3ModeFromPathname(pathname: string): V3Mode {
+  const path = normalizePathname(pathname);
+  if (path === "/learn" || path.startsWith("/learn/") || path === "/algorithms" || path.startsWith("/algorithms/")) {
+    return "learn";
+  }
+  if (path === "/train" || path.startsWith("/train/") || path === "/practice" || path.startsWith("/practice/")) {
+    return "train";
+  }
+  if (path === "/race" || path.startsWith("/race/") || path === "/compete" || path.startsWith("/compete/")) {
+    return "race";
+  }
+  if (path === "/me" || path.startsWith("/me/") || path === "/progress" || path.startsWith("/progress/")) {
+    return "me";
+  }
+  return "solve";
+}
+
+export function pathForV3Mode(mode: V3Mode): string {
+  switch (mode) {
+    case "solve":
+      return "/solve";
+    case "learn":
+      return "/learn";
+    case "train":
+      return "/train";
+    case "race":
+      return "/race";
+    case "me":
+      return "/me";
+  }
+}
+
+export function trainModeFromPathname(pathname: string): PracticeRouteMode {
+  const path = normalizePathname(pathname);
+  if (path === "/train/execution" || path === "/practice/execution") return "execution";
+  if (path === "/train/recall" || path === "/practice/recall") return "recall";
+  return "recognition";
+}
+
+export function raceSubmodeFromPathname(pathname: string): CompeteRouteSubmode {
+  const path = normalizePathname(pathname);
+  if (path === "/race/ghost" || path.startsWith("/race/ghost/") || path === "/compete/ghost") {
+    return "ghost";
+  }
+  if (path === "/race/challenges" || path.startsWith("/race/challenges/") || path === "/compete/challenges") {
+    return "challenges";
+  }
+  if (path === "/race/community" || path.startsWith("/race/community/") || path === "/compete/community") {
+    return "community";
+  }
+  return "battle";
+}
+
+export function v3RoomCodeFromPathname(pathname: string): string | null {
+  const path = normalizePathname(pathname);
+  const m = /^\/(?:race|compete)\/battle\/([A-Za-z0-9]{6})(?:\/|$)/.exec(path);
+  return m ? m[1].toUpperCase() : null;
+}
