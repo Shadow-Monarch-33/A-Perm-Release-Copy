@@ -3,6 +3,7 @@ import { F2LCaseDiagram } from "../../algorithms/components/F2LCaseDiagram";
 import { CMLLCaseDiagram } from "../../algorithms/components/CMLLCaseDiagram";
 import { ScramblePreview } from "../../components/ScramblePreview";
 import type { VisualCase } from "../../algorithms/types";
+import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
 
 export type LearnCollectionId =
   | "oll"
@@ -70,10 +71,23 @@ export function CaseVisual({
         caseId={entry.id}
         name={entry.name}
         size={size}
+        setup={entry.variants[0]?.setup}
       />
     );
   }
-  if (collection === "coll" || entry.corners.length === 0 || entry.edges.length === 0) {
+  if (collection === "coll") {
+    return (
+      <div className="v3-coll-preview" aria-label={`${entry.name} preview`}>
+        <MaskedCubeNet2D
+          stagePreset="coll"
+          setupAlg={entry.variants[0]?.setup}
+          size={size}
+          ariaLabel={`${entry.name} COLL masked diagram`}
+        />
+      </div>
+    );
+  }
+  if (entry.corners.length === 0 || entry.edges.length === 0) {
     return (
       <div className="v3-coll-preview" aria-label={`${entry.name} preview`}>
         <ScramblePreview scramble={entry.variants[0]?.setup ?? ""} eventId="333" />

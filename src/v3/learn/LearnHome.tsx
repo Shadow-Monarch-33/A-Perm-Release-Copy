@@ -30,9 +30,9 @@ const HERO_METHODS: readonly HeroMethodSpec[] = [
   },
   {
     id: "zz",
-    preset: "zz-eo",
+    preset: "zz-eocross",
     tagline: "Orient every edge upfront for ergodic R U L F2L turning.",
-    stagesSummary: "EOCross → F2L → Last Layer",
+    stagesSummary: "EOCross → F2L → OCLL → PLL",
     accentColor: "var(--v3-amber)",
   },
   {

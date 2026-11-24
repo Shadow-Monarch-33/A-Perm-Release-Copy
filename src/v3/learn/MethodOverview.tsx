@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, ExternalLink, Play, X } from "lucide-react";
 import { methods } from "../../algorithms/data/methods";
+import { algorithmCases } from "../../algorithms/data/cases";
 import { CFOP_CROSS_GUIDE } from "../../algorithms/data/cfopCross";
 import { BEGINNER_STAGES } from "../../algorithms/data/beginnerLbl";
 import {
+  CMLL_42_CASES,
   ROUX_FB_EXAMPLES,
   ROUX_LSE_CASES,
   ROUX_SB_EXAMPLES,
@@ -11,9 +13,35 @@ import {
 import {
   ZZ_EOCROSS_EXAMPLES,
   ZZ_EO_RULES,
+  ZZ_F2L_CASES,
+  ZZ_OCLL_CASES,
 } from "../../algorithms/data/zz";
 import { TactileCube3D } from "../cube/TactileCube3D";
-import type { StagePresetId } from "../cube/stagePresets";
+import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
+import {
+  defaultLongitudeForPreset,
+  toTwistyStickeringMask,
+  type StagePresetId,
+} from "../cube/stagePresets";
+
+const CubeViewer = lazy(() =>
+  import("../../algorithms/components/CubeViewer").catch(() => ({
+    default: () => (
+      <p role="status" className="v3-viewer-fallback">
+        3D player could not load. The masked diagram and notation remain available.
+      </p>
+    ),
+  })),
+);
+
+interface StageExample {
+  id: string;
+  title: string;
+  detail: string;
+  alg?: string;
+  setup?: string;
+  preset?: StagePresetId;
+}
 
 interface MethodStageEntry {
   id: string;
@@ -21,9 +49,84 @@ interface MethodStageEntry {
   title: string;
   description: string;
   preset: StagePresetId;
+  defaultExampleId?: string;
   collectionLinks?: { id: string; label: string }[];
   notes?: string[];
-  examples?: { id: string; title: string; detail: string; alg?: string }[];
+  examples?: StageExample[];
+}
+
+function lseSubstepPreset(substep: "4a-eo" | "4b-ulur" | "4c-m-slice"): StagePresetId {
+  if (substep === "4a-eo") return "roux-lse-4a";
+  if (substep === "4b-ulur") return "roux-lse-4b";
+  return "roux-lse-4c";
+}
+
+function genericStagePreset(
+  methodId: string,
+  stageId: string,
+  idx: number,
+  total: number,
+): StagePresetId {
+  const s = stageId.toLowerCase();
+  if (methodId === "petrus") {
+    if (s === "222") return "petrus-222";
+    if (s === "223") return "petrus-223";
+    if (s === "eo") return "zz-eocross";
+    if (s === "f2l") return "zz-f2l";
+    if (s === "cp") return "2look-cp";
+    if (s === "co") return "zz-ocll";
+    return "cfop-pll";
+  }
+  if (methodId === "belt") {
+    if (s === "belt") return "belt-equator";
+    if (s === "orient") return "2look-eo";
+    if (s === "separate") return "abstract-centers";
+    return "cfop-pll";
+  }
+  if (methodId === "corners") {
+    if (s.includes("corner")) return "corners-8";
+    if (s.includes("edge")) return "roux-blocks";
+    return "roux-lse-4c";
+  }
+  if (methodId === "waterman") {
+    if (s === "layer") return "waterman-layer";
+    if (s === "wcll") return "roux-cmll";
+    if (s.includes("eo") || s === "m") return "roux-lse-4a";
+    return "roux-blocks";
+  }
+  if (methodId === "mehta") {
+    if (s === "fb") return "roux-first";
+    if (s === "3qb") return "belt-equator";
+    if (s === "eole") return "zz-eocross";
+    if (s === "6co") return "zz-ocll";
+    if (s === "6cp") return "coll";
+    return "cfop-pll";
+  }
+  if (methodId === "cfce") {
+    if (s === "cross") return "cfop-cross";
+    if (s === "f2l") return "cfop-f2l";
+    if (s === "cll") return "2look-cp";
+    return "cfop-oll";
+  }
+  if (methodId === "zb") {
+    if (s.includes("f2l")) return "zz-f2l";
+    if (s === "zbls") return "zz-ocll";
+    return "cfop-pll";
+  }
+  if (methodId === "lau") {
+    if (s.includes("ib")) return "roux-first";
+    if (s.includes("f2l")) return "roux-blocks";
+    return "roux-cmll";
+  }
+  if (s.includes("222")) return "petrus-222";
+  if (s.includes("223") || s.includes("square")) return "petrus-223";
+  if (s.includes("block")) return "roux-blocks";
+  if (s.includes("eo") || s === "cp-line") return "zz-eocross";
+  if (s.includes("corner") || s === "column") return "corners-8";
+  if (s.includes("f2l")) return "zz-f2l";
+  if (idx === total - 1) return "cfop-pll";
+  if (idx === 0) return "abstract-centers";
+  return "abstract-centers";
 }
 
 function buildMethodStages(methodId: string): MethodStageEntry[] {
@@ -41,6 +144,7 @@ function buildMethodStages(methodId: string): MethodStageEntry[] {
           title: ex.name,
           detail: ex.explanation,
           alg: ex.solution,
+          setup: ex.setup,
         })),
       },
       {
@@ -80,19 +184,24 @@ function buildMethodStages(methodId: string): MethodStageEntry[] {
   }
 
   if (methodId === "roux") {
+    const cmllSamples = ["cmll-o1", "cmll-h1", "cmll-u1", "cmll-s1"]
+      .map((id) => CMLL_42_CASES.find((c) => c.id === id))
+      .filter((c): c is (typeof CMLL_42_CASES)[number] => Boolean(c));
+
     return [
       {
         id: "fb",
         label: "1. First Block",
         title: "Roux First Block (1×2×3 on Left)",
         description:
-          "Build a 1×2×3 block on the left (DL) face completely intuitively without restricting U, R, or M turns.",
+          "Build a 1×2×3 block on the left (DL) face completely intuitively without restricting U, R, or M turns. Only the Left block pieces matter here.",
         preset: "roux-first",
         examples: ROUX_FB_EXAMPLES.slice(0, 4).map((e) => ({
           id: e.id,
           title: e.name,
           detail: e.explanation,
           alg: e.solution,
+          setup: e.setup,
         })),
       },
       {
@@ -100,13 +209,14 @@ function buildMethodStages(methodId: string): MethodStageEntry[] {
         label: "2. Second Block",
         title: "Roux Second Block (1×2×3 on Right)",
         description:
-          "Build the opposite 1×2×3 block on the right using fast <R, r, U, M> ergonomics while keeping First Block intact.",
+          "Build the opposite 1×2×3 block on the right using fast <R, r, U, M> ergonomics. Both side blocks are solved while the M-slice and U layer stay open.",
         preset: "roux-blocks",
         examples: ROUX_SB_EXAMPLES.slice(0, 4).map((e) => ({
           id: e.id,
           title: e.name,
           detail: e.explanation,
           alg: e.solution,
+          setup: e.setup,
         })),
       },
       {
@@ -114,66 +224,122 @@ function buildMethodStages(methodId: string): MethodStageEntry[] {
         label: "3. CMLL",
         title: "Corners of Last Layer (M-free)",
         description:
-          "Solve all four top corners simultaneously without worrying about preserving the M-slice edges.",
+          "Solve all four top corners simultaneously without preserving M-slice centers or LSE edges.",
         preset: "roux-cmll",
+        defaultExampleId: cmllSamples[3]?.id ?? cmllSamples[0]?.id,
         collectionLinks: [{ id: "cmll", label: "Explore 42 CMLL Cases" }],
+        examples: cmllSamples.map((c) => ({
+          id: c.id,
+          title: c.name,
+          detail: c.recognition,
+          alg: c.alg,
+          setup: c.setup,
+        })),
       },
       {
         id: "lse",
         label: "4. LSE",
         title: "Last Six Edges (4a EO · 4b UL/UR · 4c M-slice)",
         description:
-          "Finish the cube purely with <M, U> triggers: orient all 6 edges, insert UL/UR, and solve the middle slice.",
-        preset: "solved",
-        examples: ROUX_LSE_CASES.slice(0, 4).map((e) => ({
+          "Finish the cube purely with <M, U> triggers: 4a orients all 6 LSE edges, 4b places UL/UR, and 4c permutes the M-slice edges & centers.",
+        preset: "roux-lse-4a",
+        defaultExampleId: ROUX_LSE_CASES[0]?.id,
+        examples: ROUX_LSE_CASES.map((e) => ({
           id: e.id,
           title: e.name,
           detail: e.explanation,
           alg: e.alg,
+          setup: e.setup,
+          preset: lseSubstepPreset(e.substep),
         })),
       },
     ];
   }
 
   if (methodId === "zz") {
+    const curatedZzF2l = [
+      "zz-f2l-fr-basic",
+      "zz-f2l-fl-basic",
+      "zz-f2l-br-basic",
+      "zz-f2l-bl-basic",
+      "zz-f2l-fr-connected",
+      "zz-f2l-blockbuilding",
+    ]
+      .map((id) => ZZ_F2L_CASES.find((c) => c.id === id))
+      .filter((c): c is (typeof ZZ_F2L_CASES)[number] => Boolean(c));
+
+    const curatedPll = ["pll-ua", "pll-ub", "pll-t", "pll-h"]
+      .map((id) => algorithmCases.find((c) => c.id === id))
+      .filter((c): c is (typeof algorithmCases)[number] => Boolean(c));
+
     return [
       {
-        id: "eo",
+        id: "eocross",
         label: "1. EOCross",
         title: "Edge Orientation + Cross (EOCross)",
         description:
-          "Inspect and flip all misoriented edges first so the rest of the solve avoids F/B turns and cube rotations.",
-        preset: "zz-eo",
-        notes: ZZ_EO_RULES.slice(0, 4).map(
-          (r) => `${r.position}: Good = ${r.goodCondition}; Bad = ${r.badCondition}`,
+          "Orient all 12 edges and place the 4 bottom cross edges first — corners stay ignored until every edge is good for <R, U, L> ergonomics.",
+        preset: "zz-eocross",
+        notes: ZZ_EO_RULES.map(
+          (r) => `${r.position}: Good = ${r.goodCondition} Bad = ${r.badCondition}`,
         ),
-        examples: ZZ_EOCROSS_EXAMPLES.slice(0, 3).map((e) => ({
+        examples: ZZ_EOCROSS_EXAMPLES.map((e) => ({
           id: e.id,
           title: e.title,
           detail: e.explanation,
           alg: e.moves,
+          setup: e.setup,
         })),
       },
       {
         id: "f2l",
         label: "2. ZZ F2L",
-        title: "Rotationless <R, U, L> F2L",
+        title: "Rotationless <R, U, L> F2L Blocks",
         description:
-          "Pair and insert left and right blocks purely with R, U, and L moves — zero y-rotations or F/B moves required.",
-        preset: "cfop-f2l",
-        collectionLinks: [{ id: "f2l", label: "Browse F2L Pair Patterns" }],
+          "Pair and insert left and right blocks purely with R, U, and L moves. Because EO is already solved, top-layer edges remain oriented throughout F2L.",
+        preset: "zz-f2l",
+        defaultExampleId: curatedZzF2l[0]?.id,
+        examples: curatedZzF2l.map((c) => ({
+          id: c.id,
+          title: `${c.name} (${c.pieces})`,
+          detail: c.explanation,
+          alg: c.alg,
+          setup: c.setup,
+        })),
       },
       {
-        id: "ll",
-        label: "3. Last Layer",
-        title: "Edges Already Oriented Last Layer",
+        id: "ocll",
+        label: "3. OCLL",
+        title: "Orient Corners of Last Layer (7 OCLL Cases)",
         description:
-          "With all top edges oriented, use 7 OCLL cases + PLL, or upgrade to COLL to preserve edge permutation too.",
-        preset: "cfop-oll",
-        collectionLinks: [
-          { id: "coll", label: "Explore COLL (Oriented Edges)" },
-          { id: "pll", label: "Explore 21 PLL Cases" },
-        ],
+          "With the yellow cross already formed from EOCross, orient the 4 top corners with 7 OCLL cases — or upgrade to COLL to solve corner permutation simultaneously.",
+        preset: "zz-ocll",
+        defaultExampleId: ZZ_OCLL_CASES[0]?.id,
+        collectionLinks: [{ id: "coll", label: "Explore 40 COLL Cases" }],
+        examples: ZZ_OCLL_CASES.map((c) => ({
+          id: c.id,
+          title: c.name,
+          detail: c.recognition,
+          alg: c.alg,
+          setup: c.setup,
+        })),
+      },
+      {
+        id: "pll",
+        label: "4. PLL",
+        title: "Permute Last Layer (PLL)",
+        description:
+          "Permute the oriented last-layer edges and corners in one look across 21 PLL cases (or EPLL only if you used COLL).",
+        preset: "zz-pll",
+        defaultExampleId: curatedPll[0]?.id,
+        collectionLinks: [{ id: "pll", label: "Explore 21 PLL Cases" }],
+        examples: curatedPll.map((c) => ({
+          id: c.id,
+          title: c.name,
+          detail: c.classification,
+          alg: c.variants[0]?.notation ?? "",
+          setup: c.variants[0]?.setup ?? "",
+        })),
       },
     ];
   }
@@ -213,12 +379,7 @@ function buildMethodStages(methodId: string): MethodStageEntry[] {
     label: `${idx + 1}. ${st.name}`,
     title: st.name,
     description: `${st.description} (${st.approach})`,
-    preset:
-      idx === generic.stages.length - 1
-        ? "cfop-pll"
-        : idx === 0
-          ? "cfop-cross"
-          : "cfop-f2l",
+    preset: genericStagePreset(methodId, st.id, idx, generic.stages.length),
     collectionLinks: st.familyIds
       .filter((f) => ["oll", "pll", "f2l", "cmll", "coll"].includes(f))
       .map((f) => ({ id: f, label: `Open ${f.toUpperCase()} Cases` })),
@@ -241,11 +402,34 @@ export function MethodOverview({
     [methodId],
   );
   const stages = useMemo(() => buildMethodStages(methodId), [methodId]);
-  const [selectedStageId, setSelectedStageId] = useState(
-    () => initialStageId && stages.some((s) => s.id === initialStageId) ? initialStageId : (stages[0]?.id ?? ""),
+  const [selectedStageId, setSelectedStageId] = useState(() =>
+    initialStageId && stages.some((s) => s.id === initialStageId)
+      ? initialStageId
+      : (stages[0]?.id ?? ""),
+  );
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  const [play3dOpen, setPlay3dOpen] = useState(false);
+
+  const activeStage = stages.find((s) => s.id === selectedStageId) ?? stages[0];
+
+  const [selectedExampleId, setSelectedExampleId] = useState<string | null>(
+    () => activeStage?.defaultExampleId ?? null,
   );
 
-  if (!method || stages.length === 0) {
+  useEffect(() => {
+    const target =
+      initialStageId && stages.some((s) => s.id === initialStageId)
+        ? initialStageId
+        : (stages[0]?.id ?? "");
+    setSelectedStageId(target);
+  }, [methodId, initialStageId, stages]);
+
+  useEffect(() => {
+    setSelectedExampleId(activeStage?.defaultExampleId ?? null);
+    setPlay3dOpen(false);
+  }, [activeStage?.id, activeStage?.defaultExampleId]);
+
+  if (!method || stages.length === 0 || !activeStage) {
     return (
       <div className="v3-learn-fallback">
         <button type="button" className="v3-btn-ghost" onClick={onBack}>
@@ -258,7 +442,10 @@ export function MethodOverview({
     );
   }
 
-  const activeStage = stages.find((s) => s.id === selectedStageId) ?? stages[0];
+  const activeExample =
+    activeStage.examples?.find((e) => e.id === selectedExampleId) ?? null;
+  const effectivePreset = activeExample?.preset ?? activeStage.preset;
+  const effectiveSetup = activeExample?.setup;
 
   return (
     <div className="v3-method-overview" data-testid={`v3-method-overview-${method.id}`}>
@@ -296,12 +483,94 @@ export function MethodOverview({
 
       <div className="v3-method-stage-layout">
         <div className="v3-method-cube-panel">
-          <TactileCube3D
-            stagePreset={activeStage.preset}
-            size={168}
-            ariaLabel={`${activeStage.title} 3D cube stage`}
-          />
-          <p className="v3-stage-cube-caption">Drag to inspect solved pieces for this stage</p>
+          <div className="v3-stage-view-toggle" role="group" aria-label="Cube preview format">
+            <button
+              type="button"
+              className={`v3-stage-view-btn ${viewMode === "3d" && !play3dOpen ? "is-active" : ""}`}
+              data-testid="v3-stage-view-3d"
+              aria-pressed={viewMode === "3d" && !play3dOpen}
+              onClick={() => {
+                setViewMode("3d");
+                setPlay3dOpen(false);
+              }}
+            >
+              3D Cube
+            </button>
+            <button
+              type="button"
+              className={`v3-stage-view-btn ${viewMode === "2d" && !play3dOpen ? "is-active" : ""}`}
+              data-testid="v3-stage-view-2d"
+              aria-pressed={viewMode === "2d" && !play3dOpen}
+              onClick={() => {
+                setViewMode("2d");
+                setPlay3dOpen(false);
+              }}
+            >
+              2D Net
+            </button>
+          </div>
+
+          {play3dOpen && activeExample?.alg ? (
+            <div className="v3-stage-player-wrap" data-testid="v3-stage-player">
+              <Suspense
+                fallback={
+                  <p role="status" className="v3-viewer-fallback">
+                    Loading interactive cube…
+                  </p>
+                }
+              >
+                <CubeViewer
+                  key={`${method.id}:${activeStage.id}:${activeExample.id}:${effectivePreset}`}
+                  variant={{
+                    id: activeExample.id,
+                    notation: activeExample.alg,
+                    setup: activeExample.setup ?? "",
+                    orientation: "",
+                    reference: { title: method.name, url: "" },
+                  }}
+                  visible={true}
+                  stickeringMask={toTwistyStickeringMask(effectivePreset)}
+                  maskBlack={true}
+                  cameraLongitude={defaultLongitudeForPreset(effectivePreset)}
+                  completionLabel={`${activeStage.label} · replay to watch again`}
+                />
+              </Suspense>
+            </div>
+          ) : viewMode === "2d" ? (
+            <MaskedCubeNet2D
+              stagePreset={effectivePreset}
+              setupAlg={effectiveSetup}
+              size={168}
+              ariaLabel={`${activeStage.title} 2D net stage mask`}
+            />
+          ) : (
+            <TactileCube3D
+              stagePreset={effectivePreset}
+              setupAlg={effectiveSetup}
+              size={168}
+              ariaLabel={`${activeStage.title} 3D cube stage`}
+            />
+          )}
+
+          {activeExample?.alg && (
+            <button
+              type="button"
+              className="v3-btn-secondary"
+              data-testid="v3-stage-play-3d"
+              onClick={() => setPlay3dOpen((v) => !v)}
+            >
+              {play3dOpen ? <X size={14} /> : <Play size={14} />}
+              <span>{play3dOpen ? "Back to stage mask" : "Play 3D Animation"}</span>
+            </button>
+          )}
+
+          <p className="v3-stage-cube-caption">
+            {play3dOpen
+              ? "Playback uses masked irrelevant cubies in black"
+              : viewMode === "2d"
+                ? "Flat 6-face net of masked stage stickers"
+                : "Drag cube to inspect active vs masked cubies"}
+          </p>
         </div>
 
         <article className="v3-method-stage-body">
@@ -335,15 +604,42 @@ export function MethodOverview({
 
           {activeStage.examples && activeStage.examples.length > 0 && (
             <div className="v3-stage-examples">
-              {activeStage.examples.map((ex) => (
-                <div key={ex.id} className="v3-stage-example-row">
-                  <div className="v3-stage-example-top">
-                    <strong>{ex.title}</strong>
-                    {ex.alg && <code className="v3-mono">{ex.alg}</code>}
+              {activeStage.examples.map((ex) => {
+                const isSelectable = Boolean(ex.setup !== undefined || ex.preset);
+                const isSelected = ex.id === selectedExampleId;
+                if (isSelectable) {
+                  return (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      className={`v3-stage-example-row is-selectable ${isSelected ? "is-selected" : ""}`}
+                      data-testid={`v3-stage-example-${ex.id}`}
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setPlay3dOpen(false);
+                        setSelectedExampleId((prev) =>
+                          prev === ex.id && !activeStage.defaultExampleId ? null : ex.id,
+                        );
+                      }}
+                    >
+                      <div className="v3-stage-example-top">
+                        <strong>{ex.title}</strong>
+                        {ex.alg && <code className="v3-mono">{ex.alg}</code>}
+                      </div>
+                      <p>{ex.detail}</p>
+                    </button>
+                  );
+                }
+                return (
+                  <div key={ex.id} className="v3-stage-example-row">
+                    <div className="v3-stage-example-top">
+                      <strong>{ex.title}</strong>
+                      {ex.alg && <code className="v3-mono">{ex.alg}</code>}
+                    </div>
+                    <p>{ex.detail}</p>
                   </div>
-                  <p>{ex.detail}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

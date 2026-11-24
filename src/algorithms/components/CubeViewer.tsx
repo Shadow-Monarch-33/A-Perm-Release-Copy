@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { TwistyPlayer } from "cubing/twisty";
+import type { TwistyPlayer, TwistyPlayerConfig } from "cubing/twisty";
 import { cfopPalette } from "../colors";
 import type { AlgorithmVariant } from "../types";
 export default function CubeViewer({
@@ -7,11 +7,17 @@ export default function CubeViewer({
   visible,
   revealOnMount = false,
   completionLabel = "Solved · replay to watch again",
+  stickeringMask,
+  maskBlack = false,
+  cameraLongitude = 35,
 }: {
   variant: AlgorithmVariant;
   visible: boolean;
   revealOnMount?: boolean;
   completionLabel?: string;
+  stickeringMask?: TwistyPlayerConfig["experimentalStickeringMaskOrbits"];
+  maskBlack?: boolean;
+  cameraLongitude?: number;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const player = useRef<TwistyPlayer | null>(null);
@@ -33,6 +39,7 @@ export default function CubeViewer({
           puzzle: "3x3x3",
           alg: variant.notation,
           experimentalSetupAlg: variant.setup,
+          experimentalStickeringMaskOrbits: stickeringMask,
           background: "none",
           controlPanel: "none",
           hintFacelets: "none",
@@ -40,7 +47,7 @@ export default function CubeViewer({
           experimentalDragInput: "auto",
           experimentalMovePressInput: "none",
           cameraLatitude: 35,
-          cameraLongitude: 35,
+          cameraLongitude,
         });
         cube.setAttribute(
           "aria-label",
@@ -55,7 +62,9 @@ export default function CubeViewer({
           if (!disposed) palette?.update();
         });
         if (disposed) return;
-        palette = cfopPalette(puzzle);
+        palette = cfopPalette(puzzle, {
+          maskBlack: Boolean(stickeringMask || maskBlack),
+        });
         await Promise.race([
           Promise.all(
             Array.from(
@@ -107,7 +116,7 @@ export default function CubeViewer({
       player.current?.remove();
       player.current = null;
     };
-  }, [variant, completionLabel, revealOnMount]);
+  }, [variant, completionLabel, revealOnMount, stickeringMask, maskBlack, cameraLongitude]);
   useEffect(() => {
     if (!visible) player.current?.pause();
   }, [visible]);

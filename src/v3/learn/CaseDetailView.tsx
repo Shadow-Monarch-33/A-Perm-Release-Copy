@@ -12,6 +12,7 @@ import {
   Target,
 } from "lucide-react";
 import { algorithmCases } from "../../algorithms/data/cases";
+import { CMLL_42_CASES, CMLL_CASE_ALIASES } from "../../algorithms/data/roux";
 import { sortCases } from "../../algorithms/browsing";
 import { favoritesKey, normalizeFavorites } from "../../algorithms/favorites";
 import { twoLookStages, roleCase, type StageRole, type TwoLookStage } from "../../algorithms/twoLook";
@@ -23,6 +24,11 @@ import {
   collectionTitle,
   type LearnCollectionId,
 } from "./CaseVisual";
+import {
+  defaultLongitudeForPreset,
+  toTwistyStickeringMask,
+  type StagePresetId,
+} from "../cube/stagePresets";
 
 const CubeViewer = lazy(() =>
   import("../../algorithms/components/CubeViewer").catch(() => ({
@@ -69,7 +75,12 @@ export function CaseDetailView({
   onTrainExecution: (target: ExecutionTarget) => void;
   onQuizRecognition?: () => void;
 }) {
-  const isImported = collection === "f2l" || collection === "cmll" || collection === "coll";
+  const isImported =
+    collection === "f2l" ||
+    collection === "coll" ||
+    (collection === "cmll" && caseId.startsWith("import-logiqx-cmll-"));
+  const usesImportedStore =
+    collection === "f2l" || collection === "coll" || collection === "cmll";
   const isTwoLook = collection === "2look-oll" || collection === "2look-pll";
 
   const [copied, setCopied] = useState(false);
@@ -82,11 +93,15 @@ export function CaseDetailView({
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const raw = JSON.parse(
-        localStorage.getItem(isImported ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
+        localStorage.getItem(usesImportedStore ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
       ) as unknown;
-      if (isImported) {
+      if (usesImportedStore) {
         return Array.isArray(raw)
-          ? raw.filter((x): x is string => typeof x === "string" && x.startsWith("import-logiqx-"))
+          ? raw.filter(
+              (x): x is string =>
+                typeof x === "string" &&
+                (x.startsWith("import-logiqx-") || x.startsWith("cmll-")),
+            )
           : [];
       }
       return normalizeFavorites(raw, VALID_BUILTIN_IDS);
@@ -96,7 +111,31 @@ export function CaseDetailView({
   });
 
   useEffect(() => {
+    try {
+      const raw = JSON.parse(
+        localStorage.getItem(usesImportedStore ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
+      ) as unknown;
+      if (usesImportedStore) {
+        setFavorites(
+          Array.isArray(raw)
+            ? raw.filter(
+                (x): x is string =>
+                  typeof x === "string" &&
+                  (x.startsWith("import-logiqx-") || x.startsWith("cmll-")),
+              )
+            : [],
+        );
+      } else {
+        setFavorites(normalizeFavorites(raw, VALID_BUILTIN_IDS));
+      }
+    } catch {
+      setFavorites([]);
+    }
+  }, [usesImportedStore]);
+
+  useEffect(() => {
     setCopied(false);
+    setViewer3dOpen(false);
   }, [collection, caseId]);
 
   useEffect(() => {
@@ -161,6 +200,40 @@ export function CaseDetailView({
 
   const list: ResolvedCaseDetail[] = useMemo(() => {
     if (isImported) return importedList;
+    if (collection === "cmll") {
+      return CMLL_42_CASES.map((c) => {
+        const variant: AlgorithmVariant = {
+          id: `${c.id}-v1`,
+          notation: c.alg,
+          setup: c.setup,
+          orientation: "Yellow up · White down",
+          reference: {
+            title: "Roux CMLL",
+            url: "https://www.speedsolving.com/wiki/index.php/CMLL",
+          },
+        };
+        return {
+          id: c.id,
+          title: c.name,
+          subgroup: c.groupName,
+          classification: c.recognition,
+          variant,
+          executionFamily: "cmll",
+          visual: {
+            id: c.id,
+            name: c.name,
+            familyId: "cmll",
+            classification: c.recognition,
+            corners: [],
+            edges: [],
+            variants: [variant],
+            references: [],
+            contentVersion: 1,
+            subgroup: c.group,
+          },
+        };
+      });
+    }
     if (isTwoLook) {
       const familyId = collection === "2look-oll" ? "oll" : "pll";
       const stages = twoLookStages.filter((s) => s.familyId === familyId);
@@ -201,7 +274,9 @@ export function CaseDetailView({
     }));
   }, [collection, isImported, isTwoLook, importedList, twoLookStageId, caseId]);
 
-  const currentIdx = list.findIndex((item) => item.id === caseId);
+  const resolvedCaseId =
+    collection === "cmll" ? (CMLL_CASE_ALIASES[caseId] ?? caseId) : caseId;
+  const currentIdx = list.findIndex((item) => item.id === resolvedCaseId);
   const current = currentIdx >= 0 ? list[currentIdx] : undefined;
 
   function toggleFavorite(id: string) {
@@ -210,7 +285,7 @@ export function CaseDetailView({
       : [...favorites, id];
     setFavorites(next);
     try {
-      if (isImported) {
+      if (usesImportedStore) {
         localStorage.setItem(IMPORTED_FAVORITES_KEY, JSON.stringify(next));
       } else {
         localStorage.setItem(
@@ -290,6 +365,24 @@ export function CaseDetailView({
   const next = currentIdx < list.length - 1 ? list[currentIdx + 1] : null;
   const isStarred = favorites.includes(current.id);
   const canPlayExternalRef = current.variant.reference?.url?.startsWith("https://");
+  const detailStagePreset: StagePresetId | undefined =
+    collection === "cmll"
+      ? "roux-cmll"
+      : collection === "coll"
+        ? "coll"
+        : collection === "f2l"
+          ? "cfop-f2l"
+          : collection === "oll"
+            ? "cfop-oll"
+            : collection === "2look-oll"
+              ? current.focus === "eo"
+                ? "2look-eo"
+                : "cfop-oll"
+              : collection === "2look-pll"
+                ? current.focus === "cp"
+                  ? "2look-cp"
+                  : "cfop-pll"
+                : undefined;
 
   return (
     <div className="v3-case-detail" data-testid={`v3-case-detail-${current.id}`}>
@@ -374,13 +467,26 @@ export function CaseDetailView({
                   key={`${current.id}:${current.variant.id}`}
                   variant={current.variant}
                   visible={visible}
+                  stickeringMask={
+                    detailStagePreset
+                      ? toTwistyStickeringMask(detailStagePreset)
+                      : undefined
+                  }
+                  maskBlack={Boolean(detailStagePreset)}
+                  cameraLongitude={
+                    detailStagePreset
+                      ? defaultLongitudeForPreset(detailStagePreset)
+                      : 35
+                  }
                   completionLabel={
                     current.stage?.goal ??
                     (collection === "f2l"
                       ? "Pair inserted · cross preserved"
-                      : collection === "oll"
-                        ? "Last layer oriented"
-                        : "Case solved")
+                      : collection === "cmll"
+                        ? "Corners solved · LSE edges remain"
+                        : collection === "oll"
+                          ? "Last layer oriented"
+                          : "Case solved")
                   }
                 />
               </Suspense>

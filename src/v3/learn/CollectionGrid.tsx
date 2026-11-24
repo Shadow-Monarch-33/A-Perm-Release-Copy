@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, RefreshCw, Search, Star } from "lucide-react";
 import { algorithmCases } from "../../algorithms/data/cases";
+import { CMLL_42_CASES } from "../../algorithms/data/roux";
 import { matchesCase, sortCases } from "../../algorithms/browsing";
 import { favoritesKey, normalizeFavorites } from "../../algorithms/favorites";
 import { twoLookStages, roleCase } from "../../algorithms/twoLook";
@@ -24,14 +25,18 @@ interface GridEntry {
 const VALID_BUILTIN_IDS = new Set(algorithmCases.map((c) => c.id));
 const IMPORTED_FAVORITES_KEY = "cubelab-imported-favorites";
 
-function readFavorites(imported: boolean): string[] {
+function readFavorites(usesImportedStore: boolean): string[] {
   try {
     const raw = JSON.parse(
-      localStorage.getItem(imported ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
+      localStorage.getItem(usesImportedStore ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
     ) as unknown;
-    if (imported) {
+    if (usesImportedStore) {
       return Array.isArray(raw)
-        ? raw.filter((x): x is string => typeof x === "string" && x.startsWith("import-logiqx-"))
+        ? raw.filter(
+            (x): x is string =>
+              typeof x === "string" &&
+              (x.startsWith("import-logiqx-") || x.startsWith("cmll-")),
+          )
         : [];
     }
     return normalizeFavorites(raw, VALID_BUILTIN_IDS);
@@ -40,9 +45,9 @@ function readFavorites(imported: boolean): string[] {
   }
 }
 
-function writeFavorites(imported: boolean, next: string[]) {
+function writeFavorites(usesImportedStore: boolean, next: string[]) {
   try {
-    if (imported) {
+    if (usesImportedStore) {
       localStorage.setItem(IMPORTED_FAVORITES_KEY, JSON.stringify(next));
     } else {
       localStorage.setItem(favoritesKey, JSON.stringify({ version: 1, caseIds: next }));
@@ -63,13 +68,14 @@ export function CollectionGrid({
   onSelectCase: (caseId: string, twoLookStageId?: string) => void;
   onTrainCollection?: () => void;
 }) {
-  const isImported = collection === "f2l" || collection === "cmll" || collection === "coll";
+  const isImported = collection === "f2l" || collection === "coll";
+  const usesImportedStore = isImported || collection === "cmll";
   const isTwoLook = collection === "2look-oll" || collection === "2look-pll";
 
   const [query, setQuery] = useState("");
   const [groupFilter, setGroupFilter] = useState("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>(() => readFavorites(isImported));
+  const [favorites, setFavorites] = useState<string[]>(() => readFavorites(usesImportedStore));
   const [twoLookStageIdx, setTwoLookStageIdx] = useState(0);
 
   const [importedEntries, setImportedEntries] = useState<GridEntry[]>([]);
@@ -78,12 +84,12 @@ export function CollectionGrid({
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    setFavorites(readFavorites(isImported));
+    setFavorites(readFavorites(usesImportedStore));
     setQuery("");
     setGroupFilter("all");
     setFavoritesOnly(false);
     setTwoLookStageIdx(0);
-  }, [collection, isImported]);
+  }, [collection, usesImportedStore]);
 
   useEffect(() => {
     if (!isImported) {
@@ -142,6 +148,37 @@ export function CollectionGrid({
 
   const allItems: GridEntry[] = useMemo(() => {
     if (isImported) return importedEntries;
+    if (collection === "cmll") {
+      return CMLL_42_CASES.map((c) => ({
+        id: c.id,
+        label: c.name,
+        subgroup: c.group,
+        algorithm: c.alg,
+        visual: {
+          id: c.id,
+          name: c.name,
+          familyId: "cmll",
+          classification: c.recognition,
+          corners: [],
+          edges: [],
+          variants: [
+            {
+              id: `${c.id}-v1`,
+              notation: c.alg,
+              setup: c.setup,
+              orientation: "Yellow up · White down",
+              reference: {
+                title: "Roux CMLL",
+                url: "https://www.speedsolving.com/wiki/index.php/CMLL",
+              },
+            },
+          ],
+          references: [],
+          contentVersion: 1,
+          subgroup: c.group,
+        },
+      }));
+    }
     if (isTwoLook && currentTwoLookStage) {
       return currentTwoLookStage.roles.map((role) => {
         const visual = roleCase(role);
@@ -206,7 +243,7 @@ export function CollectionGrid({
       ? favorites.filter((x) => x !== id)
       : [...favorites, id];
     setFavorites(next);
-    writeFavorites(isImported, next);
+    writeFavorites(usesImportedStore, next);
   }
 
   return (

@@ -1,12 +1,29 @@
 import { memo } from "react";
 import { CMLL_DIAGRAM_DATA, type CMLLCaseDiagramData } from "../data/cmllDiagramData";
+import { CMLL_CASE_ALIASES } from "../data/roux";
 import { referenceColors } from "../colors";
+import { projectSyncCube, type CubeFaceId } from "../../v3/cube/stagePresets";
 
 interface CMLLCaseDiagramProps {
   caseId: string;
   name?: string;
   size?: number;
   label?: string;
+  setup?: string;
+}
+
+function diagramFromSetup(setup: string): CMLLCaseDiagramData | undefined {
+  if (!setup.trim()) return undefined;
+  const projected = projectSyncCube(setup);
+  const at = (face: CubeFaceId, row: number, col: number) =>
+    projected.find((s) => s.face === face && s.row === row && s.col === col)?.color ?? "U";
+
+  return {
+    UBL: { U: at("U", 0, 0), B: at("B", 0, 2), L: at("L", 0, 0) },
+    UBR: { U: at("U", 0, 2), B: at("B", 0, 0), R: at("R", 0, 2) },
+    UFL: { U: at("U", 2, 0), F: at("F", 0, 0), L: at("L", 0, 2) },
+    UFR: { U: at("U", 2, 2), F: at("F", 0, 2), R: at("R", 0, 0) },
+  };
 }
 
 export const CMLLCaseDiagram = memo(function CMLLCaseDiagram({
@@ -14,21 +31,28 @@ export const CMLLCaseDiagram = memo(function CMLLCaseDiagram({
   name,
   size = 120,
   label,
+  setup,
 }: CMLLCaseDiagramProps) {
-  // Normalize caseId to match cmll-u1 or import-logiqx-cmll format
-  const normId = caseId.startsWith("cmll-")
-    ? caseId
-    : Object.keys(CMLL_DIAGRAM_DATA).find((k) => k.toLowerCase() === caseId.toLowerCase()) ||
-      "cmll-u1";
+  const aliased = CMLL_CASE_ALIASES[caseId.toLowerCase()] ?? caseId;
+  const directMatch =
+    CMLL_DIAGRAM_DATA[aliased] ??
+    CMLL_DIAGRAM_DATA[
+      Object.keys(CMLL_DIAGRAM_DATA).find(
+        (k) => k.toLowerCase() === aliased.toLowerCase(),
+      ) ?? ""
+    ];
 
-  const data: CMLLCaseDiagramData = CMLL_DIAGRAM_DATA[normId] || CMLL_DIAGRAM_DATA["cmll-u1"];
+  const data: CMLLCaseDiagramData =
+    directMatch ??
+    (setup ? diagramFromSetup(setup) : undefined) ??
+    CMLL_DIAGRAM_DATA["cmll-u1"];
 
   const getColor = (stickerColor?: string, isTop = false) => {
-    if (!stickerColor) return "var(--cube-unoriented, #27272a)";
+    if (!stickerColor) return "var(--cube-unoriented, #181a17)";
     if (isTop) {
-      return stickerColor === "U" ? "var(--cube-yellow, #eab308)" : "var(--cube-unoriented, #27272a)";
+      return stickerColor === "U" ? "var(--cube-yellow, #eab308)" : "var(--cube-unoriented, #181a17)";
     }
-    return referenceColors[stickerColor] || "var(--cube-unoriented, #27272a)";
+    return referenceColors[stickerColor] || "var(--cube-unoriented, #181a17)";
   };
 
   return (
@@ -94,15 +118,15 @@ export const CMLLCaseDiagram = memo(function CMLLCaseDiagram({
 
       {/* Non-corner pieces (edges and center) */}
       {/* UB Edge */}
-      <rect x="69" y="44" width="22" height="22" rx="3" fill="var(--cube-unoriented, #27272a)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
+      <rect x="69" y="44" width="22" height="22" rx="3" fill="var(--cube-unoriented, #181a17)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
       {/* UL Edge */}
-      <rect x="44" y="69" width="22" height="22" rx="3" fill="var(--cube-unoriented, #27272a)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
+      <rect x="44" y="69" width="22" height="22" rx="3" fill="var(--cube-unoriented, #181a17)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
       {/* Center */}
-      <rect x="69" y="69" width="22" height="22" rx="3" fill="var(--cube-unoriented, #27272a)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
+      <rect x="69" y="69" width="22" height="22" rx="3" fill="var(--cube-unoriented, #181a17)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
       {/* UR Edge */}
-      <rect x="94" y="69" width="22" height="22" rx="3" fill="var(--cube-unoriented, #27272a)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
+      <rect x="94" y="69" width="22" height="22" rx="3" fill="var(--cube-unoriented, #181a17)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
       {/* UF Edge */}
-      <rect x="69" y="94" width="22" height="22" rx="3" fill="var(--cube-unoriented, #27272a)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
+      <rect x="69" y="94" width="22" height="22" rx="3" fill="var(--cube-unoriented, #181a17)" stroke="var(--cube-outline, #09090b)" strokeWidth="0.8" />
 
       {/* Top Face Corners (Yellow if oriented upward) */}
       {/* UBL Corner */}

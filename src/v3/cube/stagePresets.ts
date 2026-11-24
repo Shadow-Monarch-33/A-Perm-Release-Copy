@@ -1,11 +1,28 @@
+import type { TwistyPlayerConfig } from "cubing/twisty";
+import geometry from "../../core/cubeGeometry.json" with { type: "json" };
+
 export type CubeFaceId = "U" | "R" | "F" | "D" | "L" | "B";
 export type StickerColorCode = CubeFaceId | "N";
+export type CubieOrbit = "CENTERS" | "EDGES" | "CORNERS";
+export type PieceMaskMode = "regular" | "oriented" | "ignored";
+export type F2LSlotId = "FR" | "FL" | "BR" | "BL";
+
+export type TwistyStickeringMask = NonNullable<
+  TwistyPlayerConfig["experimentalStickeringMaskOrbits"]
+>;
 
 export interface CubeSticker {
   face: CubeFaceId;
   row: number;
   col: number;
   color: StickerColorCode;
+}
+
+export interface ProjectedSticker extends CubeSticker {
+  baseColor: CubeFaceId;
+  homeOrbit: CubieOrbit;
+  homePiece: number;
+  homeFacelet: number;
 }
 
 export type StagePresetId =
@@ -17,103 +34,585 @@ export type StagePresetId =
   | "roux-first"
   | "roux-blocks"
   | "roux-cmll"
+  | "roux-lse"
+  | "roux-lse-4a"
+  | "roux-lse-4b"
+  | "roux-lse-4c"
   | "zz-eo"
+  | "zz-eocross"
+  | "zz-f2l"
+  | "zz-ocll"
+  | "zz-pll"
   | "lbl-cross"
-  | "lbl-layers";
+  | "lbl-layers"
+  | "2look-eo"
+  | "2look-cp"
+  | "coll"
+  | "petrus-222"
+  | "petrus-223"
+  | "belt-equator"
+  | "corners-8"
+  | "waterman-layer"
+  | "abstract-centers";
 
-const FACES: readonly CubeFaceId[] = ["U", "R", "F", "D", "L", "B"];
+export interface StageMaskOptions {
+  /** Setup moves applied to solved cube before applying stage masking (omitted uses stage's pedagogical default). */
+  setupAlg?: string;
+  /** Target F2L slot for slot-aware F2L masks (defaults to "FR"). */
+  slot?: F2LSlotId;
+}
+
+export const CUBE_STICKER_HEX: Record<StickerColorCode, string> = {
+  U: "#f2cc26",
+  D: "#f7f6f1",
+  F: "#189660",
+  R: "#d63b38",
+  B: "#2563d8",
+  L: "#eb7822",
+  N: "#181a17",
+};
+
+const FACE_ORDER_INDEX: Record<CubeFaceId, number> = {
+  U: 0,
+  R: 1,
+  F: 2,
+  D: 3,
+  L: 4,
+  B: 5,
+};
+
+interface Vec3Sticker {
+  x: number;
+  y: number;
+  z: number;
+  nx: number;
+  ny: number;
+  nz: number;
+  baseColor: CubeFaceId;
+  homeOrbit: CubieOrbit;
+  homePiece: number;
+  homeFacelet: number;
+}
+
+function stickerCoords(face: CubeFaceId, row: number, col: number): [number, number, number, number, number, number] {
+  const dr = row - 1;
+  const dc = col - 1;
+  switch (face) {
+    case "U":
+      return [dc, 1, dr, 0, 1, 0];
+    case "D":
+      return [dc, -1, -dr, 0, -1, 0];
+    case "F":
+      return [dc, -dr, 1, 0, 0, 1];
+    case "B":
+      return [-dc, -dr, -1, 0, 0, -1];
+    case "R":
+      return [1, -dr, -dc, 1, 0, 0];
+    case "L":
+      return [-1, -dr, dc, -1, 0, 0];
+  }
+}
+
+function coordsToFaceCell(
+  x: number,
+  y: number,
+  z: number,
+  nx: number,
+  ny: number,
+  nz: number,
+): { face: CubeFaceId; row: number; col: number } {
+  if (ny === 1) return { face: "U", row: z + 1, col: x + 1 };
+  if (ny === -1) return { face: "D", row: -z + 1, col: x + 1 };
+  if (nz === 1) return { face: "F", row: -y + 1, col: x + 1 };
+  if (nz === -1) return { face: "B", row: -y + 1, col: -x + 1 };
+  if (nx === 1) return { face: "R", row: -y + 1, col: -z + 1 };
+  return { face: "L", row: -y + 1, col: z + 1 };
+}
+
+type Axis = "x" | "y" | "z";
+
+interface MoveSpec {
+  axis: Axis;
+  quarterTurns: 1 | 2 | 3;
+  sliceMatch: (x: number, y: number, z: number) => boolean;
+}
+
+function rotAxisCW(
+  axis: Axis,
+  v: [number, number, number],
+): [number, number, number] {
+  const [x, y, z] = v;
+  if (axis === "x") return [x, z, -y];
+  if (axis === "y") return [-z, y, x];
+  return [y, -x, z];
+}
+
+function parseMoveSpec(rawToken: string): MoveSpec | null {
+  const token = rawToken.trim();
+  if (!token) return null;
+  const match = /^([UDRLFBMESrludfbxyz])w?(2'?|'|2)?$/.exec(token);
+  if (!match) return null;
+
+  const letter = match[1];
+  const isW = token.includes("w");
+  const mod = match[2] ?? "";
+
+  let baseQuarter: 1 | 3 = 1;
+  let axis: Axis = "y";
+  let sliceMatch: (x: number, y: number, z: number) => boolean;
+
+  switch (letter) {
+    case "U":
+      axis = "y";
+      baseQuarter = 1;
+      sliceMatch = isW ? (_x, y) => y >= 0 : (_x, y) => y === 1;
+      break;
+    case "u":
+      axis = "y";
+      baseQuarter = 1;
+      sliceMatch = (_x, y) => y >= 0;
+      break;
+    case "D":
+      axis = "y";
+      baseQuarter = 3;
+      sliceMatch = isW ? (_x, y) => y <= 0 : (_x, y) => y === -1;
+      break;
+    case "d":
+      axis = "y";
+      baseQuarter = 3;
+      sliceMatch = (_x, y) => y <= 0;
+      break;
+    case "E":
+      axis = "y";
+      baseQuarter = 3;
+      sliceMatch = (_x, y) => y === 0;
+      break;
+    case "y":
+      axis = "y";
+      baseQuarter = 1;
+      sliceMatch = () => true;
+      break;
+    case "R":
+      axis = "x";
+      baseQuarter = 1;
+      sliceMatch = isW ? (x) => x >= 0 : (x) => x === 1;
+      break;
+    case "r":
+      axis = "x";
+      baseQuarter = 1;
+      sliceMatch = (x) => x >= 0;
+      break;
+    case "L":
+      axis = "x";
+      baseQuarter = 3;
+      sliceMatch = isW ? (x) => x <= 0 : (x) => x === -1;
+      break;
+    case "l":
+      axis = "x";
+      baseQuarter = 3;
+      sliceMatch = (x) => x <= 0;
+      break;
+    case "M":
+      axis = "x";
+      baseQuarter = 3;
+      sliceMatch = (x) => x === 0;
+      break;
+    case "x":
+      axis = "x";
+      baseQuarter = 1;
+      sliceMatch = () => true;
+      break;
+    case "F":
+      axis = "z";
+      baseQuarter = 1;
+      sliceMatch = isW ? (_x, _y, z) => z >= 0 : (_x, _y, z) => z === 1;
+      break;
+    case "f":
+      axis = "z";
+      baseQuarter = 1;
+      sliceMatch = (_x, _y, z) => z >= 0;
+      break;
+    case "B":
+      axis = "z";
+      baseQuarter = 3;
+      sliceMatch = isW ? (_x, _y, z) => z <= 0 : (_x, _y, z) => z === -1;
+      break;
+    case "b":
+      axis = "z";
+      baseQuarter = 3;
+      sliceMatch = (_x, _y, z) => z <= 0;
+      break;
+    case "S":
+      axis = "z";
+      baseQuarter = 1;
+      sliceMatch = (_x, _y, z) => z === 0;
+      break;
+    case "z":
+      axis = "z";
+      baseQuarter = 1;
+      sliceMatch = () => true;
+      break;
+    default:
+      return null;
+  }
+
+  let quarterTurns: 1 | 2 | 3 = baseQuarter;
+  if (mod === "2" || mod === "2'") {
+    quarterTurns = 2;
+  } else if (mod === "'") {
+    quarterTurns = ((4 - baseQuarter) % 4) as 1 | 3;
+  }
+
+  return { axis, quarterTurns, sliceMatch };
+}
 
 /**
- * Generates authentic 54-sticker pedagogical masks with Yellow U / White D / Green F
- * so learners immediately see which cubies each method stage solves.
+ * Synchronously projects all 54 cube stickers after applying an algorithm string,
+ * tracking each sticker's home cubie orbit, piece index, and facelet orientation.
  */
-export function buildStagePresetStickers(preset: StagePresetId): CubeSticker[] {
-  const stickers: CubeSticker[] = [];
+export function projectSyncCube(alg: string): ProjectedSticker[] {
+  const state: Vec3Sticker[] = (
+    geometry as Array<{
+      orbit: CubieOrbit;
+      location: number;
+      orientation: number;
+      face: CubeFaceId;
+      row: number;
+      col: number;
+    }>
+  ).map((g) => {
+    const [x, y, z, nx, ny, nz] = stickerCoords(g.face, g.row, g.col);
+    return {
+      x,
+      y,
+      z,
+      nx,
+      ny,
+      nz,
+      baseColor: g.face,
+      homeOrbit: g.orbit,
+      homePiece: g.location,
+      homeFacelet: g.orientation,
+    };
+  });
 
-  for (const face of FACES) {
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 3; col++) {
-        stickers.push({
-          face,
-          row,
-          col,
-          color: stickerForCell(preset, face, row, col),
-        });
+  if (alg.trim()) {
+    const tokens = alg.trim().split(/\s+/);
+    for (const token of tokens) {
+      const move = parseMoveSpec(token);
+      if (!move) continue;
+      for (const s of state) {
+        if (!move.sliceMatch(s.x, s.y, s.z)) continue;
+        let pos: [number, number, number] = [s.x, s.y, s.z];
+        let norm: [number, number, number] = [s.nx, s.ny, s.nz];
+        for (let t = 0; t < move.quarterTurns; t++) {
+          pos = rotAxisCW(move.axis, pos);
+          norm = rotAxisCW(move.axis, norm);
+        }
+        [s.x, s.y, s.z] = pos;
+        [s.nx, s.ny, s.nz] = norm;
       }
     }
   }
 
-  return stickers;
+  const out: ProjectedSticker[] = state.map((s) => {
+    const { face, row, col } = coordsToFaceCell(s.x, s.y, s.z, s.nx, s.ny, s.nz);
+    return {
+      face,
+      row,
+      col,
+      color: s.baseColor,
+      baseColor: s.baseColor,
+      homeOrbit: s.homeOrbit,
+      homePiece: s.homePiece,
+      homeFacelet: s.homeFacelet,
+    };
+  });
+
+  out.sort(
+    (a, b) =>
+      FACE_ORDER_INDEX[a.face] - FACE_ORDER_INDEX[b.face] ||
+      a.row - b.row ||
+      a.col - b.col,
+  );
+  return out;
 }
 
-function isCenter(row: number, col: number): boolean {
-  return row === 1 && col === 1;
-}
+const DEFAULT_STAGE_SETUPS: Partial<Record<StagePresetId, string>> = {
+  "roux-cmll": "R U2 R' U' R U' R'",
+  "roux-lse": "M2 U M2 U' M' U' M U2' M' U' M",
+  "roux-lse-4a": "M2 U M2 U' M' U' M U2' M' U' M",
+  "roux-lse-4b": "U2 M2 U2 U' M2'",
+  "roux-lse-4c": "U2' M2' U2' M2'",
+  "zz-f2l": "R U R' U'",
+  "zz-ocll": "R U2' R' U' R U' R'",
+  "zz-pll": "R2' U R U R' U' R' U' R' U R'",
+};
 
-function isCrossEdgeOnD(face: CubeFaceId, row: number, col: number): boolean {
-  if (face === "D") return (row === 0 && col === 1) || (row === 2 && col === 1) || (row === 1 && col === 0) || (row === 1 && col === 2) || isCenter(row, col);
-  if (face === "F" || face === "R" || face === "B" || face === "L") {
-    return (row === 2 && col === 1) || isCenter(row, col);
+/**
+ * Resolves the default viewing angles (CSS `rotateX` / `rotateY`) so stage previews
+ * naturally display the active block or layer (e.g., Left+Front+Top for Roux First Block).
+ */
+export function defaultAnglesForPreset(preset: StagePresetId): {
+  x: number;
+  y: number;
+} {
+  if (
+    preset === "roux-first" ||
+    preset === "petrus-222" ||
+    preset === "waterman-layer"
+  ) {
+    return { x: -25, y: 36 };
   }
-  return false;
+  return { x: -25, y: -34 };
 }
 
-function stickerForCell(
-  preset: StagePresetId,
-  face: CubeFaceId,
-  row: number,
-  col: number,
+export function defaultLongitudeForPreset(preset: StagePresetId): number {
+  return preset === "roux-first" ||
+    preset === "petrus-222" ||
+    preset === "waterman-layer"
+    ? -35
+    : 35;
+}
+
+type OrbitRules = {
+  CENTERS: readonly PieceMaskMode[];
+  EDGES: readonly PieceMaskMode[];
+  CORNERS: readonly PieceMaskMode[];
+};
+
+function makeModes(
+  count: number,
+  activeIndices: readonly number[],
+  activeMode: PieceMaskMode = "regular",
+  restMode: PieceMaskMode = "ignored",
+): PieceMaskMode[] {
+  const active = new Set(activeIndices);
+  return Array.from({ length: count }, (_, i) =>
+    active.has(i) ? activeMode : restMode,
+  );
+}
+
+function getOrbitRules(preset: StagePresetId): OrbitRules {
+  const allCenters = makeModes(6, [0, 1, 2, 3, 4, 5]);
+  const allEdges = makeModes(12, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  const allCorners = makeModes(8, [0, 1, 2, 3, 4, 5, 6, 7]);
+
+  switch (preset) {
+    case "solved":
+    case "cfop-pll":
+    case "zz-pll":
+    case "roux-lse-4b":
+    case "roux-lse-4c":
+      return { CENTERS: allCenters, EDGES: allEdges, CORNERS: allCorners };
+
+    case "cfop-cross":
+    case "lbl-cross":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7]),
+        CORNERS: makeModes(8, []),
+      };
+
+    case "cfop-f2l":
+    case "lbl-layers":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 8, 9, 10, 11]),
+        CORNERS: makeModes(8, [4, 5, 6, 7]),
+      };
+
+    case "cfop-oll":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 8, 9, 10, 11], "regular", "oriented"),
+        CORNERS: makeModes(8, [4, 5, 6, 7], "regular", "oriented"),
+      };
+
+    case "roux-first":
+      // Strictly Left 1x2x3 block only: L center (1), DL/FL/BL edges (7,9,11), DFL/DBL corners (5,6)
+      return {
+        CENTERS: makeModes(6, [1]),
+        EDGES: makeModes(12, [7, 9, 11]),
+        CORNERS: makeModes(8, [5, 6]),
+      };
+
+    case "roux-blocks":
+      // Both 1x2x3 side blocks only: L & R centers (1,3), D-corners (4..7), block edges (5,7,8,9,10,11).
+      // All 4 M-slice centers (U,F,B,D), U corners, and all 6 LSE edges are masked black.
+      return {
+        CENTERS: makeModes(6, [1, 3]),
+        EDGES: makeModes(12, [5, 7, 8, 9, 10, 11]),
+        CORNERS: makeModes(8, [4, 5, 6, 7]),
+      };
+
+    case "roux-cmll":
+      // Both 1x2x3 blocks + all 4 U-layer corners; M-slice centers and 6 LSE edges stay black.
+      return {
+        CENTERS: makeModes(6, [1, 3]),
+        EDGES: makeModes(12, [5, 7, 8, 9, 10, 11]),
+        CORNERS: allCorners,
+      };
+
+    case "roux-lse":
+    case "roux-lse-4a":
+      // 4a EO highlights U/D primary orientation facelet of the 6 LSE edges (0,1,2,3,4,6)
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [5, 7, 8, 9, 10, 11], "regular", "oriented"),
+        CORNERS: allCorners,
+      };
+
+    case "zz-eo":
+    case "zz-eocross":
+      // All 6 centers + completed D-cross (4..7) + EO orientation of the 8 remaining edges; all 8 corners black.
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7], "regular", "oriented"),
+        CORNERS: makeModes(8, []),
+      };
+
+    case "zz-f2l":
+      // F2L pieces regular, U-layer oriented edges show yellow U sticker, all 4 U-corners black.
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 8, 9, 10, 11], "regular", "oriented"),
+        CORNERS: makeModes(8, [4, 5, 6, 7]),
+      };
+
+    case "zz-ocll":
+      // F2L solved + U-layer edges/corners show ONLY primary U orientation sticker (yellow cross + corner EO).
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 8, 9, 10, 11], "regular", "oriented"),
+        CORNERS: makeModes(8, [4, 5, 6, 7], "regular", "oriented"),
+      };
+
+    case "2look-eo":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 8, 9, 10, 11], "regular", "oriented"),
+        CORNERS: makeModes(8, [4, 5, 6, 7]),
+      };
+
+    case "2look-cp":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 8, 9, 10, 11]),
+        CORNERS: allCorners,
+      };
+
+    case "coll":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 8, 9, 10, 11], "regular", "oriented"),
+        CORNERS: allCorners,
+      };
+
+    case "petrus-222":
+      // 2x2x2 corner block at L+F+D: L,F,D centers (1,2,5), DF/DL/FL edges (4,7,9), DFL corner (5)
+      return {
+        CENTERS: makeModes(6, [1, 2, 5]),
+        EDGES: makeModes(12, [4, 7, 9]),
+        CORNERS: makeModes(8, [5]),
+      };
+
+    case "petrus-223":
+      // 2x2x3 block expanded along D+F: L,F,R,D centers (1,2,3,5), DFR/DFL corners (4,5), DF/DR/DL/FR/FL edges (4,5,7,8,9)
+      return {
+        CENTERS: makeModes(6, [1, 2, 3, 5]),
+        EDGES: makeModes(12, [4, 5, 7, 8, 9]),
+        CORNERS: makeModes(8, [4, 5]),
+      };
+
+    case "belt-equator":
+      return {
+        CENTERS: makeModes(6, [1, 2, 3, 4]),
+        EDGES: makeModes(12, [8, 9, 10, 11]),
+        CORNERS: makeModes(8, []),
+      };
+
+    case "corners-8":
+      return {
+        CENTERS: makeModes(6, []),
+        EDGES: makeModes(12, []),
+        CORNERS: allCorners,
+      };
+
+    case "waterman-layer":
+      // Full Left layer: L center (1), UL/DL/FL/BL edges (3,7,9,11), ULB/UFL/DFL/DBL corners (2,3,5,6)
+      return {
+        CENTERS: makeModes(6, [1]),
+        EDGES: makeModes(12, [3, 7, 9, 11]),
+        CORNERS: makeModes(8, [2, 3, 5, 6]),
+      };
+
+    case "abstract-centers":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, []),
+        CORNERS: makeModes(8, []),
+      };
+  }
+}
+
+function applyMaskMode(
+  mode: PieceMaskMode,
+  homeFacelet: number,
+  baseColor: CubeFaceId,
 ): StickerColorCode {
-  if (preset === "solved") return face;
+  if (mode === "regular") return baseColor;
+  if (mode === "oriented") return homeFacelet === 0 ? baseColor : "N";
+  return "N";
+}
 
-  if (preset === "cfop-cross" || preset === "lbl-cross") {
-    return isCrossEdgeOnD(face, row, col) ? face : "N";
-  }
+/**
+ * Generates authentic 54-sticker pedagogical masks (with Yellow U / White D / Green F)
+ * using synchronous 3D piece projection so irrelevant cubies render matte black (`"N"`).
+ */
+export function buildStagePresetStickers(
+  preset: StagePresetId,
+  options?: StageMaskOptions,
+): CubeSticker[] {
+  const setupAlg = options?.setupAlg ?? DEFAULT_STAGE_SETUPS[preset] ?? "";
+  const projected = projectSyncCube(setupAlg);
+  const rules = getOrbitRules(preset);
 
-  if (preset === "cfop-f2l" || preset === "lbl-layers") {
-    if (face === "D") return face;
-    if (face !== "U" && row >= 1) return face;
-    if (isCenter(row, col)) return face;
-    return "N";
-  }
+  return projected.map((s) => ({
+    face: s.face,
+    row: s.row,
+    col: s.col,
+    color: applyMaskMode(
+      rules[s.homeOrbit][s.homePiece] ?? "ignored",
+      s.homeFacelet,
+      s.baseColor,
+    ),
+  }));
+}
 
-  if (preset === "cfop-oll") {
-    // F2L complete + U face fully oriented yellow, U-layer side stickers unpermuted
-    if (face === "D" || face === "U") return face;
-    if (row >= 1) return face;
-    return "N";
-  }
+/**
+ * Converts a `StagePresetId` into a `cubing/twisty` `experimentalStickeringMaskOrbits` payload
+ * so 3D case animations render the exact same matte-black stage masks as 2D and tactile previews.
+ */
+export function toTwistyStickeringMask(
+  preset: StagePresetId,
+): TwistyStickeringMask {
+  const rules = getOrbitRules(preset);
+  const toPiece = (mode: PieceMaskMode) => {
+    if (mode === "regular") {
+      return { facelets: ["regular", "regular", "regular", "regular", "regular"] as const };
+    }
+    if (mode === "oriented") {
+      return { facelets: ["regular", "ignored", "ignored", "ignored", "ignored"] as const };
+    }
+    return { facelets: ["ignored", "ignored", "ignored", "ignored", "ignored"] as const };
+  };
 
-  if (preset === "cfop-pll") {
-    return face;
-  }
-
-  if (preset === "roux-first") {
-    // Left 1x2x3 block
-    if (face === "L" && row >= 1) return face;
-    if (face === "F" && row >= 1 && col === 0) return face;
-    if (face === "B" && row >= 1 && col === 2) return face;
-    if (face === "D" && col === 0) return face;
-    if (isCenter(row, col)) return face;
-    return "N";
-  }
-
-  if (preset === "roux-blocks" || preset === "roux-cmll") {
-    // Both 1x2x3 side blocks (M slice + U open); CMLL also shows U corners
-    if ((face === "L" || face === "R") && row >= 1) return face;
-    if ((face === "F" || face === "B") && row >= 1 && col !== 1) return face;
-    if (face === "D" && col !== 1) return face;
-    if (preset === "roux-cmll" && face === "U" && row !== 1 && col !== 1) return "U";
-    if (isCenter(row, col)) return face;
-    return "N";
-  }
-
-  if (preset === "zz-eo") {
-    // Show oriented U edges + F/B edge orientation cues cleanly
-    if (face === "U" && ((row === 1 && col !== 1) || (col === 1 && row !== 1))) return "U";
-    if (isCenter(row, col)) return face;
-    return "N";
-  }
-
-  return face;
+  return {
+    orbits: {
+      CENTERS: { pieces: rules.CENTERS.map(toPiece) },
+      EDGES: { pieces: rules.EDGES.map(toPiece) },
+      CORNERS: { pieces: rules.CORNERS.map(toPiece) },
+    },
+  } as unknown as TwistyStickeringMask;
 }

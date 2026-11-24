@@ -2,27 +2,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { scrambleStickers } from "../../core/cubePreview";
 import {
   buildStagePresetStickers,
+  CUBE_STICKER_HEX,
+  defaultAnglesForPreset,
   type CubeFaceId,
   type CubeSticker,
   type StagePresetId,
   type StickerColorCode,
 } from "./stagePresets";
 
-const CUBE_STICKER_HEX: Record<StickerColorCode, string> = {
-  U: "#f2cc26",
-  D: "#f7f6f1",
-  F: "#189660",
-  R: "#d63b38",
-  B: "#2563d8",
-  L: "#eb7822",
-  N: "#2c2e2b",
-};
-
-const DEFAULT_ANGLES = { x: -25, y: -34 };
 const FACES: readonly CubeFaceId[] = ["U", "R", "F", "D", "L", "B"];
 
 export function TactileCube3D({
   scramble,
+  setupAlg,
   whiteTop = false,
   stagePreset = "solved",
   snapSolvedSerial = 0,
@@ -32,6 +24,7 @@ export function TactileCube3D({
   ariaLabel,
 }: {
   scramble?: string;
+  setupAlg?: string;
   whiteTop?: boolean;
   stagePreset?: StagePresetId;
   snapSolvedSerial?: number;
@@ -40,7 +33,7 @@ export function TactileCube3D({
   interactive?: boolean;
   ariaLabel?: string;
 }) {
-  const [rot, setRot] = useState(DEFAULT_ANGLES);
+  const [rot, setRot] = useState(() => defaultAnglesForPreset(stagePreset));
   const [dragging, setDragging] = useState(false);
   const [snappingSolved, setSnappingSolved] = useState(false);
   const [turnTick, setTurnTick] = useState(0);
@@ -105,6 +98,12 @@ export function TactileCube3D({
   }, [snapSolvedSerial, suspended]);
 
   useEffect(() => {
+    if (!scramble && !dragging) {
+      setRot(defaultAnglesForPreset(stagePreset));
+    }
+  }, [stagePreset, scramble, dragging]);
+
+  useEffect(() => {
     if (suspended) {
       setSnappingSolved(false);
       dragStartRef.current = null;
@@ -115,8 +114,11 @@ export function TactileCube3D({
   const displayedStickers = useMemo(() => {
     if (snappingSolved) return buildStagePresetStickers("solved");
     if (scramble && liveStickers) return liveStickers;
-    return buildStagePresetStickers(stagePreset);
-  }, [snappingSolved, scramble, liveStickers, stagePreset]);
+    return buildStagePresetStickers(
+      stagePreset,
+      setupAlg !== undefined ? { setupAlg } : undefined,
+    );
+  }, [snappingSolved, scramble, liveStickers, stagePreset, setupAlg]);
 
   const byFace = useMemo(() => {
     const map = new Map<CubeFaceId, CubeSticker[]>();
@@ -148,7 +150,7 @@ export function TactileCube3D({
       data-testid="v3-tactile-cube"
       onDoubleClick={() => {
         if (!interactive || suspended) return;
-        setRot(DEFAULT_ANGLES);
+        setRot(defaultAnglesForPreset(stagePreset));
       }}
       onPointerDown={(e) => {
         if (!interactive || suspended) return;

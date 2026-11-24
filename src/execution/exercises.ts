@@ -1,5 +1,6 @@
 import {puzzles} from 'cubing/puzzles';
 import {algorithmCases} from '../algorithms/data/cases';
+import {CMLL_42_CASES} from '../algorithms/data/roux';
 import {casePattern,validateCase} from '../algorithms/cube';
 import {loadImported,asVariant} from '../imports/runtime';
 import {goal,prerequisite,signature,type ImportFamily} from '../imports/validation';
@@ -11,6 +12,10 @@ export const executionFamilies=['pll','oll','f2l','cmll','coll'] as const;
 export async function executionCases(family:string):Promise<ExecutionCase[]>{
  if(!executionFamilies.some(f=>f===family))throw new Error('Unsupported execution family');
  if(family==='pll'||family==='oll')return algorithmCases.filter(c=>c.familyId===family).map(c=>({id:c.id,name:c.name,family,variants:[c.variants[0]]}));
+ if(family==='cmll'){
+  const kp=await puzzles['3x3x3'].kpuzzle();
+  return CMLL_42_CASES.map(c=>({id:c.id,name:c.name,family:'cmll',signature:signature('cmll',kp.defaultPattern().applyAlg(c.setup)),variants:[{id:`${c.id}-v1`,notation:c.alg,setup:c.setup,orientation:'Yellow up · White down',reference:{title:'Roux CMLL',url:'https://www.speedsolving.com/wiki/index.php/CMLL'}}]}));
+ }
  const imported=await loadImported(family).catch(()=>{throw new Error('Execution collection unavailable');});
  return imported.map(c=>({id:c.id,name:c.name,family:c.family,variants:[asVariant(c.variants[0])],signature:c.signature}));
 }

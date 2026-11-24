@@ -576,8 +576,8 @@
 }
 
 .v3-sticker.is-masked {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  opacity: 0.9;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 1;
 }
 
 .v3-living-cube-2d {
@@ -1153,16 +1153,16 @@
    ========================================================================== */
 
 .v3-shell {
-  --cube-outline: #373934;
-  --cube-unoriented: #7a7d74;
+  --cube-outline: #383b35;
+  --cube-unoriented: #181a17;
   --cube-yellow: #eab308;
   --cube-green: #16a34a;
   --cube-red: #dc2626;
 }
 
 :root[data-theme="dark"] .v3-shell {
-  --cube-outline: #111211;
-  --cube-unoriented: #444740;
+  --cube-outline: #40443d;
+  --cube-unoriented: #181a17;
 }
 
 .v3-learn-page[hidden] {
@@ -1476,7 +1476,15 @@
   cursor: pointer;
 }
 
-.v3-stage-step.is-active {
+.v3-stage-step.is-active,
+.v3-shell .v3-stage-step.is-active:hover:not(:disabled) {
+  background: var(--v3-ink);
+  border-color: var(--v3-ink);
+  color: var(--v3-surface);
+}
+
+.v3-shell .v3-filter-pill.is-active:hover:not(:disabled),
+.v3-shell .v3-mini-btn.is-active:hover:not(:disabled) {
   background: var(--v3-ink);
   border-color: var(--v3-ink);
   color: var(--v3-surface);
@@ -1505,7 +1513,67 @@
   font-size: 12px;
   color: var(--v3-muted);
   text-align: center;
-  max-width: 19ch;
+  max-width: 22ch;
+}
+
+.v3-stage-view-toggle {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--v3-well);
+  border: 1px solid var(--v3-line);
+}
+
+.v3-shell .v3-stage-view-btn {
+  min-height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--v3-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v3-shell .v3-stage-view-btn.is-active,
+.v3-shell .v3-stage-view-btn.is-active:hover:not(:disabled) {
+  background: var(--v3-surface);
+  color: var(--v3-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.v3-masked-net-svg {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+.v3-stage-player-wrap {
+  width: 100%;
+  max-width: 260px;
+}
+
+.v3-stage-example-row.is-selectable {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: block;
+  transition: border-color var(--v3-dur) var(--v3-ease), background-color var(--v3-dur) var(--v3-ease);
+}
+
+.v3-shell .v3-stage-example-row.is-selectable:hover:not(:disabled) {
+  background: var(--v3-well);
+  border-color: var(--v3-line-strong);
+}
+
+.v3-shell .v3-stage-example-row.is-selected,
+.v3-shell .v3-stage-example-row.is-selected:hover:not(:disabled) {
+  background: var(--v3-surface);
+  border-color: var(--v3-green);
+  box-shadow: 0 0 0 1px var(--v3-green);
 }
 
 .v3-method-stage-body {

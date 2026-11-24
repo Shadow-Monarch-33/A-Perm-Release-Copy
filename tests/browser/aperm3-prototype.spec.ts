@@ -163,4 +163,103 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
       .evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(Number.parseFloat(transitionDur)).toBeLessThanOrEqual(0.001);
   });
+
+  test("LEARN: Roux & ZZ stage-specific masks, CMLL 42 distinct cases, 2D/3D parity & mobile layout", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/#/learn/method/roux");
+    await expect(page.getByTestId("v3-method-overview-roux")).toBeVisible();
+
+    // Stage 1: First Block shows only Left 1x2x3 (41 black stickers) in 3D & 2D Net
+    await expect(page.locator('[data-testid="v3-tactile-cube"] [data-color="N"]')).toHaveCount(41);
+    await page.getByTestId("v3-stage-view-2d").click();
+    const net = page.getByTestId("v3-masked-net-2d");
+    await expect(net).toHaveAttribute("data-preset", "roux-first");
+    await expect(net.locator('[data-face="L"][data-row="1"][data-col="1"]')).toHaveAttribute("data-color", "L");
+    await expect(net.locator('[data-face="F"][data-row="1"][data-col="1"]')).toHaveAttribute("data-color", "N");
+
+    // Stage 2: Second Block masks M-slice centers (U,F,B,D), U-corners, and LSE edges (28 black)
+    await page.getByTestId("v3-stage-step-sb").click();
+    await expect(net).toHaveAttribute("data-preset", "roux-blocks");
+    await expect(net.locator('[data-color="N"]')).toHaveCount(28);
+    await expect(net.locator('[data-face="F"][data-row="1"][data-col="1"]')).toHaveAttribute("data-color", "N");
+    await expect(net.locator('[data-face="R"][data-row="1"][data-col="1"]')).toHaveAttribute("data-color", "R");
+
+    // Stage 3: CMLL shows U-corners + blocks while keeping M-slice & LSE black (16 black)
+    await page.getByTestId("v3-stage-step-cmll").click();
+    await expect(net).toHaveAttribute("data-preset", "roux-cmll");
+    await expect(net.locator('[data-color="N"]')).toHaveCount(16);
+    await expect(net.locator('[data-face="F"][data-row="1"][data-col="1"]')).toHaveAttribute("data-color", "N");
+
+    // Stage 4: LSE shows active 4a EO Arrow setup (never solved) and switches to 4c
+    await page.getByTestId("v3-stage-step-lse").click();
+    await expect(net).toHaveAttribute("data-preset", "roux-lse-4a");
+    await expect(net.locator('[data-color="N"]')).toHaveCount(6);
+    await page.getByTestId("v3-stage-example-lse-4c-m-slice").click();
+    await expect(net).toHaveAttribute("data-preset", "roux-lse-4c");
+
+    // CMLL Collection: all 42 cases, O1 vs H1 diagrams strictly distinct & matte black unoriented
+    await page.goto("/#/learn/cmll");
+    await expect(page.getByTestId("v3-collection-cmll")).toContainText("42 cases");
+    const o1Fills = await page
+      .getByTestId("v3-case-tile-cmll-o1")
+      .locator("svg rect")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("fill")));
+    const h1Fills = await page
+      .getByTestId("v3-case-tile-cmll-h1")
+      .locator("svg rect")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("fill")));
+    expect(o1Fills).not.toEqual(h1Fills);
+
+    const maskedBg = await page
+      .locator(".v3-shell")
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("--cube-unoriented").trim());
+    expect(maskedBg).toBe("#181a17");
+
+    // Case Detail Play 3D & Train CTA
+    await page.getByTestId("v3-case-tile-cmll-o1").click();
+    await expect(page.getByTestId("v3-case-detail-cmll-o1")).toBeVisible();
+    await page.getByTestId("v3-case-play-3d").click();
+    await expect(page.locator('[data-testid="v3-case-3d-stage"] twisty-player')).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(page.getByTestId("v3-case-train-btn")).toBeVisible();
+
+    // ZZ: 4 stages (EOCross, ZZ F2L, OCLL, PLL) with distinct masks
+    await page.goto("/#/learn/method/zz");
+    await expect(page.getByTestId("v3-method-overview-zz")).toBeVisible();
+    await expect(page.getByTestId("v3-stage-step-eocross")).toBeVisible();
+    await expect(page.getByTestId("v3-stage-step-f2l")).toBeVisible();
+    await expect(page.getByTestId("v3-stage-step-ocll")).toBeVisible();
+    await expect(page.getByTestId("v3-stage-step-pll")).toBeVisible();
+
+    await page.getByTestId("v3-stage-view-2d").click();
+    await expect(net).toHaveAttribute("data-preset", "zz-eocross");
+    await expect(net.locator('[data-color="N"]')).toHaveCount(32);
+
+    await page.getByTestId("v3-stage-step-f2l").click();
+    await expect(net).toHaveAttribute("data-preset", "zz-f2l");
+    await expect(page.getByTestId("v3-stage-example-zz-f2l-fr-basic")).toBeVisible();
+    await expect(page.getByTestId("v3-open-stage-collection-f2l")).toHaveCount(0);
+
+    await page.getByTestId("v3-stage-step-ocll").click();
+    await expect(net).toHaveAttribute("data-preset", "zz-ocll");
+    await expect(net.locator('[data-face="U"][data-row="0"][data-col="1"]')).toHaveAttribute("data-color", "U");
+    await expect(page.getByTestId("v3-stage-example-zz-ocll-sune")).toBeVisible();
+    await expect(page.getByTestId("v3-stage-example-zz-ocll-h")).toBeVisible();
+
+    await page.getByTestId("v3-stage-step-pll").click();
+    await expect(net).toHaveAttribute("data-preset", "zz-pll");
+    await expect(page.getByTestId("v3-open-stage-collection-pll")).toBeVisible();
+
+    // Dark mode + 390px mobile responsive check
+    await page.getByTestId("v3-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const noOverflow390 = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    );
+    expect(noOverflow390).toBe(true);
+  });
 });
