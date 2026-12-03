@@ -223,7 +223,7 @@ export function SolveView({
       </div>
 
       {/* Center workspace: Scramble + Timer + Living Cube */}
-      <div className="v3-solve-center" data-testid="v3-solve-center">
+      <div className="v3-solve-workspace" data-testid="v3-solve-workspace">
         <section className="v3-scramble-hero" aria-label="Current scramble">
           <div
             className={`v3-scramble-text v3-mono scramble-text ${isLongScramble ? "long-scramble" : ""}`}

@@ -52,7 +52,7 @@ Branch: `design/aperm-calm-ui` (base: `e98d46e`)
 ## Milestone 4: Genuine 5-Screen Structural & Visual Hierarchy
 
 - **Shared Hierarchy Primitives (`src/v3/styles/v3.css`)**: Added `.v3-group-label`, `.v3-surface-card`, `.v3-surface-muted`, and `.v3-context-strip`.
-- **Solve (`src/v3/solve/SolveView.tsx`)**: Restrained top utility bar as `.v3-context-strip` and framed Scramble + `SolveStage` inside `.v3-solve-center`.
+- **Solve (`src/v3/solve/SolveView.tsx`, `src/v3/styles/v3.css`)**: Restrained top utility bar as `.v3-context-strip` and framed Scramble + `SolveStage` inside single-column `.v3-solve-workspace` using `align-items: safe center` / `justify-content: safe center` and `min-height: min-content` so shorter `1280×720` desktops never overflow upward into the scramble or overlap the Living Cube.
 - **Learn (`src/v3/learn/LearnHome.tsx`)**: Split into three scan-order tiers (`Core Methods`, `Quick Case Sets` on `.v3-surface-muted`, and `More Methods` disclosure).
 - **Train (`src/v3/train/TrainView.tsx`)**: Grouped mode tabs + collection/family/10Q controls into `.v3-train-setup.v3-surface-muted` and framed the active exercise room in `.v3-train-workspace.v3-surface-card`.
 - **Race (`src/v3/race/RaceView.tsx`)**: Separated `Live Multiplayer` (`v3-surface-card` with accent border) from `Solo & Community` (`v3-surface-muted` tiles).

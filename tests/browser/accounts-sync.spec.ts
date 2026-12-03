@@ -139,7 +139,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     // Check top-bar Sign Up / Log In visibility + per-screen hierarchy & zero horizontal overflow at 320px across all 5 views
     for (const [route, expectedTestId] of [
-      ["/#/solve", "v3-solve-center"],
+      ["/#/solve", "v3-solve-workspace"],
       ["/#/learn", "v3-learn-home"],
       ["/#/train", "v3-train-setup"],
       ["/#/race", "v3-race-hub"],
@@ -193,6 +193,36 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await guestPage.goto("/#/v2");
     await expect(guestPage.getByTestId("v2-blocked-signed-in")).toHaveCount(0);
     await guestCtx.close();
+
+    // Desktop 1280x720 Solve layout check: readable scramble width, zero timer/Living Cube overlap, and zero scramble/timer vertical overlap (including focus outline)
+    const desktopCtx = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+    });
+    const desktopPage = await desktopCtx.newPage();
+    await desktopPage.goto("/#/solve");
+    await expect(desktopPage.getByTestId("v3-scramble-text")).not.toContainText(
+      "Generating",
+      { timeout: 20000 },
+    );
+    const scrambleBox = await desktopPage.getByTestId("v3-scramble-text").boundingBox();
+    const timerBox = await desktopPage.locator("#timer").boundingBox();
+    const cubeBox = await desktopPage.locator(".v3-cube-companion").boundingBox();
+    expect(scrambleBox).toBeTruthy();
+    expect(timerBox).toBeTruthy();
+    expect(cubeBox).toBeTruthy();
+    expect(scrambleBox!.width).toBeGreaterThanOrEqual(360);
+    expect(timerBox!.y).toBeGreaterThanOrEqual(
+      scrambleBox!.y + scrambleBox!.height + 6,
+    );
+    const overlapsHorizontally =
+      timerBox!.x < cubeBox!.x + cubeBox!.width &&
+      timerBox!.x + timerBox!.width > cubeBox!.x;
+    const overlapsVertically =
+      timerBox!.y < cubeBox!.y + cubeBox!.height &&
+      timerBox!.y + timerBox!.height > cubeBox!.y;
+    expect(overlapsHorizontally && overlapsVertically).toBe(false);
+    await desktopPage.screenshot({ path: "test-results/solve-desktop-1280.png" });
+    await desktopCtx.close();
 
     // 2. Email Log In with unknown email must not create an account (shouldCreateUser: false)
     const loginCheckCtx = await browser.newContext();
