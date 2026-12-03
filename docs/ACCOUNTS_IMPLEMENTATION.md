@@ -69,3 +69,29 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
 - `src/accounts/AccountProvider.tsx`: React context managing boot crash-recovery (`completePendingTransitionIfAny`), OTP send/verify, background sync with backoff+jitter, `online`/`visibilitychange` triggers, consented import, conflict resolution, JSON account export, pending-work sign-out guard, and cloud account deletion (`sync_begin_delete`).
 - `src/main.tsx`, `src/hooks/useSolves.ts`, `src/hooks/useSessions.ts`: Wired `AccountProvider` and scoped repositories across both V3 and V2 shells.
 - `src/v3/me/MeView.tsx`, `src/v3/me/AccountDialog.tsx`, `src/v3/styles/v3.css`, `src/legal/LegalPage.tsx`: Warm V3 identity line, recent solves list, OTP sign-in/create flow, guest import preview, conflict resolution, export, sign-out guard, account deletion, and updated privacy notice.
+
+---
+
+## Milestone 5 & 6: Two-Context E2E, Full Verification Gates & Handoff
+
+### Verification Results
+- `npm run typecheck`: passed
+- `npm run typecheck:worker`: passed
+- `npm run lint`: passed
+- `npm run check:release`: passed (62 chunks scanned)
+- `npm run build`: passed (`dist/sw.js` generated, 73 precache entries)
+- `npm test`: 43 passed, 1 skipped (`accounts-supabase.integration.test.ts` gated by `RUN_SUPABASE_TESTS=1`); 321/322 unit tests passed
+- `npm run test:supabase` (against local Docker Supabase `127.0.0.1:55421` + Mailpit `55424`, including `supabase db reset`): 1/1 integration suite passed
+- `RUN_SUPABASE_E2E=1 npx playwright test --config playwright.accounts.config.ts` (two fresh browser contexts on built PWA `localhost:6015`): 1/1 passed (guest zero-network, OTP sign-in, offline solve through reload + reconnect, two-context sync, conflicting delete vs offline penalty edit, identity switch A→B)
+- `npm run test:e2e:gate` (with `NO_PROXY=127.0.0.1,localhost`): 73 passed, 1 skipped (`accounts-sync.spec.ts`)
+- `npm run test:production` (with `NO_PROXY=127.0.0.1,localhost`): 11/11 passed
+
+### Local Preview
+- Local Supabase stack running on `http://127.0.0.1:55421` (Mailpit `http://127.0.0.1:55424`, Studio `http://127.0.0.1:55423`)
+- Local preview command: `VITE_SUPABASE_URL=http://127.0.0.1:55421 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0 npm run preview -- --port 4173`
+
+### Remaining Production Rollout Requirements
+1. Production SMTP sender, domain authentication (SPF/DKIM/DMARC), and rate-limit tuning (separately authorized).
+2. Hosted Supabase project provisioning, migration deployment, and exact production `connect-src` CSP entries in `vercel.json` and `public/_headers`.
+3. Server-side admin/Edge Function to complete `auth.admin.deleteUser()` after `public.sync_begin_delete()` marks an account `deleting`.
+4. Physical mobile touch and native Capacitor/Tauri wrapper verification.

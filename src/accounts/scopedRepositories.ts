@@ -193,10 +193,14 @@ export async function loadScopedSessionsState(
 
   // Ensure at least one active session exists for the active event.
   // Never auto-recreate a deleted historical ID if a tombstone exists in canonical.
+  // Also wait until initial pull completes (lastPullWatermark !== undefined) before
+  // committing a new default session to the outbox, so a second device doesn't race
+  // with an existing server default-333 session.
   const hasActiveForEvent = sessions.some(
     (s) => s.eventId === activeEvent && !s.archived,
   );
   if (!hasActiveForEvent) {
+    const meta = await db.getMeta();
     const defaultId = defaultSessionId(activeEvent);
     const tombstone = await db.getCanonical("session", defaultId);
     const freshId =
@@ -216,15 +220,17 @@ export async function loadScopedSessionsState(
             archived: false,
             isDefault: true,
           };
-    await db.commitBatchAndOutbox([
-      {
-        kind: "session",
-        entityId: freshSession.id,
-        mutation: "create",
-        payload: toSessionDto(freshSession),
-        updatedAt: now,
-      },
-    ]);
+    if (meta.lastPullWatermark !== undefined) {
+      await db.commitBatchAndOutbox([
+        {
+          kind: "session",
+          entityId: freshSession.id,
+          mutation: "create",
+          payload: toSessionDto(freshSession),
+          updatedAt: now,
+        },
+      ]);
+    }
     sessions.push(freshSession);
     selectedByEvent[activeEvent] = freshSession.id;
     localStorage.setItem(selKey, JSON.stringify(selectedByEvent));

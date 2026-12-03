@@ -49,7 +49,7 @@ export function computeSyncStatus(
       errorMessage:
         meta.lastSyncError ??
         (conflictedCount > 0
-          ? `${conflictedCount} sync ${conflictedCount === 1 ? "conflict" : "conflicts"} need your choice.`
+          ? `${conflictedCount} sync ${conflictedCount === 1 ? "conflict needs" : "conflicts need"} your choice.`
           : "One or more changes could not sync."),
       lastSyncAt: meta.lastSyncAt,
     };
@@ -170,6 +170,48 @@ export async function runSyncCycle(
         return { ok: false, changed: false };
       }
 
+      const initialMeta = await db.getMeta();
+      const pullPages = async () => {
+        let hasMore = true;
+        let pageGuard = 0;
+        while (hasMore && pageGuard < 50) {
+          pageGuard += 1;
+          if (!scopeController.isCurrent(accountId, generation)) {
+            return false;
+          }
+          const meta = await db.getMeta();
+          const { data, error } = await client.rpc("sync_pull", {
+            after_cursor: meta.cursor,
+            page_limit: 100,
+          });
+          if (error) throw error;
+          if (!scopeController.isCurrent(accountId, generation)) {
+            return false;
+          }
+
+          const page = data as {
+            watermark: number;
+            nextCursor: number;
+            hasMore: boolean;
+            changes: PullChangeInput[];
+          };
+          await db.applyPullPage(
+            page.changes ?? [],
+            page.nextCursor ?? meta.cursor,
+            page.watermark ?? meta.lastPullWatermark ?? 0,
+          );
+          if ((page.changes ?? []).length > 0) changed = true;
+          hasMore = Boolean(page.hasMore);
+        }
+        return true;
+      };
+
+      // On first bootstrap on a device, pull canonical server state before pushing.
+      if (initialMeta.lastPullWatermark === undefined) {
+        const ok = await pullPages();
+        if (!ok) return { ok: false, changed };
+      }
+
       // 1. Push pending outbox operations in bounded batches.
       const allOps = await db.listOutbox();
       const pausedIds = new Set(
@@ -213,37 +255,8 @@ export async function runSyncCycle(
       }
 
       // 2. Pull committed changes in bounded pages from cursor.
-      let hasMore = true;
-      let pageGuard = 0;
-      while (hasMore && pageGuard < 50) {
-        pageGuard += 1;
-        if (!scopeController.isCurrent(accountId, generation)) {
-          return { ok: false, changed };
-        }
-        const meta = await db.getMeta();
-        const { data, error } = await client.rpc("sync_pull", {
-          after_cursor: meta.cursor,
-          page_limit: 100,
-        });
-        if (error) throw error;
-        if (!scopeController.isCurrent(accountId, generation)) {
-          return { ok: false, changed };
-        }
-
-        const page = data as {
-          watermark: number;
-          nextCursor: number;
-          hasMore: boolean;
-          changes: PullChangeInput[];
-        };
-        await db.applyPullPage(
-          page.changes ?? [],
-          page.nextCursor ?? meta.cursor,
-          page.watermark ?? meta.lastPullWatermark ?? 0,
-        );
-        if ((page.changes ?? []).length > 0) changed = true;
-        hasMore = Boolean(page.hasMore);
-      }
+      const pullOk = await pullPages();
+      if (!pullOk) return { ok: false, changed };
 
       await db.setMetaPatch({
         lastSyncError: undefined,
