@@ -523,11 +523,6 @@ export default function Aperm3App() {
             onGoToSolve={() => handleNavigateMode("solve")}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenLegal={(section) => routerNavigate(pathForLegalSection(section))}
-            onCompareV2={() => {
-              if (activity.isLocked) return;
-              publication.flushPending();
-              routerNavigate("/v2/timer");
-            }}
             onAnalyticsDialog={setNestedHistoryDialog}
           />
         )}

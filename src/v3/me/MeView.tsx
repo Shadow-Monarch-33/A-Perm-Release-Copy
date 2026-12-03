@@ -98,7 +98,6 @@ export function MeView({
   onGoToSolve,
   onOpenSettings,
   onOpenLegal,
-  onCompareV2,
   onAnalyticsDialog,
 }: {
   visible: boolean;
@@ -116,7 +115,6 @@ export function MeView({
   onGoToSolve: () => void;
   onOpenSettings: () => void;
   onOpenLegal: (section: LegalSection) => void;
-  onCompareV2: () => void;
   onAnalyticsDialog: (open: boolean) => void;
 }) {
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
@@ -373,7 +371,7 @@ export function MeView({
         )}
       </div>
 
-      {/* Footer utility + Compare with A Perm 2 route */}
+      {/* Footer utility */}
       <footer className="v3-me-footer">
         <div className="v3-me-legal-links">
           <button
@@ -398,16 +396,6 @@ export function MeView({
             Contact
           </button>
         </div>
-
-        <button
-          type="button"
-          className="v3-pill-btn"
-          data-testid="v3-compare-v2-btn"
-          onClick={onCompareV2}
-        >
-          <span>Compare with A Perm 2</span>
-          <ArrowRight size={14} />
-        </button>
       </footer>
     </section>
   );

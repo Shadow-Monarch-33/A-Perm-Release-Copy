@@ -150,12 +150,6 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     // Progressive Analytics disclosure mounts full Analytics cleanly
     await page.getByTestId("v3-me-analytics-toggle").click();
     await expect(page.getByTestId("v3-me-analytics-panel")).toBeVisible({ timeout: 15000 });
-
-    // Compare with A Perm 2 route mounts legacy v2 shell exclusively without v3-shell
-    await page.getByTestId("v3-compare-v2-btn").click();
-    await expect(page).toHaveURL(/#\/v2\/timer/);
-    await expect(page.locator(".v3-shell")).toHaveCount(0);
-    await expect(page.locator(".app-shell")).toBeVisible({ timeout: 15000 });
   });
 
   test("Reduced motion preference disables CSS transitions cleanly", async ({
