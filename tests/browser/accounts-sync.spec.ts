@@ -82,7 +82,7 @@ async function signUpOrLoginWithOtp(
   await page.goto("/#/me");
   await expect(page.getByTestId("v3-screen-me")).toBeVisible();
   await page
-    .getByTestId(mode === "signup" ? "v3-me-signup-btn" : "v3-me-login-btn")
+    .getByTestId(mode === "signup" ? "v3-topbar-signup-btn" : "v3-topbar-login-btn")
     .click();
   await expect(page.getByTestId("v3-account-dialog")).toBeVisible();
   await page.getByTestId("v3-account-email-input").fill(email);
@@ -93,14 +93,17 @@ async function signUpOrLoginWithOtp(
   const { code } = await fetchLatestOtp(email, existingIds);
   await page.getByTestId("v3-account-otp-input").fill(code);
   await page.getByTestId("v3-account-verify-otp").click();
-  await expect(page.getByTestId("v3-account-masked-email")).toBeVisible({
+  await expect(page.getByTestId("v3-topbar-account-btn")).toBeVisible({
     timeout: 15000,
   });
+  await page.getByTestId("v3-topbar-account-btn").click();
+  await expect(page.getByTestId("v3-account-drawer")).toBeVisible();
   await expect(page.getByTestId("v3-account-sync-status")).toContainText(
     "Synced",
     { timeout: 15000 },
   );
-  await page.getByRole("button", { name: "Close account dialog" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("v3-account-drawer")).toBeHidden();
 }
 
 test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)", () => {
@@ -130,24 +133,34 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       "On this device",
     );
     await expect(guestPage.getByTestId("v3-me-count")).toHaveText("1");
-    await expect(guestPage.getByTestId("v3-me-signup-btn")).toBeVisible();
-    await expect(guestPage.getByTestId("v3-me-login-btn")).toBeVisible();
+    await expect(guestPage.getByTestId("v3-topbar-signup-btn")).toBeVisible();
+    await expect(guestPage.getByTestId("v3-topbar-login-btn")).toBeVisible();
     await expect(guestPage.getByText("Sync my solves")).toHaveCount(0);
 
-    // Check 320px responsive Sign Up / Log In modal & unconfigured OAuth copy
-    await guestPage.getByTestId("v3-me-signup-btn").click();
+    // Check top-bar Sign Up / Log In visibility across all 5 views
+    for (const route of ["/#/solve", "/#/learn", "/#/train", "/#/race", "/#/me"]) {
+      await guestPage.goto(route);
+      await expect(guestPage.getByTestId("v3-topbar-signup-btn")).toBeVisible();
+      await expect(guestPage.getByTestId("v3-topbar-login-btn")).toBeVisible();
+    }
+
+    // Check 320px responsive Sign Up / Log In modal & calm copy
+    await guestPage.getByTestId("v3-topbar-signup-btn").click();
     await expect(guestPage.getByTestId("v3-account-dialog")).toBeVisible();
     await expect(guestPage.getByTestId("v3-oauth-google-btn")).toBeDisabled();
     await expect(guestPage.getByTestId("v3-oauth-github-btn")).toBeDisabled();
-    await expect(
-      guestPage.getByTestId("v3-oauth-google-disabled-hint"),
-    ).toContainText("Not configured in this preview");
+    await expect(guestPage.getByText("Optional private backup")).toHaveCount(0);
+    await expect(guestPage.getByTestId("v3-account-continue-guest")).toHaveText(
+      "Continue as guest",
+    );
     const noHorizontalOverflow = await guestPage.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     );
     expect(noHorizontalOverflow).toBe(true);
     await guestPage.getByTestId("v3-account-continue-guest").click();
     await expect(guestPage.getByTestId("v3-account-dialog")).toBeHidden();
+    // Focus restores to the trigger button
+    await expect(guestPage.getByTestId("v3-topbar-signup-btn")).toBeFocused();
     expect(supabaseRequests).toEqual([]);
 
     // Guest can still access /#/v2 directly
@@ -159,7 +172,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const loginCheckCtx = await browser.newContext();
     const loginCheckPage = await loginCheckCtx.newPage();
     await loginCheckPage.goto("/#/me");
-    await loginCheckPage.getByTestId("v3-me-login-btn").click();
+    await loginCheckPage.getByTestId("v3-topbar-login-btn").click();
     await loginCheckPage.getByTestId("v3-account-email-input").fill(unknownEmail);
     await loginCheckPage.getByTestId("v3-account-send-otp").click();
     await expect(loginCheckPage.getByTestId("v3-account-otp-input")).toBeVisible({
@@ -195,13 +208,19 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(pageA.getByTestId("v3-me-identity")).toContainText("Offline");
 
     await ctxA.setOffline(false);
-    await pageA.getByTestId("v3-me-account-btn").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await expect(pageA.getByTestId("v3-account-drawer")).toBeVisible();
+    // Test drawer theme toggle & Escape focus restore
+    await pageA.getByTestId("v3-drawer-theme-toggle").click();
+    await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-account-sync-now").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
     );
-    await pageA.getByRole("button", { name: "Close account dialog" }).click();
+    await pageA.keyboard.press("Escape");
+    await expect(pageA.getByTestId("v3-account-drawer")).toBeHidden();
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toBeFocused();
 
     // Learn starred case + Train 10Q active round (device-only resume) + Execution attempt on A
     await pageA.goto("/#/learn/oll");
@@ -252,13 +271,19 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(execTimer).toHaveClass(/stopped/);
 
     await pageA.goto("/#/me");
-    await pageA.getByTestId("v3-me-account-btn").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await expect(pageA.getByTestId("v3-account-drawer")).toBeVisible();
+    // Test drawer theme toggle & Escape focus restore
+    await pageA.getByTestId("v3-drawer-theme-toggle").click();
+    await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-account-sync-now").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
     );
-    await pageA.getByRole("button", { name: "Close account dialog" }).click();
+    await pageA.keyboard.press("Escape");
+    await expect(pageA.getByTestId("v3-account-drawer")).toBeHidden();
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toBeFocused();
 
     // 4. Context B logs in to emailA -> pulls solves, starred OLL case, and execution attempt
     await signUpOrLoginWithOtp(pageB, emailA, "login");
@@ -287,13 +312,19 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageA.getByRole("button", { name: "Clear solves" }).click();
     await pageA.keyboard.press("Escape");
     await pageA.goto("/#/me");
-    await pageA.getByTestId("v3-me-account-btn").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await expect(pageA.getByTestId("v3-account-drawer")).toBeVisible();
+    // Test drawer theme toggle & Escape focus restore
+    await pageA.getByTestId("v3-drawer-theme-toggle").click();
+    await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-account-sync-now").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
     );
-    await pageA.getByRole("button", { name: "Close account dialog" }).click();
+    await pageA.keyboard.press("Escape");
+    await expect(pageA.getByTestId("v3-account-drawer")).toBeHidden();
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toBeFocused();
 
     await ctxB.setOffline(false);
     await pageB.goto("/#/me");
@@ -305,7 +336,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     );
     await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
     await pageB.getByRole("button", { name: "Keep server" }).first().click();
-    await pageB.getByRole("button", { name: "Close account dialog" }).click();
+    await pageB.keyboard.press("Escape");
     await expect(pageB.getByTestId("v3-me-count")).toHaveText("0");
 
     // 6. Cross-tab BroadcastChannel sign-out still works after offline/online toggle
@@ -351,7 +382,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await signUpOrLoginWithOtp(pageA, emailA, "login");
     await pageA.waitForTimeout(1500);
     const preDelIds = await listMessageIdsFor(emailA);
-    await pageA.getByTestId("v3-me-account-btn").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-drawer-manage-toggle").click();
     await pageA.getByTestId("v3-account-delete-open").click();
     await pageA.getByTestId("v3-account-delete-send-otp").click();
     await expect(

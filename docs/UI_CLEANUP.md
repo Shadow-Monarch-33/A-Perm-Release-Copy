@@ -23,3 +23,18 @@ Branch: `design/aperm-calm-ui` (base: `e98d46e`)
   - `src/v3/learn/LearnHome.tsx`, `src/v3/train/TrainView.tsx`, `src/v3/race/RaceView.tsx`, `src/v3/me/MeView.tsx`: Tightened screen subtitles to concise single-line descriptions while preserving all Living Cube previews, methods, collections, training modes, race cards, and analytics.
 - **Mobile 320px / 390px Polish (`src/v3/styles/v3.css`)**:
   - Ensured `.v3-solve-context`, `.v3-race-hero-actions`, `.v3-race-join-form`, `.v3-race-code-input`, and `.v3-hero-method-tile` wrap and scale cleanly at `320px` and `390px` with zero horizontal overflow.
+
+## Milestone 3: Verification & Review Preview
+
+### Verification Results (Observed)
+- `npm run typecheck`: passed
+- `npm run typecheck:worker`: passed
+- `npm run lint`: passed
+- `npx vitest run --maxWorkers=2`: 44 passed, 1 skipped (`tests/accounts-supabase.integration.test.ts` gated by `RUN_SUPABASE_TESTS=1`); 325 passed, 1 skipped
+- `npm run build` & `npm run check:release`: passed (62 chunks scanned, `dist/sw.js` generated with 73 precache entries)
+- `RUN_SUPABASE_E2E=1 npx playwright test --config playwright.accounts.config.ts` (built PWA with local Supabase `127.0.0.1:55421`): 1/1 passed (guest top-bar Sign Up / Log In across all 5 views, 320px modal + `Continue as guest` + focus restore, `shouldCreateUser: false` non-creation, signed-in right-side Account Drawer + theme toggle + `Escape` focus restore, two-context solve/Learn/Train sync, V2 signed-in guard, cross-tab `BroadcastChannel` sign-out, and genuine Edge Function deletion)
+- `NO_PROXY=127.0.0.1,localhost npm run test:e2e:gate`: 72 passed, 1 skipped (`accounts-sync.spec.ts`), 1 timing flake on `aperm2-battle.spec.ts:516` which passed 6/6 on immediate re-run (`npx playwright test --config playwright.gate.config.ts tests/browser/aperm2-battle.spec.ts`)
+- `NO_PROXY=127.0.0.1,localhost npm run test:production`: 11/11 passed
+
+### Local Review Preview
+- Isolated localhost preview: `http://localhost:4173/` (with local Supabase on `http://127.0.0.1:55421` and Edge Function `delete-account` served locally)
