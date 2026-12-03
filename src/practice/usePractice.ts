@@ -26,6 +26,8 @@ export function usePractice() {
   const [error, setError] = useState("");
   const [restoredId, setRestoredId] = useState<string | null>(null);
   const [retry, setRetry] = useState<Session | null>(null);
+  const retryRef = useRef(retry);
+  retryRef.current = retry;
   const busy = useRef(false);
 
   useEffect(() => {
@@ -53,14 +55,14 @@ export function usePractice() {
         });
     void load();
     const onImported = () => {
-      if (!busy.current && !retry) void load();
+      if (!busy.current && !retryRef.current) void load();
     };
     window.addEventListener("aperm:data-imported", onImported);
     return () => {
       disposed = true;
       window.removeEventListener("aperm:data-imported", onImported);
     };
-  }, [repo, retry, scopeKey, dataVersion]);
+  }, [repo, scopeKey, dataVersion]);
 
   async function write(next: Session, expected: number) {
     if (busy.current) return false;

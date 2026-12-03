@@ -25,6 +25,8 @@ export function useExecutionHistory() {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
   const [unsaved, setUnsaved] = useState<ExecutionAttempt | null>(null);
+  const unsavedRef = useRef(unsaved);
+  unsavedRef.current = unsaved;
   const [error, setError] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
   const busy = useRef(false);
@@ -53,14 +55,14 @@ export function useExecutionHistory() {
         });
     load();
     const onImported = () => {
-      if (!busy.current && !unsaved) load();
+      if (!busy.current && !unsavedRef.current) load();
     };
     window.addEventListener("aperm:data-imported", onImported);
     return () => {
       disposed = true;
       window.removeEventListener("aperm:data-imported", onImported);
     };
-  }, [repo, unsaved, scopeKey, dataVersion]);
+  }, [repo, scopeKey, dataVersion]);
 
   async function save(a: ExecutionAttempt) {
     if (busy.current) return false;

@@ -88,10 +88,54 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
 
 ### Local Preview
 - Local Supabase stack running on `http://127.0.0.1:55421` (Mailpit `http://127.0.0.1:55424`, Studio `http://127.0.0.1:55423`)
-- Local preview command: `VITE_SUPABASE_URL=http://127.0.0.1:55421 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0 npm run preview -- --port 4173`
+- Local Edge Function served via `supabase functions serve delete-account --no-verify-jwt` (`http://127.0.0.1:55421/functions/v1/delete-account`)
+- Local preview command (configured with local Supabase URL and publishable/anon key): `VITE_SUPABASE_URL=http://127.0.0.1:55421 VITE_SUPABASE_ANON_KEY=<local-anon-key> npm run preview -- --port 4173`
 
-### Remaining Production Rollout Requirements
-1. Production SMTP sender, domain authentication (SPF/DKIM/DMARC), and rate-limit tuning (separately authorized).
-2. Hosted Supabase project provisioning, migration deployment, and exact production `connect-src` CSP entries in `vercel.json` and `public/_headers`.
-3. Server-side admin/Edge Function to complete `auth.admin.deleteUser()` after `public.sync_begin_delete()` marks an account `deleting`.
-4. Physical mobile touch and native Capacitor/Tauri wrapper verification.
+---
+
+## Acceptance Gap Closures (Post-72f7de8)
+
+### Implemented Changes
+1. **Scoped Learn, Train, Preferences, DataTransfer & V2 Guard**:
+   - `src/hooks/useFavorites.ts`, `src/v3/learn/CollectionGrid.tsx`, `src/v3/learn/CaseDetailView.tsx`: Wired Learn starred cases (`native` and `imported` namespaces with CMLL alias normalization) to `listScopedFavorites` / `setScopedFavorite`.
+   - `src/practice/usePractice.ts`, `src/execution/useExecutionHistory.ts`, `src/v3/train/TrainView.tsx`, `src/v3/me/MeView.tsx`: Wired Train finalized practice, Execution attempts, and ME Analytics to scoped repositories while keeping active 10-question practice rounds device-only per identity. Preserved `retry` / `unsaved` error state on IndexedDB write failures.
+   - `src/hooks/usePreferences.ts`, `src/components/DataTransfer.tsx`: Isolated device preferences and scoped export/clear actions per account without touching guest browser records.
+   - `src/app/router.tsx`: Blocked direct `/#/v2/*` routes while signed in (`v2-blocked-signed-in`) while preserving direct `/#/v2/*` access for guests.
+2. **Genuine Account Deletion (Fresh OTP + Server-Only Edge Function)**:
+   - `supabase/migrations/20261204000003_account_deletion_hardening.sql`: Revoked `public.sync_begin_delete()` from `PUBLIC`, `anon`, and `authenticated`; added `service_role`-only `public.sync_admin_purge_account(uuid)` to lock `account_state`, purge `operation_receipts`, `change_log`, and `entities`, and mark `status = 'deleted'` so stale JWTs remain permanently rejected.
+   - `supabase/functions/delete-account/index.ts` & `supabase/config.toml`: Validates caller JWT via `auth.getUser(jwt)`, enforces fresh OTP authentication (`iat` within 600s), runs `sync_admin_purge_account`, and removes the Auth user via `auth.admin.deleteUser(user.id)` idempotently.
+   - `src/accounts/AccountProvider.tsx` & `src/v3/me/AccountDialog.tsx`: Requires fresh 6-digit email OTP + `"DELETE"` confirmation before invoking `delete-account` and tearing down local account state.
+3. **Auth Scope, Cross-Tab & Bearer Hardening**:
+   - `src/accounts/AccountProvider.tsx` & `src/accounts/scopeManager.ts`: Decoupled `ScopeController` `BroadcastChannel` lifecycle from `isOnline` and sync callback dependencies so network toggles never destroy cross-tab invalidation; added `invalidate-other-accounts` broadcast.
+   - `src/accounts/syncEngine.ts`: Verifies `session.user.id === accountId` and token validity on every `runSyncCycle`, fences late async responses by `(accountId, generation)`, and uses `navigator.onLine === false` so non-browser environments are not misclassified as offline.
+4. **Separate Sign Up & Log In UX + Gated OAuth PKCE**:
+   - `src/v3/me/MeView.tsx`, `src/v3/me/AccountDialog.tsx`, `src/v3/styles/v3.css`: Replaced `"Sync my solves"` with separate `Sign up` and `Log in` actions and a responsive (320px+ and desktop) modal with Sign Up / Log In tabs, Google & GitHub OAuth buttons, email OTP (`shouldCreateUser: false` on Log In, `true` on Sign Up, anti-enumeration notices), and a quiet `"Continue on this device without an account"` option.
+   - `src/accounts/supabaseClient.ts` & `src/accounts/oauthCallback.ts`: Configured `flowType: "pkce"` with a fixed same-origin callback (`/?aperm_auth_callback=1`) compatible with hash routing (`#/me`), stripping `code`/`state`/`error` params via `history.replaceState` and never storing provider tokens in application data. Unconfigured providers render disabled with `"Not configured in this preview"`.
+
+### Config Flags, Redirect Allowlist & Production Prerequisites
+- **Client build flags** (public, non-secret):
+  - `VITE_SUPABASE_URL`: Hosted Supabase project URL
+  - `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`): Hosted Supabase publishable/anon key
+  - `VITE_SUPABASE_OAUTH_GOOGLE=true`: Enables Google OAuth button (only when Google provider is configured in Supabase Auth)
+  - `VITE_SUPABASE_OAUTH_GITHUB=true`: Enables GitHub OAuth button (only when GitHub provider is configured in Supabase Auth)
+- **Supabase Auth Redirect URL Allowlist**:
+  - Local: `http://localhost:4173/?aperm_auth_callback=1`, `http://127.0.0.1:4173/?aperm_auth_callback=1`, `http://localhost:5173/?aperm_auth_callback=1`, `http://127.0.0.1:5173/?aperm_auth_callback=1`
+  - Production: `https://<production-origin>/?aperm_auth_callback=1`
+- **Production Prerequisites (not yet provisioned)**:
+  1. Hosted Supabase project provisioning, migration deployment (`20261204000001`–`20261204000003`), and `delete-account` Edge Function deployment.
+  2. Custom SMTP sender, domain authentication (SPF/DKIM/DMARC), OTP template (`{{ .Token }}`), and rate-limit tuning.
+  3. Live Google & GitHub OAuth client IDs/secrets in Supabase Auth (identity/email scopes only) if enabling OAuth buttons; live OAuth provider handoff was not tested against external providers.
+  4. Exact production `connect-src` CSP entries in `vercel.json` and `public/_headers`.
+  5. Physical mobile touch and native Capacitor/Tauri wrapper verification.
+
+### Verification Results (Current Session)
+- `npm run typecheck`: passed
+- `npm run typecheck:worker`: passed
+- `npm run lint`: passed
+- `npx vitest run --maxWorkers=2`: 44 passed, 1 skipped (`tests/accounts-supabase.integration.test.ts` gated by `RUN_SUPABASE_TESTS=1`); 325 passed, 1 skipped (including `tests/accounts-hardening.test.ts` 4/4 and `tests/accounts-local.test.ts` 6/6)
+- `npm run build` (guest/default): passed (`dist/sw.js` generated, 73 precache entries)
+- `npm run check:release`: passed (62 chunks scanned)
+- `npm run test:supabase` (against local Docker Supabase `127.0.0.1:55421`, Mailpit `55424`, Edge Function `delete-account`, after `supabase db reset`): 1/1 integration suite passed (including revoked `sync_begin_delete`, Edge Function deletion, stale JWT rejection, and unaffected second account)
+- `RUN_SUPABASE_E2E=1 npx playwright test --config playwright.accounts.config.ts` (with `NO_PROXY=127.0.0.1,localhost` against built PWA on `localhost:6015`): 1/1 passed (guest zero-network, 320px Sign Up/Log In UI, `shouldCreateUser: false` non-creation, V2 signed-in guard, offline solve + reload + sync, Learn OLL star sync, Train 10Q device-only resume, Execution attempt sync, conflicting delete vs offline penalty, cross-tab BroadcastChannel sign-out, and genuine Edge Function deletion + stale client rejection)
+- `npm run test:e2e:gate` (with `NO_PROXY=127.0.0.1,localhost`): 73 passed, 1 skipped (`accounts-sync.spec.ts`)
+- `npm run test:production` (with `NO_PROXY=127.0.0.1,localhost`): 11/11 passed
