@@ -18,7 +18,7 @@ import type { EventId } from "../../core/events";
 import { effectiveResult } from "../../core/penalties";
 import { formatStatistic } from "../../core/statistics";
 import { formatTime } from "../../core/timer";
-import { AccountDialog } from "./AccountDialog";
+import { AccountDialog, type AuthModalMode } from "./AccountDialog";
 import type { SolvingSession } from "../../data/sessions";
 import type { Solve } from "../../data/solves";
 import { listCompletedBattles, type CompletedBattleRecord } from "../../data/battles";
@@ -145,6 +145,14 @@ export function MeView({
   );
 
   const [accountOpen, setAccountOpen] = useState(false);
+  const [accountModalMode, setAccountModalMode] = useState<AuthModalMode>("login");
+
+  useEffect(() => {
+    if (account?.oauthError) {
+      setAccountModalMode("login");
+      setAccountOpen(true);
+    }
+  }, [account?.oauthError]);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [subview, setSubview] = useState<ProgressRouteSubview>(() =>
     progressSubviewFromPathname(window.location.hash.replace(/^#/, "")),
@@ -243,7 +251,7 @@ export function MeView({
                   ? `${maskEmail(account.scope.email)} · ${account.syncStatus.label}`
                   : "On this device"}
               </span>
-              {(account.configured || account.scope.kind === "account") && (
+              {account.scope.kind === "account" ? (
                 <button
                   type="button"
                   className="v3-link-btn"
@@ -251,12 +259,35 @@ export function MeView({
                   onClick={() => setAccountOpen(true)}
                 >
                   <Cloud size={13} />
-                  <span>
-                    {account.scope.kind === "account"
-                      ? "Manage account"
-                      : "Sync my solves"}
-                  </span>
+                  <span>Manage account</span>
                 </button>
+              ) : (
+                account.configured && (
+                  <span className="v3-me-auth-actions">
+                    <button
+                      type="button"
+                      className="v3-pill-btn v3-me-auth-signup"
+                      data-testid="v3-me-signup-btn"
+                      onClick={() => {
+                        setAccountModalMode("signup");
+                        setAccountOpen(true);
+                      }}
+                    >
+                      Sign up
+                    </button>
+                    <button
+                      type="button"
+                      className="v3-link-btn"
+                      data-testid="v3-me-login-btn"
+                      onClick={() => {
+                        setAccountModalMode("login");
+                        setAccountOpen(true);
+                      }}
+                    >
+                      Log in
+                    </button>
+                  </span>
+                )
               )}
             </div>
           )}
@@ -492,7 +523,11 @@ export function MeView({
           </button>
         </div>
       </footer>
-      <AccountDialog open={accountOpen} onClose={() => setAccountOpen(false)} />
+      <AccountDialog
+        open={accountOpen}
+        initialMode={accountModalMode}
+        onClose={() => setAccountOpen(false)}
+      />
     </section>
   );
 }

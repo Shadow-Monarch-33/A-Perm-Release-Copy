@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+export type OAuthProviderId = "google" | "github";
+
 export interface SupabaseConfig {
   url: string;
   key: string;
@@ -18,6 +20,17 @@ export function getSupabaseConfig(): SupabaseConfig | null {
 
 export function isAccountSyncConfigured(): boolean {
   return getSupabaseConfig() !== null;
+}
+
+export function getConfiguredOAuthProviders(): Record<OAuthProviderId, boolean> {
+  return {
+    google:
+      (import.meta.env.VITE_SUPABASE_OAUTH_GOOGLE ?? "").trim().toLowerCase() ===
+      "true",
+    github:
+      (import.meta.env.VITE_SUPABASE_OAUTH_GITHUB ?? "").trim().toLowerCase() ===
+      "true",
+  };
 }
 
 let cachedClient: SupabaseClient | null = null;
@@ -39,6 +52,7 @@ export async function getSupabaseClient(): Promise<SupabaseClient> {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,
+      flowType: "pkce",
       storageKey: "aperm-auth-session-v1",
     },
   });

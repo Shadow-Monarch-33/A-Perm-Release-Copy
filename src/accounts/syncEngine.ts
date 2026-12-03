@@ -151,7 +151,7 @@ export async function runSyncCycle(
   if (!scopeController.isCurrent(accountId, generation)) {
     return { ok: false, changed: false };
   }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { ok: false, changed: false };
   }
 
@@ -161,9 +161,52 @@ export async function runSyncCycle(
     }
     const db = new AccountDatabase(accountId);
     const client = await getSupabaseClient();
+    if (!scopeController.isCurrent(accountId, generation)) {
+      return { ok: false, changed: false };
+    }
     let changed = false;
 
     try {
+      const { data: sessionData, error: sessionErr } =
+        await client.auth.getSession();
+      if (!scopeController.isCurrent(accountId, generation)) {
+        return { ok: false, changed: false };
+      }
+
+      let session = sessionData.session;
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (
+        !sessionErr &&
+        session &&
+        typeof session.expires_at === "number" &&
+        session.expires_at <= nowSec + 15
+      ) {
+        const refreshed = await client.auth.refreshSession();
+        if (!scopeController.isCurrent(accountId, generation)) {
+          return { ok: false, changed: false };
+        }
+        if (!refreshed.error && refreshed.data.session) {
+          session = refreshed.data.session;
+        }
+      }
+
+      if (sessionErr || !session?.user?.id) {
+        await db.setMetaPatch({
+          lastSyncError: "Session expired. Sign in again to resume sync.",
+          lastSyncErrorKind: "auth",
+        });
+        return { ok: false, changed: false };
+      }
+
+      if (session.user.id !== accountId) {
+        await db.setMetaPatch({
+          lastSyncError:
+            "Signed-in session does not match this device account. Sign out and sign back in.",
+          lastSyncErrorKind: "auth",
+        });
+        return { ok: false, changed: false };
+      }
+
       const { error: ensureErr } = await client.rpc("sync_ensure_account");
       if (ensureErr) throw ensureErr;
       if (!scopeController.isCurrent(accountId, generation)) {

@@ -204,29 +204,39 @@ export class ScopeController {
     this.scope = initial ?? readPersistedAccountScope();
     this.generation =
       this.scope.kind === "account" ? this.scope.generation : 0;
+    this.connect();
+  }
 
-    if (typeof BroadcastChannel !== "undefined") {
-      try {
-        this.channel = new BroadcastChannel(CHANNEL_NAME);
-        this.channel.onmessage = (event) => {
-          const msg = event.data as
-            | { type?: string; accountId?: string }
-            | undefined;
-          if (!msg) return;
-          if (msg.type === "close-account-db" && msg.accountId) {
-            closeAccountDb(msg.accountId);
-          }
-          if (
-            msg.type === "invalidate-scope" &&
-            this.scope.kind === "account" &&
-            this.scope.accountId === msg.accountId
-          ) {
-            this.setGuestLocal();
-          }
-        };
-      } catch {
-        this.channel = null;
-      }
+  connect(): void {
+    if (this.channel || typeof BroadcastChannel === "undefined") return;
+    try {
+      this.channel = new BroadcastChannel(CHANNEL_NAME);
+      this.channel.onmessage = (event) => {
+        const msg = event.data as
+          | { type?: string; accountId?: string }
+          | undefined;
+        if (!msg) return;
+        if (msg.type === "close-account-db" && msg.accountId) {
+          closeAccountDb(msg.accountId);
+        }
+        if (
+          msg.type === "invalidate-scope" &&
+          this.scope.kind === "account" &&
+          this.scope.accountId === msg.accountId
+        ) {
+          this.setGuestLocal();
+        }
+        if (
+          msg.type === "invalidate-other-accounts" &&
+          this.scope.kind === "account" &&
+          msg.accountId &&
+          this.scope.accountId !== msg.accountId
+        ) {
+          this.setGuestLocal();
+        }
+      };
+    } catch {
+      this.channel = null;
     }
   }
 
@@ -271,6 +281,16 @@ export class ScopeController {
       generation: this.generation,
     };
     persistAccountScope(this.scope);
+    if (this.channel) {
+      try {
+        this.channel.postMessage({
+          type: "invalidate-other-accounts",
+          accountId,
+        });
+      } catch {
+        // ignore
+      }
+    }
     this.emit();
     return this.scope;
   }

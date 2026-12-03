@@ -3176,3 +3176,137 @@
 .is-danger {
   color: #b42318;
 }
+
+.v3-me-auth-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-me-auth-signup {
+  padding: 4px 10px;
+  font-size: 0.82rem;
+}
+
+.v3-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--v3-surface-2, rgba(0, 0, 0, 0.04));
+  border: 1px solid var(--v3-line);
+}
+
+.v3-auth-tab {
+  border: 0;
+  background: transparent;
+  color: var(--v3-ink-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.v3-auth-tab.is-active {
+  background: var(--v3-surface, #fff);
+  color: var(--v3-ink, #111);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.v3-oauth-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.v3-oauth-item {
+  display: grid;
+  gap: 3px;
+}
+
+.v3-oauth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--v3-line);
+  background: var(--v3-surface-2, rgba(0, 0, 0, 0.03));
+  color: var(--v3-ink, #111);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.v3-oauth-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.v3-oauth-hint {
+  font-size: 0.78rem;
+  color: var(--v3-ink-muted);
+  padding-left: 2px;
+}
+
+.v3-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--v3-ink-muted);
+  font-size: 0.8rem;
+}
+
+.v3-auth-divider::before,
+.v3-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--v3-line);
+}
+
+.v3-auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.v3-auth-guest-footer {
+  padding-top: 8px;
+  border-top: 1px solid var(--v3-line);
+  text-align: center;
+}
+
+.v3-auth-guest-btn {
+  font-size: 0.85rem;
+  color: var(--v3-ink-muted);
+}
+
+.v3-delete-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+@media (max-width: 400px) {
+  .v3-dialog-backdrop {
+    padding: 10px;
+  }
+
+  .v3-account-dialog {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .v3-account-status-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -46,3 +46,6 @@ content_path = "./supabase/templates/magic_link.html"
 [auth.email.template.magic_link]
 subject = "Your A Perm sign-in code"
 content_path = "./supabase/templates/magic_link.html"
+
+[functions.delete-account]
+verify_jwt = false

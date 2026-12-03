@@ -298,14 +298,98 @@ describe.skipIf(!RUN_INTEGRATION)(
       expect(delAcks[0].outcome).toBe("accepted");
       expect(delAcks[1].outcome).toBe("conflict");
 
-      // 8. Inactive/deleted account gate rejects unexpired JWT.
-      const beginDel = await alice.rpc("sync_begin_delete");
-      expect(beginDel.error).toBeNull();
+      // 8. Public/authenticated sync_begin_delete is revoked; genuine deletion runs via Edge Function.
+      const directBeginDel = await alice.rpc("sync_begin_delete");
+      expect(directBeginDel.error).toBeTruthy();
+
+      // Bob pushes a record to verify he is completely unaffected by Alice's deletion.
+      const bobPush = await bob.rpc("sync_push", {
+        ops: [
+          {
+            opId: "op-bob-1",
+            kind: "session",
+            entityId: "sess-b",
+            mutation: "create",
+            payload: {
+              id: "sess-b",
+              eventId: "333",
+              name: "Bob Main",
+              createdAt: 2000,
+              updatedAt: 2000,
+              archived: false,
+            },
+            observedFieldVersions: {},
+          },
+        ],
+      });
+      expect(bobPush.error).toBeNull();
+
+      // Unauthenticated call to delete-account must be rejected.
+      const unauthDel = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+        },
+      });
+      expect(unauthDel.status).toBe(401);
+
+      // Fresh OTP-verified session deletes Alice's account, purges data, and removes Auth user.
+      const { data: aliceSessionData } = await alice.auth.getSession();
+      const aliceJwt = aliceSessionData.session?.access_token;
+      expect(aliceJwt).toBeTruthy();
+
+      const delRes = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${aliceJwt}`,
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+        },
+      });
+      expect(delRes.status).toBe(200);
+      const delBody = (await delRes.json()) as { ok?: boolean; deletedAccountId?: string };
+      expect(delBody.ok).toBe(true);
+      expect(delBody.deletedAccountId).toBeTruthy();
+
+      // Stale JWT is rejected by sync RPCs and Auth getUser after deletion.
       const afterDelPull = await alice.rpc("sync_pull", {
         after_cursor: 0,
         page_limit: 10,
       });
       expect(afterDelPull.error).toBeTruthy();
+
+      const afterDelPush = await alice.rpc("sync_push", {
+        ops: [
+          {
+            opId: "op-after-del",
+            kind: "session",
+            entityId: "sess-ghost",
+            mutation: "create",
+            payload: {
+              id: "sess-ghost",
+              eventId: "333",
+              name: "Ghost",
+              createdAt: 3000,
+              updatedAt: 3000,
+              archived: false,
+            },
+            observedFieldVersions: {},
+          },
+        ],
+      });
+      expect(afterDelPush.error).toBeTruthy();
+
+      const afterDelUser = await alice.auth.getUser(aliceJwt);
+      expect(afterDelUser.error).toBeTruthy();
+
+      // Bob's account and data remain completely intact.
+      const bobPullAfter = await bob.rpc("sync_pull", {
+        after_cursor: 0,
+        page_limit: 10,
+      });
+      expect(bobPullAfter.error).toBeNull();
+      expect((bobPullAfter.data as { changes: unknown[] }).changes).toHaveLength(1);
     }, 30000);
   },
 );

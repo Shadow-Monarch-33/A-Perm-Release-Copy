@@ -14,14 +14,21 @@ import {
   previewGuestImport,
 } from "./guestImport";
 import {
+  buildCleanPostOAuthUrl,
+  buildOAuthRedirectUrl,
+  parseOAuthCallbackParams,
+} from "./oauthCallback";
+import {
   completePendingTransitionIfAny,
   isIdentityChangeBlocked,
   ScopeController,
   type ActivityLockState,
 } from "./scopeManager";
 import {
+  getConfiguredOAuthProviders,
   getSupabaseClient,
   isAccountSyncConfigured,
+  type OAuthProviderId,
 } from "./supabaseClient";
 import {
   computeSyncStatus,
@@ -41,14 +48,22 @@ export type SignOutMode = "sync_first" | "export_then_remove" | "discard";
 export interface AccountContextValue {
   bootReady: boolean;
   configured: boolean;
+  oauthProviders: Record<OAuthProviderId, boolean>;
+  oauthNotice: string;
+  oauthError: string;
+  clearOAuthFeedback: () => void;
   scope: AccountScope;
   syncStatus: SyncStatusSnapshot;
   outboxOps: OutboxOperation[];
   dataVersion: number;
   syncNow: () => Promise<boolean>;
   notifyLocalWrite: () => void;
-  sendOtp: (email: string) => Promise<void>;
+  sendOtp: (
+    email: string,
+    options?: { shouldCreateUser?: boolean },
+  ) => Promise<void>;
   verifyOtp: (email: string, token: string) => Promise<void>;
+  signInWithOAuth: (provider: OAuthProviderId) => Promise<void>;
   signOut: (
     mode: SignOutMode,
     lockState?: ActivityLockState,
@@ -60,7 +75,9 @@ export interface AccountContextValue {
     pendingCount: number;
     conflictedCount: number;
   }>;
+  sendDeleteOtp: () => Promise<void>;
   deleteCloudAccount: (
+    otpCode: string,
     lockState?: ActivityLockState,
   ) => Promise<{ ok: boolean; error?: string }>;
   previewImport: () => Promise<ImportPreview>;
@@ -88,22 +105,38 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [scope, setScope] = useState<AccountScope>(() => controller.getScope());
   const [outboxOps, setOutboxOps] = useState<OutboxOperation[]>([]);
   const [dataVersion, setDataVersion] = useState(0);
+  const [oauthNotice, setOauthNotice] = useState("");
+  const [oauthError, setOauthError] = useState("");
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
+  const isOnlineRef = useRef(isOnline);
+  isOnlineRef.current = isOnline;
+
   const [syncStatus, setSyncStatus] = useState<SyncStatusSnapshot>(() =>
     computeSyncStatus(controller.getScope(), [], { cursor: 0, deviceSeq: 0 }, true),
   );
 
+  const oauthProviders = useMemo(() => getConfiguredOAuthProviders(), []);
   const backoffRef = useRef(0);
   const timerRef = useRef<number | null>(null);
+
+  const clearOAuthFeedback = useCallback(() => {
+    setOauthNotice("");
+    setOauthError("");
+  }, []);
 
   const refreshStatus = useCallback(
     async (targetScope: AccountScope) => {
       if (targetScope.kind === "guest") {
         setOutboxOps([]);
         setSyncStatus(
-          computeSyncStatus(targetScope, [], { cursor: 0, deviceSeq: 0 }, isOnline),
+          computeSyncStatus(
+            targetScope,
+            [],
+            { cursor: 0, deviceSeq: 0 },
+            isOnlineRef.current,
+          ),
         );
         return;
       }
@@ -114,26 +147,28 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           return;
         }
         setOutboxOps(ops);
-        setSyncStatus(computeSyncStatus(targetScope, ops, meta, isOnline));
+        setSyncStatus(
+          computeSyncStatus(targetScope, ops, meta, isOnlineRef.current),
+        );
       } catch {
         // ignore read error during transition
       }
     },
-    [controller, isOnline],
+    [controller],
   );
 
   const syncNow = useCallback(async (): Promise<boolean> => {
     const current = controller.getScope();
     if (current.kind !== "account" || !isAccountSyncConfigured()) return false;
-    const res = await runSyncCycle(
-      controller,
-      current.accountId,
-      current.generation,
-    );
-    if (!controller.isCurrent(current.accountId, current.generation)) {
+    const { accountId, generation } = current;
+    const res = await runSyncCycle(controller, accountId, generation);
+    if (!controller.isCurrent(accountId, generation)) {
       return false;
     }
     await refreshStatus(current);
+    if (!controller.isCurrent(accountId, generation)) {
+      return false;
+    }
     if (res.changed) {
       setDataVersion((v) => v + 1);
     }
@@ -145,40 +180,122 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const delay = Math.min(30000, 1000 * 2 ** attempt) + Math.random() * 500;
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
-        void syncNow();
+        if (controller.isCurrent(accountId, generation)) {
+          void syncNow();
+        }
       }, delay);
     }
     return res.ok;
   }, [controller, refreshStatus]);
 
+  const syncNowRef = useRef(syncNow);
+  syncNowRef.current = syncNow;
+  const refreshStatusRef = useRef(refreshStatus);
+  refreshStatusRef.current = refreshStatus;
+
+  // Dedicated controller lifecycle: never tear down BroadcastChannel on state/network changes.
+  useEffect(() => {
+    controller.connect();
+    const unsub = controller.subscribe((next) => {
+      setScope(next);
+      setDataVersion((v) => v + 1);
+      void refreshStatusRef.current(next);
+    });
+    return () => {
+      unsub();
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      controller.destroy();
+    };
+  }, [controller]);
+
+  // Boot recovery, OAuth PKCE callback exchange, and network/visibility listeners.
   useEffect(() => {
     let active = true;
-    void completePendingTransitionIfAny().then((recovered) => {
+
+    const boot = async () => {
+      const recovered = await completePendingTransitionIfAny();
       if (!active) return;
       if (recovered && controller.getScope().kind === "account") {
         setScope(controller.getScope());
       }
-      setBootReady(true);
-      void refreshStatus(controller.getScope());
-      if (controller.getScope().kind === "account") {
-        void syncNow();
-      }
-    });
 
-    const unsub = controller.subscribe((next) => {
-      setScope(next);
-      setDataVersion((v) => v + 1);
-      void refreshStatus(next);
-    });
+      if (
+        typeof window !== "undefined" &&
+        isAccountSyncConfigured()
+      ) {
+        const cb = parseOAuthCallbackParams(window.location.search);
+        if (cb.isCallback) {
+          const cleanUrl = buildCleanPostOAuthUrl(window.location);
+          window.history.replaceState(null, "", cleanUrl);
+
+          if (cb.error) {
+            setOauthError(
+              cb.errorDescription || "Sign-in was cancelled or could not be completed.",
+            );
+          } else if (cb.code) {
+            try {
+              const client = await getSupabaseClient();
+              const { data, error } = await client.auth.exchangeCodeForSession(
+                cb.code,
+              );
+              if (error || !data.user?.id) {
+                setOauthError(
+                  "Could not complete sign-in. Please try again.",
+                );
+              } else {
+                const current = controller.getScope();
+                if (
+                  current.kind === "account" &&
+                  current.accountId !== data.user.id
+                ) {
+                  await controller.teardownToGuest();
+                }
+                if (!active) return;
+                const nextScope = controller.enterAccount(
+                  data.user.id,
+                  data.user.email ?? "",
+                );
+                if (nextScope.kind === "account") {
+                  await runSyncCycle(
+                    controller,
+                    nextScope.accountId,
+                    nextScope.generation,
+                  );
+                }
+                setOauthNotice("Signed in and synced.");
+              }
+            } catch {
+              setOauthError("Could not complete sign-in. Please try again.");
+            }
+          }
+        }
+      }
+
+      if (!active) return;
+      setBootReady(true);
+      void refreshStatusRef.current(controller.getScope());
+      if (controller.getScope().kind === "account") {
+        void syncNowRef.current();
+      }
+    };
+
+    void boot();
 
     const onOnline = () => {
       setIsOnline(true);
-      void syncNow();
+      isOnlineRef.current = true;
+      void syncNowRef.current();
     };
-    const onOffline = () => setIsOnline(false);
+    const onOffline = () => {
+      setIsOnline(false);
+      isOnlineRef.current = false;
+    };
     const onVis = () => {
       if (document.visibilityState === "visible") {
-        void syncNow();
+        void syncNowRef.current();
       }
     };
 
@@ -188,14 +305,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
     return () => {
       active = false;
-      unsub();
-      if (timerRef.current) window.clearTimeout(timerRef.current);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
       document.removeEventListener("visibilitychange", onVis);
-      controller.destroy();
     };
-  }, [controller, refreshStatus, syncNow]);
+  }, [controller]);
 
   useEffect(() => {
     void refreshStatus(scope);
@@ -205,20 +319,39 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const current = controller.getScope();
     void refreshStatus(current);
     if (current.kind === "account") {
+      const { accountId, generation } = current;
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
-        void syncNow();
+        if (controller.isCurrent(accountId, generation)) {
+          void syncNow();
+        }
       }, 250);
     }
   }, [controller, refreshStatus, syncNow]);
 
-  const sendOtp = useCallback(async (email: string) => {
-    const client = await getSupabaseClient();
-    const { error } = await client.auth.signInWithOtp({
-      email: email.trim(),
-    });
-    if (error) throw error;
-  }, []);
+  const sendOtp = useCallback(
+    async (email: string, options?: { shouldCreateUser?: boolean }) => {
+      const client = await getSupabaseClient();
+      const shouldCreateUser = options?.shouldCreateUser ?? true;
+      const { error } = await client.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          shouldCreateUser,
+        },
+      });
+      if (error) {
+        // Avoid user enumeration on login when shouldCreateUser is false.
+        if (
+          !shouldCreateUser &&
+          /signups not allowed|user not found|not allowed/i.test(error.message)
+        ) {
+          return;
+        }
+        throw error;
+      }
+    },
+    [],
+  );
 
   const verifyOtp = useCallback(
     async (email: string, token: string) => {
@@ -244,15 +377,37 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         user.id,
         user.email ?? email.trim(),
       );
-      await runSyncCycle(
-        controller,
-        user.id,
-        nextScope.kind === "account" ? nextScope.generation : 0,
-      );
+      if (nextScope.kind !== "account") return;
+
+      await runSyncCycle(controller, user.id, nextScope.generation);
+      if (!controller.isCurrent(user.id, nextScope.generation)) {
+        return;
+      }
       await refreshStatus(controller.getScope());
       setDataVersion((v) => v + 1);
     },
     [controller, refreshStatus],
+  );
+
+  const signInWithOAuth = useCallback(
+    async (provider: OAuthProviderId) => {
+      if (!oauthProviders[provider]) {
+        throw new Error("Not configured in this preview.");
+      }
+      const client = await getSupabaseClient();
+      const redirectTo = buildOAuthRedirectUrl(window.location);
+      const { error } = await client.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo,
+          queryParams: {
+            prompt: "select_account",
+          },
+        },
+      });
+      if (error) throw error;
+    },
+    [oauthProviders],
   );
 
   const exportAccountBackup = useCallback(async () => {
@@ -341,10 +496,28 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     [controller, syncNow],
   );
 
+  const sendDeleteOtp = useCallback(async () => {
+    const current = controller.getScope();
+    if (current.kind !== "account") {
+      throw new Error("Sign in before deleting your account.");
+    }
+    const client = await getSupabaseClient();
+    const { error } = await client.auth.signInWithOtp({
+      email: current.email,
+      options: { shouldCreateUser: false },
+    });
+    if (error) throw error;
+  }, [controller]);
+
   const deleteCloudAccount = useCallback(
     async (
+      otpCode: string,
       lockState?: ActivityLockState,
     ): Promise<{ ok: boolean; error?: string }> => {
+      const current = controller.getScope();
+      if (current.kind !== "account") {
+        return { ok: false, error: "Not signed in." };
+      }
       if (lockState) {
         const blocked = isIdentityChangeBlocked(lockState);
         if (blocked) return { ok: false, error: blocked };
@@ -355,13 +528,65 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           error: "Account deletion requires an active connection.",
         };
       }
+      const trimmedOtp = otpCode.trim();
+      if (!/^\d{6}$/.test(trimmedOtp)) {
+        return {
+          ok: false,
+          error: "Enter the fresh 6-digit verification code sent to your email.",
+        };
+      }
+
       try {
         const client = await getSupabaseClient();
-        const { error } = await client.rpc("sync_begin_delete");
-        if (error) throw error;
+        const { data: verifyData, error: verifyError } =
+          await client.auth.verifyOtp({
+            email: current.email,
+            token: trimmedOtp,
+            type: "email",
+          });
+        if (verifyError || !verifyData.user?.id) {
+          return {
+            ok: false,
+            error:
+              verifyError?.message ??
+              "Verification code is invalid or expired. Request a new code.",
+          };
+        }
+        if (verifyData.user.id !== current.accountId) {
+          return {
+            ok: false,
+            error: "Verified session does not match the active account.",
+          };
+        }
+
+        const { data: fnData, error: fnError } = await client.functions.invoke(
+          "delete-account",
+          { method: "POST" },
+        );
+        if (fnError) {
+          return {
+            ok: false,
+            error:
+              fnError.message || "Could not delete cloud account. Please retry.",
+          };
+        }
+        if (
+          fnData &&
+          typeof fnData === "object" &&
+          "ok" in fnData &&
+          !(fnData as { ok?: boolean }).ok
+        ) {
+          return {
+            ok: false,
+            error:
+              (fnData as { error?: string }).error ??
+              "Could not delete cloud account.",
+          };
+        }
+
         await controller.teardownToGuest({
           remoteSignOut: async () => {
-            await client.auth.signOut({ scope: "local" });
+            await client.auth.signOut({ scope: "local" }).catch(() => {});
           },
         });
         return { ok: true };
@@ -386,10 +611,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (current.kind !== "account") {
         throw new Error("Sign in before importing guest records.");
       }
-      const manifest = await executeGuestImport(current.accountId, categories);
+      const { accountId, generation } = current;
+      const manifest = await executeGuestImport(accountId, categories);
+      if (!controller.isCurrent(accountId, generation)) {
+        return manifest;
+      }
       setDataVersion((v) => v + 1);
       await refreshStatus(current);
-      void syncNow();
+      if (controller.isCurrent(accountId, generation)) {
+        void syncNow();
+      }
       return manifest;
     },
     [controller, refreshStatus, syncNow],
@@ -399,11 +630,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     async (opId: string, action: "accept_server" | "reapply_local") => {
       const current = controller.getScope();
       if (current.kind !== "account") return;
-      const db = new AccountDatabase(current.accountId);
+      const { accountId, generation } = current;
+      const db = new AccountDatabase(accountId);
       await db.resolveOutboxConflict(opId, action);
+      if (!controller.isCurrent(accountId, generation)) return;
       setDataVersion((v) => v + 1);
       await refreshStatus(current);
-      if (action === "reapply_local") {
+      if (action === "reapply_local" && controller.isCurrent(accountId, generation)) {
         void syncNow();
       }
     },
@@ -414,6 +647,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     () => ({
       bootReady,
       configured: isAccountSyncConfigured(),
+      oauthProviders,
+      oauthNotice,
+      oauthError,
+      clearOAuthFeedback,
       scope,
       syncStatus,
       outboxOps,
@@ -422,8 +659,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       notifyLocalWrite,
       sendOtp,
       verifyOtp,
+      signInWithOAuth,
       signOut,
       exportAccountBackup,
+      sendDeleteOtp,
       deleteCloudAccount,
       previewImport,
       runImport,
@@ -431,6 +670,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }),
     [
       bootReady,
+      oauthProviders,
+      oauthNotice,
+      oauthError,
+      clearOAuthFeedback,
       scope,
       syncStatus,
       outboxOps,
@@ -439,8 +682,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       notifyLocalWrite,
       sendOtp,
       verifyOtp,
+      signInWithOAuth,
       signOut,
       exportAccountBackup,
+      sendDeleteOtp,
       deleteCloudAccount,
       previewImport,
       runImport,
