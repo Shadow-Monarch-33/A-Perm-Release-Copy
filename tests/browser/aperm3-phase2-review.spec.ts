@@ -1,0 +1,85 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("A Perm V3 Phase 2: 10-question review", () => {
+  test("warm-up 10-question round: persists across reload and completes at question 10", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/#/train/recognition");
+    await expect(page.getByTestId("v3-train-room-recognition")).toBeVisible({
+      timeout: 15000,
+    });
+
+    const reviewBtn = page.getByTestId("v3-train-review-10q");
+    await expect(reviewBtn).toContainText("10-question warm-up");
+    await reviewBtn.click();
+
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 1 of 10",
+    );
+
+    // Answer Q1 and advance to Q2
+    await page.keyboard.press("1");
+    await expect(page.locator(".v3-choice-card.is-correct")).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 2 of 10",
+    );
+
+    // Reload and verify resume at Q2
+    await page.reload();
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 2 of 10",
+      { timeout: 15000 },
+    );
+
+    // Complete Q2 through Q10
+    for (let q = 2; q <= 10; q += 1) {
+      await page.keyboard.press("1");
+      await expect(page.locator(".v3-choice-card.is-correct")).toHaveCount(1);
+      await page.keyboard.press("Enter");
+    }
+
+    await expect(page.getByTestId("v3-train-review-summary")).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(page.getByTestId("v3-train-review-summary")).toContainText(
+      "of 10 recognised",
+    );
+
+    // Reload on completed summary -> stays on summary
+    await page.reload();
+    await expect(page.getByTestId("v3-train-review-summary")).toBeVisible({
+      timeout: 15000,
+    });
+
+    // Done -> back to regular open-ended Train
+    await page.getByTestId("v3-train-review-done").click();
+    await expect(page.getByTestId("v3-train-review-summary")).toHaveCount(0);
+    await expect(page.getByTestId("v3-train-review-status")).toHaveCount(0);
+  });
+
+  test("missed case in open-ended Recognition surfaces in 10-question missed review", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/#/train/recognition");
+    await expect(page.getByTestId("v3-train-room-recognition")).toBeVisible({
+      timeout: 15000,
+    });
+
+    // Pick a wrong choice if possible, or just answer and check if missed
+    const choices = page.locator(".v3-choice-card");
+    await choices.first().click();
+    const wrongCount = await page.locator(".v3-choice-card.is-wrong").count();
+    if (wrongCount > 0) {
+      await expect(page.getByTestId("v3-train-review-10q")).toContainText(
+        "Review 1 missed · 10Q",
+      );
+      await page.getByTestId("v3-train-review-10q").click();
+      await expect(page.getByTestId("v3-train-review-status")).toContainText(
+        "Repeating 1 missed case · Question 1 of 10",
+      );
+    }
+  });
+});

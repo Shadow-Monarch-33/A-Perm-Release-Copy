@@ -16,9 +16,13 @@ import { effectiveResult, type Penalty } from "../../core/penalties";
 import { formatStatistic } from "../../core/statistics";
 import { formatTime } from "../../core/timer";
 import { CaseDiagram } from "../../algorithms/components/CaseDiagram";
+import { caseStickers } from "../../algorithms/cube";
 import { algorithmCases } from "../../algorithms/data/cases";
+import type { VisualCase } from "../../algorithms/types";
 import { collection, collections } from "../../practice/collections";
 import { presentation } from "../../practice/presentation";
+import { practiceRepository } from "../../practice/repository";
+import { selectReviewPool } from "../../practice/review";
 import {
   answer,
   newSession,
@@ -59,6 +63,41 @@ function mapLearnCollectionToPractice(
     default:
       return "full-oll";
   }
+}
+
+function describeRecognitionDiagram(
+  entry: VisualCase,
+  focus?: "eo" | "cp",
+): string {
+  const sides = caseStickers(entry);
+  if (entry.familyId === "oll") {
+    const edgeNames = [
+      [1, "back"],
+      [3, "left"],
+      [5, "right"],
+      [7, "front"],
+    ] as const;
+    const orientedEdges = edgeNames
+      .filter(([idx]) => sides.U[idx] === "U")
+      .map(([, name]) => name);
+    const edgeText =
+      orientedEdges.length === 4
+        ? "all 4 yellow edges"
+        : orientedEdges.length === 0
+          ? "0 yellow edges"
+          : `${orientedEdges.length} yellow ${orientedEdges.length === 1 ? "edge" : "edges"} (${orientedEdges.join(", ")})`;
+    if (focus === "eo") {
+      return `2-look EO diagram: ${edgeText} on top; yellow up, white down, green front at the bottom`;
+    }
+    const orientedCorners = [0, 2, 6, 8].filter((i) => sides.U[i] === "U").length;
+    return `OLL diagram: ${edgeText}, ${orientedCorners} yellow ${orientedCorners === 1 ? "corner" : "corners"} on top; yellow up, white down, green front at the bottom`;
+  }
+
+  const faceLabel = (face: "F" | "R" | "B" | "L") => {
+    const s = sides[face];
+    return focus === "cp" ? `${face} corners ${s[0]}-${s[2]}` : `${face} ${s.join("-")}`;
+  };
+  return `${focus === "cp" ? "2-look CP" : "PLL"} diagram: ${faceLabel("F")}, ${faceLabel("R")}, ${faceLabel("B")}, ${faceLabel("L")}; yellow up, white down, green front at the bottom`;
 }
 
 function formatPracticePillLabel(id: string, fallback: string): string {
@@ -110,6 +149,7 @@ export function TrainView({
 
   // Practice store (Recognition & Recall)
   const store = usePractice();
+  const [allSessions, setAllSessions] = useState<Session[]>([]);
   const [selectedPracticeCol, setSelectedPracticeCol] = useState<string>(() =>
     requestedCollection || requestedStage
       ? mapLearnCollectionToPractice(requestedCollection, requestedStage)
@@ -188,15 +228,51 @@ export function TrainView({
     };
   }, []);
 
+  useEffect(() => {
+    let disposed = false;
+    const load = () =>
+      practiceRepository
+        .listAll()
+        .then(({ sessions }) => {
+          if (!disposed) setAllSessions(sessions);
+        })
+        .catch(() => {
+          // ignore
+        });
+    void load();
+    const onImported = () => void load();
+    window.addEventListener("aperm:data-imported", onImported);
+    return () => {
+      disposed = true;
+      window.removeEventListener("aperm:data-imported", onImported);
+    };
+  }, [store.session]);
+
+  const reviewPlan = useMemo(
+    () =>
+      routeMode === "execution"
+        ? null
+        : selectReviewPool(allSessions, routeMode, selectedPracticeCol),
+    [allSessions, routeMode, selectedPracticeCol],
+  );
+
   const startPracticeSession = useCallback(
-    async (mode: "recognition" | "recall", colId: string) => {
+    async (
+      mode: "recognition" | "recall",
+      colId: string,
+      length: 10 | 20 | null = null,
+      eligibleIds?: string[],
+    ) => {
       if (store.pending) return;
       const col = collection(colId);
       const created = newSession({
         mode,
         collectionId: col.id,
-        eligibleIds: col.entries.map((e) => e.id),
-        length: null,
+        eligibleIds:
+          eligibleIds && eligibleIds.length > 0
+            ? eligibleIds
+            : col.entries.map((e) => e.id),
+        length,
       });
       await store.commit(created);
     },
@@ -209,6 +285,15 @@ export function TrainView({
     if (store.loading || store.pending || store.retry) return;
 
     const current = store.session;
+    if (
+      current &&
+      current.config.length === 10 &&
+      (current.status === "active" || current.status === "completed") &&
+      current.config.mode === routeMode
+    ) {
+      return;
+    }
+
     const matchesTarget =
       current &&
       current.status === "active" &&
@@ -522,6 +607,27 @@ export function TrainView({
                   {formatPracticePillLabel(col.id, col.name)}
                 </button>
               ))}
+              {reviewPlan && (
+                <button
+                  type="button"
+                  className={`v3-filter-pill ${activeSession?.config.length === 10 ? "is-active" : ""}`}
+                  data-testid="v3-train-review-10q"
+                  disabled={store.pending}
+                  onClick={() => {
+                    autoStartKeyRef.current = "";
+                    void startPracticeSession(
+                      routeMode,
+                      selectedPracticeCol,
+                      10,
+                      reviewPlan.eligibleIds,
+                    );
+                  }}
+                >
+                  {reviewPlan.kind === "missed"
+                    ? `Review ${reviewPlan.missedCount} missed · 10Q`
+                    : "10-question warm-up"}
+                </button>
+              )}
             </div>
 
             <div className="v3-train-meta-strip">
@@ -588,7 +694,78 @@ export function TrainView({
       {/* RECOGNITION & RECALL SHARED CENTRAL STAGE */}
       {routeMode !== "execution" && (
         <div className="v3-train-room" data-testid={`v3-train-room-${routeMode}`}>
-          {!activeSession || !currentQuestion || !pres ? (
+          {store.session?.config.length === 10 &&
+          store.session.status === "completed" &&
+          store.session.config.mode === routeMode ? (
+            (() => {
+              const completed = store.session;
+              const s = summary(completed);
+              const col = collection(completed.config.collectionId);
+              const hasExec = executionFamilies.some((f) => f === col.family);
+              return (
+                <div className="v3-train-summary" data-testid="v3-train-review-summary">
+                  <h2 className="v3-train-summary-title">
+                    {s.correct} of {s.answered}{" "}
+                    {completed.config.mode === "recognition"
+                      ? "recognised"
+                      : "recalled"}
+                  </h2>
+                  <p className="v3-train-summary-meta">
+                    {s.percent !== null ? `${Math.round(s.percent)}%` : "—"}
+                    {s.meanResponseMs !== null
+                      ? ` · Mean ${(s.meanResponseMs / 1000).toFixed(2)}s`
+                      : ""}
+                  </p>
+                  {s.missedIds.length > 0 ? (
+                    <div className="v3-train-missed-list">
+                      <p className="v3-train-prompt">Missed cases</p>
+                      <ul>
+                        {s.missedIds.map((id) => (
+                          <li key={id} className="v3-train-missed-item">
+                            <span>{col.label(id)}</span>
+                            {hasExec && (
+                              <button
+                                type="button"
+                                className="v3-btn-secondary"
+                                onClick={() =>
+                                  navigate(
+                                    `/train/execution?family=${encodeURIComponent(col.family)}&case=${encodeURIComponent(id)}`,
+                                  )
+                                }
+                              >
+                                Train Execution
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="v3-train-summary-meta">
+                      No missed cases in this 10-question round.
+                    </p>
+                  )}
+                  <div className="v3-train-summary-actions">
+                    <button
+                      type="button"
+                      className="v3-btn-primary"
+                      data-testid="v3-train-review-done"
+                      onClick={() => {
+                        autoStartKeyRef.current = "";
+                        void startPracticeSession(
+                          routeMode,
+                          completed.config.collectionId,
+                          null,
+                        );
+                      }}
+                    >
+                      Done · Back to Train
+                    </button>
+                  </div>
+                </div>
+              );
+            })()
+          ) : !activeSession || !currentQuestion || !pres ? (
             <div className="v3-train-skeleton" role="status" aria-label="Preparing training question">
               <div className="v3-skel-diagram" />
               <div className="v3-skel-line" />
@@ -608,20 +785,23 @@ export function TrainView({
                     routeMode === "recognition" &&
                     !activeAttempt &&
                     !currentQuestion.revealed
-                      ? `Last layer sticker diagram${
-                          activeSession.config.collectionId === "eo"
-                            ? " (2-look edge orientation)"
-                            : activeSession.config.collectionId === "co"
-                              ? " (2-look corner orientation)"
-                              : activeSession.config.collectionId === "cp"
-                                ? " (2-look corner permutation)"
-                                : activeSession.config.collectionId === "ep"
-                                  ? " (2-look edge permutation)"
-                                  : ""
-                        }, yellow up, white down, green front at the bottom`
+                      ? describeRecognitionDiagram(
+                          pres.entry,
+                          activeSession.config.collectionId === "eo" ||
+                            activeSession.config.collectionId === "cp"
+                            ? activeSession.config.collectionId
+                            : undefined,
+                        )
                       : undefined
                   }
                 />
+                {activeSession.config.length === 10 && (
+                  <p className="v3-train-review-status" data-testid="v3-train-review-status">
+                    {activeSession.config.eligibleIds.length === 1
+                      ? `Repeating 1 missed case · Question ${currentQuestion.ordinal} of 10`
+                      : `Question ${currentQuestion.ordinal} of 10`}
+                  </p>
+                )}
                 {pres.alignment && (activeAttempt || currentQuestion.revealed) && (
                   <span className="v3-auf-chip v3-mono">
                     AUF {pres.alignment}
