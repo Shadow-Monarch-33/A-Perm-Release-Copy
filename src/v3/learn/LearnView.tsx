@@ -93,7 +93,7 @@ export function LearnView({
 }: {
   visible: boolean;
   onTrainExecution: (target: ExecutionTarget) => void;
-  onTrainRecognition: (collection?: string) => void;
+  onTrainRecognition: (collection?: string, stage?: string) => void;
 }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -159,7 +159,7 @@ export function LearnView({
             route.collection === "pll" ||
             route.collection === "2look-oll" ||
             route.collection === "2look-pll"
-              ? () => onTrainRecognition(route.collection)
+              ? () => onTrainRecognition(route.collection, route.twoLookStageId)
               : undefined
           }
         />

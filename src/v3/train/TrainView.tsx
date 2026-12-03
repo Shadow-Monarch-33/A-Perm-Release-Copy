@@ -41,7 +41,13 @@ import { useExecutionHistory } from "../../execution/useExecutionHistory";
 import { ExecutionTimer } from "../../execution/ExecutionTimer";
 import { CaseVisual, type LearnCollectionId } from "../learn/CaseVisual";
 
-function mapLearnCollectionToPractice(col: string | null): string {
+function mapLearnCollectionToPractice(
+  col: string | null,
+  stage?: string | null,
+): string {
+  if (stage === "eo" || stage === "co" || stage === "cp" || stage === "ep") {
+    return stage;
+  }
   switch (col) {
     case "pll":
       return "full-pll";
@@ -98,14 +104,25 @@ export function TrainView({
     [location.search],
   );
   const requestedCollection = queryParams.get("collection");
+  const requestedStage = queryParams.get("stage");
   const requestedExecFamily = queryParams.get("family");
   const requestedExecCase = queryParams.get("case");
 
   // Practice store (Recognition & Recall)
   const store = usePractice();
   const [selectedPracticeCol, setSelectedPracticeCol] = useState<string>(() =>
-    requestedCollection ? mapLearnCollectionToPractice(requestedCollection) : "full-oll",
+    requestedCollection || requestedStage
+      ? mapLearnCollectionToPractice(requestedCollection, requestedStage)
+      : "full-oll",
   );
+
+  useEffect(() => {
+    if (requestedCollection || requestedStage) {
+      setSelectedPracticeCol(
+        mapLearnCollectionToPractice(requestedCollection, requestedStage),
+      );
+    }
+  }, [requestedCollection, requestedStage]);
   const [kpuzzle, setKpuzzle] = useState<KPuzzle | null>(null);
   const [kpuzzleError, setKpuzzleError] = useState(false);
   const [recallTyped, setRecallTyped] = useState("");
@@ -265,15 +282,26 @@ export function TrainView({
   useEffect(() => {
     if (!visible || routeMode !== "recognition") return;
     if (!activeSession || !currentQuestion) return;
+    if (settingsOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "SELECT" ||
           target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.tagName === "SUMMARY" ||
+          target.isContentEditable ||
+          Boolean(
+            target.closest(
+              'button, a, input, select, textarea, [role="button"], [role="dialog"], [aria-modal="true"]',
+            ),
+          ))
       ) {
         return;
       }
@@ -295,6 +323,7 @@ export function TrainView({
   }, [
     visible,
     routeMode,
+    settingsOpen,
     activeSession,
     currentQuestion,
     activeAttempt,
@@ -573,6 +602,23 @@ export function TrainView({
                     activeSession.config.collectionId === "eo" ||
                     activeSession.config.collectionId === "cp"
                       ? activeSession.config.collectionId
+                      : undefined
+                  }
+                  label={
+                    routeMode === "recognition" &&
+                    !activeAttempt &&
+                    !currentQuestion.revealed
+                      ? `Last layer sticker diagram${
+                          activeSession.config.collectionId === "eo"
+                            ? " (2-look edge orientation)"
+                            : activeSession.config.collectionId === "co"
+                              ? " (2-look corner orientation)"
+                              : activeSession.config.collectionId === "cp"
+                                ? " (2-look corner permutation)"
+                                : activeSession.config.collectionId === "ep"
+                                  ? " (2-look edge permutation)"
+                                  : ""
+                        }, yellow up, white down, green front at the bottom`
                       : undefined
                   }
                 />

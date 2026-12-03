@@ -266,10 +266,24 @@ export default function Aperm3App() {
     [activity.isLocked, publication, routerNavigate],
   );
 
-  // Sync page focus on non-solve mode switches
+  // Sync page focus on mode switches and route entry
   useEffect(() => {
-    if (activity.hasActiveTimer || settingsOpen || drawerOpen) return;
-    if (mode === "solve" && !onLegalRoute) return;
+    if (
+      activity.hasActiveTimer ||
+      settingsOpen ||
+      sessionOpen ||
+      optionsOpen ||
+      drawerOpen ||
+      nestedHistoryDialog
+    ) {
+      return;
+    }
+    if (mode === "solve" && !onLegalRoute) {
+      const id = requestAnimationFrame(() => {
+        focusTimerSurface(coordinator, "solo-timer");
+      });
+      return () => cancelAnimationFrame(id);
+    }
     const id = requestAnimationFrame(() => {
       const heading = document.querySelector<HTMLElement>(
         "[data-v3-screen-heading], [data-route-heading], h1",
@@ -280,7 +294,17 @@ export default function Aperm3App() {
       }
     });
     return () => cancelAnimationFrame(id);
-  }, [mode, onLegalRoute, activity.hasActiveTimer, settingsOpen, drawerOpen]);
+  }, [
+    mode,
+    onLegalRoute,
+    activity.hasActiveTimer,
+    settingsOpen,
+    sessionOpen,
+    optionsOpen,
+    drawerOpen,
+    nestedHistoryDialog,
+    coordinator,
+  ]);
 
   const onSolveScreen = mode === "solve" && !onLegalRoute;
   const solveEnabled =
@@ -438,12 +462,13 @@ export default function Aperm3App() {
               });
               routerNavigate(`/train/execution?${q.toString()}`);
             }}
-            onTrainRecognition={(collection?: string) => {
+            onTrainRecognition={(collection?: string, stage?: string) => {
               publication.flushPending();
-              const q = collection
-                ? `?collection=${encodeURIComponent(collection)}`
-                : "";
-              routerNavigate(`/train/recognition${q}`);
+              const params = new URLSearchParams();
+              if (collection) params.set("collection", collection);
+              if (stage) params.set("stage", stage);
+              const qs = params.toString();
+              routerNavigate(`/train/recognition${qs ? `?${qs}` : ""}`);
             }}
           />
         )}
