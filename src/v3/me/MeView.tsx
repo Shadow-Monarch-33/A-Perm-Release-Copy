@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -8,6 +8,11 @@ import {
   Settings as SettingsIcon,
 } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
+import {
+  createScopedExecutionRepository,
+  createScopedPracticeRepository,
+} from "../../accounts/scopedRepositories";
+import type { AccountScope } from "../../accounts/types";
 import { maskEmail } from "../../accounts/syncEngine";
 import type { EventId } from "../../core/events";
 import { effectiveResult } from "../../core/penalties";
@@ -17,9 +22,7 @@ import { AccountDialog } from "./AccountDialog";
 import type { SolvingSession } from "../../data/sessions";
 import type { Solve } from "../../data/solves";
 import { listCompletedBattles, type CompletedBattleRecord } from "../../data/battles";
-import { practiceRepository } from "../../practice/repository";
 import type { Session as PracticeSession } from "../../practice/session";
-import { executionRepository } from "../../execution/repository";
 import type { ExecutionAttempt } from "../../execution/records";
 import {
   progressSubviewFromPathname,
@@ -123,6 +126,24 @@ export function MeView({
   onAnalyticsDialog: (open: boolean) => void;
 }) {
   const account = useOptionalAccount();
+  const scope: AccountScope = account?.scope ?? { kind: "guest" };
+  const scopeKey =
+    scope.kind === "account"
+      ? `account:${scope.accountId}:${scope.generation}`
+      : "guest";
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const dataVersion = account?.dataVersion ?? 0;
+
+  const scopedPracticeRepo = useMemo(
+    () => createScopedPracticeRepository(() => scopeRef.current),
+    [],
+  );
+  const scopedExecutionRepo = useMemo(
+    () => createScopedExecutionRepository(() => scopeRef.current),
+    [],
+  );
+
   const [accountOpen, setAccountOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [subview, setSubview] = useState<ProgressRouteSubview>(() =>
@@ -139,10 +160,11 @@ export function MeView({
 
     const loadExtras = async () => {
       setExtrasLoading(true);
+      const isAccountScope = scopeRef.current.kind === "account";
       const [practiceRes, execRes, battlesRes] = await Promise.allSettled([
-        practiceRepository.listAll(),
-        executionRepository.list(),
-        listCompletedBattles(),
+        scopedPracticeRepo.listAll(),
+        scopedExecutionRepo.list(),
+        isAccountScope ? Promise.resolve([] as CompletedBattleRecord[]) : listCompletedBattles(),
       ]);
       if (stale) return;
       setPracticeSessions(
@@ -162,7 +184,7 @@ export function MeView({
       stale = true;
       window.removeEventListener("aperm:data-imported", onImported);
     };
-  }, [visible]);
+  }, [visible, scopeKey, dataVersion, scopedPracticeRepo, scopedExecutionRepo]);
 
   const insights = useMemo(
     () =>

@@ -406,9 +406,95 @@ export async function setScopedFavorite(
   ]);
 }
 
+export async function clearScopedFavorites(
+  scope: AccountScope,
+  namespace?: "native" | "imported",
+): Promise<void> {
+  const db = dbForScope(scope);
+  if (!db) {
+    if (!namespace || namespace === "native") {
+      localStorage.removeItem(favoritesKey);
+    }
+    if (!namespace || namespace === "imported") {
+      localStorage.removeItem(IMPORTED_FAVORITES_KEY);
+    }
+    return;
+  }
+
+  const rows = await db.listEntities("favorite");
+  const targets = rows.filter(
+    (r) =>
+      !r.deleted &&
+      r.payload.starred === true &&
+      typeof r.payload.caseId === "string" &&
+      (!namespace || r.payload.namespace === namespace),
+  );
+  if (targets.length === 0) return;
+
+  const now = Date.now();
+  await db.commitBatchAndOutbox(
+    targets.map((r) => {
+      const ns = r.payload.namespace === "imported" ? "imported" : "native";
+      const caseId = r.payload.caseId as string;
+      return {
+        kind: "favorite" as const,
+        entityId: r.entityId,
+        mutation: "update" as const,
+        payload: toFavoriteDto(ns, caseId, false, now),
+        fieldPatch: { starred: false },
+      };
+    }),
+  );
+}
+
 export function createScopedPracticeRepository(getScope: () => AccountScope) {
   function activeKey(scope: AccountScope): string {
     return deviceStorageKey(scope, "cubelab-practice-active", "practice-active");
+  }
+
+  function readActiveMap(scope: AccountScope): {
+    latestId: string | null;
+    sessions: Record<string, PracticeSession>;
+  } {
+    try {
+      const raw = localStorage.getItem(activeKey(scope));
+      if (!raw) return { latestId: null, sessions: {} };
+      const parsed: unknown = JSON.parse(raw);
+      if (isSession(parsed)) {
+        return { latestId: parsed.id, sessions: { [parsed.id]: parsed } };
+      }
+      if (parsed && typeof parsed === "object") {
+        const obj = parsed as {
+          latestId?: unknown;
+          sessions?: Record<string, unknown>;
+        };
+        const sessions: Record<string, PracticeSession> = {};
+        if (obj.sessions && typeof obj.sessions === "object") {
+          for (const [id, val] of Object.entries(obj.sessions)) {
+            if (isSession(val)) sessions[id] = val;
+          }
+        }
+        const latestId =
+          typeof obj.latestId === "string" && sessions[obj.latestId]
+            ? obj.latestId
+            : null;
+        return { latestId, sessions };
+      }
+    } catch {
+      // ignore malformed active practice state
+    }
+    return { latestId: null, sessions: {} };
+  }
+
+  function writeActiveMap(
+    scope: AccountScope,
+    map: { latestId: string | null; sessions: Record<string, PracticeSession> },
+  ): void {
+    if (Object.keys(map.sessions).length === 0) {
+      localStorage.removeItem(activeKey(scope));
+      return;
+    }
+    localStorage.setItem(activeKey(scope), JSON.stringify(map));
   }
 
   return {
@@ -416,15 +502,14 @@ export function createScopedPracticeRepository(getScope: () => AccountScope) {
       const scope = getScope();
       const db = dbForScope(scope);
       if (!db) return practiceRepository.latest();
-      try {
-        const raw = localStorage.getItem(activeKey(scope));
-        if (raw) {
-          const parsed: unknown = JSON.parse(raw);
-          if (isSession(parsed)) return parsed;
-        }
-      } catch {
-        // ignore
+      const activeMap = readActiveMap(scope);
+      if (activeMap.latestId && activeMap.sessions[activeMap.latestId]) {
+        return activeMap.sessions[activeMap.latestId];
       }
+      const activeList = Object.values(activeMap.sessions).sort(
+        (a, b) => b.updatedAt - a.updatedAt,
+      );
+      if (activeList[0]) return activeList[0];
       const rows = await db.listEntities("practice");
       const sessions = rows
         .map((r) => r.payload as unknown)
@@ -444,22 +529,16 @@ export function createScopedPracticeRepository(getScope: () => AccountScope) {
       const finalized = rows
         .map((r) => r.payload as unknown)
         .filter(isSession);
-      let active: PracticeSession | null = null;
-      try {
-        const raw = localStorage.getItem(activeKey(scope));
-        if (raw) {
-          const parsed: unknown = JSON.parse(raw);
-          if (isSession(parsed)) active = parsed;
-        }
-      } catch {
-        // ignore
-      }
-      const combined = active
-        ? [active, ...finalized.filter((s) => s.id !== active!.id)]
-        : finalized;
+      const activeMap = readActiveMap(scope);
+      const activeList = Object.values(activeMap.sessions);
+      const activeIds = new Set(activeList.map((s) => s.id));
+      const combined = [
+        ...activeList,
+        ...finalized.filter((s) => !activeIds.has(s.id)),
+      ].sort((a, b) => b.updatedAt - a.updatedAt);
       return {
         sessions: combined,
-        latestId: active?.id ?? finalized[0]?.id ?? null,
+        latestId: activeMap.latestId ?? combined[0]?.id ?? null,
       };
     },
 
@@ -474,14 +553,24 @@ export function createScopedPracticeRepository(getScope: () => AccountScope) {
         throw new Error("Invalid practice record");
       }
 
+      const activeMap = readActiveMap(scope);
+
       // Active unfinalized rounds stay device-only until ended/finalized.
       if (next.status === "active") {
-        localStorage.setItem(activeKey(scope), JSON.stringify(next));
+        activeMap.sessions[next.id] = next;
+        activeMap.latestId = next.id;
+        writeActiveMap(scope, activeMap);
         return next;
       }
 
       // Finalized practice session commits atomically to account DB + outbox.
-      localStorage.removeItem(activeKey(scope));
+      if (activeMap.sessions[next.id]) {
+        delete activeMap.sessions[next.id];
+        if (activeMap.latestId === next.id) {
+          activeMap.latestId = null;
+        }
+        writeActiveMap(scope, activeMap);
+      }
       const existing = await db.getEntity("practice", next.id);
       await db.commitBatchAndOutbox([
         {

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { createHashRouter, useLocation, useNavigate } from "react-router";
+import { useOptionalAccount } from "../accounts/AccountProvider";
 import Aperm3App from "../v3/Aperm3App";
 import { resolveLegacyEntry, setPendingShareHash } from "./legacyLinks";
 
@@ -37,6 +38,46 @@ function LegacyOrFallbackRedirect() {
 }
 
 function V2ComparisonRoute() {
+  const account = useOptionalAccount();
+  const navigate = useNavigate();
+
+  if (account && !account.bootReady) {
+    return <p role="status">Completing account transition…</p>;
+  }
+
+  if (account?.scope.kind === "account") {
+    return (
+      <main
+        className="v3-stage-container"
+        style={{ padding: "2rem 1.25rem", maxWidth: "36rem", margin: "0 auto" }}
+        data-testid="v2-blocked-signed-in"
+      >
+        <h1>A Perm 2 is guest-only</h1>
+        <p>
+          You are currently signed in to your A Perm 3 account. Direct{" "}
+          <code>/v2</code> routes are blocked while signed in so local guest
+          storage cannot mix with or expose account data.
+        </p>
+        <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => navigate("/solve", { replace: true })}
+          >
+            Return to A Perm 3
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => navigate("/me", { replace: true })}
+          >
+            Manage account
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <Suspense fallback={<p role="status">Loading A Perm 2 comparison…</p>}>
       <LegacyV2App routePrefix="/v2" />

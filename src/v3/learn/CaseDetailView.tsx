@@ -13,9 +13,9 @@ import {
 import { algorithmCases } from "../../algorithms/data/cases";
 import { CMLL_42_CASES, CMLL_CASE_ALIASES } from "../../algorithms/data/roux";
 import { sortCases } from "../../algorithms/browsing";
-import { favoritesKey, normalizeFavorites } from "../../algorithms/favorites";
 import { twoLookStages, roleCase, type StageRole, type TwoLookStage } from "../../algorithms/twoLook";
 import type { AlgorithmVariant, VisualCase } from "../../algorithms/types";
+import { useScopedFavorites } from "../../hooks/useFavorites";
 import { loadImported, asVariant } from "../../imports/runtime";
 import type { ExecutionTarget } from "../../execution/exercises";
 import {
@@ -40,7 +40,6 @@ const CubeViewer = lazy(() =>
 );
 
 const VALID_BUILTIN_IDS = new Set(algorithmCases.map((c) => c.id));
-const IMPORTED_FAVORITES_KEY = "cubelab-imported-favorites";
 
 interface ResolvedCaseDetail {
   id: string;
@@ -89,48 +88,10 @@ export function CaseDetailView({
   const [importedList, setImportedList] = useState<ResolvedCaseDetail[]>([]);
   const [reloadTick, setReloadTick] = useState(0);
 
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    try {
-      const raw = JSON.parse(
-        localStorage.getItem(usesImportedStore ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
-      ) as unknown;
-      if (usesImportedStore) {
-        return Array.isArray(raw)
-          ? raw.filter(
-              (x): x is string =>
-                typeof x === "string" &&
-                (x.startsWith("import-logiqx-") || x.startsWith("cmll-")),
-            )
-          : [];
-      }
-      return normalizeFavorites(raw, VALID_BUILTIN_IDS);
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    try {
-      const raw = JSON.parse(
-        localStorage.getItem(usesImportedStore ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
-      ) as unknown;
-      if (usesImportedStore) {
-        setFavorites(
-          Array.isArray(raw)
-            ? raw.filter(
-                (x): x is string =>
-                  typeof x === "string" &&
-                  (x.startsWith("import-logiqx-") || x.startsWith("cmll-")),
-              )
-            : [],
-        );
-      } else {
-        setFavorites(normalizeFavorites(raw, VALID_BUILTIN_IDS));
-      }
-    } catch {
-      setFavorites([]);
-    }
-  }, [usesImportedStore]);
+  const { favorites, toggleFavorite } = useScopedFavorites(
+    usesImportedStore ? "imported" : "native",
+    usesImportedStore ? undefined : VALID_BUILTIN_IDS,
+  );
 
   useEffect(() => {
     setCopied(false);
@@ -277,25 +238,6 @@ export function CaseDetailView({
     collection === "cmll" ? (CMLL_CASE_ALIASES[caseId] ?? caseId) : caseId;
   const currentIdx = list.findIndex((item) => item.id === resolvedCaseId);
   const current = currentIdx >= 0 ? list[currentIdx] : undefined;
-
-  function toggleFavorite(id: string) {
-    const next = favorites.includes(id)
-      ? favorites.filter((x) => x !== id)
-      : [...favorites, id];
-    setFavorites(next);
-    try {
-      if (usesImportedStore) {
-        localStorage.setItem(IMPORTED_FAVORITES_KEY, JSON.stringify(next));
-      } else {
-        localStorage.setItem(
-          favoritesKey,
-          JSON.stringify({ version: 1, caseIds: next }),
-        );
-      }
-    } catch {
-      // storage unavailable
-    }
-  }
 
   async function copyAlg(text: string) {
     try {

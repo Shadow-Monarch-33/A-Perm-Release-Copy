@@ -21,7 +21,6 @@ import { algorithmCases } from "../../algorithms/data/cases";
 import type { VisualCase } from "../../algorithms/types";
 import { collection, collections } from "../../practice/collections";
 import { presentation } from "../../practice/presentation";
-import { practiceRepository } from "../../practice/repository";
 import { selectReviewPool } from "../../practice/review";
 import {
   answer,
@@ -225,11 +224,11 @@ export function TrainView({
     };
   }, []);
 
+  const { listAll: listPracticeSessions } = store;
   useEffect(() => {
     let disposed = false;
     const load = () =>
-      practiceRepository
-        .listAll()
+      listPracticeSessions()
         .then(({ sessions }) => {
           if (!disposed) {
             setAllSessions(sessions);
@@ -246,7 +245,7 @@ export function TrainView({
       disposed = true;
       window.removeEventListener("aperm:data-imported", onImported);
     };
-  }, [store.session]);
+  }, [listPracticeSessions, store.session]);
 
   const reviewPlan = useMemo(
     () =>

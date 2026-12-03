@@ -3,9 +3,9 @@ import { ArrowLeft, RefreshCw, Search, Star } from "lucide-react";
 import { algorithmCases } from "../../algorithms/data/cases";
 import { CMLL_42_CASES } from "../../algorithms/data/roux";
 import { matchesCase, sortCases } from "../../algorithms/browsing";
-import { favoritesKey, normalizeFavorites } from "../../algorithms/favorites";
 import { twoLookStages, roleCase } from "../../algorithms/twoLook";
 import type { VisualCase } from "../../algorithms/types";
+import { useScopedFavorites } from "../../hooks/useFavorites";
 import { loadImported, asVariant } from "../../imports/runtime";
 import {
   CaseVisual,
@@ -23,39 +23,6 @@ interface GridEntry {
 }
 
 const VALID_BUILTIN_IDS = new Set(algorithmCases.map((c) => c.id));
-const IMPORTED_FAVORITES_KEY = "cubelab-imported-favorites";
-
-function readFavorites(usesImportedStore: boolean): string[] {
-  try {
-    const raw = JSON.parse(
-      localStorage.getItem(usesImportedStore ? IMPORTED_FAVORITES_KEY : favoritesKey) ?? "null",
-    ) as unknown;
-    if (usesImportedStore) {
-      return Array.isArray(raw)
-        ? raw.filter(
-            (x): x is string =>
-              typeof x === "string" &&
-              (x.startsWith("import-logiqx-") || x.startsWith("cmll-")),
-          )
-        : [];
-    }
-    return normalizeFavorites(raw, VALID_BUILTIN_IDS);
-  } catch {
-    return [];
-  }
-}
-
-function writeFavorites(usesImportedStore: boolean, next: string[]) {
-  try {
-    if (usesImportedStore) {
-      localStorage.setItem(IMPORTED_FAVORITES_KEY, JSON.stringify(next));
-    } else {
-      localStorage.setItem(favoritesKey, JSON.stringify({ version: 1, caseIds: next }));
-    }
-  } catch {
-    // storage unavailable
-  }
-}
 
 export function CollectionGrid({
   collection,
@@ -75,7 +42,10 @@ export function CollectionGrid({
   const [query, setQuery] = useState("");
   const [groupFilter, setGroupFilter] = useState("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>(() => readFavorites(usesImportedStore));
+  const { favorites, toggleFavorite } = useScopedFavorites(
+    usesImportedStore ? "imported" : "native",
+    usesImportedStore ? undefined : VALID_BUILTIN_IDS,
+  );
   const [twoLookStageIdx, setTwoLookStageIdx] = useState(0);
 
   const [importedEntries, setImportedEntries] = useState<GridEntry[]>([]);
@@ -84,7 +54,6 @@ export function CollectionGrid({
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
-    setFavorites(readFavorites(usesImportedStore));
     setQuery("");
     setGroupFilter("all");
     setFavoritesOnly(false);
@@ -237,14 +206,6 @@ export function CollectionGrid({
         .includes(q.toLowerCase());
     });
   }, [allItems, query, groupFilter, favoritesOnly, favorites, isTwoLook, isImported]);
-
-  function toggleFavorite(id: string) {
-    const next = favorites.includes(id)
-      ? favorites.filter((x) => x !== id)
-      : [...favorites, id];
-    setFavorites(next);
-    writeFavorites(usesImportedStore, next);
-  }
 
   return (
     <div className="v3-collection-view" data-testid={`v3-collection-${collection}`}>

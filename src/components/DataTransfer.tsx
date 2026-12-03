@@ -7,6 +7,16 @@ import {
   RotateCcw,
   Trash2,
 } from "lucide-react";
+import { useOptionalAccount } from "../accounts/AccountProvider";
+import {
+  clearScopedFavorites,
+  createScopedExecutionRepository,
+  createScopedPracticeRepository,
+  createScopedSolveRepository,
+} from "../accounts/scopedRepositories";
+import { deviceStorageKey } from "../accounts/scopeManager";
+import { maskEmail } from "../accounts/syncEngine";
+import { preferencesKey } from "../data/preferences";
 import {
   clearSelectedLocalData,
   getOwnedCommunityTokenCount,
@@ -36,6 +46,8 @@ export default function DataTransfer({
 }: {
   onImported?: () => Promise<void> | void;
 }) {
+  const account = useOptionalAccount();
+  const isSignedIn = account?.scope.kind === "account";
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [exportStatus, setExportStatus] = useState<string>("");
@@ -64,7 +76,14 @@ export default function DataTransfer({
     communityTokens: true,
   });
 
-  const anyClearSelected = Object.values(clearScope).some(Boolean);
+  const anyClearSelected = isSignedIn
+    ? Boolean(
+        clearScope.solvesAndSessions ||
+          clearScope.practice ||
+          clearScope.execution ||
+          clearScope.preferencesAndFavorites,
+      )
+    : Object.values(clearScope).some(Boolean);
 
   async function handleConfirmClear() {
     if (!anyClearSelected) return;
@@ -72,6 +91,33 @@ export default function DataTransfer({
     setError("");
     setClearStatus("");
     try {
+      if (isSignedIn && account && account.scope.kind === "account") {
+        const activeScope = account.scope;
+        if (clearScope.solvesAndSessions) {
+          await createScopedSolveRepository(() => activeScope).clear();
+        }
+        if (clearScope.practice) {
+          await createScopedPracticeRepository(() => activeScope).clear();
+        }
+        if (clearScope.execution) {
+          await createScopedExecutionRepository(() => activeScope).clear();
+        }
+        if (clearScope.preferencesAndFavorites) {
+          await clearScopedFavorites(activeScope);
+          localStorage.removeItem(
+            deviceStorageKey(activeScope, preferencesKey, "preferences"),
+          );
+        }
+        account.notifyLocalWrite();
+        setClearConfirmOpen(false);
+        setClearExpanded(false);
+        setClearStatus(
+          `Selected account data cleared for ${maskEmail(activeScope.email)}. Guest browser data was not modified.`,
+        );
+        await onImported?.();
+        return;
+      }
+
       await clearSelectedLocalData(clearScope);
       setOwnedTokenCount(getOwnedCommunityTokenCount());
       setClearConfirmOpen(false);
@@ -96,6 +142,17 @@ export default function DataTransfer({
     setError("");
     setExportStatus("");
     try {
+      if (isSignedIn && account) {
+        const exp = await account.exportAccountBackup();
+        await getPlatformAdapter().saveJsonFile(exp.filename, exp.json);
+        setExportStatus(
+          exp.reflectsServer
+            ? "Exported confirmed account snapshot. Guest browser data excluded."
+            : `Exported local account state (${exp.pendingCount} pending, ${exp.conflictedCount} conflicts). Guest browser data excluded.`,
+        );
+        return;
+      }
+
       const { backup, skippedActiveChallenges } = await exportBackup();
       const json = JSON.stringify(backup, null, 2);
       const dateStr = new Date(backup.exportedAt).toISOString().slice(0, 10);
@@ -211,6 +268,12 @@ export default function DataTransfer({
 
   return (
     <div className="data-transfer" data-testid="data-transfer">
+      {isSignedIn && account?.scope.kind === "account" && (
+        <p className="data-transfer-note" role="note" data-testid="data-transfer-account-scope">
+          Signed in as {maskEmail(account.scope.email)}. Export and clear actions
+          apply only to this account; guest browser records remain separate.
+        </p>
+      )}
       <div className="data-transfer-actions">
         <button
           type="button"
@@ -226,7 +289,12 @@ export default function DataTransfer({
         <button
           type="button"
           className="text-button data-transfer-btn"
-          disabled={busy}
+          disabled={busy || isSignedIn}
+          title={
+            isSignedIn
+              ? "V1 device backup import is available in guest mode."
+              : undefined
+          }
           onClick={() => fileInputRef.current?.click()}
           data-testid="backup-import-btn"
         >
@@ -432,19 +500,25 @@ export default function DataTransfer({
         {clearExpanded && (
           <div className="backup-plan-card" data-testid="clear-local-panel">
             <h4>Choose local data to permanently remove</h4>
-            {(
-              [
-                ["solvesAndSessions", "Timer solves & sessions"],
-                ["practice", "Practice drills & accuracy stats"],
-                ["execution", "Execution training attempts"],
-                ["challenges", "Challenges & Ghost Race history"],
-                ["battles", "Multiplayer Battle history"],
-                ["preferencesAndFavorites", "Settings & algorithm favorites"],
-                [
-                  "communityTokens",
-                  `Community self-delete tokens & daily quota (${ownedTokenCount} active)`,
-                ],
-              ] as const
+            {(isSignedIn
+              ? ([
+                  ["solvesAndSessions", "Timer solves"],
+                  ["practice", "Practice drills & accuracy stats"],
+                  ["execution", "Execution training attempts"],
+                  ["preferencesAndFavorites", "Device settings & algorithm favorites"],
+                ] as const)
+              : ([
+                  ["solvesAndSessions", "Timer solves & sessions"],
+                  ["practice", "Practice drills & accuracy stats"],
+                  ["execution", "Execution training attempts"],
+                  ["challenges", "Challenges & Ghost Race history"],
+                  ["battles", "Multiplayer Battle history"],
+                  ["preferencesAndFavorites", "Settings & algorithm favorites"],
+                  [
+                    "communityTokens",
+                    `Community self-delete tokens & daily quota (${ownedTokenCount} active)`,
+                  ],
+                ] as const)
             ).map(([key, label]) => (
               <label key={key} className="backup-checkbox-row">
                 <input
