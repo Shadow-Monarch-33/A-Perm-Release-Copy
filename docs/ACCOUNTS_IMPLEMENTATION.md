@@ -29,3 +29,19 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
    - Challenges & Battles: `src/challenges/repository.ts` (`aperm-challenges` IDB + `aperm-challenge-stop-v1` `localStorage`), `src/data/battles.ts` (`aperm-battles` IDB), `src/multiplayer/client.ts` & `Multiplayer.tsx` (`sessionStorage` room creds/nicknames/attempt), `src/App.tsx` & `src/v3/Aperm3App.tsx` (`sessionStorage` `aperm-active-attempt-v1`).
    - Community owned tokens/quota: `src/challenges/communityApi.ts` (`localStorage`).
 7. **Backup / Import / Reset**: `src/data/backup.ts`, `src/data/backupImport.ts`, `src/data/localReset.ts`, `src/components/DataTransfer.tsx`.
+
+---
+
+## Milestone 2: Local Account Partitioning, Atomic Outbox, Consent & Teardown
+
+### Implemented Modules
+- `src/accounts/types.ts`: `AccountScope`, `OutboxOperation`, `CanonicalRecord`, `ImportManifest`, `TransitionMarker`, `AccountSyncMeta`.
+- `src/accounts/dto.ts`: Strict DTO allowlists (`toSolveDto`, `toSessionDto`, `toFavoriteDto`, `toPracticeDto`, `toExecutionDto`) and deterministic `stablePayloadEquals`.
+- `src/accounts/accountDb.ts`: Per-account IndexedDB (`aperm-account-${accountId}`) with `entities`, `canonical`, `outbox`, and `meta` stores. Implements single-transaction `commitBatchAndOutbox`, `acknowledgeOutboxOps`, `applyPullPage` (replaying pending local ops over pulled canonical state), `resolveOutboxConflict`, and blocked-retry `deleteAccountDb`.
+- `src/accounts/scopeManager.ts`: `ScopeController`, cross-tab `BroadcastChannel` generation/DB-close invalidation, crash-safe `TransitionMarker` (`aperm-account-transition-v1`) + boot recovery (`completePendingTransitionIfAny`), `deviceStorageKey` isolation (`aperm-device-${accountId}-*`), and `isIdentityChangeBlocked`.
+- `src/accounts/scopedRepositories.ts`: Scoped solve, session, favorite, practice (active device-only vs finalized synced), and execution repositories.
+- `src/accounts/guestImport.ts`: `previewGuestImport` and resumable, batch-atomic `executeGuestImport` with parent-session ordering, identical-record skipping, tombstone skipping, and conflict quarantine.
+
+### Verification
+- `npx vitest run tests/accounts-local.test.ts`: 6/6 tests passed.
+- `npm run typecheck` & `npm run lint`: passed.
