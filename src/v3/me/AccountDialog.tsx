@@ -274,7 +274,7 @@ export function AccountDialog({
               Account sync is not configured in this preview.
             </p>
           ) : (
-            <>
+            <div key={`${mode}-${step}`} className="v3-auth-panel">
               {visibleProviders.length > 0 && (
                 <>
                   <div className="v3-oauth-stack" aria-label="Third-party sign-in">
@@ -402,7 +402,7 @@ export function AccountDialog({
                   </div>
                 </form>
               )}
-            </>
+            </div>
           )}
 
           <div className="v3-auth-guest-footer">

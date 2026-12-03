@@ -155,9 +155,22 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       expect(fitsWidth).toBe(true);
     }
 
+    // Paired top-bar Sign Up / Log In buttons have matching height
+    const loginBox = await guestPage.getByTestId("v3-topbar-login-btn").boundingBox();
+    const signupBox = await guestPage.getByTestId("v3-topbar-signup-btn").boundingBox();
+    expect(loginBox?.height).toBeCloseTo(signupBox?.height ?? 0, 1);
+
     // Check 320px responsive Sign Up / Log In modal & calm copy (production build hides unconfigured OAuth providers & divider)
     await guestPage.getByTestId("v3-topbar-signup-btn").click();
     await expect(guestPage.getByTestId("v3-account-dialog")).toBeVisible();
+    await guestPage.waitForTimeout(220);
+    const dialogBoxSignup = await guestPage.getByTestId("v3-account-dialog").boundingBox();
+    await guestPage.getByTestId("v3-auth-tab-login").click();
+    await expect(guestPage.getByTestId("v3-auth-tab-login")).toBeFocused();
+    await guestPage.waitForTimeout(180);
+    const dialogBoxLogin = await guestPage.getByTestId("v3-account-dialog").boundingBox();
+    expect(dialogBoxLogin?.height).toBeCloseTo(dialogBoxSignup?.height ?? 0, 1);
+    await guestPage.getByTestId("v3-auth-tab-signup").click();
     await expect(guestPage.getByTestId("v3-oauth-google-btn")).toHaveCount(0);
     await expect(guestPage.getByTestId("v3-oauth-github-btn")).toHaveCount(0);
     await expect(guestPage.locator(".v3-auth-divider")).toHaveCount(0);

@@ -3313,17 +3313,26 @@
   gap: 6px;
 }
 
+.v3-topbar-login-btn,
+.v3-topbar-signup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
 .v3-topbar-login-btn {
   border: 1px solid var(--v3-line);
   background: transparent;
   color: var(--v3-ink);
-  font-size: 0.82rem;
-  font-weight: 500;
-  padding: 5px 11px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 140ms ease, border-color 140ms ease;
 }
 
 .v3-topbar-login-btn:hover:not(:disabled) {
@@ -3334,17 +3343,19 @@
   border: 1px solid var(--v3-ink);
   background: var(--v3-ink);
   color: var(--v3-surface, #fff);
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: opacity 140ms ease;
 }
 
 .v3-topbar-signup-btn:hover:not(:disabled) {
   opacity: 0.9;
+}
+
+.v3-topbar-login-btn:focus-visible,
+.v3-topbar-signup-btn:focus-visible,
+.v3-topbar-account-btn:focus-visible,
+.v3-auth-tab:focus-visible,
+.v3-oauth-btn:focus-visible {
+  outline: 2px solid var(--v3-accent, #16a34a);
+  outline-offset: 2px;
 }
 
 .v3-topbar-account-btn {
@@ -3570,11 +3581,23 @@
   }
 }
 
+@keyframes v3AuthSwapIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.v3-auth-panel {
+  display: grid;
+  gap: 14px;
+  animation: v3AuthSwapIn 140ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v3-dialog-backdrop,
   .v3-account-dialog,
   .v3-drawer-backdrop,
-  .v3-account-drawer {
+  .v3-account-drawer,
+  .v3-auth-panel {
     animation: none !important;
   }
 }
