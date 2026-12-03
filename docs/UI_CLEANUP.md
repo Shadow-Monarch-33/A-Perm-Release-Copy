@@ -15,3 +15,11 @@ Branch: `design/aperm-calm-ui` (base: `e98d46e`)
   - Official multicolor Google `G` and recognizable GitHub mark on a distinct tinted surface (`v3-oauth-btn`).
   - Removed long explanatory paragraph from auth entry (kept storage/consent copy at guest import), replaced `"Continue on this device without an account"` with quiet `"Continue as guest"`, and removed repeated `"Not configured in this preview"` captions in favor of truthful disabled/`aria-disabled`/`aria-describedby` state.
   - Added keyboard focus trap, `Escape` close, focus restoration, subtle `backdrop-filter: blur(6px)`, smooth entrance animations, `overscroll-behavior: contain`, and `prefers-reduced-motion: reduce` support.
+
+## Milestone 2: Per-Screen UX Hierarchy & Mobile Polish
+
+### Changes
+- **Consistent Screen Subtitles & Hierarchy**:
+  - `src/v3/learn/LearnHome.tsx`, `src/v3/train/TrainView.tsx`, `src/v3/race/RaceView.tsx`, `src/v3/me/MeView.tsx`: Tightened screen subtitles to concise single-line descriptions while preserving all Living Cube previews, methods, collections, training modes, race cards, and analytics.
+- **Mobile 320px / 390px Polish (`src/v3/styles/v3.css`)**:
+  - Ensured `.v3-solve-context`, `.v3-race-hero-actions`, `.v3-race-join-form`, `.v3-race-code-input`, and `.v3-hero-method-tile` wrap and scale cleanly at `320px` and `390px` with zero horizontal overflow.

@@ -3548,6 +3548,26 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .v3-solve-context {
+    gap: 8px;
+  }
+
+  .v3-race-hero-actions,
+  .v3-race-join-form {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .v3-race-code-input {
+    min-width: 0;
+    flex: 1 1 110px;
+  }
+
+  .v3-hero-method-tile {
+    padding: 14px;
+    gap: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

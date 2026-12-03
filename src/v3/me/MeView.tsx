@@ -234,7 +234,7 @@ export function MeView({
         <div>
           <h1 data-v3-screen-heading>Me</h1>
           <p className="v3-section-sub">
-            Your local-first solve records, training consistency, and competitive history.
+            Personal records, training progress, and match history.
           </p>
           {account && (
             <div className="v3-me-identity" data-testid="v3-me-identity">

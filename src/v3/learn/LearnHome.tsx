@@ -73,7 +73,7 @@ export function LearnHome({
         <div>
           <h1 data-v3-screen-heading>Learn</h1>
           <p className="v3-section-sub">
-            Pick a solving method to explore its cube stages, or jump straight to a case set.
+            Explore solving methods and case libraries.
           </p>
         </div>
       </header>

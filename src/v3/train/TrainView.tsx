@@ -533,7 +533,7 @@ export function TrainView({
         <div>
           <h1 data-v3-screen-heading>Train</h1>
           <p className="v3-section-sub">
-            Switch seamlessly between visual recognition, recall from memory, and timed execution.
+            Practice recognition, recall, and timed execution.
           </p>
         </div>
 

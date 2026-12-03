@@ -168,7 +168,7 @@ export function RaceView({
             <div>
               <h1 data-v3-screen-heading>Race</h1>
               <p className="v3-section-sub">
-                Compete head-to-head in real-time rooms, race recorded ghosts, or tackle fixed scramble duels.
+                Head-to-head rooms, ghost races, and scramble challenges.
               </p>
             </div>
           </header>
