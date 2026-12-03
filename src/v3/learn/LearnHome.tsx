@@ -31,7 +31,7 @@ const HERO_METHODS: readonly HeroMethodSpec[] = [
   {
     id: "zz",
     preset: "zz-eocross",
-    tagline: "Orient every edge upfront for ergodic R U L F2L turning.",
+    tagline: "Orient every edge upfront to build F2L pairs with R, U, and L moves.",
     stagesSummary: "EOCross → F2L → OCLL → PLL",
     accentColor: "var(--v3-amber)",
   },
@@ -51,7 +51,7 @@ const DIRECT_COLLECTIONS = [
   { id: "2look-pll", label: "2-Look PLL", count: "6" },
   { id: "f2l", label: "F2L", count: "41" },
   { id: "cmll", label: "CMLL", count: "42" },
-  { id: "coll", label: "COLL", count: "40" },
+  { id: "coll", label: "COLL", count: "42" },
 ] as const;
 
 export function LearnHome({

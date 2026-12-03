@@ -294,7 +294,7 @@ export function SolveView({
         aria-label="Session personal best, Ao5, and Ao12. Open solve history."
       >
         <span>
-          PB <strong className="v3-mono">{formatStatistic(stats.pb)}</strong>
+          Session PB <strong className="v3-mono">{formatStatistic(stats.pb)}</strong>
         </span>
         <span className="v3-dot" aria-hidden="true">
           ·

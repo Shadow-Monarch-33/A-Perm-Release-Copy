@@ -285,9 +285,6 @@ export default function Execution({
                 <p className="muted">
                   Self-timed physical execution; completion is not detected.
                 </p>
-                <a href={current.source} target="_blank" rel="noreferrer">
-                  Algorithm source
-                </a>
               </details>
               <button
                 className="text-button"

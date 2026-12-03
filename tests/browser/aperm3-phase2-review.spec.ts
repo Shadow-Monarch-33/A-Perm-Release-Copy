@@ -35,6 +35,9 @@ test.describe("A Perm V3 Phase 2: 10-question review", () => {
 
     // Complete Q2 through Q10
     for (let q = 2; q <= 10; q += 1) {
+      await expect(page.getByTestId("v3-train-review-status")).toContainText(
+        `Question ${q} of 10`,
+      );
       await page.keyboard.press("1");
       await expect(page.locator(".v3-choice-card.is-correct")).toHaveCount(1);
       await page.keyboard.press("Enter");

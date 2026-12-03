@@ -1,7 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import {
   ArrowLeft,
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Star,
@@ -168,21 +167,9 @@ export function CaseDetail({
             <p>
               {!["oll","pll"].includes(entry.familyId) ? "The source case signature matches a second collection. Stage prerequisites, AUF and declared partial goal are checked by the import pipeline. This is cross-source checking with cubing.js, not independent simulator verification." : stage ? `Stage-specific recognition fixtures and goals are validated. ${stage.goal}. Align U as shown before execution; permutation stages may need a final AUF.` : entry.familyId === "oll"
                 ? "The numbered orientation pattern is checked against independent sticker fixtures. F2L stays solved; the algorithm orients the last layer, with PLL remaining."
-                : "The resulting state is checked against an explicit piece permutation and a second named PLL reference, including AUF and rotations. Every lower-layer piece and last-layer orientation is preserved."}
+                : "The resulting state is checked against an explicit piece permutation fixture, including AUF and rotations. Every lower-layer piece and last-layer orientation is preserved."}
             </p>
           </details>
-          <div className="case-sources">
-            {stage && <a href={stage.source} target="_blank" rel="noreferrer">2-look stage reference <ArrowUpRight size={14} /></a>}
-            <a href={variant.reference.url} target="_blank" rel="noreferrer">
-              {variant.reference.title}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-            {entry.references.map((r) => (
-              <a key={r.url} href={r.url} target="_blank" rel="noreferrer">
-                {r.title} <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            ))}
-          </div>
         </div>
         {viewerAllowed&&<Suspense
           fallback={

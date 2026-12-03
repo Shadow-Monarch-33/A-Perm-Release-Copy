@@ -186,13 +186,6 @@ export function TrainView({
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [exerciseError, setExerciseError] = useState(false);
 
-  // Sync URL query overrides cleanly
-  useEffect(() => {
-    if (requestedCollection) {
-      setSelectedPracticeCol(mapLearnCollectionToPractice(requestedCollection));
-    }
-  }, [requestedCollection]);
-
   useEffect(() => {
     if (requestedExecFamily && executionFamilies.some((f) => f === requestedExecFamily)) {
       setExecFamily(requestedExecFamily);
@@ -716,6 +709,23 @@ export function TrainView({
                       ? ` · Mean ${(s.meanResponseMs / 1000).toFixed(2)}s`
                       : ""}
                   </p>
+                  <div className="v3-train-summary-actions">
+                    <button
+                      type="button"
+                      className="v3-btn-primary"
+                      data-testid="v3-train-review-done"
+                      onClick={() => {
+                        autoStartKeyRef.current = "";
+                        void startPracticeSession(
+                          routeMode,
+                          completed.config.collectionId,
+                          null,
+                        );
+                      }}
+                    >
+                      Done · Back to Train
+                    </button>
+                  </div>
                   {s.missedIds.length > 0 ? (
                     <div className="v3-train-missed-list">
                       <p className="v3-train-prompt">Missed cases</p>
@@ -745,23 +755,6 @@ export function TrainView({
                       No missed cases in this 10-question round.
                     </p>
                   )}
-                  <div className="v3-train-summary-actions">
-                    <button
-                      type="button"
-                      className="v3-btn-primary"
-                      data-testid="v3-train-review-done"
-                      onClick={() => {
-                        autoStartKeyRef.current = "";
-                        void startPracticeSession(
-                          routeMode,
-                          completed.config.collectionId,
-                          null,
-                        );
-                      }}
-                    >
-                      Done · Back to Train
-                    </button>
-                  </div>
                 </div>
               );
             })()

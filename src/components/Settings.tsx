@@ -287,14 +287,9 @@ export function Settings({
               ))}
             </div>
           )}
-          <a
-            className="regulations-link"
-            href="https://www.worldcubeassociation.org/regulations/#A4d"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Inspection rules · WCA Regulations
-          </a>
+          <p className="field-note">
+            8s and 12s warnings; 15.00s–16.99s adds +2; 17.00s+ is DNF.
+          </p>
         </section>
       </div>
     </Dialog>

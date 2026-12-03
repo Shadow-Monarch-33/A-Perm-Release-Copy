@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
-  ExternalLink,
   Play,
   RefreshCw,
   Star,
@@ -364,7 +363,6 @@ export function CaseDetailView({
   const prev = currentIdx > 0 ? list[currentIdx - 1] : null;
   const next = currentIdx < list.length - 1 ? list[currentIdx + 1] : null;
   const isStarred = favorites.includes(current.id);
-  const canPlayExternalRef = current.variant.reference?.url?.startsWith("https://");
   const detailStagePreset: StagePresetId | undefined =
     collection === "cmll"
       ? "roux-cmll"
@@ -556,17 +554,6 @@ export function CaseDetailView({
               >
                 Quiz Recognition
               </button>
-            )}
-            {canPlayExternalRef && (
-              <a
-                href={current.variant.reference.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="v3-ref-link"
-              >
-                <span>{current.variant.reference.title || "Source"}</span>
-                <ExternalLink size={12} />
-              </a>
             )}
           </div>
         </div>

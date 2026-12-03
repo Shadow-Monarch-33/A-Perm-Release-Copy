@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { methods } from "../../algorithms/data/methods";
 import { algorithmCases } from "../../algorithms/data/cases";
 import { CFOP_CROSS_GUIDE } from "../../algorithms/data/cfopCross";
@@ -315,7 +315,7 @@ function buildMethodStages(methodId: string): MethodStageEntry[] {
           "With the yellow cross already formed from EOCross, orient the 4 top corners with 7 OCLL cases — or upgrade to COLL to solve corner permutation simultaneously.",
         preset: "zz-ocll",
         defaultExampleId: ZZ_OCLL_CASES[0]?.id,
-        collectionLinks: [{ id: "coll", label: "Explore 40 COLL Cases" }],
+        collectionLinks: [{ id: "coll", label: "Explore 42 COLL Cases" }],
         examples: ZZ_OCLL_CASES.map((c) => ({
           id: c.id,
           title: c.name,
@@ -643,22 +643,6 @@ export function MethodOverview({
             </div>
           )}
 
-          {method.references.length > 0 && (
-            <div className="v3-stage-refs">
-              {method.references.map((ref) => (
-                <a
-                  key={ref.url}
-                  href={ref.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="v3-ref-link"
-                >
-                  <span>{ref.title}</span>
-                  <ExternalLink size={12} />
-                </a>
-              ))}
-            </div>
-          )}
         </article>
       </div>
     </div>

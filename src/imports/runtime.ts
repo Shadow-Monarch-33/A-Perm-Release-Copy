@@ -22,4 +22,4 @@ export function loadImported(family:string,force=false){
  if(!requests.has(family))requests.set(family,fetch(`/algorithms/${family}-v1.json`).then(async r=>{if(!r.ok)throw new Error('Collection unavailable');const text=await r.text();if(text.length>1_000_000)throw new Error('Collection too large');return readImported(JSON.parse(text));}).catch(e=>{requests.delete(family);throw e;}));
  return requests.get(family)!;
 }
-export function asVariant(v:ImportedVariant){return {id:v.id,notation:v.notation,setup:v.setup,reference:{title:'Logiqx · GPL-3.0 data · cross-source checked',url:'https://github.com/Logiqx/cubing-algs'},orientation:'Yellow U · white D · green F · red R. Alignment and final frame/AUF are included. Source sequence is preserved in the import data.'};}
+export function asVariant(v:ImportedVariant){return {id:v.id,notation:v.notation,setup:v.setup,reference:{title:'Logiqx · GPL-3.0 data · cross-source checked',url:'https://github.com/Logiqx/cubing-algs'},orientation:'Yellow U · white D · green F · red R. Alignment and final AUF are included.'};}

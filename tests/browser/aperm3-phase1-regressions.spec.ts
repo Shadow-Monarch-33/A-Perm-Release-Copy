@@ -29,10 +29,7 @@ test.describe("A Perm V3 Phase 1 regressions", () => {
 
     // 2-look OLL -> EO
     await page.goto("/#/learn/2look-oll");
-    const eoPill = page.getByRole("tab", { name: /EO|Edge Orientation/i });
-    if (await eoPill.count()) {
-      await eoPill.first().click();
-    }
+    await page.getByRole("tab", { name: /Orient edges/i }).first().click();
     await page.locator('[data-testid^="v3-case-tile-"]').first().click();
     await page.getByRole("button", { name: "Quiz Recognition" }).click();
     await expect(page).toHaveURL(/\/train\/recognition\?.*stage=eo/);
@@ -41,8 +38,7 @@ test.describe("A Perm V3 Phase 1 regressions", () => {
 
     // 2-look PLL -> EP
     await page.goto("/#/learn/2look-pll");
-    const epPill = page.getByRole("tab", { name: /EP|Edge Permutation/i });
-    await epPill.first().click();
+    await page.getByRole("tab", { name: /Permute edges/i }).first().click();
     await page.locator('[data-testid^="v3-case-tile-"]').first().click();
     await page.getByRole("button", { name: "Quiz Recognition" }).click();
     await expect(page).toHaveURL(/\/train\/recognition\?.*stage=ep/);
