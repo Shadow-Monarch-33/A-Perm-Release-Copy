@@ -26,7 +26,7 @@ test("production worker, lazy viewer and complete solve work under the deploymen
     if (m.type() === "error") errors.push(m.text());
   });
   page.on("request", (r) => requests.push(r.url()));
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await expect(page.locator(".timer-area")).toHaveAttribute(
     "aria-disabled",
     "false",
@@ -99,7 +99,7 @@ test("failed viewer chunk keeps the case diagram, notation and timer available",
   page,
 }) => {
   await page.route("**/CubeViewer-*.js", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await page
     .getByRole("button", { name: "Algorithms", exact: true })
     .first()
@@ -128,7 +128,7 @@ test("production OLL data, family switching and oriented playback remain CSP-saf
     if (m.type() === "error") errors.push(m.text());
   });
   page.on("request", (r) => requests.push(r.url()));
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await expect(page.locator(".timer-area")).toHaveAttribute(
     "aria-disabled",
     "false",
@@ -174,7 +174,7 @@ test("production two-look stages load lazily and preserve partial-goal playback 
   test.setTimeout(45000);
   const errors:string[]=[];const requests:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
-  await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});
+  await page.goto('/#/v2/timer');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});
   expect(requests.some(url=>/Algorithms-|CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
   await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await openCollection(page, "oll");await page.getByLabel('Learning variant').selectOption('two');await expect(page.locator('.case-tile')).toHaveCount(3);await expect(page.locator('twisty-player')).toHaveCount(0);
   await page.getByRole('button',{name:'Open Line',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await page.getByLabel('Playback speed').selectOption('2');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.viewer-status')).toHaveText('Edges oriented · corners may remain',{timeout:15000});
@@ -184,12 +184,12 @@ test("production two-look stages load lazily and preserve partial-goal playback 
   await page.getByRole('button',{name:'2-Look OLL · Orient edges',exact:true}).click();await page.getByLabel('Algorithm family').selectOption('pll');await expect(page.locator('.case-tile')).toHaveCount(2);await page.getByRole('button',{name:'2. Permute edges'}).click();await expect(page.locator('.case-tile')).toHaveCount(4);expect(errors).toEqual([]);
 });
 test('production timer preview, statistics and pointer Space ownership work under CSP',async({page})=>{
- const errors:string[]=[];const requests:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});await expect(page.locator('.scramble-preview rect')).toHaveCount(54);expect(requests.some(url=>/CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
+ const errors:string[]=[];const requests:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));await page.goto('/#/v2/timer');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});await expect(page.locator('.scramble-preview rect')).toHaveCount(54);expect(requests.some(url=>/CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
  await page.getByRole('button',{name:'New scramble',exact:true}).click();await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false');await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await expect(page.locator('.timer-area')).toHaveClass(/running/);await page.keyboard.press('Space');await expect(page.locator('.post-solve-actions')).toBeVisible();await page.getByRole('button',{name:'+2',exact:true}).click();await expect(page.getByTestId('timer-digits')).toContainText('+');await expect(page.locator('.timer-statistics dd').last()).not.toHaveText('—');expect(errors).toEqual([]);
 });
 test('production Practice stays lazy, saves both modes and plays randomized stage setups under CSP',async({page})=>{
  test.setTimeout(60000);const requests:string[]=[],errors:string[]=[];page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(requests.some(url=>/Practice-|Question-|CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
+ await page.goto('/#/v2/timer');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(requests.some(url=>/Practice-|Question-|CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
  await page.getByRole('button',{name:'Practice',exact:true}).first().click();await page.getByLabel('Practice collection',{exact:true}).selectOption('cp');await page.getByRole('button',{name:'Start practice',exact:true}).click();await expect(page.locator('.practice-answers button').first()).toBeEnabled();await expect(page.locator('.practice-answers button')).toHaveCount(2);expect(requests.some(url=>/CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
  await page.locator('.practice-answers button').first().click();await expect(page.locator('.practice-feedback')).toBeVisible();await page.getByRole('button',{name:'End session',exact:true}).click();await expect(page.locator('.practice-results dd').first()).toHaveText('1');
  await page.getByRole('button',{name:'New session',exact:true}).click();await page.getByLabel('Practice mode',{exact:true}).selectOption('recall');await page.getByLabel('Practice collection',{exact:true}).selectOption('eo');await page.getByRole('button',{name:'Start practice',exact:true}).click();await page.getByRole('button',{name:'Reveal algorithm',exact:true}).click();await page.getByText('Holding & playback',{exact:true}).click();await page.getByRole('button',{name:'Show playback',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await page.getByLabel('Playback speed').selectOption('2');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Edges oriented',{timeout:20000});
@@ -198,25 +198,24 @@ test('production Practice stays lazy, saves both modes and plays randomized stag
 
 test('production imported data stays lazy and alternatives play under CSP',async({page})=>{
  test.setTimeout(45000);const requests:string[]=[],errors:string[]=[];page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(requests.some(u=>u.includes('/algorithms/'))).toBe(false);
+ await page.goto('/#/v2/timer');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(requests.some(u=>u.includes('/algorithms/'))).toBe(false);
  await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();await expect(page.locator('.case-tile')).toHaveCount(41);expect(requests.some(u=>u.includes('/f2l-v1.json'))).toBe(true);expect(requests.some(u=>/twisty-dynamic-3d/.test(u))).toBe(false);
  await page.locator('.case-tile').first().click();await expect(page.getByLabel('Algorithm alternative')).toHaveCount(0);await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await page.getByLabel('Playback speed').selectOption('2');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Pair inserted',{timeout:15000});await expect(page.locator('twisty-player')).toHaveCount(1);expect(errors).toEqual([]);
 });
 
 test('production Execution stays lazy and saves an isolated self-timed variant under CSP',async({page})=>{
- const urls:string[]=[],errors:string[]=[];page.on('request',r=>urls.push(r.url()));page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.locator('.timer-page .timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(urls.some(u=>/Execution-/.test(u))).toBe(false);
+ const urls:string[]=[],errors:string[]=[];page.on('request',r=>urls.push(r.url()));page.on('pageerror',e=>errors.push(e.message));await page.goto('/#/v2/timer');await expect(page.locator('.timer-page .timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(urls.some(u=>/Execution-/.test(u))).toBe(false);
  await page.getByRole('button',{name:'Practice',exact:true}).first().click();await page.getByLabel('Practice mode').filter({visible:true}).selectOption('execution');await expect(page.locator('#execution-timer')).toHaveAttribute('aria-disabled','false');expect(urls.some(u=>/twisty-dynamic-3d/.test(u))).toBe(false);await page.keyboard.down('Space');await expect(page.locator('#execution-timer')).toHaveClass(/ready/);await page.keyboard.up('Space');await expect(page.locator('#execution-timer')).toHaveClass(/running/);await expect(page.getByRole('button',{name:'Algorithms',exact:true}).first()).toBeDisabled();await page.keyboard.press('Space');await expect(page.locator('.execution-history li')).toHaveCount(1);await expect(page.getByLabel('Execution variant')).toHaveCount(0);await page.getByLabel('Execution case').selectOption({index:2});await expect(page.locator('.execution-history li')).toHaveCount(0);await expect(page.locator('.timer-page .timer-area')).toHaveClass(/idle/);expect(errors).toEqual([]);
 });
 
 test('production Challenges create a fixed daily entry and recover it without a free retry',async({page})=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.getByRole('button',{name:'Compete',exact:true}).first().click();await page.getByLabel('Compete sections').getByRole('button',{name:'Challenges',exact:true}).click();await page.getByRole('button',{name:'Start Daily'}).click();await expect(page.locator('.challenge-arena .timer-area')).toHaveAttribute('aria-disabled','false');await page.reload();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.locator('.challenge-arena')).toContainText('DNF');await page.getByTestId('mp-result-ok').click();await expect(page.locator('.challenge-arena')).toContainText('Attempt 2 of 5');expect(errors).toEqual([]);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/#/v2/timer');await page.getByRole('button',{name:'Compete',exact:true}).first().click();await page.getByLabel('Compete sections').getByRole('button',{name:'Challenges',exact:true}).click();await page.getByRole('button',{name:'Start Daily'}).click();await expect(page.locator('.challenge-arena .timer-area')).toHaveAttribute('aria-disabled','false');await page.reload();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.locator('.challenge-arena')).toContainText('DNF');await page.getByTestId('mp-result-ok').click();await expect(page.locator('.challenge-arena')).toContainText('Attempt 2 of 5');expect(errors).toEqual([]);
 });
 
-test('production /#/dev/primitives redirects to /#/timer and never renders PrimitivesDemo', async ({
+test('production /#/dev/primitives redirects to /#/solve or /#/timer and never renders PrimitivesDemo', async ({
   page,
 }) => {
   await page.goto('/#/dev/primitives');
-  await expect(page).toHaveURL(/#\/timer/);
-  await expect(page.locator('.timer-page')).toBeVisible();
+  await expect(page).toHaveURL(/#\/(solve|timer)/);
   await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
 });

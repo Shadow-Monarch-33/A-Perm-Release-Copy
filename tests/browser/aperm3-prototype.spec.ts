@@ -88,13 +88,18 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
       timeout: 15000,
     });
 
-    // F2L loading never flashes fake fallback U R U' R' before real imported cases appear
+    // F2L loading shows genuine loading state without fake fallback before real imported cases appear
+    await page.route("**/algorithms/f2l-v1.json", async (route) => {
+      await new Promise((r) => setTimeout(r, 250));
+      await route.continue();
+    });
     await page.goto("/#/learn/f2l");
-    const sawFakeFallback = await page.evaluate(() =>
+    await expect(page.getByTestId("v3-collection-loading")).toBeVisible();
+    const sawFakeDuringLoad = await page.evaluate(() =>
       document.body.innerText.includes("U R U' R'"),
     );
-    expect(sawFakeFallback).toBe(false);
-    await expect(page.getByTestId("v3-collection-f2l")).toBeVisible();
+    expect(sawFakeDuringLoad).toBe(false);
+    await expect(page.getByTestId("v3-collection-f2l")).toBeVisible({ timeout: 10000 });
   });
 
   test("TRAIN: lands in Full OLL Recognition, answers card, switches to Recall (Space safe)", async ({

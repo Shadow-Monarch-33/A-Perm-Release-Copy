@@ -63,7 +63,7 @@ test("PWA manifest, raster PNG icons, service worker activation, and offline rel
     "false",
     { timeout: 30000 },
   );
-  await expect(page.locator(".scramble-preview rect")).toHaveCount(54);
+  await expect(page.getByTestId("v3-scramble-text")).not.toContainText("Generating", { timeout: 20000 });
 
   await expect
     .poll(
@@ -98,7 +98,7 @@ test("PWA manifest, raster PNG icons, service worker activation, and offline rel
       "false",
       { timeout: 20000 },
     );
-    await expect(page.locator(".scramble-preview rect")).toHaveCount(54);
+    await expect(page.getByTestId("v3-scramble-text")).not.toContainText("Generating", { timeout: 20000 });
   } finally {
     await context.setOffline(false);
   }

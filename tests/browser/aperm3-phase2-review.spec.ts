@@ -71,18 +71,25 @@ test.describe("A Perm V3 Phase 2: 10-question review", () => {
       timeout: 15000,
     });
 
-    // Pick a wrong choice if possible, or just answer and check if missed
-    const choices = page.locator(".v3-choice-card");
-    await choices.first().click();
-    const wrongCount = await page.locator(".v3-choice-card.is-wrong").count();
-    if (wrongCount > 0) {
-      await expect(page.getByTestId("v3-train-review-10q")).toContainText(
-        "Review 1 missed · 10Q",
-      );
-      await page.getByTestId("v3-train-review-10q").click();
-      await expect(page.getByTestId("v3-train-review-status")).toContainText(
-        "Repeating 1 missed case · Question 1 of 10",
-      );
+    // Deterministically record at least one miss in open-ended Recognition
+    let recordedMiss = false;
+    for (let attempt = 0; attempt < 6 && !recordedMiss; attempt += 1) {
+      await page.locator(".v3-choice-card").first().click();
+      await expect(page.locator(".v3-choice-card.is-correct")).toHaveCount(1);
+      if ((await page.locator(".v3-choice-card.is-wrong").count()) > 0) {
+        recordedMiss = true;
+      } else {
+        await page.keyboard.press("Enter");
+      }
     }
+    expect(recordedMiss).toBe(true);
+
+    await expect(page.getByTestId("v3-train-review-10q")).toContainText(
+      "Review 1 missed · 10Q",
+    );
+    await page.getByTestId("v3-train-review-10q").click();
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Repeating 1 missed case · Question 1 of 10",
+    );
   });
 });

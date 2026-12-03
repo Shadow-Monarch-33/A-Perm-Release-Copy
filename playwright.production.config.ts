@@ -9,6 +9,6 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --port ${port}`,
     url: baseURL,
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
   },
 });
