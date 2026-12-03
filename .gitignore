@@ -72,3 +72,6 @@ work/
 .impeccable/questions/
 .impeccable/review/
 .impeccable/*.local.json
+
+supabase/.temp/
+supabase/.branches/

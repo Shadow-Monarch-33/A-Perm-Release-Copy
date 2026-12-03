@@ -45,3 +45,16 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
 ### Verification
 - `npx vitest run tests/accounts-local.test.ts`: 6/6 tests passed.
 - `npm run typecheck` & `npm run lint`: passed.
+
+---
+
+## Milestone 3: Local Supabase Postgres Sync Protocol
+
+### Implemented
+- `supabase/config.toml` & `supabase/templates/magic_link.html`: Isolated local Supabase project (`aperm_accounts_local`) on unique ports (`API 55421`, `DB 55422`, `Studio 55423`, `Mailpit 55424`) with 6-digit `{{ .Token }}` OTP templates for both `confirmation` and `magic_link`.
+- `supabase/migrations/20261204000001_accounts_sync_schema.sql`: Private `aperm_sync` schema (`account_state`, `entities`, `operation_receipts`, `change_log`) with `FORCE ROW LEVEL SECURITY` and `auth.uid()` ownership policies; direct table DML revoked from `PUBLIC`, `anon`, and `authenticated`.
+- `supabase/migrations/20261204000002_accounts_sync_rpcs.sql`: `SECURITY DEFINER` RPCs with pinned `search_path` (`sync_ensure_account`, `sync_push`, `sync_pull`, `sync_begin_delete`), `FOR UPDATE` account serialization, SHA-256 receipt idempotency, field-level CAS, atomic session+child tombstoning, bounded commit-order pagination, and inactive/deleted account gate.
+- `tests/accounts-supabase.integration.test.ts` & `npm run test:supabase`: Real two-user (`alice` & `bob`) integration test against local Docker Supabase + Mailpit OTP delivery.
+
+### Verification
+- `supabase db reset` rebuilt from migrations and `tests/accounts-supabase.integration.test.ts` passed.

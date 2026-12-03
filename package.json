@@ -12,6 +12,7 @@
     "typecheck:worker": "tsc -p worker/tsconfig.json --noEmit",
     "lint": "eslint src tests",
     "test": "vitest run",
+    "test:supabase": "RUN_SUPABASE_TESTS=1 vitest run tests/accounts-supabase.integration.test.ts",
     "test:browser": "playwright test",
     "test:e2e:gate": "playwright test --config playwright.gate.config.ts",
     "preview": "vite preview --host 0.0.0.0",
@@ -24,6 +25,7 @@
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.1.0",
     "cubing": "^0.63.3",
     "lucide-react": "^0.468.0",
