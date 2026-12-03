@@ -482,6 +482,19 @@ export function AccountProvider({ children }: { children: ReactNode }) {
               "Could not sync all pending changes. Export pending work or discard changes to sign out.",
           };
         }
+        const current = controller.getScope();
+        if (current.kind === "account") {
+          const db = new AccountDatabase(current.accountId);
+          const remaining = await db.listOutbox();
+          if (remaining.length > 0) {
+            await refreshStatus(current);
+            return {
+              ok: false,
+              error:
+                "Pending or conflicted changes remain. Resolve conflicts, export pending work, or discard changes to sign out.",
+            };
+          }
+        }
       }
 
       await controller.teardownToGuest({

@@ -38,3 +38,13 @@ Branch: `design/aperm-calm-ui` (base: `e98d46e`)
 
 ### Local Review Preview
 - Isolated localhost preview: `http://localhost:4173/` (with local Supabase on `http://127.0.0.1:55421` and Edge Function `delete-account` served locally)
+
+## Post-Review Acceptance Fixes
+
+- **Sign-out export & pending/conflict guards (`src/v3/me/AccountDrawer.tsx`, `src/accounts/AccountProvider.tsx`)**:
+  - `handleExport()` returns a boolean success/failure result; `export_then_remove` aborts sign-out and keeps the drawer open if export fails.
+  - `signOut("sync_first")` verifies `AccountDatabase.listOutbox()` is empty before purging the account scope, keeping the drawer open if queued or conflicted work remains.
+- **Production OAuth provider gating (`src/accounts/supabaseClient.ts`, `src/v3/me/AccountDialog.tsx`)**:
+  - Production builds show only configured social providers and hide the social section + `"or with email"` divider when none are configured (preserving email OTP).
+  - Disabled Google/GitHub demo buttons remain visible only in dev or when `VITE_SUPABASE_OAUTH_PREVIEW=true`.
+- **Verified (`accounts-sync.spec.ts`)**: Production-build auth modal hides unconfigured OAuth providers/divider; `sync_first` with conflict and failed `export_then_remove` keep the Account Drawer open with error alerts without purging.

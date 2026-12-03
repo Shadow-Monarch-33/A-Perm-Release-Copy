@@ -33,6 +33,14 @@ export function getConfiguredOAuthProviders(): Record<OAuthProviderId, boolean> 
   };
 }
 
+export function isOAuthDemoPreviewEnabled(): boolean {
+  return (
+    Boolean(import.meta.env.DEV) ||
+    (import.meta.env.VITE_SUPABASE_OAUTH_PREVIEW ?? "").trim().toLowerCase() ===
+      "true"
+  );
+}
+
 let cachedClient: SupabaseClient | null = null;
 let cachedConfigKey = "";
 

@@ -144,11 +144,13 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       await expect(guestPage.getByTestId("v3-topbar-login-btn")).toBeVisible();
     }
 
-    // Check 320px responsive Sign Up / Log In modal & calm copy
+    // Check 320px responsive Sign Up / Log In modal & calm copy (production build hides unconfigured OAuth providers & divider)
     await guestPage.getByTestId("v3-topbar-signup-btn").click();
     await expect(guestPage.getByTestId("v3-account-dialog")).toBeVisible();
-    await expect(guestPage.getByTestId("v3-oauth-google-btn")).toBeDisabled();
-    await expect(guestPage.getByTestId("v3-oauth-github-btn")).toBeDisabled();
+    await expect(guestPage.getByTestId("v3-oauth-google-btn")).toHaveCount(0);
+    await expect(guestPage.getByTestId("v3-oauth-github-btn")).toHaveCount(0);
+    await expect(guestPage.locator(".v3-auth-divider")).toHaveCount(0);
+    await expect(guestPage.getByTestId("v3-account-email-input")).toBeVisible();
     await expect(guestPage.getByText("Optional private backup")).toHaveCount(0);
     await expect(guestPage.getByTestId("v3-account-continue-guest")).toHaveText(
       "Continue as guest",
@@ -335,6 +337,36 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       { timeout: 15000 },
     );
     await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
+
+    // Test sign-out guards: sync_first with conflict keeps drawer open; failed export_then_remove keeps drawer open
+    await pageB.getByTestId("v3-account-signout-btn").click();
+    await expect(pageB.getByTestId("v3-account-signout-guard")).toBeVisible();
+    await pageB.getByTestId("v3-signout-sync-first").click();
+    await expect(pageB.getByTestId("v3-account-drawer")).toBeVisible();
+    await expect(pageB.getByRole("alert")).toBeVisible();
+
+    await pageB.evaluate(() => {
+      const orig = URL.createObjectURL;
+      Object.assign(window, {
+        __restoreCreateObjectUrl: () => {
+          URL.createObjectURL = orig;
+        },
+      });
+      URL.createObjectURL = () => {
+        throw new Error("Simulated export failure");
+      };
+    });
+    await pageB.getByTestId("v3-signout-export-remove").click();
+    await expect(pageB.getByTestId("v3-account-drawer")).toBeVisible();
+    await expect(pageB.getByRole("alert")).toContainText(
+      "Simulated export failure",
+    );
+    await pageB.evaluate(() => {
+      (
+        window as unknown as { __restoreCreateObjectUrl: () => void }
+      ).__restoreCreateObjectUrl();
+    });
+
     await pageB.getByRole("button", { name: "Keep server" }).first().click();
     await pageB.keyboard.press("Escape");
     await expect(pageB.getByTestId("v3-me-count")).toHaveText("0");

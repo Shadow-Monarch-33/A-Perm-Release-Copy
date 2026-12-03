@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Mail, X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
-import type { OAuthProviderId } from "../../accounts/supabaseClient";
+import {
+  isOAuthDemoPreviewEnabled,
+  type OAuthProviderId,
+} from "../../accounts/supabaseClient";
 import { useDialogFocus } from "../components/useDialogFocus";
 
 export type AuthModalMode = "signup" | "login";
@@ -177,8 +180,7 @@ export function AccountDialog({
   }
 
   const isSignup = mode === "signup";
-  const anyOAuthDisabled =
-    !account.oauthProviders.google || !account.oauthProviders.github;
+  const showUnconfiguredOAuth = isOAuthDemoPreviewEnabled();
   const providerList: Array<{
     id: OAuthProviderId;
     label: string;
@@ -187,6 +189,12 @@ export function AccountDialog({
     { id: "google", label: "Continue with Google", icon: <GoogleColorIcon /> },
     { id: "github", label: "Continue with GitHub", icon: <GitHubMark /> },
   ];
+  const visibleProviders = showUnconfiguredOAuth
+    ? providerList
+    : providerList.filter((p) => account.oauthProviders[p.id]);
+  const anyOAuthDisabled = visibleProviders.some(
+    (p) => !account.oauthProviders[p.id],
+  );
 
   return (
     <div
@@ -267,37 +275,41 @@ export function AccountDialog({
             </p>
           ) : (
             <>
-              <div className="v3-oauth-stack" aria-label="Third-party sign-in">
-                {providerList.map((p) => {
-                  const enabled = account.oauthProviders[p.id];
-                  const isLoading = oauthBusy === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      className="v3-oauth-btn"
-                      data-testid={`v3-oauth-${p.id}-btn`}
-                      disabled={!enabled || busy}
-                      aria-disabled={!enabled || busy}
-                      aria-describedby={!enabled ? "v3-oauth-preview-note" : undefined}
-                      title={!enabled ? "Not configured in this preview" : undefined}
-                      onClick={() => void handleOAuth(p.id)}
-                    >
-                      {p.icon}
-                      <span>{isLoading ? "Redirecting…" : p.label}</span>
-                    </button>
-                  );
-                })}
-                {anyOAuthDisabled && (
-                  <span id="v3-oauth-preview-note" className="v3-sr-only">
-                    Disabled provider options are not configured in this preview.
-                  </span>
-                )}
-              </div>
+              {visibleProviders.length > 0 && (
+                <>
+                  <div className="v3-oauth-stack" aria-label="Third-party sign-in">
+                    {visibleProviders.map((p) => {
+                      const enabled = account.oauthProviders[p.id];
+                      const isLoading = oauthBusy === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className="v3-oauth-btn"
+                          data-testid={`v3-oauth-${p.id}-btn`}
+                          disabled={!enabled || busy}
+                          aria-disabled={!enabled || busy}
+                          aria-describedby={!enabled ? "v3-oauth-preview-note" : undefined}
+                          title={!enabled ? "Not configured in this preview" : undefined}
+                          onClick={() => void handleOAuth(p.id)}
+                        >
+                          {p.icon}
+                          <span>{isLoading ? "Redirecting…" : p.label}</span>
+                        </button>
+                      );
+                    })}
+                    {anyOAuthDisabled && (
+                      <span id="v3-oauth-preview-note" className="v3-sr-only">
+                        Disabled provider options are not configured in this preview.
+                      </span>
+                    )}
+                  </div>
 
-              <div className="v3-auth-divider" aria-hidden="true">
-                <span>or with email</span>
-              </div>
+                  <div className="v3-auth-divider" aria-hidden="true">
+                    <span>or with email</span>
+                  </div>
+                </>
+              )}
 
               {step === "email" ? (
                 <form

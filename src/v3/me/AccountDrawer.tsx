@@ -115,8 +115,8 @@ export function AccountDrawer({
     }
   }
 
-  async function handleExport() {
-    if (!account) return;
+  async function handleExport(): Promise<boolean> {
+    if (!account) return false;
     setBusy(true);
     setError("");
     try {
@@ -133,8 +133,10 @@ export function AccountDrawer({
           ? "Exported confirmed server snapshot."
           : `Exported local account state (${exp.pendingCount} pending, ${exp.conflictedCount} conflicts).`,
       );
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -148,7 +150,8 @@ export function AccountDrawer({
     setError("");
     try {
       if (modeArg === "export_then_remove") {
-        await handleExport();
+        const exported = await handleExport();
+        if (!exported) return;
       }
       const res = await account.signOut(modeArg, lockState);
       if (!res.ok) {
