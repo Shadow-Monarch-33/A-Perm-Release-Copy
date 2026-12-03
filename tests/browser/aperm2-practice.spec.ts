@@ -14,7 +14,7 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
       .locator(".sidebar-nav")
       .getByRole("button", { name: "Practice", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/practice$/);
+    await expect(page).toHaveURL(/#\/v2\/practice$/);
     await expect(page.getByRole("heading", { name: "Practice", level: 1 })).toBeVisible();
 
     const tablist = page.getByRole("tablist", { name: "Practice workspace tabs" });
@@ -27,20 +27,20 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
     await page.keyboard.press("ArrowRight");
     await expect(recallTab).toBeFocused();
     await expect(recallTab).toHaveAttribute("aria-selected", "true");
-    await expect(page).toHaveURL(/#\/practice\/recall$/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/recall$/);
     await expect(page.getByLabel("Practice mode", { exact: true }).filter({ visible: true })).toHaveValue("recall");
 
     await page.keyboard.press("ArrowRight");
     await expect(execTab).toBeFocused();
     await expect(execTab).toHaveAttribute("aria-selected", "true");
-    await expect(page).toHaveURL(/#\/practice\/execution$/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/execution$/);
     await expect(page.locator("#execution-timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 15000,
     });
 
     // Reload stays on Execution with single Practice heading and ready timer
     await page.reload();
-    await expect(page).toHaveURL(/#\/practice\/execution$/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/execution$/);
     await expect(page.getByRole("heading", { name: "Practice", level: 1 })).toHaveCount(1);
     await expect(
       page.getByRole("tablist", { name: "Practice workspace tabs" }).getByRole("tab", { name: "Execution" }),
@@ -51,7 +51,7 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
 
     // Mode select inside Execution switches tab + route back cleanly
     await page.getByLabel("Practice mode", { exact: true }).filter({ visible: true }).selectOption("recognition");
-    await expect(page).toHaveURL(/#\/practice\/recognition$/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/recognition$/);
     await expect(
       page.getByRole("tablist", { name: "Practice workspace tabs" }).getByRole("tab", { name: "Recognition" }),
     ).toHaveAttribute("aria-selected", "true");
@@ -61,7 +61,7 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
-    await page.goto("/#/practice/execution");
+    await page.goto("/#/v2/practice/execution");
     const execTimer = page.locator("#execution-timer");
     await expect(execTimer).toHaveAttribute("aria-disabled", "false", { timeout: 20000 });
 
@@ -79,7 +79,7 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
       .getByRole("tablist", { name: "Practice workspace tabs" })
       .getByRole("tab", { name: "Algorithm Recall" })
       .click();
-    await expect(page).toHaveURL(/#\/practice\/recall$/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/recall$/);
     await page.getByLabel("Practice collection", { exact: true }).selectOption("eo");
     await page.getByRole("button", { name: "Start practice", exact: true }).click();
     await page.getByRole("button", { name: "Reveal algorithm", exact: true }).click();

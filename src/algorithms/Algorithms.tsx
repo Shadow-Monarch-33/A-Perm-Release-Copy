@@ -45,7 +45,7 @@ function buildAlgorithmsPath({
 export default function Algorithms({ visible, onPractice, onExecution, viewerAllowed = true }: { visible: boolean; onPractice: (id:string)=>void; onExecution:(target:ExecutionTarget)=>void;viewerAllowed?:boolean }) {
   const location = useLocation();
   const routerNavigate = useNavigate();
-  const params = useParams<{
+  const rawParams = useParams<{
     method?: string;
     stage?: string;
     collection?: string;
@@ -56,6 +56,15 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
     routePrefix && location.pathname.startsWith(routePrefix)
       ? location.pathname.slice(routePrefix.length) || "/"
       : location.pathname;
+  const pathParts = effectivePathname.startsWith("/algorithms/")
+    ? effectivePathname.slice("/algorithms/".length).split("/").filter(Boolean).map(decodeURIComponent)
+    : [];
+  const params = {
+    method: rawParams.method ?? pathParts[0],
+    stage: rawParams.stage ?? pathParts[1],
+    collection: rawParams.collection ?? pathParts[2],
+    caseId: rawParams.caseId ?? pathParts[3],
+  };
   const activeUrlMatchesAlgorithms =
     visible && effectivePathname.startsWith("/algorithms");
   const routeKey = activeUrlMatchesAlgorithms

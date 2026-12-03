@@ -130,5 +130,5 @@ test("navigation updates hash URL cleanly and survives reload", async ({
   await waitTimerReady(page);
   await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
   await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/algorithms");
+  expect(page.url()).toContain("#/v2/algorithms");
 });

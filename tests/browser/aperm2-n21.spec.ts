@@ -341,7 +341,7 @@ test.describe("N21 — Bugs 1 & 2 + Event-Specific Community Ghost Eligibility",
     await expect(cards.nth(1)).toContainText("Unavailable for Ghost Race");
 
     await cards.first().getByRole("button", { name: "Race Ghost" }).click();
-    await expect(page).toHaveURL(/#\/compete\/ghost/);
+    await expect(page).toHaveURL(/#\/v2\/compete\/ghost/);
     await expect(page.locator(".challenge-arena")).toContainText("2×2×2");
     await expect(page.locator(".challenge-arena")).toContainText(active222Scramble);
   });

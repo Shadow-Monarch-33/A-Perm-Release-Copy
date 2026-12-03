@@ -147,7 +147,7 @@ test.describe("A Perm 2.0 — N22 Privacy, Legal, Handles & Local Reset", () => 
       page.getByText(/not affiliated with or endorsed by the World Cube Association/i),
     ).toBeVisible();
     await page.getByRole("button", { name: "Privacy Policy", exact: true }).click();
-    await expect(page).toHaveURL(/#\/legal\/privacy/);
+    await expect(page).toHaveURL(/#\/(v2\/)?legal\/privacy/);
 
     // Space on /#/legal/* must not arm the hidden timer
     await page.keyboard.down("Space");
@@ -176,7 +176,7 @@ test.describe("A Perm 2.0 — N22 Privacy, Legal, Handles & Local Reset", () => 
     }
 
     await page.getByRole("button", { name: "Back to Timer", exact: true }).click();
-    await expect(page).toHaveURL(/#\/timer/);
+    await expect(page).toHaveURL(/#\/(v2\/)?timer/);
     await expect(page.locator(".timer-page")).toBeVisible();
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false");
 

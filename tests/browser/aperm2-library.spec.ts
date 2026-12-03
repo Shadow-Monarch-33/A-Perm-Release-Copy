@@ -14,14 +14,14 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
       .locator(".sidebar-nav")
       .getByRole("button", { name: "Algorithms", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/algorithms$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms$/);
 
     // Open CFOP -> defaults to F2L workspace, then switch to Stage 4: PLL
     await page.getByRole("button", { name: /CFOP/i }).first().click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop$/);
 
     await page.locator('.stage-nav-pill:has-text("4. PLL")').click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full$/);
 
     // Filter PLL and verify persistence across case detail navigation & Practice tab round-trip
     const pllSearch = page.getByLabel("Search cases");
@@ -36,12 +36,12 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
 
     // Open T PLL -> Back -> filters stay applied
     await tTile.click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full\/pll-t$/);
     await expect(
       page.getByRole("button", { name: "All methods", exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "PLL cases" }).click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full$/);
     await expect(page.getByLabel("Search cases")).toHaveValue("T");
     await expect(page.locator(".case-tile")).toHaveCount(filteredCount);
 
@@ -50,19 +50,19 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
       .locator(".sidebar-nav")
       .getByRole("button", { name: "Practice", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/practice/);
+    await expect(page).toHaveURL(/#\/v2\/practice/);
     await page
       .locator(".sidebar-nav")
       .getByRole("button", { name: "Algorithms", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full$/);
     await expect(page.getByLabel("Search cases")).toHaveValue("T");
 
     // Reset filter, open T PLL, verify single canonical Recommended algorithm UI, reload & Practice Execution round-trip
     await page.getByRole("button", { name: "All 21", exact: true }).click();
     await page.getByLabel("Search cases").fill("");
     await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full\/pll-t$/);
 
     await expect(page.getByRole("heading", { name: "Recommended algorithm", exact: true })).toBeVisible();
     await expect(page.getByLabel("Algorithm alternative")).toHaveCount(0);
@@ -71,22 +71,22 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
 
     // Reload preserves selected case with its single primary algorithm
     await page.reload();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full\/pll-t$/);
     await expect(page.getByLabel("Algorithm alternative")).toHaveCount(0);
     await expect(page.getByTestId("algorithm-notation")).toHaveText(primaryNotation);
 
     // Launch Practice Execution from this exact case & return via browser Back
     await page.getByRole("button", { name: "Practice Execution" }).click();
-    await expect(page).toHaveURL(/#\/practice\/execution/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/execution/);
     await expect(page.getByLabel("Execution variant")).toHaveCount(0);
     await page.getByRole("button", { name: "Reveal algorithm", exact: true }).click();
     await expect(page.locator(".execution-reference .algorithm-notation")).toHaveText(primaryNotation);
     await page.goBack();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll\/full\/pll-t$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full\/pll-t$/);
     await expect(page.getByTestId("algorithm-notation")).toHaveText(primaryNotation);
 
     // Imported COLL library hides alternative count badges and shows only primary algorithm on detail
-    await page.goto("/#/algorithms/library/coll");
+    await page.goto("/#/v2/algorithms/library/coll");
     await expect(page.locator(".case-tile")).toHaveCount(42, { timeout: 20000 });
     await expect(page.locator(".case-tile").filter({ hasText: /\d+\s+algorithms/i })).toHaveCount(0);
     await page.locator(".case-tile").first().click();
@@ -98,7 +98,7 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
-    await page.goto("/#/algorithms/cfop/oll/full");
+    await page.goto("/#/v2/algorithms/cfop/oll/full");
     await expect(page.getByLabel("Search cases")).toBeVisible({ timeout: 20000 });
 
     await page.evaluate(() => window.scrollTo(0, 500));
@@ -106,25 +106,25 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     expect(scrolledBefore).toBeGreaterThan(200);
 
     await page.locator(".case-tile").last().click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/oll\/full\/oll-/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll\/full\/oll-/);
 
     await page.getByRole("button", { name: "OLL cases" }).click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/oll\/full$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll\/full$/);
     await expect
       .poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 })
       .toBeGreaterThan(200);
 
     // Deep link Roux CMLL and First Block 3D Demo dialog
-    await page.goto("/#/algorithms/roux/cmll/full");
+    await page.goto("/#/v2/algorithms/roux/cmll/full");
     await expect(page.getByRole("heading", { name: /CMLL/i })).toBeVisible({ timeout: 20000 });
     await page.locator(".cmll-card").first().click();
-    await expect(page).toHaveURL(/#\/algorithms\/roux\/cmll\/full\//);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/roux\/cmll\/full\//);
 
     await page.getByRole("button", { name: /Back to CMLL cases/i }).click();
-    await expect(page).toHaveURL(/#\/algorithms\/roux\/cmll\/full$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/roux\/cmll\/full$/);
 
     await page.locator('.stage-nav-pill:has-text("1. First Block (FB)")').click();
-    await expect(page).toHaveURL(/#\/algorithms\/roux\/fb$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/roux\/fb$/);
 
     const demoTrigger = page.getByRole("button", { name: /Watch 3D Demo/i }).first();
     await demoTrigger.click();
@@ -149,7 +149,7 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     });
 
     await page.setViewportSize({ width: 1280, height: 860 });
-    await page.goto("/#/algorithms/cfop/f2l/full");
+    await page.goto("/#/v2/algorithms/cfop/f2l/full");
     await expect(page.locator(".f2l-card")).toHaveCount(41, { timeout: 20000 });
 
     await page.getByRole("button", { name: "Open F2L 2", exact: true }).click();
@@ -183,7 +183,7 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     });
 
     await page.getByRole("button", { name: "Practice Execution", exact: true }).click();
-    await expect(page).toHaveURL(/#\/practice\/execution/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/execution/);
     await page.getByRole("button", { name: "Reveal algorithm", exact: true }).click();
     await expect(page.locator(".execution-reference .algorithm-notation")).toHaveText(
       "U' R U R' U2 R U' R'",
@@ -204,7 +204,7 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     });
 
     await page.setViewportSize({ width: 1280, height: 860 });
-    await page.goto("/#/algorithms/cfop/f2l/full/import-logiqx-f2l-5");
+    await page.goto("/#/v2/algorithms/cfop/f2l/full/import-logiqx-f2l-5");
 
     const errorBanner = page.getByTestId("f2l-algorithm-error");
     await expect(errorBanner).toBeVisible({ timeout: 20000 });

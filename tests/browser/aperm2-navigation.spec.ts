@@ -20,32 +20,32 @@ test("hash URLs update across navigation, survive reload, and follow Back/Forwar
 
   await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
   await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/algorithms");
+  expect(page.url()).toContain("#/v2/algorithms");
 
   await page.reload();
   await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/algorithms");
+  expect(page.url()).toContain("#/v2/algorithms");
 
   await page.getByRole("button", { name: "Progress", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
-  expect(page.url()).toContain("#/progress");
+  expect(page.url()).toContain("#/v2/progress");
 
   await page.goBack();
   await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/algorithms");
+  expect(page.url()).toContain("#/v2/algorithms");
 
   await page.goForward();
   await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
-  expect(page.url()).toContain("#/progress");
+  expect(page.url()).toContain("#/v2/progress");
 
   // Direct deep link into Practice Execution
-  await page.goto("/#/practice/execution");
+  await page.goto("/#/v2/practice/execution");
   await expect(page.locator("#execution-timer")).toHaveAttribute(
     "aria-disabled",
     "false",
     { timeout: 30000 },
   );
-  expect(page.url()).toContain("#/practice/execution");
+  expect(page.url()).toContain("#/v2/practice/execution");
 });
 
 test("legacy ?room= and #aperm-share= URLs route cleanly and keep share state", async ({
@@ -113,13 +113,13 @@ test("legacy ?room= and #aperm-share= URLs route cleanly and keep share state", 
 test("browser Back while timing blocks abandonment without blocking Space to stop", async ({
   page,
 }) => {
-  await page.goto("/#/algorithms");
+  await page.goto("/#/v2/algorithms");
   await expect(page.locator(".method-columns")).toBeVisible();
 
   await page.getByRole("button", { name: "Timer", exact: true }).first().click();
   const timer = page.locator("#timer");
   await expect(timer).toHaveAttribute("aria-disabled", "false", { timeout: 30000 });
-  expect(page.url()).toContain("#/timer");
+  expect(page.url()).toContain("#/v2/timer");
 
   // Start solo timer
   await timer.focus();
@@ -130,7 +130,7 @@ test("browser Back while timing blocks abandonment without blocking Space to sto
 
   // Attempt browser Back while timer is running
   await page.goBack();
-  await expect(page).toHaveURL(/#\/timer/);
+  await expect(page).toHaveURL(/#\/v2\/timer/);
   await expect(timer).toHaveClass(/running/);
   await expect(
     page.locator(".navigation-guard-banner"),

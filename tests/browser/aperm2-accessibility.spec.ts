@@ -9,13 +9,13 @@ const VIEWPORTS = [
 
 const SCREENS = [
   { slug: "timer", hash: "#/" },
-  { slug: "algorithms", hash: "#/algorithms" },
-  { slug: "practice", hash: "#/practice/recognition" },
-  { slug: "compete-battle", hash: "#/compete/battle" },
-  { slug: "compete-ghost", hash: "#/compete/ghost" },
-  { slug: "compete-challenges", hash: "#/compete/challenges" },
-  { slug: "compete-community", hash: "#/compete/community" },
-  { slug: "progress", hash: "#/progress" },
+  { slug: "algorithms", hash: "#/v2/algorithms" },
+  { slug: "practice", hash: "#/v2/practice/recognition" },
+  { slug: "compete-battle", hash: "#/v2/compete/battle" },
+  { slug: "compete-ghost", hash: "#/v2/compete/ghost" },
+  { slug: "compete-challenges", hash: "#/v2/compete/challenges" },
+  { slug: "compete-community", hash: "#/v2/compete/community" },
+  { slug: "progress", hash: "#/v2/progress" },
 ] as const;
 
 async function countVisibleOrPanelH1s(page: Page): Promise<number> {
@@ -141,11 +141,11 @@ test.describe("A Perm 2.0 accessibility & responsive release gate", () => {
     await expect(settingsBtn).toBeFocused();
 
     // 3. Compete navigation and roving arrow keys on Practice & Progress WAI-ARIA Tabs
-    await page.goto("/#/compete/battle");
+    await page.goto("/#/v2/compete/battle");
     const competeNav = page.getByRole("navigation", { name: "Compete sections" });
     await expect(competeNav).toBeVisible();
 
-    await page.goto("/#/practice/recognition");
+    await page.goto("/#/v2/practice/recognition");
     const practiceTabs = page.getByRole("tablist", {
       name: "Practice workspace tabs",
     });
@@ -155,7 +155,7 @@ test.describe("A Perm 2.0 accessibility & responsive release gate", () => {
     await expect(practiceTabs.getByRole("tab").nth(1)).toBeFocused();
 
     // 4. Progress chart view + roving arrow focus + accessible data table disclosure inside <details>
-    await page.goto("/#/progress/charts");
+    await page.goto("/#/v2/progress/charts");
     const progressTabs = page.getByRole("tablist", { name: "Progress views" });
     await expect(progressTabs).toBeVisible();
     await progressTabs.getByRole("tab").nth(1).focus();
@@ -163,7 +163,7 @@ test.describe("A Perm 2.0 accessibility & responsive release gate", () => {
     await expect(progressTabs.getByRole("tab").first()).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(progressTabs.getByRole("tab").nth(1)).toBeFocused();
-    await page.goto("/#/progress/charts");
+    await page.goto("/#/v2/progress/charts");
     const disclosure = page.getByText("Progression data table (1)", {
       exact: true,
     });

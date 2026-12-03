@@ -39,7 +39,7 @@ test("shell renders 5 primary destinations, Settings utility, Timer-scoped histo
 
   // Compete exposes Live Battle, Ghost Race, Challenges, and Community sub-navigation
   await page.getByRole("button", { name: "Compete", exact: true }).first().click();
-  await expect(page).toHaveURL(/#\/compete\/battle/);
+  await expect(page).toHaveURL(/#\/v2\/compete\/battle/);
   const competeSubnav = page.getByLabel("Compete sections");
   await expect(competeSubnav.locator(".compete-subnav-item")).toHaveText([
     "Live Battle",
@@ -48,12 +48,12 @@ test("shell renders 5 primary destinations, Settings utility, Timer-scoped histo
     "Community",
   ]);
   await competeSubnav.getByRole("button", { name: "Ghost Race", exact: true }).click();
-  await expect(page).toHaveURL(/#\/compete\/ghost/);
+  await expect(page).toHaveURL(/#\/v2\/compete\/ghost/);
   await competeSubnav.getByRole("button", { name: "Challenges", exact: true }).click();
-  await expect(page).toHaveURL(/#\/compete\/challenges/);
+  await expect(page).toHaveURL(/#\/v2\/compete\/challenges/);
   await expect(page.getByRole("heading", { name: "Challenges" })).toBeVisible();
   await competeSubnav.getByRole("button", { name: "Community", exact: true }).click();
-  await expect(page).toHaveURL(/#\/compete\/community/);
+  await expect(page).toHaveURL(/#\/v2\/compete\/community/);
 
   // Tablet (768px): compact header nav without bottom mobile bar
   await page.setViewportSize({ width: 768, height: 900 });

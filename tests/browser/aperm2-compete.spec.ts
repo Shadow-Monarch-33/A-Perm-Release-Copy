@@ -57,7 +57,7 @@ test.describe("Compete: standalone Community, stale-response guard, Shared Recor
       });
     });
 
-    await page.goto("/#/compete/community");
+    await page.goto("/#/v2/compete/community");
     await expect(
       page.getByRole("heading", { name: "Community Highlights", level: 1 }),
     ).toBeVisible({ timeout: 20000 });
@@ -77,7 +77,7 @@ test.describe("Compete: standalone Community, stale-response guard, Shared Recor
       .first()
       .getByRole("button", { name: "Race Ghost" })
       .click();
-    await expect(page).toHaveURL(/#\/compete\/ghost$/);
+    await expect(page).toHaveURL(/#\/v2\/compete\/ghost$/);
     await expect(page.getByTestId("ghost-target-banner")).toContainText("FreshFastSolver");
     await expect(page.getByTestId("arena-state-pill")).toHaveText(/Reserved|Ready/);
 
@@ -100,7 +100,7 @@ test.describe("Compete: standalone Community, stale-response guard, Shared Recor
     await page.route("**/api/community/solves*", (route) =>
       route.fulfill({ json: { ok: true, nextCursor: null, solves: [] } }),
     );
-    await page.goto("/#/compete/ghost");
+    await page.goto("/#/v2/compete/ghost");
     const tablist = page.getByRole("tablist", { name: "Ghost source" });
     await expect(tablist.getByRole("tab", { name: "Community" })).toBeVisible();
     await expect(tablist.getByRole("tab", { name: "My PB" })).toBeVisible();

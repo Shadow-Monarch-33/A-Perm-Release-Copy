@@ -99,7 +99,7 @@ test.describe("Progress workspace: independent Analysis scope, subviews, and dat
       .locator(".sidebar-nav")
       .getByRole("button", { name: "Progress", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/progress$/);
+    await expect(page).toHaveURL(/#\/v2\/progress$/);
     await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
     await expect(page.getByTestId("progress-recording-badge")).toContainText("Main Session");
 
@@ -132,7 +132,7 @@ test.describe("Progress workspace: independent Analysis scope, subviews, and dat
       "aria-selected",
       "true",
     );
-    await expect(page).toHaveURL(/#\/progress\/charts$/);
+    await expect(page).toHaveURL(/#\/v2\/progress\/charts$/);
 
     // One chart visible at a time + accessible table disclosure
     await expect(page.getByRole("heading", { name: "Solve Time Progression" })).toBeVisible();
@@ -150,14 +150,14 @@ test.describe("Progress workspace: independent Analysis scope, subviews, and dat
 
     // Compare subview
     await tablist.getByRole("tab", { name: "Compare" }).click();
-    await expect(page).toHaveURL(/#\/progress\/compare$/);
+    await expect(page).toHaveURL(/#\/v2\/progress\/compare$/);
     await expect(page.getByRole("heading", { name: /Session Comparison/ })).toBeVisible();
 
     // Sessions subview & explicit "Record here"
     await tablist.getByRole("tab", { name: "Sessions" }).click();
-    await expect(page).toHaveURL(/#\/progress\/sessions$/);
+    await expect(page).toHaveURL(/#\/v2\/progress\/sessions$/);
     await page.reload();
-    await expect(page).toHaveURL(/#\/progress\/sessions$/);
+    await expect(page).toHaveURL(/#\/v2\/progress\/sessions$/);
     await page.getByRole("button", { name: "Record here", exact: true }).click();
     await expect(page.getByTestId("progress-recording-badge")).toContainText("Alpha Drill");
 

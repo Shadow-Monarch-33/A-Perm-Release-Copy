@@ -208,7 +208,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     await page.route("**/api/community/solves*", (route) =>
       route.fulfill({ json: { ok: true, nextCursor: null, solves: [] } }),
     );
-    await page.goto("/#/algorithms/cfop/oll");
+    await page.goto("/#/v2/algorithms/cfop/oll");
     await expect(
       page.getByRole("heading").first(),
     ).toBeVisible({ timeout: 20000 });
@@ -274,12 +274,12 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     await competeFlyout
       .getByRole("button", { name: "Ghost Race", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/compete\/ghost/);
+    await expect(page).toHaveURL(/#\/v2\/compete\/ghost/);
     await expect(
       page.getByRole("tablist", { name: "Ghost source" }),
     ).toBeVisible({ timeout: 15000 });
     await page.goBack();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/oll/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
 
     // Keyboard-only flyout flow: Focus Practice -> ArrowRight -> Escape -> Focus Progress -> ArrowRight -> ArrowLeft
     const practiceBtn = nav.getByRole("button", { name: "Practice", exact: true });
@@ -315,7 +315,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
       btn.click();
     });
     await expect(progressFlyout).toBeVisible();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/oll/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
     await page.evaluate(() => {
       const btn = document.querySelector(
         'aside.sidebar nav.sidebar-nav button[aria-label="Progress"]',
@@ -326,7 +326,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
       btn.click();
     });
     await expect(progressFlyout).toBeHidden();
-    await expect(page).toHaveURL(/#\/progress$/);
+    await expect(page).toHaveURL(/#\/v2\/progress$/);
 
     // Navigation guard during active Challenge attempt blocks expandable flyouts
     await nav.getByRole("button", { name: "Compete", exact: true }).hover();

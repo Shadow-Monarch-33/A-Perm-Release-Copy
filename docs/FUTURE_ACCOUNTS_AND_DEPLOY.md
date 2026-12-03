@@ -5,7 +5,7 @@
 - **Deployable built frontend (`dist/`)**: Self-contained static PWA bundle (`npm run build`) with offline service worker, local IndexedDB storage for solves/sessions/practice/execution/favorites, and zero required authentication or telemetry. Verified locally via `vite preview` and CSP-injected Playwright checks.
 - **Hosted online release (remaining launch requirements)**:
   - **Frontend host**: Set exact production domain, `VITE_MULTIPLAYER_URL`, and strict `Content-Security-Policy` (`public/_headers` / `vercel.json`) allowing only the exact Worker origin (`https://` and `wss://`) in `connect-src`.
-  - **Cloudflare Worker (`worker/`)**: Provision Durable Objects / KV / D1 bindings as configured in `worker/wrangler.toml`, set `CORS_ORIGIN` / `ALLOWED_ORIGINS` to the exact frontend origin, and configure any rate-limit or room-cleanup secrets.
+  - **Cloudflare Worker (`worker/`)**: Provision `ROOMS` and `COMMUNITY` SQLite Durable Objects as configured in `worker/wrangler.toml`, set `CORS_ORIGIN` / `ALLOWED_ORIGINS` to the exact frontend origin, and configure any rate-limit or room-cleanup secrets.
   - **Operator & legal notices**: Verify `LegalPage.tsx` operator contact details, privacy notice (if any server-side logs or accounts are enabled), and third-party notices (`public/THIRD_PARTY_NOTICES.txt`, `public/licenses/alg-trainer-MIT.txt`, `public/algorithms/LICENSE-Logiqx.txt`).
   - **Post-deploy verification**: Run `node scripts/post-deploy-smoke.mjs --strict-headers` against the live frontend and Worker URLs.
 

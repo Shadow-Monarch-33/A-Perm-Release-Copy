@@ -230,7 +230,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
       .locator(".sidebar-nav")
       .getByRole("button", { name: "Algorithms", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/algorithms/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms/);
     await expect(
       page.getByRole("heading", { name: "Algorithms", level: 1 }),
     ).toBeVisible({ timeout: 20000 });
@@ -308,24 +308,24 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
     // Expanding Algorithms -> CFOP chevron from Timer peeks tree WITHOUT navigating away
     await nav.getByRole("button", { name: "Expand Algorithms", exact: true }).click();
     await nav.getByRole("button", { name: "Expand CFOP", exact: true }).click();
-    await expect(page).toHaveURL(/:\d+\/?(#\/(timer)?)?$/);
+    await expect(page).toHaveURL(/:\d+\/?(#\/(v2\/)?(timer)?)?$/);
 
     // Clicking Algorithms item navigates & auto-reveals Algorithms section cleanly
     await nav.getByRole("button", { name: "Algorithms", exact: true }).click();
-    await expect(page).toHaveURL(/#\/algorithms$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms$/);
     await expect(
       page.getByRole("heading", { name: "Algorithms", level: 1 }),
     ).toBeVisible({ timeout: 20000 });
     await nav.getByRole("button", { name: "Expand CFOP", exact: true }).click();
-    await expect(page).toHaveURL(/#\/algorithms$/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms$/);
     await page.screenshot({
       path: "work/aperm2/n19/algorithms-cfop-expanded.png",
       animations: "disabled",
     });
 
-    // Clicking OLL stage navigates directly to /#/algorithms/cfop/oll and highlights CFOP + Algorithms ancestors
+    // Clicking OLL stage navigates directly to /#/v2/algorithms/cfop/oll and highlights CFOP + Algorithms ancestors
     await nav.getByRole("button", { name: "OLL", exact: true }).click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/oll/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
     await expect(
       nav.getByRole("button", { name: "OLL", exact: true }),
     ).toHaveAttribute("aria-current", "page");
@@ -337,7 +337,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
     ).toHaveClass(/is-ancestor/);
 
     // Direct URL visit auto-reveals Roux -> CMLL
-    await page.goto("/#/algorithms/roux/cmll");
+    await page.goto("/#/v2/algorithms/roux/cmll");
     await expect(
       nav.getByRole("button", { name: "CMLL", exact: true }),
     ).toBeVisible({ timeout: 15000 });
@@ -355,21 +355,21 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
 
     // Browser Back/Forward restores OLL then CMLL cleanly
     await page.goBack();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/oll/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
     await page.goForward();
-    await expect(page).toHaveURL(/#\/algorithms\/roux\/cmll/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/roux\/cmll/);
 
     // Practice & Compete subnavigation via expandable sidebar
     await nav.getByRole("button", { name: "Expand Practice", exact: true }).click();
     await nav.getByRole("button", { name: "Algorithm Recall", exact: true }).click();
-    await expect(page).toHaveURL(/#\/practice\/recall/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/recall/);
 
     await nav.getByRole("button", { name: "Expand Compete", exact: true }).click();
     await page.route("**/api/community/solves*", (route) =>
       route.fulfill({ json: { ok: true, nextCursor: null, solves: [] } }),
     );
     await nav.getByRole("button", { name: "Ghost Race", exact: true }).click();
-    await expect(page).toHaveURL(/#\/compete\/ghost/);
+    await expect(page).toHaveURL(/#\/v2\/compete\/ghost/);
     await expect(
       page.getByRole("tablist", { name: "Ghost source" }),
     ).toBeVisible({ timeout: 15000 });
@@ -380,7 +380,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
 
     await nav.getByRole("button", { name: "Expand Progress", exact: true }).click();
     await nav.getByRole("button", { name: "Sessions", exact: true }).click();
-    await expect(page).toHaveURL(/#\/progress\/sessions/);
+    await expect(page).toHaveURL(/#\/v2\/progress\/sessions/);
 
     // Collapsed sidebar hides nested DOM items (zero invisible focusables) & offers accessible ArrowRight flyout
     await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
@@ -390,12 +390,12 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
     const flyout = page.getByRole("dialog", { name: "Algorithms subnavigation" });
     await expect(flyout).toBeVisible();
     await flyout.getByRole("button", { name: "PLL", exact: true }).click();
-    await expect(page).toHaveURL(/#\/algorithms\/cfop\/pll/);
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll/);
     await page.getByRole("button", { name: "Expand sidebar", exact: true }).click();
 
     // Navigation guard during active Challenge Sprint timing locks expandable sidebar & blocks Back without modal
     await nav.getByRole("button", { name: "Challenges", exact: true }).click();
-    await expect(page).toHaveURL(/#\/compete\/challenges/);
+    await expect(page).toHaveURL(/#\/v2\/compete\/challenges/);
     await page.getByRole("button", { name: "Start Challenge", exact: true }).click();
     const arenaTimer = page.locator(".challenge-arena .timer-area");
     await expect(arenaTimer).toBeVisible({ timeout: 15000 });
@@ -415,7 +415,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
     ).toBeDisabled();
 
     await page.goBack();
-    await expect(page).toHaveURL(/#\/compete\/challenges/);
+    await expect(page).toHaveURL(/#\/v2\/compete\/challenges/);
     await expect(page.getByTestId("arena-state-pill")).toHaveText("Running");
 
     await page.keyboard.press("Space");
@@ -453,7 +453,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
       .getByRole("button", { name: "Expand Practice", exact: true })
       .click();
     await mobileDrawer.getByRole("button", { name: "Execution", exact: true }).click();
-    await expect(page).toHaveURL(/#\/practice\/execution/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/execution/);
     await expect(mobileDrawer).toBeHidden();
   });
 });
