@@ -1,11 +1,24 @@
+import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "http://127.0.0.1:55421";
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
+const SUPABASE_JWT_SECRET =
+  process.env.SUPABASE_JWT_SECRET ??
+  "super-secret-jwt-token-with-at-least-32-characters-long";
 const MAILPIT_URL = process.env.SUPABASE_MAILPIT_URL ?? "http://127.0.0.1:55424";
 const RUN_INTEGRATION =
   process.env.RUN_SUPABASE_TESTS === "1" && SUPABASE_ANON_KEY.length > 0;
+
+function signLocalHs256Jwt(payload: Record<string, unknown>): string {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = createHmac("sha256", SUPABASE_JWT_SECRET)
+    .update(`${header}.${body}`)
+    .digest("base64url");
+  return `${header}.${body}.${sig}`;
+}
 
 async function fetchLatestOtp(email: string): Promise<string> {
   for (let attempt = 0; attempt < 20; attempt++) {
@@ -333,6 +346,57 @@ describe.skipIf(!RUN_INTEGRATION)(
         },
       });
       expect(unauthDel.status).toBe(401);
+
+      // Refreshed/forged-fresh-iat JWTs without a recent email OTP amr entry must be rejected (403 REAUTH_REQUIRED).
+      const { data: bobSessionData } = await bob.auth.getSession();
+      const bobSession = bobSessionData.session!;
+      const bobUserId = bobSession.user.id;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const baseClaims = {
+        aud: "authenticated",
+        exp: nowSec + 3600,
+        iat: nowSec,
+        sub: bobUserId,
+        email: bobSession.user.email,
+        role: "authenticated",
+        session_id: (JSON.parse(Buffer.from(bobSession.access_token.split(".")[1], "base64url").toString()) as { session_id?: string }).session_id,
+      };
+
+      for (const badAmr of [
+        undefined,
+        [{ method: "otp", timestamp: nowSec - 700 }], // stale otp amr despite fresh iat
+        [{ method: "token_refresh", timestamp: nowSec }],
+        [{ method: "oauth", timestamp: nowSec }],
+        [{ method: "otp", timestamp: nowSec + 300 }], // future-skewed amr
+      ]) {
+        const jwt = signLocalHs256Jwt(
+          badAmr === undefined ? baseClaims : { ...baseClaims, amr: badAmr },
+        );
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${jwt}`,
+            apikey: SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
+          },
+        });
+        expect(res.status).toBe(403);
+        const body = (await res.json()) as { code?: string };
+        expect(body.code).toBe("REAUTH_REQUIRED");
+      }
+
+      // Verify real refreshSession updates iat without advancing the otp amr timestamp.
+      await new Promise((r) => setTimeout(r, 1100));
+      const { data: refreshedBob } = await bob.auth.refreshSession();
+      const refreshedClaims = JSON.parse(
+        Buffer.from(
+          refreshedBob.session!.access_token.split(".")[1],
+          "base64url",
+        ).toString(),
+      ) as { iat: number; amr: Array<{ method: string; timestamp: number }> };
+      expect(refreshedClaims.iat).toBeGreaterThan(
+        refreshedClaims.amr[0].timestamp,
+      );
 
       // Fresh OTP-verified session deletes Alice's account, purges data, and removes Auth user.
       const { data: aliceSessionData } = await alice.auth.getSession();

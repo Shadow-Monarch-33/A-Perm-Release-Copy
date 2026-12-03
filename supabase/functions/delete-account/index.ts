@@ -8,6 +8,18 @@ const corsHeaders = {
 };
 
 const MAX_REAUTH_AGE_SECONDS = 600;
+const MAX_FUTURE_SKEW_SECONDS = 60;
+const ALLOWED_EMAIL_OTP_AMR_METHODS = new Set(["otp", "magiclink"]);
+
+interface JwtClaims {
+  sub?: unknown;
+  amr?: unknown;
+}
+
+interface AmrEntry {
+  method?: unknown;
+  timestamp?: unknown;
+}
 
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -19,19 +31,49 @@ function jsonResponse(body: Record<string, unknown>, status: number): Response {
   });
 }
 
-function decodeJwtIat(jwt: string): number | null {
+function decodeJwtClaims(jwt: string): JwtClaims | null {
   const parts = jwt.split(".");
   if (parts.length !== 3) return null;
   try {
     const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
-    const payload = JSON.parse(atob(padded)) as { iat?: unknown };
-    return typeof payload.iat === "number" && Number.isFinite(payload.iat)
-      ? payload.iat
-      : null;
+    const parsed = JSON.parse(atob(padded)) as unknown;
+    return parsed && typeof parsed === "object" ? (parsed as JwtClaims) : null;
   } catch {
     return null;
   }
+}
+
+function hasFreshEmailOtpAmr(
+  claims: JwtClaims | null,
+  verifiedUserId: string,
+  nowSeconds: number,
+): boolean {
+  if (!claims || claims.sub !== verifiedUserId) {
+    return false;
+  }
+  if (!Array.isArray(claims.amr)) {
+    return false;
+  }
+
+  return claims.amr.some((raw) => {
+    if (!raw || typeof raw !== "object") return false;
+    const entry = raw as AmrEntry;
+    if (
+      typeof entry.method !== "string" ||
+      !ALLOWED_EMAIL_OTP_AMR_METHODS.has(entry.method)
+    ) {
+      return false;
+    }
+    if (
+      typeof entry.timestamp !== "number" ||
+      !Number.isFinite(entry.timestamp)
+    ) {
+      return false;
+    }
+    const age = nowSeconds - entry.timestamp;
+    return age >= -MAX_FUTURE_SKEW_SECONDS && age <= MAX_REAUTH_AGE_SECONDS;
+  });
 }
 
 Deno.serve(async (req: Request) => {
@@ -72,9 +114,9 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Invalid or expired session" }, 401);
   }
 
-  const iat = decodeJwtIat(jwt);
+  const claims = decodeJwtClaims(jwt);
   const nowSeconds = Math.floor(Date.now() / 1000);
-  if (iat === null || nowSeconds - iat > MAX_REAUTH_AGE_SECONDS) {
+  if (!hasFreshEmailOtpAmr(claims, user.id, nowSeconds)) {
     return jsonResponse(
       {
         error:
