@@ -712,7 +712,7 @@ export function TrainView({
 
       {/* RECOGNITION & RECALL SHARED CENTRAL STAGE */}
       {routeMode !== "execution" && (
-        <div className="v3-train-room v3-train-workspace v3-surface-card" data-testid={`v3-train-room-${routeMode}`}>
+        <div className="v3-train-room v3-train-workspace" data-testid={`v3-train-room-${routeMode}`}>
           {store.session?.config.length === 10 &&
           store.session.status === "completed" &&
           store.session.config.mode === routeMode ? (
@@ -979,7 +979,7 @@ export function TrainView({
 
       {/* EXECUTION MODE */}
       {routeMode === "execution" && (
-        <div className="v3-train-room v3-train-workspace v3-surface-card" data-testid="v3-train-room-execution">
+        <div className="v3-train-room v3-train-workspace" data-testid="v3-train-room-execution">
           {execLoading ? (
             <div className="v3-train-skeleton" role="status" aria-label="Loading execution cases">
               <div className="v3-skel-diagram" />
