@@ -24,7 +24,7 @@ test.describe("A Perm 2.0 — N15 Timer V3 Workspace", () => {
   }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator(".timer-area")).toHaveAttribute(
       "aria-disabled",
       "false",
@@ -153,7 +153,7 @@ test.describe("A Perm 2.0 — N15 Timer V3 Workspace", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator(".timer-area")).toHaveAttribute(
       "aria-disabled",
       "false",
@@ -199,7 +199,7 @@ test.describe("A Perm 2.0 — N15 Timer V3 Workspace", () => {
     page,
   }) => {
     test.setTimeout(90000);
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator(".timer-area")).toHaveAttribute(
       "aria-disabled",
       "false",

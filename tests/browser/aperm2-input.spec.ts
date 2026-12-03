@@ -5,7 +5,7 @@ test("central input coordinator: solo Space/Enter, Tab isolation, modal isolatio
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
 
   const solo = page.locator("#timer");
   await expect(solo).toHaveAttribute("aria-disabled", "false", { timeout: 30000 });

@@ -51,7 +51,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(
       page.getByRole("button", { name: "Copy scramble", exact: true }),
     ).toBeEnabled({ timeout: 30000 });
@@ -100,7 +100,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
 
     try {
       // Player A opens Battle and creates a room
-      await pageA.goto("/");
+      await pageA.goto("/#/v2/timer");
       await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
@@ -325,7 +325,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     });
     const page = await mobileContext.newPage();
     try {
-      await page.goto("/");
+      await page.goto("/#/v2/timer");
       await page.getByRole("button", { name: "Compete", exact: true }).first().click();
 
       // Wrong room code
@@ -380,7 +380,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     const pageB = await contextB.newPage();
 
     try {
-      await pageA.goto("/");
+      await pageA.goto("/#/v2/timer");
       await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
@@ -388,7 +388,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
         await pageA.getByTestId("mp-room-code").locator("strong").innerText()
       ).trim();
 
-      await pageB.goto("/");
+      await pageB.goto("/#/v2/timer");
       await pageB.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageB.getByTestId("mp-join-code-input").fill(roomCode);
       await pageB.getByTestId("mp-nickname-input").fill("Bob");
@@ -456,7 +456,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     const pageB = await contextB.newPage();
 
     try {
-      await pageA.goto("/");
+      await pageA.goto("/#/v2/timer");
       await pageA.getByRole("button", { name: "Settings" }).click();
       await pageA.getByRole("switch", { name: "Inspection enabled" }).click();
       await pageA.getByRole("button", { name: "Close settings" }).click();
@@ -468,7 +468,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
         await pageA.getByTestId("mp-room-code").locator("strong").innerText()
       ).trim();
 
-      await pageB.goto("/");
+      await pageB.goto("/#/v2/timer");
       await pageB.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageB.getByTestId("mp-join-code-input").fill(roomCode);
       await pageB.getByTestId("mp-nickname-input").fill("Bob");
@@ -526,7 +526,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
     const pageB = await contextB.newPage();
 
     try {
-      await pageA.goto("/");
+      await pageA.goto("/#/v2/timer");
       await pageA.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageA.getByTestId("mp-nickname-input").fill("Alice");
       await pageA.getByTestId("mp-create-btn").click();
@@ -534,7 +534,7 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
         await pageA.getByTestId("mp-room-code").locator("strong").innerText()
       ).trim();
 
-      await pageB.goto("/");
+      await pageB.goto("/#/v2/timer");
       await pageB.getByRole("button", { name: "Compete", exact: true }).first().click();
       await pageB.getByTestId("mp-join-code-input").fill(roomCode);
       await pageB.getByTestId("mp-nickname-input").fill("Bob");

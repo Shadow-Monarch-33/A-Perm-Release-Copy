@@ -13,7 +13,7 @@ function encodeShare(payload: unknown): string {
 test("hash URLs update across navigation, survive reload, and follow Back/Forward history", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
     timeout: 30000,
   });

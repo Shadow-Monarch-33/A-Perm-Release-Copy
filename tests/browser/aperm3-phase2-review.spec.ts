@@ -92,4 +92,54 @@ test.describe("A Perm V3 Phase 2: 10-question review", () => {
       "Repeating 1 missed case · Question 1 of 10",
     );
   });
+
+  test("unfinished 10-question Recognition review survives switching to Recall and back, then reload", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/#/train/recognition");
+    await expect(page.getByTestId("v3-train-room-recognition")).toBeVisible({
+      timeout: 15000,
+    });
+
+    await page.getByTestId("v3-train-review-10q").click();
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 1 of 10",
+    );
+
+    // Answer Q1 and Q2 so we are at Question 3 of 10
+    await page.keyboard.press("1");
+    await expect(page.locator(".v3-choice-card.is-correct")).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 2 of 10",
+    );
+    await page.keyboard.press("1");
+    await expect(page.locator(".v3-choice-card.is-correct")).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 3 of 10",
+    );
+
+    // Switch to Recall and then back to Recognition
+    await page.getByRole("tab", { name: "Recall" }).click();
+    await expect(page.getByTestId("v3-train-room-recall")).toBeVisible({
+      timeout: 10000,
+    });
+    await page.getByRole("tab", { name: "Recognition" }).click();
+    await expect(page.getByTestId("v3-train-room-recognition")).toBeVisible({
+      timeout: 10000,
+    });
+
+    // Must still be on Question 3 of 10, and survive reload
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 3 of 10",
+      { timeout: 10000 },
+    );
+    await page.reload();
+    await expect(page.getByTestId("v3-train-review-status")).toContainText(
+      "Question 3 of 10",
+      { timeout: 15000 },
+    );
+  });
 });

@@ -7,7 +7,7 @@ test.describe("A Perm 2.0 — N22 Privacy, Legal, Handles & Local Reset", () => 
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 30000,
     });
@@ -34,7 +34,7 @@ test.describe("A Perm 2.0 — N22 Privacy, Legal, Handles & Local Reset", () => 
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await page.getByRole("button", { name: "Compete", exact: true }).first().click();
     await page
       .getByLabel("Compete sections")
@@ -59,7 +59,7 @@ test.describe("A Perm 2.0 — N22 Privacy, Legal, Handles & Local Reset", () => 
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 30000,
     });
@@ -137,7 +137,7 @@ test.describe("A Perm 2.0 — N22 Privacy, Legal, Handles & Local Reset", () => 
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 30000,
     });

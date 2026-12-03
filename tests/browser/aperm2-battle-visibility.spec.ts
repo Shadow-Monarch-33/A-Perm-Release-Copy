@@ -47,7 +47,7 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
     const page = await context.newPage();
 
     try {
-      await page.goto("/");
+      await page.goto("/#/v2/timer");
       await expect(
         page.getByRole("button", { name: "Copy scramble", exact: true }),
       ).toBeEnabled({ timeout: 30000 });
@@ -103,7 +103,7 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
 
     try {
       // Enable inspection on Player A via shared Settings
-      await pageA.goto("/");
+      await pageA.goto("/#/v2/timer");
       await expect(
         pageA.getByRole("button", { name: "Copy scramble", exact: true }),
       ).toBeEnabled({ timeout: 30000 });
@@ -233,7 +233,7 @@ test.describe("A Perm - Phase 9.2 Uninterrupted Timing & Battle Inspection", () 
       { width: 1440, height: 900, name: "1440-dark", dark: true },
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto("/");
+      await page.goto("/#/v2/timer");
       await expect(
         page.getByRole("button", { name: "Copy scramble", exact: true }),
       ).toBeEnabled({ timeout: 30000 });

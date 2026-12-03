@@ -52,6 +52,9 @@ function mapLearnCollectionToPractice(
   if (stage === "eo" || stage === "co" || stage === "cp" || stage === "ep") {
     return stage;
   }
+  if (col && collections.some((c) => c.id === col)) {
+    return col;
+  }
   switch (col) {
     case "pll":
       return "full-pll";
@@ -150,6 +153,7 @@ export function TrainView({
   // Practice store (Recognition & Recall)
   const store = usePractice();
   const [allSessions, setAllSessions] = useState<Session[]>([]);
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
   const [selectedPracticeCol, setSelectedPracticeCol] = useState<string>(() =>
     requestedCollection || requestedStage
       ? mapLearnCollectionToPractice(requestedCollection, requestedStage)
@@ -227,10 +231,13 @@ export function TrainView({
       practiceRepository
         .listAll()
         .then(({ sessions }) => {
-          if (!disposed) setAllSessions(sessions);
+          if (!disposed) {
+            setAllSessions(sessions);
+            setSessionsLoaded(true);
+          }
         })
         .catch(() => {
-          // ignore
+          if (!disposed) setSessionsLoaded(true);
         });
     void load();
     const onImported = () => void load();
@@ -275,7 +282,7 @@ export function TrainView({
   // Auto-ensure active Recognition or Recall session immediately (no blocking Setup)
   useEffect(() => {
     if (!visible || routeMode === "execution") return;
-    if (store.loading || store.pending || store.retry) return;
+    if (store.loading || store.pending || store.retry || !sessionsLoaded) return;
 
     const current = store.session;
     if (
@@ -299,15 +306,29 @@ export function TrainView({
     if (autoStartKeyRef.current === key) return;
     autoStartKeyRef.current = key;
 
+    const resumable10Q = allSessions
+      .filter(
+        (s) =>
+          s.status === "active" &&
+          s.config.length === 10 &&
+          s.config.mode === routeMode &&
+          s.config.collectionId === selectedPracticeCol,
+      )
+      .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+
+    if (resumable10Q) {
+      void store.commit(resumable10Q);
+      return;
+    }
+
     void startPracticeSession(routeMode, selectedPracticeCol);
   }, [
     visible,
     routeMode,
     selectedPracticeCol,
-    store.loading,
-    store.pending,
-    store.retry,
-    store.session,
+    sessionsLoaded,
+    allSessions,
+    store,
     startPracticeSession,
   ]);
 
@@ -694,7 +715,11 @@ export function TrainView({
               const completed = store.session;
               const s = summary(completed);
               const col = collection(completed.config.collectionId);
-              const hasExec = executionFamilies.some((f) => f === col.family);
+              const isPartialTwoLook =
+                col.id === "eo" || col.id === "cp";
+              const hasCanonicalExec =
+                !isPartialTwoLook &&
+                executionFamilies.some((f) => f === col.family);
               return (
                 <div className="v3-train-summary" data-testid="v3-train-review-summary">
                   <h2 className="v3-train-summary-title">
@@ -733,7 +758,7 @@ export function TrainView({
                         {s.missedIds.map((id) => (
                           <li key={id} className="v3-train-missed-item">
                             <span>{col.label(id)}</span>
-                            {hasExec && (
+                            {hasCanonicalExec ? (
                               <button
                                 type="button"
                                 className="v3-btn-secondary"
@@ -744,6 +769,18 @@ export function TrainView({
                                 }
                               >
                                 Train Execution
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="v3-btn-secondary"
+                                onClick={() =>
+                                  navigate(
+                                    `/train/recall?collection=${encodeURIComponent(col.id)}`,
+                                  )
+                                }
+                              >
+                                Practice Recall
                               </button>
                             )}
                           </li>

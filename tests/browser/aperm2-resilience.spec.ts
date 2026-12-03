@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function readySoloTimer(page: Page) {
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
     timeout: 30000,
   });
@@ -250,7 +250,7 @@ test.describe("A Perm 2.0 — Core Persistence, Multi-Puzzle & Resilience Invari
   }) => {
     await page.route("**/api/community/solves*", (route) => route.abort());
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
 
     await page.getByRole("button", { name: "Compete", exact: true }).first().click();
     await page

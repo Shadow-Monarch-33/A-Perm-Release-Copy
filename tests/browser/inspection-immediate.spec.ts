@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { toggleInspection } from "./timer-helpers";
 
 async function ready(page: Page) {
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await expect(
     page.getByRole("button", { name: "Copy scramble", exact: true }),
   ).toBeEnabled({ timeout: 30000 });

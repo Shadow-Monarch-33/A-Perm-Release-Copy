@@ -46,7 +46,7 @@ test("baseline smoke: Timer, Algorithms, Practice, Challenges, Community, and sc
   page.on("pageerror", (e) => errors.push(e.message));
 
   try {
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await waitTimerReady(page);
     await page.screenshot({ path: "work/aperm2/baseline/timer-desktop-light.png" });
 
@@ -99,7 +99,7 @@ test("baseline smoke: Timer, Algorithms, Practice, Challenges, Community, and sc
 test("PuzzleSelector open blocks Space to solo timer", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await waitTimerReady(page);
   await page.getByRole("button", { name: /Select puzzle/i }).click();
   await expect(page.locator(".puzzle-popover")).toBeVisible();
@@ -113,7 +113,7 @@ test("PuzzleSelector open blocks Space to solo timer", async ({
 test("Enter on focused role=button timer triggers timing", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await waitTimerReady(page);
   const timer = page.locator(".timer-page .timer-area");
   await timer.focus();
@@ -126,7 +126,7 @@ test("Enter on focused role=button timer triggers timing", async ({
 test("navigation updates hash URL cleanly and survives reload", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await waitTimerReady(page);
   await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
   await expect(page.locator(".method-columns")).toBeVisible();

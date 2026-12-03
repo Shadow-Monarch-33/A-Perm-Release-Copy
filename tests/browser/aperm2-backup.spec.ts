@@ -12,7 +12,7 @@ test("export and merge-only import via Settings preserve statistics, resolve con
     }
   });
 
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   await expect(page.locator(".timer-page .timer-area")).toHaveAttribute(
     "aria-disabled",
     "false",

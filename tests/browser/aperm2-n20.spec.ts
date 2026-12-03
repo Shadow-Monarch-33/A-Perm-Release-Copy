@@ -19,7 +19,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
   }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await waitTimerReady(page);
 
     // Seed a few solves so expanded Timer V3 restoration shows stats & history

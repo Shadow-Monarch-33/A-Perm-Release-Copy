@@ -4,7 +4,7 @@ test("overlays standardize Tab containment, topmost Escape, accessible names, de
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
 
   const solo = page.locator("#timer");
   await expect(solo).toHaveAttribute("aria-disabled", "false", { timeout: 30000 });

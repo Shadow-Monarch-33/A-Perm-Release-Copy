@@ -105,7 +105,7 @@ test.describe("A Perm 2.0 accessibility & responsive release gate", () => {
     test.setTimeout(45000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
 
     // 1. Complete one quick solve so Progress charts & accessible HTML tables populate
     await expect(page.locator(".timer-area")).toHaveAttribute(

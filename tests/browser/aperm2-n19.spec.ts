@@ -11,7 +11,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
   }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     const timer = page.locator("#timer");
     await expect(timer).toHaveAttribute("aria-disabled", "false", {
       timeout: 20000,
@@ -154,7 +154,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
   }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 20000,
     });
@@ -299,7 +299,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
   }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     const nav = page.locator("aside.sidebar nav.sidebar-nav");
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 20000,

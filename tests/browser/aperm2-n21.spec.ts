@@ -61,7 +61,7 @@ test.describe("N21 — Bugs 1 & 2 + Event-Specific Community Ghost Eligibility",
   }) => {
     test.setTimeout(60000);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await waitTimerReady(page);
 
     // Enable inspection in Settings
@@ -173,7 +173,7 @@ test.describe("N21 — Bugs 1 & 2 + Event-Specific Community Ghost Eligibility",
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await waitTimerReady(page);
     const timer = page.locator('[data-screen="timer"] #timer');
 
@@ -292,7 +292,7 @@ test.describe("N21 — Bugs 1 & 2 + Event-Specific Community Ghost Eligibility",
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await waitTimerReady(page);
 
     // Enable Community sharing

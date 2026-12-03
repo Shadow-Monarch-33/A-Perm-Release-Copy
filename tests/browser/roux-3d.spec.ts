@@ -5,7 +5,7 @@ test("Roux 3D stages (FB, SB, CMLL, LSE) load accurate setups, play, reset, and 
 }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
 
   await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
   await page.getByRole("button", { name: /^Roux\b/ }).click();

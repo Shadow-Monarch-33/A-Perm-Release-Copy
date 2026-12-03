@@ -5,7 +5,7 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
-    await page.goto("/");
+    await page.goto("/#/v2/timer");
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 30000,
     });

@@ -25,7 +25,7 @@ export default defineConfig({
         ...process.env,
         VITE_MULTIPLAYER_URL: `http://127.0.0.1:${mpPort}`,
       },
-      reuseExistingServer: false,
+      reuseExistingServer: !process.env.CI,
       timeout: 60000,
     },
     {
@@ -35,7 +35,7 @@ export default defineConfig({
         ...process.env,
         MP_PORT: String(mpPort),
       },
-      reuseExistingServer: false,
+      reuseExistingServer: !process.env.CI,
       timeout: 30000,
     },
   ],

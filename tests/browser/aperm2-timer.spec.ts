@@ -4,7 +4,7 @@ test("Timer workspace preserves scramble provenance behind Scramble options, cla
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
-  await page.goto("/");
+  await page.goto("/#/v2/timer");
   const timer = page.locator("#timer");
   await expect(timer).toHaveAttribute("aria-disabled", "false", { timeout: 30000 });
   await expect(timer).toHaveAttribute("data-timer-ready", "true");
