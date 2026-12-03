@@ -1,34 +1,42 @@
-import { useEffect, useState } from "react";
-import { Mail, ShieldAlert, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Mail, X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import type { OAuthProviderId } from "../../accounts/supabaseClient";
-import { maskEmail } from "../../accounts/syncEngine";
-import type {
-  ImportCategory,
-  ImportManifest,
-  ImportPreview,
-} from "../../accounts/types";
-import { useActivity } from "../../app/ActivityProvider";
+import { useDialogFocus } from "../components/useDialogFocus";
 
 export type AuthModalMode = "signup" | "login";
 
-function GoogleIcon() {
+function GoogleColorIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
       <path
-        fill="currentColor"
-        d="M21.35 11.1H12v2.98h5.35c-.23 1.48-1.7 4.34-5.35 4.34a6.2 6.2 0 1 1 0-12.4c1.77 0 2.95.75 3.63 1.4l2.47-2.38C16.52 3.57 14.47 2.7 12 2.7a9.3 9.3 0 1 0 0 18.6c5.37 0 8.93-3.78 8.93-9.1 0-.61-.07-1.08-.16-1.1Z"
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.26 0-6.02-2.2-7-5.16H1.01v3.14C3.05 21.2 7.21 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H1.01A11.98 11.98 0 0 0 0 11.65c0 1.94.46 3.77 1.01 5.5l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.8 1.01 6.85l3.99 3.14c.98-2.96 3.74-5.24 7-5.24Z"
       />
     </svg>
   );
 }
 
-function GitHubIcon() {
+function GitHubMark() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="currentColor"
-        d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.84c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.58 7.18 9.97.52.1.72-.23.72-.5 0-.25-.01-1.08-.01-1.96-2.64.49-3.32-.64-3.53-1.23-.12-.3-.63-1.23-1.08-1.48-.37-.2-.89-.69-.01-.7.82-.01 1.41.76 1.61 1.07.94 1.58 2.44 1.14 3.04.86.09-.68.37-1.14.67-1.4-2.33-.26-4.78-1.16-4.78-5.19 0-1.15.41-2.09 1.08-2.82-.11-.26-.47-1.33.1-2.77 0 0 .88-.28 2.89 1.08a10.02 10.02 0 0 1 5.26 0c2.01-1.36 2.89-1.08 2.89-1.08.57 1.44.21 2.51.1 2.77.67.73 1.08 1.66 1.08 2.82 0 4.04-2.46 4.93-4.8 5.19.38.33.71.96.71 1.94 0 1.4-.01 2.53-.01 2.88 0 .28.19.61.72.5A10.51 10.51 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5Z"
       />
     </svg>
   );
@@ -44,7 +52,7 @@ export function AccountDialog({
   onClose: () => void;
 }) {
   const account = useOptionalAccount();
-  const activity = useActivity();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
   const [email, setEmail] = useState("");
@@ -56,17 +64,12 @@ export function AccountDialog({
   const [notice, setNotice] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
 
-  const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
-  const [selectedCategories, setSelectedCategories] = useState<
-    Set<ImportCategory>
-  >(new Set());
-  const [importResult, setImportResult] = useState<ImportManifest | null>(null);
-
-  const [confirmSignOutPending, setConfirmSignOutPending] = useState(false);
-  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-  const [deleteOtpSent, setDeleteOtpSent] = useState(false);
-  const [deleteOtp, setDeleteOtp] = useState("");
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  useDialogFocus({
+    open: Boolean(open && account && account.scope.kind === "guest"),
+    containerRef: dialogRef,
+    disabled: busy,
+    onClose,
+  });
 
   useEffect(() => {
     if (open) {
@@ -81,24 +84,8 @@ export function AccountDialog({
       setStep("email");
       setOtp("");
       setOauthBusy(null);
-      setConfirmSignOutPending(false);
-      setConfirmDeleteOpen(false);
-      setDeleteOtpSent(false);
-      setDeleteOtp("");
-      setDeleteConfirmText("");
     }
   }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, busy, onClose]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -106,23 +93,7 @@ export function AccountDialog({
     return () => window.clearTimeout(t);
   }, [resendCooldown]);
 
-  useEffect(() => {
-    if (!open || !account || account.scope.kind !== "account") {
-      setImportPreview(null);
-      return;
-    }
-    void account.previewImport().then((preview) => {
-      setImportPreview(preview);
-    });
-  }, [open, account, account?.scope.kind, account?.dataVersion]);
-
-  if (!open || !account) return null;
-
-  const lockState = {
-    timerActive: activity.isLocked,
-    roomActive: false,
-    uncommittedWrites: false,
-  };
+  if (!open || !account || account.scope.kind !== "guest") return null;
 
   const activeError = error || account.oauthError;
   const activeNotice = notice || account.oauthNotice;
@@ -193,7 +164,7 @@ export function AccountDialog({
       await account.verifyOtp(email, otp);
       setOtp("");
       setStep("email");
-      setNotice("Signed in and synced.");
+      onClose();
     } catch (err) {
       setError(
         err instanceof Error
@@ -205,130 +176,16 @@ export function AccountDialog({
     }
   }
 
-  async function handleRunImport() {
-    if (!account || selectedCategories.size === 0) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await account.runImport([...selectedCategories]);
-      setImportResult(res);
-      setSelectedCategories(new Set());
-      setNotice(
-        `Imported ${res.importedCount} records. Guest data remains on this device.`,
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Guest import failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleExport() {
-    if (!account) return;
-    setBusy(true);
-    setError("");
-    try {
-      const exp = await account.exportAccountBackup();
-      const blob = new Blob([exp.json], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = exp.filename;
-      a.click();
-      URL.revokeObjectURL(url);
-      setNotice(
-        exp.reflectsServer
-          ? "Exported confirmed server snapshot."
-          : `Exported local account state (${exp.pendingCount} pending, ${exp.conflictedCount} conflicts).`,
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Export failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleSignOut(
-    modeArg: "sync_first" | "export_then_remove" | "discard",
-  ) {
-    if (!account) return;
-    setBusy(true);
-    setError("");
-    try {
-      if (modeArg === "export_then_remove") {
-        await handleExport();
-      }
-      const res = await account.signOut(modeArg, lockState);
-      if (!res.ok) {
-        setError(res.error ?? "Could not sign out.");
-      } else {
-        setConfirmSignOutPending(false);
-        onClose();
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleSendDeleteOtp() {
-    if (!account) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await account.sendDeleteOtp();
-      setDeleteOtpSent(true);
-      setNotice("Sent a fresh 6-digit confirmation code to your email.");
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not send confirmation code.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleDeleteAccount() {
-    if (!account) return;
-    if (!/^\d{6}$/.test(deleteOtp.trim())) {
-      setError("Enter the 6-digit verification code sent to your email.");
-      return;
-    }
-    if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
-      setError('Type "DELETE" to confirm permanent account deletion.');
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const res = await account.deleteCloudAccount(deleteOtp, lockState);
-      if (!res.ok) {
-        setError(res.error ?? "Account deletion failed.");
-      } else {
-        onClose();
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const conflictedOps = account.outboxOps.filter(
-    (o) => o.status === "paused_conflict",
-  );
-  const hasPending =
-    account.syncStatus.pendingCount > 0 ||
-    account.syncStatus.conflictedCount > 0;
-
   const isSignup = mode === "signup";
+  const anyOAuthDisabled =
+    !account.oauthProviders.google || !account.oauthProviders.github;
   const providerList: Array<{
     id: OAuthProviderId;
     label: string;
     icon: React.ReactNode;
   }> = [
-    { id: "google", label: "Continue with Google", icon: <GoogleIcon /> },
-    { id: "github", label: "Continue with GitHub", icon: <GitHubIcon /> },
+    { id: "google", label: "Continue with Google", icon: <GoogleColorIcon /> },
+    { id: "github", label: "Continue with GitHub", icon: <GitHubMark /> },
   ];
 
   return (
@@ -340,22 +197,18 @@ export function AccountDialog({
       }}
     >
       <div
+        ref={dialogRef}
         className="v3-dialog v3-account-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="v3-account-dialog-title"
+        tabIndex={-1}
         data-testid="v3-account-dialog"
       >
         <div className="v3-account-dialog-head">
-          <div>
-            <h2 id="v3-account-dialog-title">
-              {account.scope.kind === "account"
-                ? "Account & Sync"
-                : isSignup
-                  ? "Create an A Perm account"
-                  : "Log in to A Perm"}
-            </h2>
-          </div>
+          <h2 id="v3-account-dialog-title">
+            {isSignup ? "Create account" : "Log in"}
+          </h2>
           <button
             type="button"
             className="v3-icon-btn"
@@ -378,482 +231,180 @@ export function AccountDialog({
           </p>
         )}
 
-        {account.scope.kind === "guest" ? (
-          <div className="v3-account-section">
-            <div
-              className="v3-auth-tabs"
-              role="tablist"
-              aria-label="Account access mode"
+        <div className="v3-account-section">
+          <div
+            className="v3-auth-tabs"
+            role="tablist"
+            aria-label="Account access mode"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isSignup}
+              className={`v3-auth-tab ${isSignup ? "is-active" : ""}`}
+              data-testid="v3-auth-tab-signup"
+              onClick={() => switchAuthMode("signup")}
+              disabled={busy}
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={isSignup}
-                className={`v3-auth-tab ${isSignup ? "is-active" : ""}`}
-                data-testid="v3-auth-tab-signup"
-                onClick={() => switchAuthMode("signup")}
-                disabled={busy}
-              >
-                Sign Up
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={!isSignup}
-                className={`v3-auth-tab ${!isSignup ? "is-active" : ""}`}
-                data-testid="v3-auth-tab-login"
-                onClick={() => switchAuthMode("login")}
-                disabled={busy}
-              >
-                Log In
-              </button>
-            </div>
-
-            <p className="v3-muted-note">
-              {isSignup
-                ? "Optional private backup across devices. Your local guest records stay on this device unless you choose to import them."
-                : "Sign in to your existing A Perm account. Local guest solves remain separate unless you choose to import them."}
-            </p>
-
-            {!account.configured ? (
-              <p className="v3-muted-note" data-testid="v3-account-unconfigured">
-                Account sync is not configured in this local build.
-              </p>
-            ) : (
-              <>
-                <div className="v3-oauth-stack" aria-label="Third-party sign-in">
-                  {providerList.map((p) => {
-                    const enabled = account.oauthProviders[p.id];
-                    const isLoading = oauthBusy === p.id;
-                    return (
-                      <div key={p.id} className="v3-oauth-item">
-                        <button
-                          type="button"
-                          className="v3-oauth-btn"
-                          data-testid={`v3-oauth-${p.id}-btn`}
-                          disabled={!enabled || busy}
-                          onClick={() => void handleOAuth(p.id)}
-                        >
-                          {p.icon}
-                          <span>
-                            {isLoading ? "Redirecting…" : p.label}
-                          </span>
-                        </button>
-                        {!enabled && (
-                          <span
-                            className="v3-oauth-hint"
-                            data-testid={`v3-oauth-${p.id}-disabled-hint`}
-                          >
-                            Not configured in this preview
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="v3-auth-divider" aria-hidden="true">
-                  <span>or with email</span>
-                </div>
-
-                {step === "email" ? (
-                  <form
-                    onSubmit={(e) => void handleSendOtp(e)}
-                    className="v3-account-form"
-                  >
-                    <label htmlFor="v3-account-email">Email address</label>
-                    <input
-                      id="v3-account-email"
-                      data-testid="v3-account-email-input"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                    />
-                    <button
-                      type="submit"
-                      className="v3-btn-primary v3-auth-submit"
-                      data-testid="v3-account-send-otp"
-                      disabled={busy}
-                    >
-                      <Mail size={15} />
-                      <span>
-                        {busy
-                          ? "Sending code…"
-                          : isSignup
-                            ? "Send sign-up code"
-                            : "Send log-in code"}
-                      </span>
-                    </button>
-                  </form>
-                ) : (
-                  <form
-                    onSubmit={(e) => void handleVerifyOtp(e)}
-                    className="v3-account-form"
-                  >
-                    <label htmlFor="v3-account-otp">6-digit code</label>
-                    <input
-                      id="v3-account-otp"
-                      data-testid="v3-account-otp-input"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]{6}"
-                      maxLength={6}
-                      required
-                      value={otp}
-                      onChange={(e) =>
-                        setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-                      }
-                      placeholder="123456"
-                      autoComplete="one-time-code"
-                    />
-                    <div className="v3-account-actions-row">
-                      <button
-                        type="submit"
-                        className="v3-btn-primary"
-                        data-testid="v3-account-verify-otp"
-                        disabled={busy || otp.length !== 6}
-                      >
-                        {busy
-                          ? "Verifying…"
-                          : isSignup
-                            ? "Verify & create account"
-                            : "Verify & log in"}
-                      </button>
-                      <button
-                        type="button"
-                        className="v3-pill-btn"
-                        disabled={busy || resendCooldown > 0}
-                        onClick={(e) => void handleSendOtp(e)}
-                      >
-                        {resendCooldown > 0
-                          ? `Resend (${resendCooldown}s)`
-                          : "Resend code"}
-                      </button>
-                      <button
-                        type="button"
-                        className="v3-link-btn"
-                        disabled={busy}
-                        onClick={() => {
-                          setStep("email");
-                          setOtp("");
-                          setError("");
-                        }}
-                      >
-                        Change email
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </>
-            )}
-
-            <div className="v3-auth-guest-footer">
-              <button
-                type="button"
-                className="v3-link-btn v3-auth-guest-btn"
-                data-testid="v3-account-continue-guest"
-                onClick={onClose}
-                disabled={busy}
-              >
-                Continue on this device without an account
-              </button>
-            </div>
+              Sign Up
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isSignup}
+              className={`v3-auth-tab ${!isSignup ? "is-active" : ""}`}
+              data-testid="v3-auth-tab-login"
+              onClick={() => switchAuthMode("login")}
+              disabled={busy}
+            >
+              Log In
+            </button>
           </div>
-        ) : (
-          <div className="v3-account-section">
-            <div className="v3-account-status-card">
-              <div>
-                <strong data-testid="v3-account-masked-email">
-                  {maskEmail(account.scope.email)}
-                </strong>
-                <p className="v3-muted-note" data-testid="v3-account-sync-status">
-                  {account.syncStatus.label}
-                  {account.syncStatus.errorMessage
-                    ? ` — ${account.syncStatus.errorMessage}`
-                    : ""}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="v3-pill-btn"
-                data-testid="v3-account-sync-now"
-                disabled={busy}
-                onClick={() => void account.syncNow()}
-              >
-                {account.syncStatus.state === "needs_attention"
-                  ? "Retry sync"
-                  : "Sync now"}
-              </button>
-            </div>
 
-            {conflictedOps.length > 0 && (
-              <div className="v3-account-conflicts" data-testid="v3-account-conflicts">
-                <h3>Sync conflicts ({conflictedOps.length})</h3>
-                {conflictedOps.map((op) => (
-                  <div key={op.opId} className="v3-account-conflict-row">
-                    <span>
-                      {op.kind} · {op.conflictReason ?? "Modified elsewhere"}
-                    </span>
-                    <div className="v3-account-actions-row">
-                      <button
-                        type="button"
-                        className="v3-pill-btn"
-                        onClick={() =>
-                          void account.resolveConflict(op.opId, "accept_server")
-                        }
-                      >
-                        Keep server
-                      </button>
-                      <button
-                        type="button"
-                        className="v3-pill-btn"
-                        onClick={() =>
-                          void account.resolveConflict(op.opId, "reapply_local")
-                        }
-                      >
-                        Reapply mine
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {importPreview && importPreview.totalEligible > 0 && (
-              <div className="v3-account-import" data-testid="v3-account-import-box">
-                <h3>Device guest data</h3>
-                <p className="v3-muted-note">
-                  Keep separate by default, or select categories to copy into your
-                  account. Guest records remain on this device.
-                </p>
-                <div className="v3-account-import-list">
-                  {importPreview.categories
-                    .filter((c) => c.eligibleCount > 0)
-                    .map((c) => (
-                      <label key={c.category} className="v3-account-check">
-                        <input
-                          type="checkbox"
-                          checked={selectedCategories.has(c.category)}
-                          onChange={(e) => {
-                            setSelectedCategories((prev) => {
-                              const next = new Set(prev);
-                              if (e.target.checked) next.add(c.category);
-                              else next.delete(c.category);
-                              return next;
-                            });
-                          }}
-                        />
-                        <span>
-                          {c.label} ({c.eligibleCount})
-                        </span>
-                      </label>
-                    ))}
-                </div>
-                <div className="v3-account-actions-row">
-                  <button
-                    type="button"
-                    className="v3-pill-btn"
-                    data-testid="v3-account-import-btn"
-                    disabled={busy || selectedCategories.size === 0}
-                    onClick={() => void handleRunImport()}
-                  >
-                    Import selected
-                  </button>
-                  <button
-                    type="button"
-                    className="v3-link-btn"
-                    data-testid="v3-account-keep-separate"
-                    onClick={() => setSelectedCategories(new Set())}
-                  >
-                    Keep separate
-                  </button>
-                </div>
-                {importResult && (
-                  <p className="v3-muted-note">
-                    Imported {importResult.importedCount}, skipped{" "}
-                    {importResult.skippedIdentical} identical,{" "}
-                    {importResult.skippedTombstones} deleted,{" "}
-                    {importResult.quarantined.length} quarantined.
-                  </p>
+          {!account.configured ? (
+            <p className="v3-muted-note" data-testid="v3-account-unconfigured">
+              Account sync is not configured in this preview.
+            </p>
+          ) : (
+            <>
+              <div className="v3-oauth-stack" aria-label="Third-party sign-in">
+                {providerList.map((p) => {
+                  const enabled = account.oauthProviders[p.id];
+                  const isLoading = oauthBusy === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="v3-oauth-btn"
+                      data-testid={`v3-oauth-${p.id}-btn`}
+                      disabled={!enabled || busy}
+                      aria-disabled={!enabled || busy}
+                      aria-describedby={!enabled ? "v3-oauth-preview-note" : undefined}
+                      title={!enabled ? "Not configured in this preview" : undefined}
+                      onClick={() => void handleOAuth(p.id)}
+                    >
+                      {p.icon}
+                      <span>{isLoading ? "Redirecting…" : p.label}</span>
+                    </button>
+                  );
+                })}
+                {anyOAuthDisabled && (
+                  <span id="v3-oauth-preview-note" className="v3-sr-only">
+                    Disabled provider options are not configured in this preview.
+                  </span>
                 )}
               </div>
-            )}
 
-            <div className="v3-account-actions-col">
-              <button
-                type="button"
-                className="v3-pill-btn"
-                data-testid="v3-account-export-btn"
-                disabled={busy}
-                onClick={() => void handleExport()}
-              >
-                Export account data (JSON)
-              </button>
+              <div className="v3-auth-divider" aria-hidden="true">
+                <span>or with email</span>
+              </div>
 
-              {!confirmSignOutPending ? (
-                <button
-                  type="button"
-                  className="v3-pill-btn"
-                  data-testid="v3-account-signout-btn"
-                  disabled={busy}
-                  onClick={() => {
-                    if (hasPending) {
-                      setConfirmSignOutPending(true);
-                    } else {
-                      void handleSignOut("discard");
-                    }
-                  }}
+              {step === "email" ? (
+                <form
+                  onSubmit={(e) => void handleSendOtp(e)}
+                  className="v3-account-form"
                 >
-                  Sign out from this device
-                </button>
+                  <label htmlFor="v3-account-email">Email address</label>
+                  <input
+                    id="v3-account-email"
+                    data-testid="v3-account-email-input"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                  />
+                  <button
+                    type="submit"
+                    className="v3-btn-primary v3-auth-submit"
+                    data-testid="v3-account-send-otp"
+                    disabled={busy}
+                  >
+                    <Mail size={15} />
+                    <span>
+                      {busy
+                        ? "Sending code…"
+                        : isSignup
+                          ? "Send sign-up code"
+                          : "Send log-in code"}
+                    </span>
+                  </button>
+                </form>
               ) : (
-                <div className="v3-account-signout-guard" data-testid="v3-account-signout-guard">
-                  <p className="v3-muted-note">
-                    You have {account.syncStatus.pendingCount} unsynced changes
-                    {account.syncStatus.conflictedCount > 0
-                      ? ` and ${account.syncStatus.conflictedCount} conflicts`
-                      : ""}
-                    .
-                  </p>
+                <form
+                  onSubmit={(e) => void handleVerifyOtp(e)}
+                  className="v3-account-form"
+                >
+                  <label htmlFor="v3-account-otp">6-digit code</label>
+                  <input
+                    id="v3-account-otp"
+                    data-testid="v3-account-otp-input"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    required
+                    value={otp}
+                    onChange={(e) =>
+                      setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                    placeholder="123456"
+                    autoComplete="one-time-code"
+                  />
                   <div className="v3-account-actions-row">
                     <button
-                      type="button"
-                      className="v3-pill-btn"
-                      data-testid="v3-signout-sync-first"
-                      disabled={busy}
-                      onClick={() => void handleSignOut("sync_first")}
+                      type="submit"
+                      className="v3-btn-primary"
+                      data-testid="v3-account-verify-otp"
+                      disabled={busy || otp.length !== 6}
                     >
-                      Sync then sign out
+                      {busy
+                        ? "Verifying…"
+                        : isSignup
+                          ? "Verify & create account"
+                          : "Verify & log in"}
                     </button>
                     <button
                       type="button"
                       className="v3-pill-btn"
-                      data-testid="v3-signout-export-remove"
-                      disabled={busy}
-                      onClick={() => void handleSignOut("export_then_remove")}
+                      disabled={busy || resendCooldown > 0}
+                      onClick={(e) => void handleSendOtp(e)}
                     >
-                      Export &amp; remove
+                      {resendCooldown > 0
+                        ? `Resend (${resendCooldown}s)`
+                        : "Resend code"}
                     </button>
                     <button
                       type="button"
-                      className="v3-pill-btn is-danger"
-                      data-testid="v3-signout-discard"
+                      className="v3-link-btn"
                       disabled={busy}
-                      onClick={() => void handleSignOut("discard")}
+                      onClick={() => {
+                        setStep("email");
+                        setOtp("");
+                        setError("");
+                      }}
                     >
-                      Discard unsynced
+                      Change email
                     </button>
                   </div>
-                </div>
+                </form>
               )}
+            </>
+          )}
 
-              {!confirmDeleteOpen ? (
-                <button
-                  type="button"
-                  className="v3-link-btn is-danger"
-                  data-testid="v3-account-delete-open"
-                  onClick={() => setConfirmDeleteOpen(true)}
-                >
-                  Delete cloud account…
-                </button>
-              ) : (
-                <div className="v3-account-delete-box" data-testid="v3-account-delete-box">
-                  <p className="v3-muted-note v3-delete-warning">
-                    <ShieldAlert size={15} />
-                    <span>
-                      Permanently deletes your cloud account, purges synced data,
-                      and removes local copies. Guest records remain untouched.
-                    </span>
-                  </p>
-                  {!deleteOtpSent ? (
-                    <div className="v3-account-actions-row">
-                      <button
-                        type="button"
-                        className="v3-pill-btn"
-                        data-testid="v3-account-delete-send-otp"
-                        disabled={busy}
-                        onClick={() => void handleSendDeleteOtp()}
-                      >
-                        {busy ? "Sending…" : "Send fresh verification code"}
-                      </button>
-                      <button
-                        type="button"
-                        className="v3-link-btn"
-                        disabled={busy}
-                        onClick={() => setConfirmDeleteOpen(false)}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <label htmlFor="v3-account-delete-otp">
-                        Fresh 6-digit email code
-                      </label>
-                      <input
-                        id="v3-account-delete-otp"
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        data-testid="v3-account-delete-otp-input"
-                        value={deleteOtp}
-                        onChange={(e) =>
-                          setDeleteOtp(
-                            e.target.value.replace(/\D/g, "").slice(0, 6),
-                          )
-                        }
-                        placeholder="6-digit code"
-                        autoComplete="one-time-code"
-                      />
-                      <label htmlFor="v3-account-delete-confirm-text">
-                        Type DELETE to confirm
-                      </label>
-                      <input
-                        id="v3-account-delete-confirm-text"
-                        type="text"
-                        data-testid="v3-account-delete-input"
-                        value={deleteConfirmText}
-                        onChange={(e) => setDeleteConfirmText(e.target.value)}
-                        placeholder="DELETE"
-                      />
-                      <div className="v3-account-actions-row">
-                        <button
-                          type="button"
-                          className="v3-pill-btn is-danger"
-                          data-testid="v3-account-delete-confirm"
-                          disabled={
-                            busy ||
-                            deleteOtp.length !== 6 ||
-                            deleteConfirmText.trim().toUpperCase() !== "DELETE"
-                          }
-                          onClick={() => void handleDeleteAccount()}
-                        >
-                          {busy ? "Deleting…" : "Confirm permanent delete"}
-                        </button>
-                        <button
-                          type="button"
-                          className="v3-link-btn"
-                          disabled={busy}
-                          onClick={() => {
-                            setConfirmDeleteOpen(false);
-                            setDeleteOtpSent(false);
-                            setDeleteOtp("");
-                            setDeleteConfirmText("");
-                          }}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+          <div className="v3-auth-guest-footer">
+            <button
+              type="button"
+              className="v3-link-btn v3-auth-guest-btn"
+              data-testid="v3-account-continue-guest"
+              onClick={onClose}
+              disabled={busy}
+            >
+              Continue as guest
+            </button>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,613 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Download,
+  LogOut,
+  Moon,
+  RefreshCw,
+  Settings,
+  ShieldAlert,
+  Sun,
+  X,
+} from "lucide-react";
+import { useOptionalAccount } from "../../accounts/AccountProvider";
+import { maskEmail } from "../../accounts/syncEngine";
+import type {
+  ImportCategory,
+  ImportManifest,
+  ImportPreview,
+} from "../../accounts/types";
+import { useActivity } from "../../app/ActivityProvider";
+import { useDialogFocus } from "../components/useDialogFocus";
+
+export function AccountDrawer({
+  open,
+  theme,
+  onToggleTheme,
+  onOpenSettings,
+  onClose,
+}: {
+  open: boolean;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
+  onOpenSettings: () => void;
+  onClose: () => void;
+}) {
+  const account = useOptionalAccount();
+  const activity = useActivity();
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<
+    Set<ImportCategory>
+  >(new Set());
+  const [importResult, setImportResult] = useState<ImportManifest | null>(null);
+
+  const [confirmSignOutPending, setConfirmSignOutPending] = useState(false);
+  const [manageExpanded, setManageExpanded] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleteOtpSent, setDeleteOtpSent] = useState(false);
+  const [deleteOtp, setDeleteOtp] = useState("");
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+
+  useDialogFocus({
+    open: open && account?.scope.kind === "account",
+    containerRef: drawerRef,
+    disabled: busy,
+    onClose,
+  });
+
+  useEffect(() => {
+    if (!open) {
+      setError("");
+      setNotice("");
+      setConfirmSignOutPending(false);
+      setManageExpanded(false);
+      setConfirmDeleteOpen(false);
+      setDeleteOtpSent(false);
+      setDeleteOtp("");
+      setDeleteConfirmText("");
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !account || account.scope.kind !== "account") {
+      setImportPreview(null);
+      return;
+    }
+    void account.previewImport().then((preview) => {
+      setImportPreview(preview);
+    });
+  }, [open, account, account?.scope.kind, account?.dataVersion]);
+
+  if (!open || !account || account.scope.kind !== "account") return null;
+
+  const lockState = {
+    timerActive: activity.isLocked,
+    roomActive: false,
+    uncommittedWrites: false,
+  };
+
+  const conflictedOps = account.outboxOps.filter(
+    (o) => o.status === "paused_conflict",
+  );
+  const hasPending =
+    account.syncStatus.pendingCount > 0 ||
+    account.syncStatus.conflictedCount > 0;
+
+  async function handleRunImport() {
+    if (!account || selectedCategories.size === 0) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await account.runImport([...selectedCategories]);
+      setImportResult(res);
+      setSelectedCategories(new Set());
+      setNotice(
+        `Imported ${res.importedCount} records. Guest data remains on this device.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Guest import failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleExport() {
+    if (!account) return;
+    setBusy(true);
+    setError("");
+    try {
+      const exp = await account.exportAccountBackup();
+      const blob = new Blob([exp.json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = exp.filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      setNotice(
+        exp.reflectsServer
+          ? "Exported confirmed server snapshot."
+          : `Exported local account state (${exp.pendingCount} pending, ${exp.conflictedCount} conflicts).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Export failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSignOut(
+    modeArg: "sync_first" | "export_then_remove" | "discard",
+  ) {
+    if (!account) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (modeArg === "export_then_remove") {
+        await handleExport();
+      }
+      const res = await account.signOut(modeArg, lockState);
+      if (!res.ok) {
+        setError(res.error ?? "Could not sign out.");
+      } else {
+        setConfirmSignOutPending(false);
+        onClose();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSendDeleteOtp() {
+    if (!account) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await account.sendDeleteOtp();
+      setDeleteOtpSent(true);
+      setNotice("Sent a fresh 6-digit confirmation code to your email.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not send confirmation code.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    if (!account) return;
+    if (!/^\d{6}$/.test(deleteOtp.trim())) {
+      setError("Enter the 6-digit verification code sent to your email.");
+      return;
+    }
+    if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
+      setError('Type "DELETE" to confirm permanent account deletion.');
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const res = await account.deleteCloudAccount(deleteOtp, lockState);
+      if (!res.ok) {
+        setError(res.error ?? "Account deletion failed.");
+      } else {
+        onClose();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div
+      className="v3-drawer-backdrop"
+      role="presentation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onClose();
+      }}
+    >
+      <div
+        ref={drawerRef}
+        className="v3-account-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="v3-account-drawer-title"
+        tabIndex={-1}
+        data-testid="v3-account-drawer"
+      >
+        <div className="v3-account-drawer-head">
+          <h2 id="v3-account-drawer-title">Account</h2>
+          <button
+            type="button"
+            className="v3-icon-btn"
+            onClick={onClose}
+            disabled={busy}
+            aria-label="Close account drawer"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {error && (
+          <p className="v3-account-alert is-error" role="alert">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p className="v3-account-alert is-notice" role="status">
+            {notice}
+          </p>
+        )}
+
+        <div className="v3-account-drawer-body">
+          {/* 1. Profile & Sync */}
+          <section className="v3-drawer-section" aria-label="Profile and sync">
+            <h3 className="v3-drawer-label">Profile &amp; Sync</h3>
+            <div className="v3-account-status-card">
+              <div>
+                <strong data-testid="v3-account-masked-email">
+                  {maskEmail(account.scope.email)}
+                </strong>
+                <p className="v3-muted-note" data-testid="v3-account-sync-status">
+                  {account.syncStatus.label}
+                  {account.syncStatus.errorMessage
+                    ? ` — ${account.syncStatus.errorMessage}`
+                    : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="v3-pill-btn"
+                data-testid="v3-account-sync-now"
+                disabled={busy}
+                onClick={() => void account.syncNow()}
+              >
+                <RefreshCw size={13} aria-hidden="true" />
+                <span>
+                  {account.syncStatus.state === "needs_attention"
+                    ? "Retry sync"
+                    : "Sync now"}
+                </span>
+              </button>
+            </div>
+
+            {conflictedOps.length > 0 && (
+              <div className="v3-account-conflicts" data-testid="v3-account-conflicts">
+                <h4>Sync conflicts ({conflictedOps.length})</h4>
+                {conflictedOps.map((op) => (
+                  <div key={op.opId} className="v3-account-conflict-row">
+                    <span>
+                      {op.kind} · {op.conflictReason ?? "Modified elsewhere"}
+                    </span>
+                    <div className="v3-account-actions-row">
+                      <button
+                        type="button"
+                        className="v3-pill-btn"
+                        onClick={() =>
+                          void account.resolveConflict(op.opId, "accept_server")
+                        }
+                      >
+                        Keep server
+                      </button>
+                      <button
+                        type="button"
+                        className="v3-pill-btn"
+                        onClick={() =>
+                          void account.resolveConflict(op.opId, "reapply_local")
+                        }
+                      >
+                        Reapply mine
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {importPreview && importPreview.totalEligible > 0 && (
+              <div className="v3-account-import" data-testid="v3-account-import-box">
+                <h4>Device guest data</h4>
+                <p className="v3-muted-note">
+                  Keep separate by default, or select categories to copy into your
+                  account. Guest records remain on this device.
+                </p>
+                <div className="v3-account-import-list">
+                  {importPreview.categories
+                    .filter((c) => c.eligibleCount > 0)
+                    .map((c) => (
+                      <label key={c.category} className="v3-account-check">
+                        <input
+                          type="checkbox"
+                          checked={selectedCategories.has(c.category)}
+                          onChange={(e) => {
+                            setSelectedCategories((prev) => {
+                              const next = new Set(prev);
+                              if (e.target.checked) next.add(c.category);
+                              else next.delete(c.category);
+                              return next;
+                            });
+                          }}
+                        />
+                        <span>
+                          {c.label} ({c.eligibleCount})
+                        </span>
+                      </label>
+                    ))}
+                </div>
+                <div className="v3-account-actions-row">
+                  <button
+                    type="button"
+                    className="v3-pill-btn"
+                    data-testid="v3-account-import-btn"
+                    disabled={busy || selectedCategories.size === 0}
+                    onClick={() => void handleRunImport()}
+                  >
+                    Import selected
+                  </button>
+                  <button
+                    type="button"
+                    className="v3-link-btn"
+                    data-testid="v3-account-keep-separate"
+                    onClick={() => setSelectedCategories(new Set())}
+                  >
+                    Keep separate
+                  </button>
+                </div>
+                {importResult && (
+                  <p className="v3-muted-note">
+                    Imported {importResult.importedCount}, skipped{" "}
+                    {importResult.skippedIdentical} identical,{" "}
+                    {importResult.skippedTombstones} deleted,{" "}
+                    {importResult.quarantined.length} quarantined.
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* 2. Appearance */}
+          <section className="v3-drawer-section" aria-label="Appearance">
+            <h3 className="v3-drawer-label">Appearance</h3>
+            <div className="v3-drawer-row">
+              <span>Theme</span>
+              <button
+                type="button"
+                className="v3-pill-btn"
+                data-testid="v3-drawer-theme-toggle"
+                onClick={onToggleTheme}
+              >
+                {theme === "light" ? (
+                  <>
+                    <Moon size={14} aria-hidden="true" />
+                    <span>Dark</span>
+                  </>
+                ) : (
+                  <>
+                    <Sun size={14} aria-hidden="true" />
+                    <span>Light</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </section>
+
+          {/* 3. Settings & Account Management */}
+          <section className="v3-drawer-section" aria-label="Settings and data">
+            <h3 className="v3-drawer-label">Settings</h3>
+            <div className="v3-account-actions-col">
+              <button
+                type="button"
+                className="v3-pill-btn v3-drawer-full-btn"
+                data-testid="v3-drawer-settings-btn"
+                disabled={busy}
+                onClick={() => {
+                  onClose();
+                  onOpenSettings();
+                }}
+              >
+                <Settings size={14} aria-hidden="true" />
+                <span>Preferences &amp; Backup</span>
+              </button>
+
+              <button
+                type="button"
+                className="v3-pill-btn v3-drawer-full-btn"
+                data-testid="v3-account-export-btn"
+                disabled={busy}
+                onClick={() => void handleExport()}
+              >
+                <Download size={14} aria-hidden="true" />
+                <span>Export account data (JSON)</span>
+              </button>
+
+              <button
+                type="button"
+                className="v3-link-btn"
+                data-testid="v3-drawer-manage-toggle"
+                aria-expanded={manageExpanded}
+                onClick={() => setManageExpanded((v) => !v)}
+              >
+                {manageExpanded ? "Hide account deletion" : "Manage account & deletion"}
+              </button>
+
+              {manageExpanded && (
+                <div className="v3-drawer-manage-panel">
+                  {!confirmDeleteOpen ? (
+                    <button
+                      type="button"
+                      className="v3-link-btn is-danger"
+                      data-testid="v3-account-delete-open"
+                      onClick={() => setConfirmDeleteOpen(true)}
+                    >
+                      Delete cloud account…
+                    </button>
+                  ) : (
+                    <div className="v3-account-delete-box" data-testid="v3-account-delete-box">
+                      <p className="v3-muted-note v3-delete-warning">
+                        <ShieldAlert size={15} />
+                        <span>
+                          Permanently deletes your cloud account, purges synced data,
+                          and removes local copies. Guest records remain untouched.
+                        </span>
+                      </p>
+                      {!deleteOtpSent ? (
+                        <div className="v3-account-actions-row">
+                          <button
+                            type="button"
+                            className="v3-pill-btn"
+                            data-testid="v3-account-delete-send-otp"
+                            disabled={busy}
+                            onClick={() => void handleSendDeleteOtp()}
+                          >
+                            {busy ? "Sending…" : "Send fresh verification code"}
+                          </button>
+                          <button
+                            type="button"
+                            className="v3-link-btn"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteOpen(false)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <label htmlFor="v3-account-delete-otp">
+                            Fresh 6-digit email code
+                          </label>
+                          <input
+                            id="v3-account-delete-otp"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            data-testid="v3-account-delete-otp-input"
+                            value={deleteOtp}
+                            onChange={(e) =>
+                              setDeleteOtp(
+                                e.target.value.replace(/\D/g, "").slice(0, 6),
+                              )
+                            }
+                            placeholder="6-digit code"
+                            autoComplete="one-time-code"
+                          />
+                          <label htmlFor="v3-account-delete-confirm-text">
+                            Type DELETE to confirm
+                          </label>
+                          <input
+                            id="v3-account-delete-confirm-text"
+                            type="text"
+                            data-testid="v3-account-delete-input"
+                            value={deleteConfirmText}
+                            onChange={(e) => setDeleteConfirmText(e.target.value)}
+                            placeholder="DELETE"
+                          />
+                          <div className="v3-account-actions-row">
+                            <button
+                              type="button"
+                              className="v3-pill-btn is-danger"
+                              data-testid="v3-account-delete-confirm"
+                              disabled={
+                                busy ||
+                                deleteOtp.length !== 6 ||
+                                deleteConfirmText.trim().toUpperCase() !== "DELETE"
+                              }
+                              onClick={() => void handleDeleteAccount()}
+                            >
+                              {busy ? "Deleting…" : "Confirm permanent delete"}
+                            </button>
+                            <button
+                              type="button"
+                              className="v3-link-btn"
+                              disabled={busy}
+                              onClick={() => {
+                                setConfirmDeleteOpen(false);
+                                setDeleteOtpSent(false);
+                                setDeleteOtp("");
+                                setDeleteConfirmText("");
+                              }}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* 4. Sign out at bottom */}
+        <footer className="v3-account-drawer-foot">
+          {!confirmSignOutPending ? (
+            <button
+              type="button"
+              className="v3-pill-btn v3-drawer-full-btn"
+              data-testid="v3-account-signout-btn"
+              disabled={busy}
+              onClick={() => {
+                if (hasPending) {
+                  setConfirmSignOutPending(true);
+                } else {
+                  void handleSignOut("discard");
+                }
+              }}
+            >
+              <LogOut size={14} aria-hidden="true" />
+              <span>Sign out from this device</span>
+            </button>
+          ) : (
+            <div className="v3-account-signout-guard" data-testid="v3-account-signout-guard">
+              <p className="v3-muted-note">
+                You have {account.syncStatus.pendingCount} unsynced changes
+                {account.syncStatus.conflictedCount > 0
+                  ? ` and ${account.syncStatus.conflictedCount} conflicts`
+                  : ""}
+                .
+              </p>
+              <div className="v3-account-actions-row">
+                <button
+                  type="button"
+                  className="v3-pill-btn"
+                  data-testid="v3-signout-sync-first"
+                  disabled={busy}
+                  onClick={() => void handleSignOut("sync_first")}
+                >
+                  Sync then sign out
+                </button>
+                <button
+                  type="button"
+                  className="v3-pill-btn"
+                  data-testid="v3-signout-export-remove"
+                  disabled={busy}
+                  onClick={() => void handleSignOut("export_then_remove")}
+                >
+                  Export &amp; remove
+                </button>
+                <button
+                  type="button"
+                  className="v3-pill-btn is-danger"
+                  data-testid="v3-signout-discard"
+                  disabled={busy}
+                  onClick={() => void handleSignOut("discard")}
+                >
+                  Discard unsynced
+                </button>
+              </div>
+            </div>
+          )}
+        </footer>
+      </div>
+    </div>
+  );
+}

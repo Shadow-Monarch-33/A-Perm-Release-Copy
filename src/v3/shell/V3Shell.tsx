@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import type { V3Mode } from "../../app/routePaths";
+import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { APermLogo } from "../../components/APermLogo";
 
 const V3_DESTINATIONS: readonly {
@@ -34,6 +35,8 @@ export function V3Shell({
   onNavigateMode,
   onToggleTheme,
   onOpenSettings,
+  onOpenAuth,
+  onOpenAccountDrawer,
   children,
 }: {
   mode: V3Mode;
@@ -44,8 +47,13 @@ export function V3Shell({
   onNavigateMode: (mode: V3Mode) => void;
   onToggleTheme: () => void;
   onOpenSettings: () => void;
+  onOpenAuth: (mode: "signup" | "login") => void;
+  onOpenAccountDrawer: () => void;
   children: ReactNode;
 }) {
+  const account = useOptionalAccount();
+  const isSignedIn = account?.scope.kind === "account";
+  const authConfigured = Boolean(account?.configured);
   return (
     <div
       className="v3-shell"
@@ -87,27 +95,71 @@ export function V3Shell({
         </nav>
 
         <div className="v3-top-actions">
-          <button
-            type="button"
-            className="v3-icon-btn"
-            disabled={locked}
-            onClick={onToggleTheme}
-            aria-label={
-              theme === "light" ? "Switch to dark theme" : "Switch to light theme"
-            }
-            data-testid="v3-theme-toggle"
-          >
-            {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
-          </button>
-          <button
-            type="button"
-            className="v3-icon-btn"
-            disabled={locked}
-            onClick={onOpenSettings}
-            aria-label="Settings"
-          >
-            <Settings size={17} />
-          </button>
+          {isSignedIn ? (
+            <button
+              type="button"
+              className="v3-topbar-account-btn"
+              disabled={locked}
+              onClick={onOpenAccountDrawer}
+              data-testid="v3-topbar-account-btn"
+              aria-label="Open account drawer"
+            >
+              <span
+                className={`v3-sync-dot is-${account?.syncStatus.state ?? "pending"}`}
+                aria-hidden="true"
+              />
+              <User size={15} strokeWidth={2.1} aria-hidden="true" />
+              <span>Account</span>
+            </button>
+          ) : (
+            <>
+              {authConfigured && (
+                <div className="v3-topbar-auth" data-testid="v3-topbar-auth">
+                  <button
+                    type="button"
+                    className="v3-topbar-login-btn"
+                    disabled={locked}
+                    onClick={() => onOpenAuth("login")}
+                    data-testid="v3-topbar-login-btn"
+                  >
+                    Log in
+                  </button>
+                  <button
+                    type="button"
+                    className="v3-topbar-signup-btn"
+                    disabled={locked}
+                    onClick={() => onOpenAuth("signup")}
+                    data-testid="v3-topbar-signup-btn"
+                  >
+                    Sign up
+                  </button>
+                </div>
+              )}
+              <button
+                type="button"
+                className="v3-icon-btn"
+                disabled={locked}
+                onClick={onToggleTheme}
+                aria-label={
+                  theme === "light"
+                    ? "Switch to dark theme"
+                    : "Switch to light theme"
+                }
+                data-testid="v3-theme-toggle"
+              >
+                {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
+              </button>
+              <button
+                type="button"
+                className="v3-icon-btn"
+                disabled={locked}
+                onClick={onOpenSettings}
+                aria-label="Settings"
+              >
+                <Settings size={17} />
+              </button>
+            </>
+          )}
         </div>
       </header>
 

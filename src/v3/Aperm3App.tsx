@@ -32,6 +32,9 @@ import { LearnView } from "./learn/LearnView";
 import { TrainView } from "./train/TrainView";
 import { RaceView } from "./race/RaceView";
 import { MeView } from "./me/MeView";
+import { AccountDialog, type AuthModalMode } from "./me/AccountDialog";
+import { AccountDrawer } from "./me/AccountDrawer";
+import { useOptionalAccount } from "../accounts/AccountProvider";
 import type { ExecutionTarget } from "../execution/exercises";
 import {
   getPendingShareHash,
@@ -90,6 +93,17 @@ export default function Aperm3App() {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [nestedHistoryDialog, setNestedHistoryDialog] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<AuthModalMode>("login");
+  const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
+
+  const account = useOptionalAccount();
+  useEffect(() => {
+    if (account?.oauthError && account.scope.kind === "guest") {
+      setAuthModalMode("login");
+      setAuthModalOpen(true);
+    }
+  }, [account?.oauthError, account?.scope.kind]);
 
   useSyncActivity("v3-solo-timer", soloActive, "timer", "Solo timer");
   useSyncActivity("v3-exec-timer", execActive, "timer", "Execution timer");
@@ -274,7 +288,9 @@ export default function Aperm3App() {
       sessionOpen ||
       optionsOpen ||
       drawerOpen ||
-      nestedHistoryDialog
+      nestedHistoryDialog ||
+      authModalOpen ||
+      accountDrawerOpen
     ) {
       return;
     }
@@ -303,6 +319,8 @@ export default function Aperm3App() {
     optionsOpen,
     drawerOpen,
     nestedHistoryDialog,
+    authModalOpen,
+    accountDrawerOpen,
     coordinator,
   ]);
 
@@ -314,6 +332,8 @@ export default function Aperm3App() {
     !optionsOpen &&
     !drawerOpen &&
     !nestedHistoryDialog &&
+    !authModalOpen &&
+    !accountDrawerOpen &&
     !history.loading &&
     !history.pending &&
     !history.unsaved &&
@@ -336,6 +356,11 @@ export default function Aperm3App() {
           update({ theme: theme === "light" ? "dark" : "light" })
         }
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenAuth={(nextMode) => {
+          setAuthModalMode(nextMode);
+          setAuthModalOpen(true);
+        }}
+        onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
       >
         <NavigationGuard />
         <UpdateNotice />
@@ -522,6 +547,7 @@ export default function Aperm3App() {
             onDeleteSession={handleDeleteSession}
             onGoToSolve={() => handleNavigateMode("solve")}
             onOpenSettings={() => setSettingsOpen(true)}
+            onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
             onOpenLegal={(section) => routerNavigate(pathForLegalSection(section))}
             onAnalyticsDialog={setNestedHistoryDialog}
           />
@@ -542,6 +568,21 @@ export default function Aperm3App() {
             sessions.reload();
             window.dispatchEvent(new CustomEvent("aperm:data-imported"));
           }}
+        />
+        <AccountDialog
+          open={authModalOpen}
+          initialMode={authModalMode}
+          onClose={() => setAuthModalOpen(false)}
+        />
+
+        <AccountDrawer
+          open={accountDrawerOpen}
+          theme={theme}
+          onToggleTheme={() =>
+            update({ theme: theme === "light" ? "dark" : "light" })
+          }
+          onOpenSettings={() => setSettingsOpen(true)}
+          onClose={() => setAccountDrawerOpen(false)}
         />
       </V3Shell>
     </LivingCubeProvider>
