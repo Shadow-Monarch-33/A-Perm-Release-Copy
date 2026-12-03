@@ -1,6 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EventId } from "../core/events";
 import type { Solve } from "../data/solves";
+import { useOptionalAccount } from "../accounts/AccountProvider";
+import {
+  loadScopedSessionsState,
+  saveScopedSessionsDiff,
+} from "../accounts/scopedRepositories";
 import {
   archiveSessionInState,
   createSessionInState,
@@ -17,24 +22,65 @@ import {
 } from "../data/sessions";
 
 export function useSessions(activeEvent: EventId, solves: readonly Solve[]) {
+  const account = useOptionalAccount();
+  const scope = account?.scope ?? { kind: "guest" as const };
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const dataVersion = account?.dataVersion ?? 0;
+  const scopeKey =
+    scope.kind === "account"
+      ? `${scope.accountId}:${scope.generation}:${dataVersion}`
+      : `guest:${dataVersion}`;
+
   const [state, setState] = useState<SessionsState>(() =>
     readSessionsState(localStorage, activeEvent),
   );
   const [storageError, setStorageError] = useState("");
 
-  const persist = useCallback((next: SessionsState) => {
-    try {
-      writeSessionsState(localStorage, next);
-      setStorageError("");
-    } catch {
-      setStorageError("Session changes could not be saved locally.");
-    }
-  }, []);
+  useEffect(() => {
+    let stale = false;
+    void loadScopedSessionsState(scopeRef.current, activeEvent)
+      .then((loaded) => {
+        if (!stale) {
+          setState(loaded);
+          setStorageError("");
+        }
+      })
+      .catch(() => {
+        if (!stale) setStorageError("Session changes could not be loaded.");
+      });
+    return () => {
+      stale = true;
+    };
+  }, [activeEvent, scopeKey]);
+
+  const persist = useCallback(
+    (prev: SessionsState, next: SessionsState) => {
+      if (scopeRef.current.kind === "guest") {
+        try {
+          writeSessionsState(localStorage, next);
+          setStorageError("");
+        } catch {
+          setStorageError("Session changes could not be saved locally.");
+        }
+        return;
+      }
+      void saveScopedSessionsDiff(scopeRef.current, prev, next)
+        .then(() => {
+          setStorageError("");
+          account?.notifyLocalWrite();
+        })
+        .catch(() => {
+          setStorageError("Session changes could not be saved locally.");
+        });
+    },
+    [account],
+  );
 
   useEffect(() => {
     setState((prev) => {
       const reconciled = reconcileSessionsWithSolves(prev, solves, activeEvent);
-      if (reconciled !== prev) persist(reconciled);
+      if (reconciled !== prev) persist(prev, reconciled);
       return reconciled;
     });
   }, [solves, activeEvent, persist]);
@@ -43,7 +89,7 @@ export function useSessions(activeEvent: EventId, solves: readonly Solve[]) {
     (updater: (prev: SessionsState) => SessionsState) => {
       setState((prev) => {
         const next = updater(prev);
-        if (next !== prev) persist(next);
+        if (next !== prev) persist(prev, next);
         return next;
       });
     },
@@ -113,7 +159,7 @@ export function useSessions(activeEvent: EventId, solves: readonly Solve[]) {
   );
 
   const reload = useCallback(() => {
-    setState(readSessionsState(localStorage, activeEvent));
+    void loadScopedSessionsState(scopeRef.current, activeEvent).then(setState);
   }, [activeEvent]);
 
   return {

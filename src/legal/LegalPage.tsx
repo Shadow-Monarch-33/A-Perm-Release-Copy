@@ -145,6 +145,16 @@ export default function LegalPage({
           <h2>3. When Data Leaves Your Device</h2>
           <ul>
             <li>
+              <strong>Optional Private Account Sync (Off by Default):</strong>{" "}
+              A Perm works completely offline without an account. If you choose
+              to sign in with a 6-digit email code in Me, your personal solves,
+              sessions, starred algorithms, finalized practice rounds, and
+              execution attempts are stored in a private account-scoped database
+              and synced only when signed in. Guest records remain separate on
+              this device unless you explicitly choose to import them, and
+              signing in never publishes solves to Community.
+            </li>
+            <li>
               <strong>Opt-In Community Highlights (Off by Default):</strong>{" "}
               Only enabled if you switch on <em>Share qualifying solves publicly</em>{" "}
               in Settings. Past solves are never uploaded automatically, and DNF

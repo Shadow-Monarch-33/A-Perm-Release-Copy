@@ -4,11 +4,16 @@ import {
   BarChart3,
   ChevronDown,
   ChevronUp,
+  Cloud,
   Settings as SettingsIcon,
 } from "lucide-react";
+import { useOptionalAccount } from "../../accounts/AccountProvider";
+import { maskEmail } from "../../accounts/syncEngine";
 import type { EventId } from "../../core/events";
+import { effectiveResult } from "../../core/penalties";
 import { formatStatistic } from "../../core/statistics";
 import { formatTime } from "../../core/timer";
+import { AccountDialog } from "./AccountDialog";
 import type { SolvingSession } from "../../data/sessions";
 import type { Solve } from "../../data/solves";
 import { listCompletedBattles, type CompletedBattleRecord } from "../../data/battles";
@@ -117,6 +122,8 @@ export function MeView({
   onOpenLegal: (section: LegalSection) => void;
   onAnalyticsDialog: (open: boolean) => void;
 }) {
+  const account = useOptionalAccount();
+  const [accountOpen, setAccountOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [subview, setSubview] = useState<ProgressRouteSubview>(() =>
     progressSubviewFromPathname(window.location.hash.replace(/^#/, "")),
@@ -175,6 +182,26 @@ export function MeView({
       ? formatSignedDelta(insights.trendDeltaMs)
       : null;
 
+  const recentSolves = useMemo(
+    () =>
+      solves
+        .filter((s) => (s.eventId ?? "333") === currentEvent)
+        .slice(0, 5),
+    [solves, currentEvent],
+  );
+
+  if (account && !account.bootReady) {
+    return (
+      <section
+        className="v3-stage-container v3-me-page"
+        hidden={!visible}
+        data-testid="v3-screen-me"
+      >
+        <p role="status">Completing account transition…</p>
+      </section>
+    );
+  }
+
   return (
     <section
       className="v3-stage-container v3-me-page"
@@ -187,6 +214,30 @@ export function MeView({
           <p className="v3-section-sub">
             Your local-first solve records, training consistency, and competitive history.
           </p>
+          {account && (
+            <div className="v3-me-identity" data-testid="v3-me-identity">
+              <span className="v3-me-identity-label">
+                {account.scope.kind === "account"
+                  ? `${maskEmail(account.scope.email)} · ${account.syncStatus.label}`
+                  : "On this device"}
+              </span>
+              {(account.configured || account.scope.kind === "account") && (
+                <button
+                  type="button"
+                  className="v3-link-btn"
+                  data-testid="v3-me-account-btn"
+                  onClick={() => setAccountOpen(true)}
+                >
+                  <Cloud size={13} />
+                  <span>
+                    {account.scope.kind === "account"
+                      ? "Manage account"
+                      : "Sync my solves"}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="v3-me-head-controls">
@@ -332,6 +383,28 @@ export function MeView({
         </section>
       </div>
 
+      {/* Recent solves */}
+      {recentSolves.length > 0 && (
+        <section className="v3-me-recent" aria-label="Recent solves" data-testid="v3-me-recent">
+          <h2>Recent solves</h2>
+          <ul className="v3-me-recent-list">
+            {recentSolves.map((s) => {
+              const eff = effectiveResult(s);
+              const label =
+                eff.duration === null
+                  ? "DNF"
+                  : `${formatTime(eff.duration)}${eff.label ? ` ${eff.label}` : ""}`;
+              return (
+                <li key={s.id} className="v3-me-recent-item">
+                  <span className="v3-mono v3-me-recent-time">{label}</span>
+                  <span className="v3-me-recent-scramble">{s.scramble}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       {/* Progressive disclosure into deep Analytics */}
       <div className="v3-me-analytics-disclosure">
         <button
@@ -397,6 +470,7 @@ export function MeView({
           </button>
         </div>
       </footer>
+      <AccountDialog open={accountOpen} onClose={() => setAccountOpen(false)} />
     </section>
   );
 }

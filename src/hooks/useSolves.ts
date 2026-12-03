@@ -1,12 +1,26 @@
 import type { Penalty } from "../core/penalties";
 import type { EventId } from "../core/events";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useOptionalAccount } from "../accounts/AccountProvider";
+import { createScopedSolveRepository } from "../accounts/scopedRepositories";
 import {
   defaultSessionId,
-  solveRepository as repo,
   type Solve,
 } from "../data/solves";
 export function useSolves() {
+  const account = useOptionalAccount();
+  const scope = account?.scope ?? { kind: "guest" as const };
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const repo = useMemo(
+    () => createScopedSolveRepository(() => scopeRef.current),
+    [],
+  );
+  const dataVersion = account?.dataVersion ?? 0;
+  const scopeKey =
+    scope.kind === "account"
+      ? `${scope.accountId}:${scope.generation}:${dataVersion}`
+      : `guest:${dataVersion}`;
   const [solves, setSolves] = useState<Solve[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -22,10 +36,10 @@ export function useSolves() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [repo]);
   useEffect(() => {
     void reload();
-  }, [reload]);
+  }, [reload, scopeKey]);
   async function save(solve: Solve) {
     setPending(true);
     try {
@@ -36,6 +50,7 @@ export function useSolves() {
       ]);
       setUnsaved(null);
       setError("");
+      account?.notifyLocalWrite();
     } catch {
       setUnsaved(solve);
       setError("This solve could not be saved. Keep this page open and retry.");
@@ -49,6 +64,7 @@ export function useSolves() {
       const updated = await repo.setManualPenalty(id, penalty);
       setSolves((rows) => rows.map((row) => (row.id === id ? updated : row)));
       setError("");
+      account?.notifyLocalWrite();
       return true;
     } catch {
       setError("Could not update the penalty. Your saved result is unchanged.");
@@ -63,6 +79,7 @@ export function useSolves() {
       await repo.remove(id);
       setSolves((rows) => rows.filter((s) => s.id !== id));
       setError("");
+      account?.notifyLocalWrite();
     } catch {
       setError("Could not delete the solve. Your history is unchanged.");
     } finally {
@@ -87,6 +104,7 @@ export function useSolves() {
         setSolves([]);
       }
       setError("");
+      account?.notifyLocalWrite();
     } catch {
       setError("Could not clear history. Please try again.");
     } finally {

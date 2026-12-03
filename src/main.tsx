@@ -15,6 +15,7 @@ import "./styles/compete.css";
 import "./v3/styles/v3.css";
 import { InputProvider } from "./input/InputProvider";
 import { ActivityProvider } from "./app/ActivityProvider";
+import { AccountProvider } from "./accounts/AccountProvider";
 import { normalizeLegacyUrlBeforeRouter } from "./app/legacyLinks";
 import { createAppRouter } from "./app/router";
 import { initPwaRegistration } from "./pwa/register";
@@ -26,7 +27,9 @@ const router = createAppRouter();
 createRoot(document.getElementById("root")!).render(
   <InputProvider>
     <ActivityProvider>
-      <RouterProvider router={router} />
+      <AccountProvider>
+        <RouterProvider router={router} />
+      </AccountProvider>
     </ActivityProvider>
   </InputProvider>,
 );

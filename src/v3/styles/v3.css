@@ -2984,3 +2984,195 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ==========================================================================
+   ME Identity, Recent Solves & Account Dialog
+   ========================================================================== */
+
+.v3-me-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  color: var(--v3-ink-muted);
+}
+
+.v3-me-identity .v3-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+}
+
+.v3-me-recent {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-me-recent h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--v3-ink-muted);
+  margin: 0 0 10px;
+}
+
+.v3-me-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.v3-me-recent-item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--v3-surface-2, rgba(0, 0, 0, 0.03));
+  font-size: 0.9rem;
+}
+
+.v3-me-recent-time {
+  font-weight: 600;
+  min-width: 64px;
+}
+
+.v3-me-recent-scramble {
+  color: var(--v3-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 20, 18, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.v3-account-dialog {
+  width: min(480px, 100%);
+  max-height: min(88vh, 720px);
+  overflow-y: auto;
+  background: var(--v3-surface, #fff);
+  color: var(--v3-ink, #111);
+  border: 1px solid var(--v3-line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+}
+
+.v3-account-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.v3-account-dialog-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.v3-account-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin: 0 0 12px;
+}
+
+.v3-account-alert.is-error {
+  background: rgba(200, 45, 45, 0.12);
+  color: #b42318;
+}
+
+.v3-account-alert.is-notice {
+  background: rgba(22, 130, 80, 0.12);
+  color: var(--v3-green, #157347);
+}
+
+.v3-account-section {
+  display: grid;
+  gap: 14px;
+}
+
+.v3-account-form {
+  display: grid;
+  gap: 10px;
+}
+
+.v3-account-form input,
+.v3-account-delete-box input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--v3-line);
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+}
+
+.v3-account-status-card,
+.v3-account-import,
+.v3-account-conflicts,
+.v3-account-signout-guard,
+.v3-account-delete-box {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--v3-line);
+  border-radius: 10px;
+}
+
+.v3-account-status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v3-account-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-account-actions-col {
+  display: grid;
+  gap: 10px;
+}
+
+.v3-account-import-list {
+  display: grid;
+  gap: 6px;
+}
+
+.v3-account-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.v3-account-conflict-row {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--v3-line);
+  font-size: 0.88rem;
+}
+
+.is-danger {
+  color: #b42318;
+}

@@ -58,3 +58,14 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
 
 ### Verification
 - `supabase db reset` rebuilt from migrations and `tests/accounts-supabase.integration.test.ts` passed.
+
+---
+
+## Milestone 4: OTP Auth, Sync Engine, ME Profile & Account Management
+
+### Implemented Modules
+- `src/accounts/supabaseClient.ts`: Lazy-loaded `@supabase/supabase-js` client (`getSupabaseClient`), gated by `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`/`VITE_SUPABASE_PUBLISHABLE_KEY` (`isAccountSyncConfigured`); never loaded in guest mode.
+- `src/accounts/syncEngine.ts`: `runSyncCycle` with `navigator.locks` tab coordination, `ScopeController` generation fencing, bounded push/pull pagination, `computeSyncStatus` (`On this device`, `Synced`, `N changes waiting`, `Offline`, `Needs attention`), and `maskEmail`.
+- `src/accounts/AccountProvider.tsx`: React context managing boot crash-recovery (`completePendingTransitionIfAny`), OTP send/verify, background sync with backoff+jitter, `online`/`visibilitychange` triggers, consented import, conflict resolution, JSON account export, pending-work sign-out guard, and cloud account deletion (`sync_begin_delete`).
+- `src/main.tsx`, `src/hooks/useSolves.ts`, `src/hooks/useSessions.ts`: Wired `AccountProvider` and scoped repositories across both V3 and V2 shells.
+- `src/v3/me/MeView.tsx`, `src/v3/me/AccountDialog.tsx`, `src/v3/styles/v3.css`, `src/legal/LegalPage.tsx`: Warm V3 identity line, recent solves list, OTP sign-in/create flow, guest import preview, conflict resolution, export, sign-out guard, account deletion, and updated privacy notice.
