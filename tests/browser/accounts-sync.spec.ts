@@ -137,11 +137,22 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(guestPage.getByTestId("v3-topbar-login-btn")).toBeVisible();
     await expect(guestPage.getByText("Sync my solves")).toHaveCount(0);
 
-    // Check top-bar Sign Up / Log In visibility across all 5 views
-    for (const route of ["/#/solve", "/#/learn", "/#/train", "/#/race", "/#/me"]) {
+    // Check top-bar Sign Up / Log In visibility + per-screen hierarchy & zero horizontal overflow at 320px across all 5 views
+    for (const [route, expectedTestId] of [
+      ["/#/solve", "v3-solve-center"],
+      ["/#/learn", "v3-learn-home"],
+      ["/#/train", "v3-train-setup"],
+      ["/#/race", "v3-race-hub"],
+      ["/#/me", "v3-me-primary-flow"],
+    ] as const) {
       await guestPage.goto(route);
       await expect(guestPage.getByTestId("v3-topbar-signup-btn")).toBeVisible();
       await expect(guestPage.getByTestId("v3-topbar-login-btn")).toBeVisible();
+      await expect(guestPage.getByTestId(expectedTestId)).toBeVisible();
+      const fitsWidth = await guestPage.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      );
+      expect(fitsWidth).toBe(true);
     }
 
     // Check 320px responsive Sign Up / Log In modal & calm copy (production build hides unconfigured OAuth providers & divider)

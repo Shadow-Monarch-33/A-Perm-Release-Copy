@@ -173,94 +173,100 @@ export function RaceView({
             </div>
           </header>
 
-          {/* Hero Live Battle entry */}
-          <div className="v3-race-hero">
-            <div className="v3-race-hero-copy">
-              <div className="v3-race-title-line">
-                <Swords size={20} aria-hidden="true" className="v3-race-accent" />
-                <h2>Live 1v1 Battle</h2>
-              </div>
-              <p>
-                Create a shared scramble room, send a 6-character code, and race point-by-point in real time.
-              </p>
-              <div className="v3-race-hero-actions">
-                <button
-                  type="button"
-                  className="v3-btn-primary"
-                  data-testid="v3-race-enter-battle"
-                  onClick={() => navigate("/race/battle")}
-                >
-                  <span>Enter Live Battle</span>
-                  <ArrowRight size={15} />
-                </button>
-
-                <form className="v3-race-join-form" onSubmit={handleJoinSubmit}>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                    placeholder="Room code"
-                    aria-label="Enter 6-character battle room code"
-                    className="v3-race-code-input v3-mono"
-                    data-testid="v3-race-code-input"
-                  />
+          {/* Live Multiplayer Battle */}
+          <section className="v3-race-live-section" aria-label="Live 1v1 Battle">
+            <div className="v3-group-label">Live Multiplayer</div>
+            <div className="v3-race-hero v3-surface-card">
+              <div className="v3-race-hero-copy">
+                <div className="v3-race-title-line">
+                  <Swords size={20} aria-hidden="true" className="v3-race-accent" />
+                  <h2>Live 1v1 Battle</h2>
+                </div>
+                <p>
+                  Create a shared scramble room, send a 6-character code, and race point-by-point in real time.
+                </p>
+                <div className="v3-race-hero-actions">
                   <button
-                    type="submit"
-                    className="v3-btn-secondary"
-                    data-testid="v3-race-code-join-btn"
+                    type="button"
+                    className="v3-btn-primary"
+                    data-testid="v3-race-enter-battle"
+                    onClick={() => navigate("/race/battle")}
                   >
-                    Join
+                    <span>Enter Live Battle</span>
+                    <ArrowRight size={15} />
                   </button>
-                </form>
+
+                  <form className="v3-race-join-form" onSubmit={handleJoinSubmit}>
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={joinCode}
+                      onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                      placeholder="Room code"
+                      aria-label="Enter 6-character battle room code"
+                      className="v3-race-code-input v3-mono"
+                      data-testid="v3-race-code-input"
+                    />
+                    <button
+                      type="submit"
+                      className="v3-btn-secondary"
+                      data-testid="v3-race-code-join-btn"
+                    >
+                      Join
+                    </button>
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Secondary Competitive Destinations */}
-          <div className="v3-race-grid" role="navigation" aria-label="Other race modes">
-            <button
-              type="button"
-              className="v3-race-tile"
-              data-testid="v3-race-card-ghost"
-              onClick={() => navigate("/race/ghost")}
-            >
-              <div className="v3-race-tile-head">
-                <Ghost size={18} aria-hidden="true" />
-                <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
-              </div>
-              <strong>Ghost Race</strong>
-              <p>Replay any PB, local solve, shared link, or community solve against a live target clock.</p>
-            </button>
+          {/* Solo & Async Competitive Destinations */}
+          <section className="v3-race-solo-section" aria-label="Solo and community race modes">
+            <div className="v3-group-label">Solo &amp; Community</div>
+            <div className="v3-race-grid" role="navigation" aria-label="Other race modes">
+              <button
+                type="button"
+                className="v3-race-tile v3-surface-muted"
+                data-testid="v3-race-card-ghost"
+                onClick={() => navigate("/race/ghost")}
+              >
+                <div className="v3-race-tile-head">
+                  <Ghost size={18} aria-hidden="true" />
+                  <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
+                </div>
+                <strong>Ghost Race</strong>
+                <p>Replay any PB, local solve, shared link, or community solve against a live target clock.</p>
+              </button>
 
-            <button
-              type="button"
-              className="v3-race-tile"
-              data-testid="v3-race-card-challenges"
-              onClick={() => navigate("/race/challenges")}
-            >
-              <div className="v3-race-tile-head">
-                <Trophy size={18} aria-hidden="true" />
-                <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
-              </div>
-              <strong>Challenges</strong>
-              <p>Fixed-scramble Sprints, Ao5 Duels, PB Hunts, and rotating Daily Events.</p>
-            </button>
+              <button
+                type="button"
+                className="v3-race-tile v3-surface-muted"
+                data-testid="v3-race-card-challenges"
+                onClick={() => navigate("/race/challenges")}
+              >
+                <div className="v3-race-tile-head">
+                  <Trophy size={18} aria-hidden="true" />
+                  <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
+                </div>
+                <strong>Challenges</strong>
+                <p>Fixed-scramble Sprints, Ao5 Duels, PB Hunts, and rotating Daily Events.</p>
+              </button>
 
-            <button
-              type="button"
-              className="v3-race-tile"
-              data-testid="v3-race-card-community"
-              onClick={() => navigate("/race/community")}
-            >
-              <div className="v3-race-tile-head">
-                <Globe size={18} aria-hidden="true" />
-                <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
-              </div>
-              <strong>Community Highlights</strong>
-              <p>Browse opted-in verified solves by event and launch any run as a Ghost Race.</p>
-            </button>
-          </div>
+              <button
+                type="button"
+                className="v3-race-tile v3-surface-muted"
+                data-testid="v3-race-card-community"
+                onClick={() => navigate("/race/community")}
+              >
+                <div className="v3-race-tile-head">
+                  <Globe size={18} aria-hidden="true" />
+                  <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
+                </div>
+                <strong>Community Highlights</strong>
+                <p>Browse opted-in verified solves by event and launch any run as a Ghost Race.</p>
+              </button>
+            </div>
+          </section>
         </div>
       )}
 

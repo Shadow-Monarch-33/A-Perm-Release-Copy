@@ -275,156 +275,161 @@ export function MeView({
         </div>
       </header>
 
-      {/* Hero Personal Overview */}
-      <div className="v3-me-hero">
-        <div className="v3-me-hero-top">
-          <dl className="v3-me-hero-metrics" aria-label="Personal event records">
-            <div>
-              <dt>PB Single</dt>
-              <dd className="v3-mono" data-testid="v3-me-pb">
-                {formatStatistic(insights.pb)}
-              </dd>
-            </div>
-            <div>
-              <dt>Ao5</dt>
-              <dd className="v3-mono">{formatStatistic(insights.ao5)}</dd>
-            </div>
-            <div>
-              <dt>Ao12</dt>
-              <dd className="v3-mono">{formatStatistic(insights.ao12)}</dd>
-            </div>
-            <div>
-              <dt>Valid Solves</dt>
-              <dd className="v3-mono" data-testid="v3-me-count">
-                {insights.validSolves}
-              </dd>
-            </div>
-          </dl>
+      {/* Primary Flow: Personal Overview + Recent Solves */}
+      <div className="v3-me-primary-flow" data-testid="v3-me-primary-flow">
+        <div className="v3-me-hero v3-surface-card">
+          <div className="v3-me-hero-top">
+            <dl className="v3-me-hero-metrics" aria-label="Personal event records">
+              <div>
+                <dt>PB Single</dt>
+                <dd className="v3-mono" data-testid="v3-me-pb">
+                  {formatStatistic(insights.pb)}
+                </dd>
+              </div>
+              <div>
+                <dt>Ao5</dt>
+                <dd className="v3-mono">{formatStatistic(insights.ao5)}</dd>
+              </div>
+              <div>
+                <dt>Ao12</dt>
+                <dd className="v3-mono">{formatStatistic(insights.ao12)}</dd>
+              </div>
+              <div>
+                <dt>Valid Solves</dt>
+                <dd className="v3-mono" data-testid="v3-me-count">
+                  {insights.validSolves}
+                </dd>
+              </div>
+            </dl>
 
-          {deltaBadge ? (
-            <span
-              className={`v3-trend-badge v3-mono ${deltaBadge.improved ? "is-up" : "is-down"}`}
-              data-testid="v3-me-trend-badge"
-            >
-              Last 10 vs prior 10 · {deltaBadge.label}
-            </span>
+            {deltaBadge ? (
+              <span
+                className={`v3-trend-badge v3-mono ${deltaBadge.improved ? "is-up" : "is-down"}`}
+                data-testid="v3-me-trend-badge"
+              >
+                Last 10 vs prior 10 · {deltaBadge.label}
+              </span>
+            ) : (
+              <p className="v3-me-trend-note">
+                {insights.validSolves === 0
+                  ? "No solves logged in this event yet."
+                  : `${insights.validSolves}/20 valid solves logged for a 10-solve comparison trend.`}
+              </p>
+            )}
+          </div>
+
+          {insights.sparkline.length >= 2 ? (
+            <SparklineSvg points={insights.sparkline} />
           ) : (
-            <p className="v3-me-trend-note">
-              {insights.validSolves === 0
-                ? "No solves logged in this event yet."
-                : `${insights.validSolves}/20 valid solves logged for a 10-solve comparison trend.`}
-            </p>
+            insights.validSolves === 0 && (
+              <div className="v3-me-empty-cta">
+                <button
+                  type="button"
+                  className="v3-btn-primary"
+                  onClick={onGoToSolve}
+                >
+                  <span>Record your first solve</span>
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+            )
           )}
         </div>
 
-        {insights.sparkline.length >= 2 ? (
-          <SparklineSvg points={insights.sparkline} />
-        ) : (
-          insights.validSolves === 0 && (
-            <div className="v3-me-empty-cta">
-              <button
-                type="button"
-                className="v3-btn-primary"
-                onClick={onGoToSolve}
-              >
-                <span>Record your first solve</span>
-                <ArrowRight size={15} />
-              </button>
-            </div>
-          )
+        {recentSolves.length > 0 && (
+          <section className="v3-me-recent v3-surface-muted" aria-label="Recent solves" data-testid="v3-me-recent">
+            <h2 className="v3-group-label">Recent solves</h2>
+            <ul className="v3-me-recent-list">
+              {recentSolves.map((s) => {
+                const eff = effectiveResult(s);
+                const label =
+                  eff.duration === null
+                    ? "DNF"
+                    : `${formatTime(eff.duration)}${eff.label ? ` ${eff.label}` : ""}`;
+                return (
+                  <li key={s.id} className="v3-me-recent-item">
+                    <span className="v3-mono v3-me-recent-time">{label}</span>
+                    <span className="v3-me-recent-scramble">{s.scramble}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
       </div>
 
-      {/* Three hairline-separated domain pillars */}
-      <div className="v3-me-pillars">
-        <section className="v3-me-pillar" aria-label="Best session">
-          <h2>Best Session</h2>
-          {insights.bestSession ? (
-            <>
-              <strong className="v3-me-pillar-lead">
-                {insights.bestSession.name}
-              </strong>
-              <p className="v3-mono">
-                PB {formatStatistic(insights.bestSession.pb)} · Ao5{" "}
-                {formatStatistic(insights.bestSession.ao5)} ·{" "}
-                {insights.bestSession.solveCount} solves
-              </p>
-            </>
-          ) : (
-            <p className="v3-muted-note">No session solves yet for this event.</p>
-          )}
-        </section>
+      {/* Quieter Secondary Recap: Session, Training & Battles */}
+      <div className="v3-me-recap-section" data-testid="v3-me-recap-section">
+        <div className="v3-group-label">Session, Training &amp; Battles</div>
+        <div className="v3-me-pillars">
+          <section className="v3-me-pillar v3-surface-muted" aria-label="Best session">
+            <h2>Best Session</h2>
+            {insights.bestSession ? (
+              <>
+                <strong className="v3-me-pillar-lead">
+                  {insights.bestSession.name}
+                </strong>
+                <p className="v3-mono">
+                  PB {formatStatistic(insights.bestSession.pb)} · Ao5{" "}
+                  {formatStatistic(insights.bestSession.ao5)} ·{" "}
+                  {insights.bestSession.solveCount} solves
+                </p>
+              </>
+            ) : (
+              <p className="v3-muted-note">No session solves yet for this event.</p>
+            )}
+          </section>
 
-        <section className="v3-me-pillar" aria-label="Training summary">
-          <h2>Training</h2>
-          {extrasLoading ? (
-            <p className="v3-muted-note">Reading local training records…</p>
-          ) : insights.training.practiceAttempts === 0 &&
-            insights.training.executionAttempts === 0 ? (
-            <p className="v3-muted-note">
-              No recognition drills or execution attempts yet.
-            </p>
-          ) : (
-            <>
-              <strong className="v3-me-pillar-lead v3-mono">
-                {insights.training.practiceAttempts} drills ·{" "}
-                {insights.training.executionAttempts} executions
-              </strong>
-              <p>
-                {insights.training.practiceAccuracyPercent !== null
-                  ? `${insights.training.practiceAccuracyPercent}% recall/recognition accuracy`
-                  : "Execution timing recorded"}{" "}
-                · {insights.training.executionCasesCount} distinct cases
+          <section className="v3-me-pillar v3-surface-muted" aria-label="Training summary">
+            <h2>Training</h2>
+            {extrasLoading ? (
+              <p className="v3-muted-note">Reading local training records…</p>
+            ) : insights.training.practiceAttempts === 0 &&
+              insights.training.executionAttempts === 0 ? (
+              <p className="v3-muted-note">
+                No recognition drills or execution attempts yet.
               </p>
-            </>
-          )}
-        </section>
+            ) : (
+              <>
+                <strong className="v3-me-pillar-lead v3-mono">
+                  {insights.training.practiceAttempts} drills ·{" "}
+                  {insights.training.executionAttempts} executions
+                </strong>
+                <p>
+                  {insights.training.practiceAccuracyPercent !== null
+                    ? `${insights.training.practiceAccuracyPercent}% recall/recognition accuracy`
+                    : "Execution timing recorded"}{" "}
+                  · {insights.training.executionCasesCount} distinct cases
+                </p>
+              </>
+            )}
+          </section>
 
-        <section className="v3-me-pillar" aria-label="Battle summary">
-          <h2>Battles</h2>
-          {extrasLoading ? (
-            <p className="v3-muted-note">Reading battle history…</p>
-          ) : insights.battles.total === 0 ? (
-            <p className="v3-muted-note">No completed 1v1 rooms recorded yet.</p>
-          ) : (
-            <>
-              <strong className="v3-me-pillar-lead v3-mono">
-                {insights.battles.wins}W – {insights.battles.losses}L
-                {insights.battles.ties > 0 ? ` – ${insights.battles.ties}T` : ""}
-              </strong>
-              <p>
-                {insights.battles.winRate}% win rate · Best streak{" "}
-                {insights.battles.bestWinStreak}
-              </p>
-            </>
-          )}
-        </section>
+          <section className="v3-me-pillar v3-surface-muted" aria-label="Battle summary">
+            <h2>Battles</h2>
+            {extrasLoading ? (
+              <p className="v3-muted-note">Reading battle history…</p>
+            ) : insights.battles.total === 0 ? (
+              <p className="v3-muted-note">No completed 1v1 rooms recorded yet.</p>
+            ) : (
+              <>
+                <strong className="v3-me-pillar-lead v3-mono">
+                  {insights.battles.wins}W – {insights.battles.losses}L
+                  {insights.battles.ties > 0 ? ` – ${insights.battles.ties}T` : ""}
+                </strong>
+                <p>
+                  {insights.battles.winRate}% win rate · Best streak{" "}
+                  {insights.battles.bestWinStreak}
+                </p>
+              </>
+            )}
+          </section>
+        </div>
       </div>
 
-      {/* Recent solves */}
-      {recentSolves.length > 0 && (
-        <section className="v3-me-recent" aria-label="Recent solves" data-testid="v3-me-recent">
-          <h2>Recent solves</h2>
-          <ul className="v3-me-recent-list">
-            {recentSolves.map((s) => {
-              const eff = effectiveResult(s);
-              const label =
-                eff.duration === null
-                  ? "DNF"
-                  : `${formatTime(eff.duration)}${eff.label ? ` ${eff.label}` : ""}`;
-              return (
-                <li key={s.id} className="v3-me-recent-item">
-                  <span className="v3-mono v3-me-recent-time">{label}</span>
-                  <span className="v3-me-recent-scramble">{s.scramble}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      {/* Progressive disclosure into deep Analytics */}
+      {/* Analytics & Data Tools */}
       <div className="v3-me-analytics-disclosure">
+        <div className="v3-group-label">Analytics &amp; Tools</div>
         <button
           type="button"
           className="v3-disclosure-btn"

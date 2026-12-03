@@ -3578,3 +3578,134 @@
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Shared Hierarchy Primitives & Per-Screen Grouping
+   ========================================================================== */
+
+.v3-group-label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--v3-ink-muted);
+}
+
+.v3-surface-card {
+  background: var(--v3-surface, #fff);
+  border: 1px solid var(--v3-line);
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.v3-surface-muted {
+  background: var(--v3-surface-2, rgba(0, 0, 0, 0.025));
+  border: 1px solid var(--v3-line);
+  border-radius: 12px;
+}
+
+/* Solve: quiet restrained context strip + centered scramble/timer */
+.v3-context-strip {
+  opacity: 0.92;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--v3-line);
+}
+
+.v3-solve-center {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  width: 100%;
+}
+
+/* Learn: three distinct scan-order tiers */
+.v3-learn-home {
+  display: grid;
+  gap: 24px;
+}
+
+.v3-learn-tier {
+  display: grid;
+  gap: 12px;
+}
+
+.v3-learn-tier.v3-collections-bar {
+  padding: 16px 18px;
+}
+
+/* Train: coherent setup surface + distinct active exercise workspace */
+.v3-train-setup {
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.v3-train-setup-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v3-train-workspace {
+  padding: 20px;
+}
+
+/* Race: clear visual distinction between Live Multiplayer and Solo/Community */
+.v3-race-hub {
+  display: grid;
+  gap: 24px;
+}
+
+.v3-race-live-section,
+.v3-race-solo-section {
+  display: grid;
+  gap: 10px;
+}
+
+.v3-race-hero.v3-surface-card {
+  border-left: 3px solid var(--v3-accent, #16a34a);
+}
+
+/* Me: primary stats + recent solves lead; quieter recap; grouped analytics */
+.v3-me-primary-flow {
+  display: grid;
+  gap: 14px;
+}
+
+.v3-me-hero.v3-surface-card {
+  padding: 18px 20px;
+}
+
+.v3-me-recent.v3-surface-muted {
+  margin-top: 0;
+  padding: 14px 16px;
+}
+
+.v3-me-recap-section {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.v3-me-pillar.v3-surface-muted {
+  padding: 14px 16px;
+}
+
+.v3-me-analytics-disclosure {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+@media (max-width: 480px) {
+  .v3-train-setup,
+  .v3-train-workspace,
+  .v3-learn-tier.v3-collections-bar,
+  .v3-me-hero.v3-surface-card {
+    padding: 12px 14px;
+  }
+}

@@ -78,7 +78,8 @@ export function LearnHome({
         </div>
       </header>
 
-      <section aria-label="Core solving methods">
+      <section className="v3-learn-tier" aria-label="Core solving methods">
+        <div className="v3-group-label">Core Methods</div>
         <div className="v3-hero-methods-grid">
           {HERO_METHODS.map((hero) => {
             const method = methodById.get(hero.id);
@@ -113,8 +114,8 @@ export function LearnHome({
         </div>
       </section>
 
-      <section className="v3-collections-bar" aria-label="Algorithm case sets">
-        <div className="v3-bar-label">Case Libraries</div>
+      <section className="v3-learn-tier v3-surface-muted v3-collections-bar" aria-label="Algorithm case sets">
+        <div className="v3-group-label">Quick Case Sets</div>
         <div className="v3-pill-row">
           {DIRECT_COLLECTIONS.map((item) => (
             <button
@@ -131,7 +132,8 @@ export function LearnHome({
         </div>
       </section>
 
-      <section className="v3-other-methods" aria-label="Additional documented methods">
+      <section className="v3-learn-tier v3-other-methods" aria-label="Additional documented methods">
+        <div className="v3-group-label">More Methods</div>
         <button
           type="button"
           className="v3-disclosure-btn"

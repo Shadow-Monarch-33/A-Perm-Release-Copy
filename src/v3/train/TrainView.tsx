@@ -536,35 +536,40 @@ export function TrainView({
             Practice recognition, recall, and timed execution.
           </p>
         </div>
-
-        <div className="v3-segmented" role="tablist" aria-label="Training modes">
-          {(["recognition", "recall", "execution"] as const).map((tab) => {
-            const active = routeMode === tab;
-            const label =
-              tab === "recognition"
-                ? "Recognition"
-                : tab === "recall"
-                  ? "Recall"
-                  : "Execution";
-            return (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`v3-seg-btn ${active ? "is-active" : ""}`}
-                data-testid={`v3-train-tab-${tab}`}
-                onClick={() => switchTrainTab(tab)}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
       </header>
 
-      {/* Inline filter / selector row */}
-      <div className="v3-train-bar">
+      {/* Coherent Setup Area */}
+      <div className="v3-train-setup v3-surface-muted" data-testid="v3-train-setup">
+        <div className="v3-train-setup-top">
+          <span className="v3-group-label">Mode &amp; Case Set</span>
+          <div className="v3-segmented" role="tablist" aria-label="Training modes">
+            {(["recognition", "recall", "execution"] as const).map((tab) => {
+              const active = routeMode === tab;
+              const label =
+                tab === "recognition"
+                  ? "Recognition"
+                  : tab === "recall"
+                    ? "Recall"
+                    : "Execution";
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`v3-seg-btn ${active ? "is-active" : ""}`}
+                  data-testid={`v3-train-tab-${tab}`}
+                  onClick={() => switchTrainTab(tab)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Inline filter / selector row */}
+        <div className="v3-train-bar">
         {routeMode === "execution" ? (
           <>
             <div className="v3-pill-row" role="group" aria-label="Execution family">
@@ -680,6 +685,7 @@ export function TrainView({
           </>
         )}
       </div>
+      </div>
 
       {/* Shared Error Banners */}
       {store.error && routeMode !== "execution" && (
@@ -706,7 +712,7 @@ export function TrainView({
 
       {/* RECOGNITION & RECALL SHARED CENTRAL STAGE */}
       {routeMode !== "execution" && (
-        <div className="v3-train-room" data-testid={`v3-train-room-${routeMode}`}>
+        <div className="v3-train-room v3-train-workspace v3-surface-card" data-testid={`v3-train-room-${routeMode}`}>
           {store.session?.config.length === 10 &&
           store.session.status === "completed" &&
           store.session.config.mode === routeMode ? (
@@ -973,7 +979,7 @@ export function TrainView({
 
       {/* EXECUTION MODE */}
       {routeMode === "execution" && (
-        <div className="v3-train-room" data-testid="v3-train-room-execution">
+        <div className="v3-train-room v3-train-workspace v3-surface-card" data-testid="v3-train-room-execution">
           {execLoading ? (
             <div className="v3-train-skeleton" role="status" aria-label="Loading execution cases">
               <div className="v3-skel-diagram" />

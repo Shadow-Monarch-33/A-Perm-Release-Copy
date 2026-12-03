@@ -160,8 +160,8 @@ export function SolveView({
       data-screen="timer"
       hidden={!visible}
     >
-      {/* Top quiet utility bar */}
-      <div className="v3-solve-context" data-testid="v3-solve-context">
+      {/* Top quiet utility strip */}
+      <div className="v3-solve-context v3-context-strip" data-testid="v3-solve-context">
         <div className="v3-solve-context-left">
           <PuzzleSelector
             currentEvent={currentEvent}
@@ -222,67 +222,68 @@ export function SolveView({
         </div>
       </div>
 
-      {/* Scramble hero strip */}
-      <section className="v3-scramble-hero" aria-label="Current scramble">
-        <div
-          className={`v3-scramble-text v3-mono scramble-text ${isLongScramble ? "long-scramble" : ""}`}
-          data-testid="v3-scramble-text"
-        >
-          {error
-            ? "Could not generate a scramble."
-            : loading
-              ? "Generating scramble…"
-              : scramble}
-        </div>
-        <div className="v3-scramble-actions">
-          <button
-            type="button"
-            className="v3-icon-btn"
-            disabled={!scramble || loading || error}
-            aria-label={copied ? "Scramble copied" : "Copy scramble"}
-            onClick={() => void copyScramble()}
+      {/* Center workspace: Scramble + Timer + Living Cube */}
+      <div className="v3-solve-center" data-testid="v3-solve-center">
+        <section className="v3-scramble-hero" aria-label="Current scramble">
+          <div
+            className={`v3-scramble-text v3-mono scramble-text ${isLongScramble ? "long-scramble" : ""}`}
+            data-testid="v3-scramble-text"
           >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-          </button>
-          <button
-            type="button"
-            className="v3-icon-btn"
-            disabled={loading || locked}
-            aria-label="New scramble"
-            onClick={(e) => {
-              onRefreshScramble();
-              if (isPointerActivation(e)) {
-                queueMicrotask(() => focusTimerSurface(coordinator, "solo-timer"));
-              }
-            }}
-          >
-            <RefreshCw size={15} />
-          </button>
-        </div>
-      </section>
+            {error
+              ? "Could not generate a scramble."
+              : loading
+                ? "Generating scramble…"
+                : scramble}
+          </div>
+          <div className="v3-scramble-actions">
+            <button
+              type="button"
+              className="v3-icon-btn"
+              disabled={!scramble || loading || error}
+              aria-label={copied ? "Scramble copied" : "Copy scramble"}
+              onClick={() => void copyScramble()}
+            >
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+            </button>
+            <button
+              type="button"
+              className="v3-icon-btn"
+              disabled={loading || locked}
+              aria-label="New scramble"
+              onClick={(e) => {
+                onRefreshScramble();
+                if (isPointerActivation(e)) {
+                  queueMicrotask(() => focusTimerSurface(coordinator, "solo-timer"));
+                }
+              }}
+            >
+              <RefreshCw size={15} />
+            </button>
+          </div>
+        </section>
 
-      {/* Center workspace: Timer + Living Cube */}
-      <SolveStage
-        eventId={currentEvent}
-        scramble={scramble}
-        enabled={enabled}
-        visible={visible}
-        preferences={preferences}
-        onActive={onActiveChange}
-        complete={onComplete}
-        lastSolve={
-          sessionSolves.find((s) => s.id === completedSolveId) ??
-          (unsavedSolve?.id === completedSolveId ? unsavedSolve : undefined)
-        }
-        penaltySolve={penaltySolve}
-        penaltyLocked={locked}
-        onSelectPenalty={onSelectPenalty}
-        sessionSolves={sessionSolves}
-        publicationStatus={publicationStatus}
-        onRetryPublication={onRetryPublication}
-        onDismissPublication={onDismissPublication}
-        mobilePreviewOpen={mobilePreviewOpen}
-      />
+        <SolveStage
+          eventId={currentEvent}
+          scramble={scramble}
+          enabled={enabled}
+          visible={visible}
+          preferences={preferences}
+          onActive={onActiveChange}
+          complete={onComplete}
+          lastSolve={
+            sessionSolves.find((s) => s.id === completedSolveId) ??
+            (unsavedSolve?.id === completedSolveId ? unsavedSolve : undefined)
+          }
+          penaltySolve={penaltySolve}
+          penaltyLocked={locked}
+          onSelectPenalty={onSelectPenalty}
+          sessionSolves={sessionSolves}
+          publicationStatus={publicationStatus}
+          onRetryPublication={onRetryPublication}
+          onDismissPublication={onDismissPublication}
+          mobilePreviewOpen={mobilePreviewOpen}
+        />
+      </div>
 
       {/* Subordinate footer stats pill -> opens HistoryDrawer */}
       <button

@@ -48,3 +48,12 @@ Branch: `design/aperm-calm-ui` (base: `e98d46e`)
   - Production builds show only configured social providers and hide the social section + `"or with email"` divider when none are configured (preserving email OTP).
   - Disabled Google/GitHub demo buttons remain visible only in dev or when `VITE_SUPABASE_OAUTH_PREVIEW=true`.
 - **Verified (`accounts-sync.spec.ts`)**: Production-build auth modal hides unconfigured OAuth providers/divider; `sync_first` with conflict and failed `export_then_remove` keep the Account Drawer open with error alerts without purging.
+
+## Milestone 4: Genuine 5-Screen Structural & Visual Hierarchy
+
+- **Shared Hierarchy Primitives (`src/v3/styles/v3.css`)**: Added `.v3-group-label`, `.v3-surface-card`, `.v3-surface-muted`, and `.v3-context-strip`.
+- **Solve (`src/v3/solve/SolveView.tsx`)**: Restrained top utility bar as `.v3-context-strip` and framed Scramble + `SolveStage` inside `.v3-solve-center`.
+- **Learn (`src/v3/learn/LearnHome.tsx`)**: Split into three scan-order tiers (`Core Methods`, `Quick Case Sets` on `.v3-surface-muted`, and `More Methods` disclosure).
+- **Train (`src/v3/train/TrainView.tsx`)**: Grouped mode tabs + collection/family/10Q controls into `.v3-train-setup.v3-surface-muted` and framed the active exercise room in `.v3-train-workspace.v3-surface-card`.
+- **Race (`src/v3/race/RaceView.tsx`)**: Separated `Live Multiplayer` (`v3-surface-card` with accent border) from `Solo & Community` (`v3-surface-muted` tiles).
+- **Me (`src/v3/me/MeView.tsx`)**: Grouped key stats + Recent Solves in `.v3-me-primary-flow`, placed Session/Training/Battles recap in `.v3-me-recap-section` (`.v3-surface-muted`), and grouped Analytics & Tools below.
