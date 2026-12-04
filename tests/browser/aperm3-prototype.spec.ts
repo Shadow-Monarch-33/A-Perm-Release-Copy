@@ -17,6 +17,30 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     const timer = page.locator("#timer");
     await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 15000 });
 
+    // Check dominant timer geometry at 1280x720 (no scramble/cube overlap, baseline visible)
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const geom = await page.evaluate(() => {
+      const ws = document.querySelector("[data-testid=v3-solve-workspace]")?.getBoundingClientRect();
+      const timerRect = document.querySelector("#timer")?.getBoundingClientRect();
+      const cubeRect = document.querySelector(".v3-cube-companion")?.getBoundingClientRect();
+      const scrambleRect = document.querySelector("[data-testid=v3-scramble-text]")?.getBoundingClientRect();
+      const baselineRect = document.querySelector("[data-testid=v3-baseline-strip]")?.getBoundingClientRect();
+      return {
+        widthShare: ws && timerRect ? timerRect.width / ws.width : 0,
+        scrambleBottom: scrambleRect?.bottom ?? 0,
+        timerTop: timerRect?.top ?? 0,
+        timerRight: timerRect?.right ?? 0,
+        cubeLeft: cubeRect?.left ?? 0,
+        baselineBottom: baselineRect?.bottom ?? 0,
+      };
+    });
+    expect(geom.widthShare).toBeGreaterThanOrEqual(0.72);
+    expect(geom.timerTop).toBeGreaterThanOrEqual(geom.scrambleBottom);
+    expect(geom.cubeLeft).toBeGreaterThanOrEqual(geom.timerRight);
+    expect(geom.baselineBottom).toBeLessThanOrEqual(720);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+
     // Start solve via Space: nav recedes and full-viewport immersive timer activates
     await timer.focus();
     await page.keyboard.down("Space");
@@ -268,5 +292,63 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     );
     expect(noOverflow390).toBe(true);
+  });
+
+  test("SOLVE: standard keys stop normally, Escape records DNF with positive duration, pre-run Escape cancels, and Tab/modifiers do not stop", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/#/solve");
+    const timer = page.locator("#timer");
+    await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 15000 });
+
+    async function startTimer() {
+      await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 10000 });
+      await timer.focus();
+      await page.keyboard.down("Space");
+      await expect(timer).toHaveClass(/ready/, { timeout: 5000 });
+      await page.keyboard.up("Space");
+      await expect(timer).toHaveClass(/running/);
+    }
+
+    // 1. Standard keys (KeyA, Digit1, Enter, Space) each stop and save 1 normal solve
+    for (const key of ["KeyA", "Digit1", "Enter", "Space"] as const) {
+      await startTimer();
+      await page.waitForTimeout(60);
+      if (key === "KeyA") {
+        // Tab and modifier+key must NOT stop running timer
+        await page.keyboard.press("Tab");
+        await expect(timer).toHaveClass(/running/);
+        await page.keyboard.press("Control+a");
+        await expect(timer).toHaveClass(/running/);
+      }
+      await page.keyboard.press(key);
+      await expect(timer).toHaveClass(/stopped/);
+    }
+    await expect(page.getByTestId("v3-open-history-btn")).toContainText("4");
+
+    // 2. Pre-run arming Escape cancels cleanly without saving
+    await timer.focus();
+    await page.keyboard.down("Space");
+    await expect(timer).toHaveClass(/arming|ready/);
+    await page.keyboard.press("Escape");
+    await page.keyboard.up("Space");
+    await expect(timer).not.toHaveClass(/running/);
+    await expect(page.getByTestId("v3-open-history-btn")).toContainText("4");
+
+    // 3. Running Escape stops, records DNF with positive elapsed duration, and persists across reload
+    await startTimer();
+    await expect(timer).toContainText("Esc for DNF");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("Escape");
+    await expect(timer).toHaveClass(/stopped/);
+    await expect(timer).toContainText("DNF");
+    await expect(page.getByTestId("v3-open-history-btn")).toContainText("5");
+
+    await page.reload();
+    await expect(page.getByTestId("v3-open-history-btn")).toContainText("5", { timeout: 15000 });
+    await page.getByTestId("v3-open-history-btn").click();
+    await expect(page.locator(".v3-drawer")).toBeVisible();
+    await expect(page.locator(".v3-drawer")).toContainText("DNF");
   });
 });

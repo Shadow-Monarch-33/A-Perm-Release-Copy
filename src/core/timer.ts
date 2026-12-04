@@ -34,7 +34,7 @@ export type TimerConfig = {
   inspectionEnabled: boolean;
   inspectionHoldMs?: number;
 };
-export type TimerAction = "press" | "release" | "tick" | "cancel" | "inspect";
+export type TimerAction = "press" | "release" | "tick" | "cancel" | "dnf" | "inspect";
 export function transition(
   s: TimerState,
   action: TimerAction,
@@ -42,6 +42,15 @@ export function transition(
   config: TimerConfig = { holdMs: ARM_MS, inspectionEnabled: false },
 ): TimerState {
   if (action === "cancel") return { ...initialTimer };
+  if (action === "dnf" && s.phase === "running") {
+    return {
+      ...s,
+      phase: "stopped",
+      elapsed: Math.max(0, now - s.startedAt),
+      stoppedAt: now,
+      inspectionPenalty: "dnf",
+    };
+  }
   const resting = s.phase === "idle" || s.phase === "stopped";
   if (action === "inspect" && resting && now - s.stoppedAt >= 300)
     return { ...initialTimer, phase: "inspecting", inspectionStartedAt: now };

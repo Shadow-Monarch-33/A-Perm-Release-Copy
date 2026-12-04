@@ -24,6 +24,12 @@ describe("timer", () => {
     const s = t(t(initialTimer, "press", 0), "release", 300);
     expect(s.phase).toBe("running");
     expect(t(s, "cancel", 500)).toEqual(initialTimer);
+    expect(t(s, "dnf", 1500)).toMatchObject({
+      phase: "stopped",
+      elapsed: 1200,
+      stoppedAt: 1500,
+      inspectionPenalty: "dnf",
+    });
   });
   it("ignores duplicate presses while arming", () => {
     const s = t(initialTimer, "press", 0);

@@ -74,7 +74,7 @@ export function SolveStage({
     onPress: timer.controls.press,
     onRelease: timer.controls.release,
     onCancelPreStart: timer.controls.cancelPreStart,
-    onCancelAttempt: timer.controls.cancel,
+    onCancelAttempt: timer.controls.cancelAsDnf,
     onWakeTick: timer.controls.tick,
   });
 
@@ -201,6 +201,7 @@ export function SolveStage({
             scramble={scramble}
             snapSolvedSerial={snapSolvedSerial}
             suspended={suspendedCube}
+            compact
             showModeToggle
           />
         </aside>

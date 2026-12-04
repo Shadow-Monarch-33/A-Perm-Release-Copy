@@ -13,7 +13,7 @@ const labels = {
   inspecting: "Inspection · hold to get ready",
   arming: "Keep holding…",
   ready: "Ready. Release to start",
-  running: "Solving · press to stop",
+  running: "Solving · any key to stop · Esc for DNF",
   stopped: "Hold for your next solve",
 };
 
@@ -126,9 +126,9 @@ export function TimerFace({
       ? state.phase === "idle" && inspectionEnabled
         ? "Press Space or tap to inspect"
         : kind === "execution"
-          ? labels[state.phase]
-              .replace("Solving", "Executing")
-              .replace("solve", "execution")
+          ? state.phase === "running"
+            ? "Executing · press to stop"
+            : labels[state.phase].replace("solve", "execution")
           : labels[state.phase]
       : "Preparing your timer…";
 

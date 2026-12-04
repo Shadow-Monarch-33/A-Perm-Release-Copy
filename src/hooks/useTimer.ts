@@ -247,6 +247,17 @@ export function useTimer(
         setNotice("");
       }
     },
+    cancelAsDnf() {
+      if (!options.current.allowCancel) return;
+      owner.current = null;
+      if (current.current.phase === "running") {
+        send("dnf");
+        setNotice("");
+      } else if (isActive(current.current)) {
+        send("cancel");
+        setNotice("");
+      }
+    },
     tick() {
       send("tick");
     },
