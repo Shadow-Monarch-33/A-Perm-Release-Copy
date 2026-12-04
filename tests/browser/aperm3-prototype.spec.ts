@@ -214,7 +214,15 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     const maskedBg = await page
       .locator(".v3-shell")
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--cube-unoriented").trim());
-    expect(maskedBg).toBe("#181a17");
+    expect(maskedBg).toBe("#4b4f47");
+
+    // Dark mode also uses the lighter warm neutral token for masked pieces
+    await page.getByTestId("v3-theme-toggle").click();
+    const maskedBgDark = await page
+      .locator(".v3-shell")
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("--cube-unoriented").trim());
+    expect(maskedBgDark).toBe("#444840");
+    await page.getByTestId("v3-theme-toggle").click();
 
     // Case Detail Play 3D & Train CTA
     await page.getByTestId("v3-case-tile-cmll-o1").click();

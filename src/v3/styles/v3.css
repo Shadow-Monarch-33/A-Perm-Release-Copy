@@ -1155,7 +1155,7 @@
 
 .v3-shell {
   --cube-outline: #383b35;
-  --cube-unoriented: #181a17;
+  --cube-unoriented: #4b4f47;
   --cube-yellow: #eab308;
   --cube-green: #16a34a;
   --cube-red: #dc2626;
@@ -1163,7 +1163,7 @@
 
 :root[data-theme="dark"] .v3-shell {
   --cube-outline: #40443d;
-  --cube-unoriented: #181a17;
+  --cube-unoriented: #444840;
 }
 
 .v3-learn-page[hidden] {

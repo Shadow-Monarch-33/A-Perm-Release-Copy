@@ -35,7 +35,7 @@ export function cfopPalette(
     else if (opts?.maskBlack && material.color) {
       const { r, g, b } = material.color;
       // TwistyPlayer "ignored" stickering renders neutral grays (~0xaaaaaa / ~0xe7e7e7).
-      // Recolor neutral non-black grays to matte black (#181a17) without touching cubie body plastic.
+      // Recolor neutral non-black grays to warm neutral (#4b4f47) without touching cubie body plastic.
       if (
         typeof r === "number" &&
         typeof g === "number" &&
@@ -45,7 +45,7 @@ export function cfopPalette(
         r > 0.14 &&
         r < 0.96
       ) {
-        targetHex = 0x181a17;
+        targetHex = 0x4b4f47;
       }
     }
     if (targetHex === undefined) return material;

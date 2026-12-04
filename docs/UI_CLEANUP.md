@@ -61,4 +61,9 @@ Branch: `design/aperm-calm-ui` (base: `e98d46e`)
 - **Email + Password Auth & Recovery (`supabase/config.toml`, `supabase/templates/recovery.html`, `src/accounts/AccountProvider.tsx`, `src/v3/me/AccountDialog.tsx`)**:
   - Replaced email-code-only entry with real Supabase email/password sign-up (`signUp` + 6-digit email confirmation `verifyOtp(..., type: "signup")` before entering signed-in scope or importing), password login (`signInWithPassword`), and non-enumerating password recovery (`createEphemeralSupabaseClient` with `persistSession: false`, `autoRefreshToken: false`, isolated `storageKey`, `resetPasswordForEmail` + 6-digit `recovery.html` OTP + `verifyOtp(..., type: "recovery")` + `updateUser({ password })` so recovery never touches the main browser session).
   - Gave auth modal field groups (`.v3-auth-field`), primary actions, cross-links, OAuth section, and `Continue as guest` footer explicit breathing room across `320px`, `390px`, and desktop.
+
+## Milestone 5: Lighter Warm Neutral Masked/Inactive Cube Pieces
+
+- **Shared `--cube-unoriented` Token (`src/v3/styles/v3.css`)**: Updated `--cube-unoriented` from `#181a17` to `#4b4f47` (light) and `#444840` (dark) so masked/inactive pieces on OLL/PLL/CMLL/F2L/ZZ/LBL diagrams are slightly lighter warm neutrals while staying distinct from active stickers and `#383b35`/`#40443d` outlines.
+- **2D & 3D Renderers (`src/v3/cube/stagePresets.ts`, `src/v3/cube/MaskedCubeNet2D.tsx`, `src/v3/cube/TactileCube3D.tsx`, `src/algorithms/colors.ts`)**: Wired `"N"` masked stickers to `var(--cube-unoriented, #4b4f47)` and updated `CUBE_STICKER_HEX.N` / TwistyPlayer neutral recolor to `#4b4f47` / `0x4b4f47`, leaving real scramble colors and cubie housing unchanged.
   - Preserved fresh email OTP requirement for account deletion, existing account isolation/outbox, and lower-priority configured OAuth + quiet `Continue as guest` option.

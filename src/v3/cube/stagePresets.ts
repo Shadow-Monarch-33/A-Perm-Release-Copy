@@ -69,7 +69,7 @@ export const CUBE_STICKER_HEX: Record<StickerColorCode, string> = {
   R: "#d63b38",
   B: "#2563d8",
   L: "#eb7822",
-  N: "#181a17",
+  N: "#4b4f47",
 };
 
 const FACE_ORDER_INDEX: Record<CubeFaceId, number> = {

@@ -86,7 +86,11 @@ export function MaskedCubeNet2D({
             width={cell - 1.5}
             height={cell - 1.5}
             rx={1.8}
-            fill={CUBE_STICKER_HEX[s.color]}
+            fill={
+              s.color === "N"
+                ? "var(--cube-unoriented, #4b4f47)"
+                : CUBE_STICKER_HEX[s.color]
+            }
             stroke="var(--cube-outline, #383b35)"
             strokeWidth={s.color === "N" ? 0.75 : 0.45}
             data-face={s.face}

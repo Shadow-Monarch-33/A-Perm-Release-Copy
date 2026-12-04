@@ -203,7 +203,12 @@ export function TactileCube3D({
               <span
                 key={`${st.face}-${st.row}-${st.col}`}
                 className={`v3-sticker ${st.color === "N" ? "is-masked" : ""}`}
-                style={{ backgroundColor: CUBE_STICKER_HEX[st.color] }}
+                style={{
+                  backgroundColor:
+                    st.color === "N"
+                      ? "var(--cube-unoriented, #4b4f47)"
+                      : CUBE_STICKER_HEX[st.color],
+                }}
                 data-color={st.color}
               />
             ))}
