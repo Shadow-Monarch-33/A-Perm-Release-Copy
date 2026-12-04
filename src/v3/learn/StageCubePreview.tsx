@@ -7,7 +7,7 @@ import { resolveStageSetup, stageTurnLayout, type StagePresetId } from "../cube/
 
 import "./stageCubePreview.css";
 
-const MOVE_MS = 340;
+const MOVE_MS = 450;
 
 function playableMoves(alg: string | undefined): string[] {
   if (!alg) return [];
