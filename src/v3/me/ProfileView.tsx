@@ -23,7 +23,6 @@ import {
   createScopedExecutionRepository,
   createScopedPracticeRepository,
 } from "../../accounts/scopedRepositories";
-import { maskEmail } from "../../accounts/syncEngine";
 import type { AccountScope } from "../../accounts/types";
 import { PUZZLES, getPuzzle, type EventId } from "../../core/events";
 import { formatStatistic } from "../../core/statistics";
@@ -552,7 +551,7 @@ export function ProfileView({
               </div>
               <p className="v3-profile-meta" data-testid="v3-profile-email">
                 {activeScope && account
-                  ? `${maskEmail(activeScope.email)} · ${account.syncStatus.label}`
+                  ? `${activeScope.email} · ${account.syncStatus.label}`
                   : "On this device · Local storage"}
               </p>
               {prefs.bio && <p className="v3-profile-bio-preview">{prefs.bio}</p>}
@@ -1104,7 +1103,7 @@ export function ProfileView({
 
             <div className="v3-auth-field v3-profile-bio-field">
               <label className="v3-auth-label" htmlFor="v3-profile-bio">
-                Cubing note (optional)
+                About me
               </label>
               <textarea
                 id="v3-profile-bio"
@@ -1115,7 +1114,7 @@ export function ProfileView({
                   setDraftBio(e.target.value);
                   if (notice) setNotice("");
                 }}
-                placeholder="Working on lookahead, sub-15 goal…"
+                placeholder="Mostly 3×3, learning full PLL, chasing sub-15."
                 maxLength={160}
                 disabled={busy}
                 data-testid="v3-profile-bio-input"

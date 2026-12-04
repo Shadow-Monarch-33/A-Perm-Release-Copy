@@ -13,6 +13,11 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     await expect(page.getByTestId("v3-profile-heading-name")).toHaveText("Guest");
     await expect(page.getByTestId("v3-profile-start-solve")).toBeVisible();
 
+    await expect(page.getByTestId("v3-profile-email")).toHaveText("On this device · Local storage");
+    const about = page.getByRole("textbox", { name: "About me", exact: true });
+    await expect(about).toHaveAttribute("placeholder", "Mostly 3×3, learning full PLL, chasing sub-15.");
+    await expect(about).toHaveValue("");
+
     // Check guest preferences save & reload persistence
     await page.getByTestId("v3-profile-fav-event-select").selectOption("222");
     await page.getByTestId("v3-profile-method-input").fill("Ortega");
@@ -252,6 +257,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     const ctxA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const pageA = await ctxA.newPage();
     await signUpAndConfirm(pageA, emailA, pass);
+    await expect(pageA.getByTestId("v3-profile-email")).toContainText(emailA);
     await expect.poll(() => pageA.evaluate(() => {
       const created = JSON.parse(localStorage.getItem("aperm-active-account-v1") ?? "{}").createdAt;
       return new Date(created).getFullYear();
@@ -322,6 +328,9 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(pageA2.getByTestId("v3-profile-fav-event-select")).toHaveValue("333oh");
     await expect(pageA2.getByTestId("v3-profile-method-input")).toHaveValue("Roux");
 
+    await expect(pageA2.getByTestId("v3-profile-email")).toContainText(emailA);
+    expect(await pageA2.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
     // Sign out on Context A2 -> avatar & private name clear immediately (no stale bleed)
     await pageA2.getByTestId("v3-profile-manage-account").click();
     await pageA2.getByTestId("v3-account-signout-btn").click();
@@ -331,12 +340,15 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(pageA2.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
     await expect(photoA2).toHaveCount(0);
     await expect(topbarA2).toHaveAttribute("title", "Account");
+    await expect(pageA2.getByTestId("v3-profile-email")).toHaveText("On this device · Local storage");
     await ctxA2.close();
 
     // Context B signs up as Account B -> must NOT see Account A's profile or storage objects
     const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const pageB = await ctxB.newPage();
     await signUpAndConfirm(pageB, emailB, pass);
+    await expect(pageB.getByTestId("v3-profile-email")).toContainText(emailB);
+    await expect(pageB.getByText(emailA, { exact: false })).toHaveCount(0);
     await expect(pageB.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
     await expect(pageB.getByTestId("v3-topbar-avatar-img")).toHaveCount(0);
     await expect(pageB.getByTestId("v3-topbar-account-btn")).not.toHaveAttribute("title", longName);
