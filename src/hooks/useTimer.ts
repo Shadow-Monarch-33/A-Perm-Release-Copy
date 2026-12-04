@@ -33,6 +33,7 @@ export function useTimer(
     scramble: string,
     penalty: Penalty,
     inspectionDuration?: number,
+    manualPenalty?: Penalty,
   ) => void,
   preferences: Preferences,
   onActive: (active: boolean) => void,
@@ -75,6 +76,8 @@ export function useTimer(
   const solveStartedAt = useRef<number>(0);
   const restoredRef = useRef(false);
   const attemptLockedRef = useRef(false);
+  const pendingManualPenaltyRef = useRef<Penalty | undefined>(undefined);
+  const [stoppedManualPenalty, setStoppedManualPenalty] = useState<Penalty>("none");
 
   function expireInspectionDNF(now: number, before: TimerState) {
     if (options.current.singleAttempt) {
@@ -110,6 +113,8 @@ export function useTimer(
     const before = current.current;
     const now = performance.now();
     if ((action === "press" || action === "inspect") && !isActive(before)) {
+      pendingManualPenaltyRef.current = undefined;
+      setStoppedManualPenalty("none");
       attemptPreferences.current = options.current.preferences;
       activeScramble.current = options.current.scramble;
       warned.current = 0;
@@ -177,6 +182,9 @@ export function useTimer(
         attemptLockedRef.current = true;
       }
       owner.current = null;
+      const finalManualPenalty = pendingManualPenaltyRef.current;
+      pendingManualPenaltyRef.current = undefined;
+      setStoppedManualPenalty(finalManualPenalty ?? "none");
       options.current.complete(
         after.elapsed,
         activeScramble.current,
@@ -184,6 +192,7 @@ export function useTimer(
         after.inspectionStartedAt === null
           ? undefined
           : after.inspectionElapsed,
+        finalManualPenalty,
       );
     }
   }
@@ -251,9 +260,11 @@ export function useTimer(
       if (!options.current.allowCancel) return;
       owner.current = null;
       if (current.current.phase === "running") {
+        pendingManualPenaltyRef.current = "dnf";
         send("dnf");
         setNotice("");
       } else if (isActive(current.current)) {
+        pendingManualPenaltyRef.current = undefined;
         send("cancel");
         setNotice("");
       }
@@ -346,5 +357,5 @@ export function useTimer(
     }
   }, [enabled, timerOptions?.restoreAttempt]);
 
-  return { state, notice, controls };
+  return { state, notice, controls, stoppedManualPenalty };
 }

@@ -343,6 +343,7 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await page.keyboard.press("Escape");
     await expect(timer).toHaveClass(/stopped/);
     await expect(timer).toContainText("DNF");
+    await expect(page.locator(".v3-post-solve-slot")).not.toContainText("Inspection penalty retained");
     await expect(page.getByTestId("v3-open-history-btn")).toContainText("5");
 
     await page.reload();
@@ -351,9 +352,12 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await page.locator(".v3-drawer").waitFor({ state: "visible" });
     await expect(page.locator(".v3-drawer")).toContainText("DNF");
 
-    // Verify Solve History label, scramble disclosure, per-solve delete, and guarded Clear history
+    // Verify Escape DNF with no inspection shows Measured positive duration, NO "Inspection DNF retained", and manualPenalty="dnf"
     await page.locator(".v3-drawer .solve-summary").first().click();
     await expect(page.locator(".v3-drawer .solve-scramble-code").first()).toBeVisible();
+    await expect(page.locator(".v3-drawer .solve-detail").first()).toContainText(/Measured 0\.\d{2}/);
+    await expect(page.locator(".v3-drawer .solve-drawer").first()).not.toContainText("Inspection DNF retained");
+    await expect(page.locator(".v3-drawer .solve-drawer select").first()).toHaveValue("dnf");
     await page.locator(".v3-drawer .icon-button.delete").first().click();
     await expect(page.getByRole("heading", { name: "Delete solve?" })).toBeVisible();
     await page.getByRole("button", { name: "Delete solve", exact: true }).click();

@@ -203,6 +203,7 @@ export default function Aperm3App() {
       exactScramble: string,
       inspectionPenalty: Penalty,
       inspectionDuration?: number,
+      manualPenalty: Penalty = "none",
     ) => {
       const ctx = attemptContextRef.current ?? {
         eventId: currentEvent,
@@ -218,7 +219,7 @@ export default function Aperm3App() {
         completedAt: Date.now(),
         resultVersion: 2 as const,
         inspectionPenalty,
-        manualPenalty: "none",
+        manualPenalty,
         inspectionDuration,
         eventId: ctx.eventId,
         sessionId: ctx.sessionId,

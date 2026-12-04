@@ -48,7 +48,6 @@ export function transition(
       phase: "stopped",
       elapsed: Math.max(0, now - s.startedAt),
       stoppedAt: now,
-      inspectionPenalty: "dnf",
     };
   }
   const resting = s.phase === "idle" || s.phase === "stopped";

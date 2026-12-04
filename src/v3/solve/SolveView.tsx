@@ -94,6 +94,7 @@ export function SolveView({
     scramble: string,
     penalty: Penalty,
     inspectionDuration?: number,
+    manualPenalty?: Penalty,
   ) => void;
   onSelectPenalty: (solve: Solve, value: Penalty, pointerTriggered: boolean) => void;
   onSetHistoryPenalty: (id: string, penalty: Penalty) => Promise<boolean>;

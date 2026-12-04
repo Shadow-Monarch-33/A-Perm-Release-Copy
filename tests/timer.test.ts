@@ -28,7 +28,7 @@ describe("timer", () => {
       phase: "stopped",
       elapsed: 1200,
       stoppedAt: 1500,
-      inspectionPenalty: "dnf",
+      inspectionPenalty: "none",
     });
   });
   it("ignores duplicate presses while arming", () => {

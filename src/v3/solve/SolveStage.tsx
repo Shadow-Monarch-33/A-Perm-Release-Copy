@@ -43,6 +43,7 @@ export function SolveStage({
     scramble: string,
     penalty: Penalty,
     inspectionDuration?: number,
+    manualPenalty?: Penalty,
   ) => void;
   lastSolve?: Solve;
   penaltySolve?: Solve;
@@ -126,7 +127,11 @@ export function SolveStage({
             hideRunningTime={preferences.hideRunningTime}
             warnings={preferences.inspectionWarnings}
             stoppedResult={
-              activeSolve ? effectiveResult(activeSolve).label : undefined
+              activeSolve
+                ? effectiveResult(activeSolve).label
+                : timer.stoppedManualPenalty === "dnf"
+                  ? "DNF"
+                  : undefined
             }
           />
 
