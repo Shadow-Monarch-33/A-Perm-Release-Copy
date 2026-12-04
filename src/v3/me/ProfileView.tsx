@@ -61,11 +61,14 @@ import {
   type ProfilePreferences,
 } from "./profileStorage";
 import { accountProfileName, getAccountInitials } from "./profileIdentity";
+import { ProfileActivityAvatar, ProfileActivityLabel, PublicCuberCardEditor } from "./PublicCuberCard";
+import type { CuberActivity } from "./publicCuberCards";
 
 const METHOD_PRESETS = ["CFOP", "Roux", "ZZ", "Petrus", "Beginner"];
 
 export function ProfileView({
   publicDisplayName,
+  profileActivity,
   allSolves = [],
   sessions = [],
   currentEvent = "333",
@@ -77,6 +80,7 @@ export function ProfileView({
   children,
 }: {
   publicDisplayName: string;
+  profileActivity: CuberActivity;
   allSolves?: Solve[];
   sessions?: SolvingSession[];
   currentEvent?: EventId;
@@ -483,7 +487,7 @@ export function ProfileView({
       <article className="v3-surface-card v3-profile-hero-card">
         <div className="v3-profile-hero-top">
           <div className="v3-profile-avatar-block">
-            <div className="v3-profile-avatar-lg" data-testid="v3-profile-avatar">
+            <ProfileActivityAvatar activity={profileActivity} testId="v3-profile-avatar">
               {avatarDataUrl ? (
                 <img
                   src={avatarDataUrl}
@@ -496,7 +500,7 @@ export function ProfileView({
               ) : (
                 <User size={24} strokeWidth={1.8} aria-hidden="true" />
               )}
-            </div>
+            </ProfileActivityAvatar>
 
             <div className="v3-profile-avatar-controls">
               <input
@@ -554,6 +558,7 @@ export function ProfileView({
                   ? `${activeScope.email} · ${account.syncStatus.label}`
                   : "On this device · Local storage"}
               </p>
+              <ProfileActivityLabel activity={profileActivity} own />
               {prefs.bio && <p className="v3-profile-bio-preview">{prefs.bio}</p>}
             </div>
 
@@ -590,6 +595,7 @@ export function ProfileView({
                 </button>
               )}
             </div>
+            {activeScope && account?.configured && <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} />}
             {notice && (
               <p
                 className="v3-inline-notice"

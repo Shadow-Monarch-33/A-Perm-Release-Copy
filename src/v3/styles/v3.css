@@ -5713,3 +5713,43 @@
   .v3-dock-item { gap: 4px; padding-inline: 5px; font-size: 11px; }
   .v3-dock-item svg { width: 14px; height: 14px; }
 }
+
+.v3-profile-activity-avatar {
+  position: relative;
+  width: max-content;
+  line-height: 0;
+}
+
+.v3-profile-activity-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  inset-inline-end: 4px;
+  inset-block-end: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--v3-surface);
+  background: var(--v3-muted);
+}
+
+.v3-profile-activity-dot[data-activity="online"] { background: var(--v3-green); }
+.v3-profile-activity-dot[data-activity="idle"] { background: var(--v3-amber); }
+
+.v3-profile-activity-label {
+  color: var(--v3-muted);
+  font-size: .78rem;
+}
+
+.v3-public-card-settings { min-width: 0; margin-top: 6px; }
+.v3-public-card-editor { padding: 12px; margin-top: 8px; min-width: 0; }
+.v3-public-card-editor form { display: grid; gap: 8px; }
+.v3-public-card-editor form label { display: grid; gap: 4px; font-size: .8rem; }
+.v3-public-card-editor small, .v3-public-card-editor p { color: var(--v3-muted); font-size: .78rem; }
+.v3-public-card-editor p { margin: 0 0 8px; }
+.v3-public-card-editor p[role="alert"] { color: var(--v3-red); }
+.v3-public-card-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.v3-public-card-page { max-width: 620px; }
+.v3-public-card-page h1 { margin: 0 0 4px; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .v3-profile-activity-dot { width: 12px; height: 12px; inset-inline-end: 2px; inset-block-end: 2px; }
+}

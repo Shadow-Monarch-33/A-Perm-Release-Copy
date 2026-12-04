@@ -37,6 +37,8 @@ import { TrainView } from "./train/TrainView";
 import { RaceView } from "./race/RaceView";
 import { ProfileAnalytics } from "./me/ProfileAnalytics";
 import { ProfileView } from "./me/ProfileView";
+import { PublicCuberCardView } from "./me/PublicCuberCard";
+import { useCuberActivity } from "./me/publicCuberCards";
 import { AccountDialog, type AuthModalMode } from "./me/AccountDialog";
 import { AccountDrawer } from "./me/AccountDrawer";
 import { useOptionalAccount } from "../accounts/AccountProvider";
@@ -67,7 +69,8 @@ export default function Aperm3App() {
   const mode = v3ModeFromPathname(location.pathname);
   const onLegalRoute = isLegalPath(location.pathname);
   const onProfileRoute = isProfilePath(location.pathname);
-  const isSecondaryRoute = onLegalRoute;
+  const publicCardId = /^\/u\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+  const isSecondaryRoute = onLegalRoute || Boolean(publicCardId);
   const analyticsSubview = profileAnalyticsSubviewFromPath(location.pathname);
   useEffect(() => {
     if (!isLegacyV3ProfilePath(location.pathname)) return;
@@ -113,6 +116,7 @@ export default function Aperm3App() {
   const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
 
   const account = useOptionalAccount();
+  const profileActivity = useCuberActivity(account?.scope.kind === "account" ? account.scope.accountId : undefined);
   useEffect(() => {
     if (account?.oauthError && account.scope.kind === "guest") {
       setAuthModalMode("login");
@@ -496,9 +500,12 @@ export default function Aperm3App() {
           </div>
         )}
 
+        {publicCardId && <PublicCuberCardView key={publicCardId} shareId={publicCardId} />}
+
         {onProfileRoute && (
           <ProfileView
             publicDisplayName={preferences.publicDisplayName}
+            profileActivity={profileActivity}
             allSolves={history.solves}
             sessions={sessions.sessions}
             currentEvent={currentEvent}

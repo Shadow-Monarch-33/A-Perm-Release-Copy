@@ -246,6 +246,44 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(page.getByTestId("v3-topbar-auth")).toHaveCount(0, { timeout: 15000 });
   }
 
+  test("Public card is opt-in, limited to three public fields, and revocable", async ({ browser }) => {
+    const owner = await browser.newContext({ viewport: { width: 320, height: 800 } });
+    const visitor = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const ownerPage = await owner.newPage();
+    const visitorPage = await visitor.newPage();
+    const email = `status-card-${Date.now()}@example.test`;
+    try {
+      await signUpAndConfirm(ownerPage, email, "ProfilePass123!");
+      await expect(ownerPage.getByTestId("v3-profile-activity")).toContainText("Online");
+      await ownerPage.getByRole("button", { name: "Public profile", exact: true }).click();
+      await expect(ownerPage.getByRole("link", { name: "View public profile" })).toHaveCount(0);
+      await ownerPage.getByRole("textbox", { name: "Public name" }).fill("Public Cuber");
+      await ownerPage.getByRole("textbox", { name: "Public status" }).fill("Trying Roux 🧩");
+      await ownerPage.getByRole("button", { name: "Publish profile" }).click();
+      const link = ownerPage.getByRole("link", { name: "View public profile" });
+      await expect(link).toBeVisible();
+      expect(await ownerPage.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+      const href = (await link.getAttribute("href"))!;
+      const read = visitorPage.waitForResponse((r) => r.url().includes("/rpc/read_cuber_card") && r.ok());
+      await visitorPage.goto("/" + href);
+      const response = await (await read).json();
+      expect(Object.keys(Array.isArray(response) ? response[0] : response).sort()).toEqual(["activity", "display_name", "status_note"]);
+      await expect(visitorPage.getByRole("heading", { name: "Public Cuber" })).toBeVisible();
+      await expect(visitorPage.getByTestId("v3-public-status-note")).toHaveText("Trying Roux 🧩");
+      await expect(visitorPage.getByTestId("v3-profile-email")).toHaveCount(0);
+      await expect(visitorPage.getByText(email, { exact: false })).toHaveCount(0);
+      await expect(visitorPage.getByTestId("v3-profile-activity")).toContainText("Online", { timeout: 35000 });
+
+      await ownerPage.getByRole("button", { name: "Unpublish", exact: true }).click();
+      await expect(ownerPage.getByText("Public link turned off.")).toBeVisible();
+      await visitorPage.reload();
+      await expect(visitorPage.getByRole("heading", { name: "This profile isn’t public" })).toBeVisible();
+    } finally {
+      await visitor.close();
+      await owner.close();
+    }
+  });
+
   test("Signed-in avatar & profile prefs sync to second browser, sign-out clears UI, and Account B cannot read Account A", async ({
     browser,
   }) => {
