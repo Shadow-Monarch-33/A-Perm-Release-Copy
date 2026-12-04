@@ -684,15 +684,16 @@
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 6px 24px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: clamp(10px, 1.8vh, 20px);
-  overflow: hidden;
+  justify-content: flex-start;
+  gap: clamp(10px, 1.8vh, 18px);
+  overflow-x: clip;
+  overflow-y: auto;
 }
 
 .v3-solve-context {
@@ -750,13 +751,15 @@
   width: 100%;
   max-width: 820px;
   flex-shrink: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) minmax(0, auto) minmax(76px, 1fr);
   align-items: center;
-  justify-content: center;
   gap: 10px;
 }
 
 .v3-scramble-text {
+  grid-column: 2;
+  justify-self: center;
   margin: 0;
   font-family: var(--v3-font-mono);
   font-size: clamp(1rem, 1.6vw, 1.35rem);
@@ -777,6 +780,8 @@
 }
 
 .v3-scramble-actions {
+  grid-column: 3;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -795,25 +800,25 @@
 
 .v3-solve-center {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1200px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(14px, 2.2vw, 24px);
+  gap: clamp(14px, 2vw, 24px);
 }
 
 @media (min-width: 960px) {
   .v3-solve-center {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(222px, 1fr) minmax(436px, 760px) minmax(222px, 1fr);
   }
 
   .v3-timer-column {
-    grid-column: 1;
+    grid-column: 2;
     width: 100%;
   }
 
   .v3-cube-companion {
-    grid-column: 2;
+    grid-column: 3;
     justify-self: end;
     align-self: center;
   }
@@ -832,8 +837,8 @@
 .v3-solve-page .timer-area {
   width: 100%;
   max-width: none;
-  min-height: clamp(220px, 38vh, 380px);
-  padding: clamp(18px, 3vh, 32px) 20px;
+  min-height: clamp(180px, 28vh, 280px);
+  padding: clamp(16px, 2.4vh, 26px) 20px;
   border: 1px solid transparent;
   border-radius: 20px;
   background: transparent;
@@ -1419,9 +1424,56 @@
 }
 
 @media (max-width: 767px) {
+  .v3-shell[data-v3-mode="solve"]:not([data-v3-secondary="true"]) .v3-main {
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+
   .v3-solve-page {
-    padding: 4px 12px 10px;
+    flex: 0 0 auto;
+    min-height: 100%;
+    overflow: visible;
+    justify-content: flex-start;
+    padding: 6px 12px 24px;
+    gap: 10px;
+  }
+
+  .v3-solve-workspace {
+    margin-block: 0;
+    gap: 10px;
+  }
+
+  .v3-solve-context {
+    gap: 6px 8px;
+  }
+
+  .v3-solve-context-left,
+  .v3-solve-context-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .v3-solve-context .v3-pill-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .v3-scramble-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
+  }
+
+  .v3-scramble-text {
+    grid-column: 1;
+    justify-self: center;
+    font-size: 0.96rem;
+    line-height: 1.38;
+  }
+
+  .v3-scramble-actions {
+    grid-column: 2;
   }
 
   .v3-hide-narrow {
@@ -1440,7 +1492,7 @@
   .v3-cube-companion {
     display: none;
     justify-self: center;
-    padding: 8px 12px;
+    padding: 12px;
   }
 
   .v3-cube-companion.is-mobile-open {
@@ -1448,12 +1500,27 @@
   }
 
   .v3-solve-page .timer-area {
-    min-height: clamp(220px, 38dvh, 340px);
-    padding: 16px 10px;
+    min-height: clamp(160px, 27dvh, 240px);
+    padding: 14px 10px;
+    gap: 6px;
   }
 
   .v3-solve-page .timer-digits {
-    font-size: clamp(3.6rem, 16vw, 5.2rem);
+    font-size: clamp(3.4rem, 15vw, 5rem);
+  }
+
+  .v3-post-solve-slot {
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .v3-baseline-strip {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    max-width: 100%;
   }
 
   .v3-shell dialog.v3-drawer[open] {
@@ -4300,14 +4367,14 @@
 }
 
 .v3-solve-workspace {
-  flex: 1 1 auto;
-  min-height: min-content;
+  flex: 0 0 auto;
+  margin-block: auto;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: safe center;
-  gap: 16px;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 18px);
 }
 
 /* Learn: three distinct scan-order tiers */

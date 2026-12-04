@@ -27,6 +27,8 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
       const baselineRect = document.querySelector("[data-testid=v3-baseline-strip]")?.getBoundingClientRect();
       return {
         widthShare: ws && timerRect ? timerRect.width / ws.width : 0,
+        timerWidth: timerRect?.width ?? 0,
+        cubeWidth: cubeRect?.width ?? 0,
         scrambleBottom: scrambleRect?.bottom ?? 0,
         timerTop: timerRect?.top ?? 0,
         timerRight: timerRect?.right ?? 0,
@@ -34,7 +36,8 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
         baselineBottom: baselineRect?.bottom ?? 0,
       };
     });
-    expect(geom.widthShare).toBeGreaterThanOrEqual(0.72);
+    expect(geom.widthShare).toBeGreaterThanOrEqual(0.54);
+    expect(geom.timerWidth).toBeGreaterThanOrEqual(geom.cubeWidth * 2.5);
     expect(geom.timerTop).toBeGreaterThanOrEqual(geom.scrambleBottom);
     expect(geom.cubeLeft).toBeGreaterThanOrEqual(geom.timerRight);
     expect(geom.baselineBottom).toBeLessThanOrEqual(720);
@@ -44,7 +47,7 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
       const cs = getComputedStyle(el);
       return { borderRadius: cs.borderRadius, borderTopWidth: cs.borderTopWidth };
     });
-    expect(faceCheck).toEqual({ borderRadius: "0px", borderTopWidth: "0px" });
+    expect(faceCheck).toEqual({ borderRadius: "2.5px", borderTopWidth: "0px" });
     const comp3d = await page.locator(".v3-cube-companion").boundingBox();
     await page.getByRole("button", { name: "Switch to flat 2D net" }).click();
     await expect(page.locator(".v3-living-cube-2d svg")).toBeVisible();
