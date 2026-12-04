@@ -46,6 +46,17 @@ import type {
 
 export type SignOutMode = "sync_first" | "export_then_remove" | "discard";
 
+export function extractPrivateDisplayName(
+  meta: Record<string, unknown> | null | undefined,
+): string {
+  if (!meta || typeof meta !== "object") return "";
+  if (typeof meta.display_name === "string") {
+    return meta.display_name.trim().slice(0, 60);
+  }
+  const fallback = meta.full_name ?? meta.name;
+  return typeof fallback === "string" ? fallback.trim().slice(0, 60) : "";
+}
+
 export interface AccountContextValue {
   bootReady: boolean;
   configured: boolean;
@@ -75,6 +86,7 @@ export interface AccountContextValue {
     newPassword: string,
   ) => Promise<void>;
   signInWithOAuth: (provider: OAuthProviderId) => Promise<void>;
+  updateDisplayName: (displayName: string) => Promise<string>;
   signOut: (
     mode: SignOutMode,
     lockState?: ActivityLockState,
@@ -268,6 +280,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
                 const nextScope = controller.enterAccount(
                   data.user.id,
                   data.user.email ?? "",
+                  extractPrivateDisplayName(data.user.user_metadata),
                 );
                 if (nextScope.kind === "account") {
                   await runSyncCycle(
@@ -287,9 +300,29 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
       if (!active) return;
       setBootReady(true);
-      void refreshStatusRef.current(controller.getScope());
-      if (controller.getScope().kind === "account") {
+      const activeScope = controller.getScope();
+      void refreshStatusRef.current(activeScope);
+      if (activeScope.kind === "account") {
         void syncNowRef.current();
+        if (isAccountSyncConfigured()) {
+          const { accountId, generation } = activeScope;
+          void getSupabaseClient()
+            .then((client) => client.auth.getUser())
+            .then(({ data, error }) => {
+              if (!active || error || !data.user?.id) return;
+              if (
+                data.user.id === accountId &&
+                controller.isCurrent(accountId, generation)
+              ) {
+                controller.updateDisplayName(
+                  accountId,
+                  generation,
+                  extractPrivateDisplayName(data.user.user_metadata),
+                );
+              }
+            })
+            .catch(() => {});
+        }
       }
     };
 
@@ -365,13 +398,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   );
 
   const enterVerifiedSession = useCallback(
-    async (userId: string, userEmail: string) => {
+    async (userId: string, userEmail: string, displayName?: string) => {
       const current = controller.getScope();
       if (current.kind === "account" && current.accountId !== userId) {
         await controller.teardownToGuest();
       }
 
-      const nextScope = controller.enterAccount(userId, userEmail);
+      const nextScope = controller.enterAccount(userId, userEmail, displayName);
       if (nextScope.kind !== "account") return;
 
       await runSyncCycle(controller, userId, nextScope.generation);
@@ -397,7 +430,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (!user?.id) {
         throw new Error("Verification succeeded without an account ID.");
       }
-      await enterVerifiedSession(user.id, user.email ?? email.trim());
+      await enterVerifiedSession(
+        user.id,
+        user.email ?? email.trim(),
+        extractPrivateDisplayName(user.user_metadata),
+      );
     },
     [enterVerifiedSession],
   );
@@ -431,7 +468,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (!user?.id || !data.session) {
         throw new Error("Confirmation succeeded without an active session.");
       }
-      await enterVerifiedSession(user.id, user.email ?? email.trim());
+      await enterVerifiedSession(
+        user.id,
+        user.email ?? email.trim(),
+        extractPrivateDisplayName(user.user_metadata),
+      );
     },
     [enterVerifiedSession],
   );
@@ -457,7 +498,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (!user?.id || !data.session) {
         throw new Error("Sign-in succeeded without an active session.");
       }
-      await enterVerifiedSession(user.id, user.email ?? email.trim());
+      await enterVerifiedSession(
+        user.id,
+        user.email ?? email.trim(),
+        extractPrivateDisplayName(user.user_metadata),
+      );
     },
     [enterVerifiedSession],
   );
@@ -516,6 +561,44 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     },
     [oauthProviders],
+  );
+
+  const updateDisplayName = useCallback(
+    async (displayName: string): Promise<string> => {
+      const current = controller.getScope();
+      if (current.kind !== "account") {
+        throw new Error("Sign in to save an account display name.");
+      }
+      if (!isAccountSyncConfigured()) {
+        throw new Error("Account sync is not configured.");
+      }
+      const { accountId, generation } = current;
+      const normalized = displayName.trim().slice(0, 60);
+      const client = await getSupabaseClient();
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+      if (
+        sessionError ||
+        !controller.isCurrent(accountId, generation) ||
+        sessionData.session?.user?.id !== accountId
+      ) {
+        throw new Error("Account session changed before saving.");
+      }
+      const { data, error } = await client.auth.updateUser({
+        data: { display_name: normalized },
+      });
+      if (error) throw error;
+      if (
+        !controller.isCurrent(accountId, generation) ||
+        data.user?.id !== accountId
+      ) {
+        throw new Error("Account session changed before saving.");
+      }
+      const saved = extractPrivateDisplayName(data.user.user_metadata);
+      controller.updateDisplayName(accountId, generation, saved);
+      return saved;
+    },
+    [controller],
   );
 
   const exportAccountBackup = useCallback(async () => {
@@ -787,6 +870,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       sendPasswordReset,
       verifyRecoveryAndSetPassword,
       signInWithOAuth,
+      updateDisplayName,
       signOut,
       exportAccountBackup,
       sendDeleteOtp,
@@ -816,6 +900,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       sendPasswordReset,
       verifyRecoveryAndSetPassword,
       signInWithOAuth,
+      updateDisplayName,
       signOut,
       exportAccountBackup,
       sendDeleteOtp,

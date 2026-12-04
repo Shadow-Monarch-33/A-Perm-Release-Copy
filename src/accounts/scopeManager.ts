@@ -81,6 +81,7 @@ export function readPersistedAccountScope(
     const parsed = JSON.parse(raw) as {
       accountId?: unknown;
       email?: unknown;
+      displayName?: unknown;
       generation?: unknown;
     };
     if (
@@ -92,6 +93,8 @@ export function readPersistedAccountScope(
         kind: "account",
         accountId: parsed.accountId,
         email: parsed.email,
+        displayName:
+          typeof parsed.displayName === "string" ? parsed.displayName : undefined,
         generation:
           typeof parsed.generation === "number" &&
           Number.isFinite(parsed.generation)
@@ -118,6 +121,9 @@ export function persistAccountScope(
     JSON.stringify({
       accountId: scope.accountId,
       email: scope.email,
+      ...(typeof scope.displayName === "string"
+        ? { displayName: scope.displayName }
+        : {}),
       generation: scope.generation,
     }),
   );
@@ -272,12 +278,17 @@ export class ScopeController {
     this.emit();
   }
 
-  enterAccount(accountId: string, email: string): AccountScope {
+  enterAccount(
+    accountId: string,
+    email: string,
+    displayName?: string,
+  ): AccountScope {
     this.generation += 1;
     this.scope = {
       kind: "account",
       accountId,
       email,
+      ...(typeof displayName === "string" ? { displayName } : {}),
       generation: this.generation,
     };
     persistAccountScope(this.scope);
@@ -293,6 +304,26 @@ export class ScopeController {
     }
     this.emit();
     return this.scope;
+  }
+
+  updateDisplayName(
+    accountId: string,
+    generation: number,
+    displayName: string,
+  ): boolean {
+    if (!this.isCurrent(accountId, generation) || this.scope.kind !== "account") {
+      return false;
+    }
+    if ((this.scope.displayName ?? "") === displayName) {
+      return true;
+    }
+    this.scope = {
+      ...this.scope,
+      displayName,
+    };
+    persistAccountScope(this.scope);
+    this.emit();
+    return true;
   }
 
   async teardownToGuest(options?: {

@@ -3404,16 +3404,24 @@
   outline-offset: 2px;
 }
 
+.v3-account-menu-wrap {
+  position: relative;
+  min-width: 0;
+}
+
 .v3-topbar-account-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  min-width: 0;
+  max-width: 200px;
+  min-height: 32px;
   border: 1px solid var(--v3-line);
-  background: var(--v3-surface-2, rgba(0, 0, 0, 0.03));
+  background: var(--v3-surface);
   color: var(--v3-ink);
   font-size: 0.84rem;
   font-weight: 500;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -3421,7 +3429,181 @@
 }
 
 .v3-topbar-account-btn:hover:not(:disabled) {
-  background: var(--v3-surface, #fff);
+  background: var(--v3-well);
+  border-color: var(--v3-line-strong);
+}
+
+.v3-topbar-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--v3-well);
+  border: 1px solid var(--v3-line-strong);
+  color: var(--v3-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v3-topbar-account-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-topbar-chevron {
+  flex-shrink: 0;
+  color: var(--v3-muted);
+  transition: transform 140ms ease;
+}
+
+.v3-topbar-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.v3-account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(184px, calc(100vw - 24px));
+  padding: 5px;
+  display: grid;
+  gap: 2px;
+  background: var(--v3-surface);
+  color: var(--v3-ink);
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 11px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+  z-index: 50;
+  animation: v3ModalIn 140ms var(--v3-ease);
+}
+
+.v3-account-menu-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  justify-content: start;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--v3-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.v3-account-menu-item svg {
+  justify-self: center;
+}
+
+.v3-account-menu-item:hover {
+  background: var(--v3-well);
+}
+
+.v3-account-menu-item:focus-visible {
+  outline: 2px solid var(--v3-blue);
+  outline-offset: -2px;
+}
+
+.v3-profile-page {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.v3-profile-grid {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+}
+
+.v3-profile-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.v3-profile-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.v3-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.v3-profile-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--v3-well);
+  border: 1px solid var(--v3-line-strong);
+  color: var(--v3-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v3-profile-identity-text {
+  min-width: 0;
+}
+
+.v3-profile-identity-text h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.v3-profile-meta {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--v3-muted);
+  overflow-wrap: anywhere;
+}
+
+.v3-profile-form {
+  display: grid;
+  gap: 12px;
+}
+
+.v3-profile-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--v3-muted);
+  line-height: 1.45;
+}
+
+.v3-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-topbar-chevron,
+  .v3-account-menu {
+    transition: none;
+    animation: none;
+  }
 }
 
 .v3-sync-dot {
@@ -3579,10 +3761,19 @@
 }
 
 @media (max-width: 520px) {
+  .v3-top-actions {
+    gap: 4px;
+  }
+
   .v3-topbar-login-btn,
-  .v3-topbar-signup-btn,
+  .v3-topbar-signup-btn {
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
+
   .v3-topbar-account-btn {
-    padding: 5px 9px;
+    max-width: 132px;
+    padding: 5px 8px;
     font-size: 0.78rem;
   }
 

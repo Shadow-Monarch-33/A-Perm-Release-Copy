@@ -127,6 +127,11 @@ export function isLegalPath(pathname: string): boolean {
   return path === "/legal" || path.startsWith("/legal/");
 }
 
+export function isProfilePath(pathname: string): boolean {
+  const path = normalizePathname(pathname);
+  return path === "/profile" || path.startsWith("/profile/");
+}
+
 export function legalSectionFromPathname(pathname: string): LegalSection {
   const path = normalizePathname(pathname);
   if (path === "/legal/terms") return "terms";

@@ -4,6 +4,7 @@ import { NavigationGuard } from "../app/NavigationGuard";
 import { UpdateNotice } from "../pwa/UpdateNotice";
 import {
   isLegalPath,
+  isProfilePath,
   legalSectionFromPathname,
   pathForLegalSection,
   pathForV3Mode,
@@ -32,6 +33,7 @@ import { LearnView } from "./learn/LearnView";
 import { TrainView } from "./train/TrainView";
 import { RaceView } from "./race/RaceView";
 import { MeView } from "./me/MeView";
+import { ProfileView } from "./me/ProfileView";
 import { AccountDialog, type AuthModalMode } from "./me/AccountDialog";
 import { AccountDrawer } from "./me/AccountDrawer";
 import { useOptionalAccount } from "../accounts/AccountProvider";
@@ -61,6 +63,8 @@ export default function Aperm3App() {
 
   const mode = v3ModeFromPathname(location.pathname);
   const onLegalRoute = isLegalPath(location.pathname);
+  const onProfileRoute = isProfilePath(location.pathname);
+  const isSecondaryRoute = onLegalRoute || onProfileRoute;
   const legalSection = legalSectionFromPathname(location.pathname);
 
   const {
@@ -294,7 +298,7 @@ export default function Aperm3App() {
     ) {
       return;
     }
-    if (mode === "solve" && !onLegalRoute) {
+    if (mode === "solve" && !isSecondaryRoute) {
       const id = requestAnimationFrame(() => {
         focusTimerSurface(coordinator, "solo-timer");
       });
@@ -312,7 +316,7 @@ export default function Aperm3App() {
     return () => cancelAnimationFrame(id);
   }, [
     mode,
-    onLegalRoute,
+    isSecondaryRoute,
     activity.hasActiveTimer,
     settingsOpen,
     sessionOpen,
@@ -324,7 +328,7 @@ export default function Aperm3App() {
     coordinator,
   ]);
 
-  const onSolveScreen = mode === "solve" && !onLegalRoute;
+  const onSolveScreen = mode === "solve" && !isSecondaryRoute;
   const solveEnabled =
     onSolveScreen &&
     !settingsOpen &&
@@ -348,10 +352,14 @@ export default function Aperm3App() {
       <V3Shell
         mode={mode}
         receded={activity.hasActiveTimer || battleRoomJoined}
-        isSecondaryRoute={onLegalRoute}
+        isSecondaryRoute={isSecondaryRoute}
         locked={activity.isLocked}
         theme={theme}
         onNavigateMode={handleNavigateMode}
+        onNavigateProfile={() => {
+          publication.flushPending();
+          routerNavigate("/profile");
+        }}
         onToggleTheme={() =>
           update({ theme: theme === "light" ? "dark" : "light" })
         }
@@ -476,7 +484,19 @@ export default function Aperm3App() {
           </div>
         )}
 
-        {!onLegalRoute && mode === "learn" && (
+        {onProfileRoute && (
+          <ProfileView
+            publicDisplayName={preferences.publicDisplayName}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenAuth={(nextMode) => {
+              setAuthModalMode(nextMode);
+              setAuthModalOpen(true);
+            }}
+            onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
+          />
+        )}
+
+        {!isSecondaryRoute && mode === "learn" && (
           <LearnView
             visible={true}
             onTrainExecution={(target: ExecutionTarget) => {
@@ -498,7 +518,7 @@ export default function Aperm3App() {
           />
         )}
 
-        {!onLegalRoute && mode === "train" && (
+        {!isSecondaryRoute && mode === "train" && (
           <TrainView
             visible={true}
             settingsOpen={settingsOpen}
@@ -507,7 +527,7 @@ export default function Aperm3App() {
           />
         )}
 
-        {!onLegalRoute && mode === "race" && (
+        {!isSecondaryRoute && mode === "race" && (
           <RaceView
             visible={true}
             preferences={preferences}
@@ -531,7 +551,7 @@ export default function Aperm3App() {
           />
         )}
 
-        {!onLegalRoute && mode === "me" && (
+        {!isSecondaryRoute && mode === "me" && (
           <MeView
             visible={true}
             currentEvent={currentEvent}

@@ -73,6 +73,13 @@ async function recordSolve(page: Page) {
   await expect(timer).toHaveClass(/stopped/);
 }
 
+async function openAccountDrawerFromTopbar(page: Page) {
+  await page.getByTestId("v3-topbar-account-btn").click();
+  await expect(page.getByTestId("v3-account-menu")).toBeVisible();
+  await page.getByTestId("v3-account-menu-manage").click();
+  await expect(page.getByTestId("v3-account-drawer")).toBeVisible();
+}
+
 async function signUpWithPasswordAndConfirm(
   page: Page,
   email: string,
@@ -91,16 +98,16 @@ async function signUpWithPasswordAndConfirm(
     timeout: 10000,
   });
   // Must NOT enter signed-in app scope before email confirmation
-  await expect(page.getByTestId("v3-topbar-account-btn")).toHaveCount(0);
+  await expect(page.getByTestId("v3-topbar-auth")).toBeVisible();
+  await expect(page.getByTestId("v3-topbar-account-btn")).toContainText("Account");
 
   const { code } = await fetchLatestOtp(email, existingIds);
   await page.getByTestId("v3-account-otp-input").fill(code);
   await page.getByTestId("v3-account-verify-otp").click();
-  await expect(page.getByTestId("v3-topbar-account-btn")).toBeVisible({
+  await expect(page.getByTestId("v3-topbar-auth")).toHaveCount(0, {
     timeout: 15000,
   });
-  await page.getByTestId("v3-topbar-account-btn").click();
-  await expect(page.getByTestId("v3-account-drawer")).toBeVisible();
+  await openAccountDrawerFromTopbar(page);
   await expect(page.getByTestId("v3-account-sync-status")).toContainText(
     "Synced",
     { timeout: 15000 },
@@ -121,11 +128,10 @@ async function loginWithPassword(
   await page.getByTestId("v3-account-email-input").fill(email);
   await page.getByTestId("v3-account-password-input").fill(password);
   await page.getByTestId("v3-account-login-submit").click();
-  await expect(page.getByTestId("v3-topbar-account-btn")).toBeVisible({
+  await expect(page.getByTestId("v3-topbar-auth")).toHaveCount(0, {
     timeout: 15000,
   });
-  await page.getByTestId("v3-topbar-account-btn").click();
-  await expect(page.getByTestId("v3-account-drawer")).toBeVisible();
+  await openAccountDrawerFromTopbar(page);
   await expect(page.getByTestId("v3-account-sync-status")).toContainText(
     "Synced",
     { timeout: 15000 },
@@ -166,7 +172,47 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(guestPage.getByTestId("v3-me-count")).toHaveText("1");
     await expect(guestPage.getByTestId("v3-topbar-signup-btn")).toBeVisible();
     await expect(guestPage.getByTestId("v3-topbar-login-btn")).toBeVisible();
+    await expect(guestPage.getByTestId("v3-topbar-account-btn")).toContainText("Account");
+    await expect(guestPage.locator('.v3-topbar button[aria-label="Settings"]')).toHaveCount(0);
     await expect(guestPage.getByText("Sync my solves")).toHaveCount(0);
+
+    // Guest Account dropdown -> compact menu (2 rows: Profile, Settings), Settings closes dropdown & restores focus on Escape; Profile route reachable
+    await guestPage.getByTestId("v3-topbar-account-btn").click();
+    const guestMenu = guestPage.getByTestId("v3-account-menu");
+    await expect(guestMenu).toBeVisible();
+    await expect(guestMenu.getByRole("menuitem")).toHaveCount(2);
+    const guestMenuBox = await guestMenu.boundingBox();
+    expect(guestMenuBox?.width ?? 0).toBeGreaterThanOrEqual(170);
+    expect(guestMenuBox?.width ?? 0).toBeLessThanOrEqual(195);
+    const guestRowBoxes = await guestMenu.locator('[role="menuitem"]').evaluateAll((els) =>
+      els.map((el) => {
+        const icon = el.querySelector("svg")?.getBoundingClientRect();
+        const label = el.querySelector("span")?.getBoundingClientRect();
+        return {
+          justifyContent: getComputedStyle(el).justifyContent,
+          iconX: icon?.x ?? -1,
+          labelX: label?.x ?? -1,
+        };
+      }),
+    );
+    expect(guestRowBoxes[0].justifyContent).toBe("start");
+    expect(Math.abs(guestRowBoxes[0].iconX - guestRowBoxes[1].iconX)).toBeLessThanOrEqual(1);
+    expect(Math.abs(guestRowBoxes[0].labelX - guestRowBoxes[1].labelX)).toBeLessThanOrEqual(1);
+    await guestPage.getByTestId("v3-account-menu-settings").click();
+    await expect(guestPage.getByTestId("v3-account-menu")).toHaveCount(0);
+    await expect(guestPage.getByRole("dialog", { name: "Settings" })).toBeVisible();
+    await guestPage.keyboard.press("Escape");
+    await expect(guestPage.getByRole("dialog", { name: "Settings" })).toBeHidden();
+    await expect(guestPage.getByTestId("v3-topbar-account-btn")).toBeFocused();
+
+    await guestPage.getByTestId("v3-topbar-account-btn").click();
+    await guestPage.getByTestId("v3-account-menu-profile").click();
+    await expect(guestPage.getByTestId("v3-screen-profile")).toBeVisible();
+    await expect(guestPage.getByTestId("v3-profile-heading-name")).toHaveText("Guest");
+    await guestPage.reload();
+    await expect(guestPage.getByTestId("v3-screen-profile")).toBeVisible();
+    await expect(guestPage.getByTestId("v3-profile-heading-name")).toHaveText("Guest");
+    await guestPage.goto("/#/me");
 
     // Check top-bar Sign Up / Log In visibility + per-screen hierarchy & zero horizontal overflow at 320px across all 5 views
     for (const [route, expectedTestId] of [
@@ -316,8 +362,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(pageA.getByTestId("v3-me-identity")).toContainText("Offline");
 
     await ctxA.setOffline(false);
-    await pageA.getByTestId("v3-topbar-account-btn").click();
-    await expect(pageA.getByTestId("v3-account-drawer")).toBeVisible();
+    await openAccountDrawerFromTopbar(pageA);
     // Test drawer theme toggle & Escape focus restore
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
@@ -379,8 +424,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(execTimer).toHaveClass(/stopped/);
 
     await pageA.goto("/#/me");
-    await pageA.getByTestId("v3-topbar-account-btn").click();
-    await expect(pageA.getByTestId("v3-account-drawer")).toBeVisible();
+    await openAccountDrawerFromTopbar(pageA);
     // Test drawer theme toggle & Escape focus restore
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
@@ -428,8 +472,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageA.getByRole("button", { name: "Clear solves" }).click();
     await pageA.keyboard.press("Escape");
     await pageA.goto("/#/me");
-    await pageA.getByTestId("v3-topbar-account-btn").click();
-    await expect(pageA.getByTestId("v3-account-drawer")).toBeVisible();
+    await openAccountDrawerFromTopbar(pageA);
     // Test drawer theme toggle & Escape focus restore
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
@@ -543,7 +586,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       timeout: 10000,
     });
     // Recovery alone must NOT render signed-in app or write to main persistent session storage
-    await expect(pageA.getByTestId("v3-topbar-account-btn")).toHaveCount(0);
+    await expect(pageA.getByTestId("v3-topbar-auth")).toBeVisible();
+    await expect(pageA.getByTestId("v3-me-identity")).toContainText("On this device");
     const persistedMainSession = await pageA.evaluate(() =>
       localStorage.getItem("aperm-auth-session-v1"),
     );
@@ -556,9 +600,60 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageA.getByRole("button", { name: "Close account dialog" }).click();
 
     await loginWithPassword(pageA, emailA, newPasswordA);
+
+    // Profile route + private display name + ellipsis at 320px + reload persistence + user-scope isolation + Settings focus recovery
+    await expect(pageA.locator('.v3-topbar button[aria-label="Settings"]')).toHaveCount(0);
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toContainText("Account");
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).not.toContainText(emailA);
+
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    const signedInMenu = pageA.getByTestId("v3-account-menu");
+    await expect(signedInMenu).toBeVisible();
+    await expect(signedInMenu.getByRole("menuitem")).toHaveCount(3);
+    const signedInMenuBox = await signedInMenu.boundingBox();
+    expect(signedInMenuBox?.width ?? 0).toBeGreaterThanOrEqual(170);
+    expect(signedInMenuBox?.width ?? 0).toBeLessThanOrEqual(195);
+    const signedInRowBoxes = await signedInMenu.locator('[role="menuitem"]').evaluateAll((els) =>
+      els.map((el) => ({
+        iconX: el.querySelector("svg")?.getBoundingClientRect().x ?? -1,
+        labelX: el.querySelector("span")?.getBoundingClientRect().x ?? -1,
+      })),
+    );
+    for (let i = 1; i < signedInRowBoxes.length; i += 1) {
+      expect(Math.abs(signedInRowBoxes[i].iconX - signedInRowBoxes[0].iconX)).toBeLessThanOrEqual(1);
+      expect(Math.abs(signedInRowBoxes[i].labelX - signedInRowBoxes[0].labelX)).toBeLessThanOrEqual(1);
+    }
+    await pageA.getByTestId("v3-account-menu-settings").click();
+    await expect(pageA.getByTestId("v3-account-menu")).toHaveCount(0);
+    await expect(pageA.getByRole("dialog", { name: "Settings" })).toBeVisible();
+    await pageA.keyboard.press("Escape");
+    await expect(pageA.getByRole("dialog", { name: "Settings" })).toBeHidden();
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toBeFocused();
+
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-account-menu-profile").click();
+    await expect(pageA.getByTestId("v3-screen-profile")).toBeVisible();
+    await expect(pageA).toHaveURL(/#\/profile/);
+    const longName = "Alexander Maximilian Bartholomew-Cubing";
+    await pageA.getByTestId("v3-profile-display-name-input").fill(longName);
+    await pageA.getByTestId("v3-profile-save-name").click();
+    await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Display name saved", { timeout: 10000 });
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toContainText(longName);
+    await pageA.reload();
+    await expect(pageA.getByTestId("v3-screen-profile")).toBeVisible({ timeout: 15000 });
+    await expect(pageA.getByTestId("v3-profile-heading-name")).toHaveText(longName);
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toContainText(longName, { timeout: 15000 });
+    await pageA.setViewportSize({ width: 320, height: 640 });
+    const fits320SignedIn = await pageA.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
+    expect(fits320SignedIn).toBe(true);
+    await pageA.setViewportSize({ width: 1280, height: 800 });
+
+    await pageA.goto("/#/me");
     await pageA.waitForTimeout(1500);
     const preDelIds = await listMessageIdsFor(emailA);
-    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await openAccountDrawerFromTopbar(pageA);
     await pageA.getByTestId("v3-drawer-manage-toggle").click();
     await pageA.getByTestId("v3-account-delete-open").click();
     await pageA.getByTestId("v3-account-delete-send-otp").click();
@@ -582,6 +677,16 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       "Needs attention",
       { timeout: 15000 },
     );
+
+    // User-scope isolation: fresh context signed in as emailB does not inherit emailA's display name
+    const ctxC = await browser.newContext();
+    const pageC = await ctxC.newPage();
+    await loginWithPassword(pageC, emailB, passwordB);
+    await pageC.goto("/#/profile");
+    await expect(pageC.getByTestId("v3-profile-heading-name")).toHaveText("Account");
+    await expect(pageC.getByTestId("v3-topbar-account-btn")).toContainText("Account");
+    await expect(pageC.getByTestId("v3-topbar-account-btn")).not.toContainText(longName);
+    await ctxC.close();
 
     await ctxA.close();
     await ctxB.close();

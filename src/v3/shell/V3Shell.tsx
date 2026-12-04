@@ -1,5 +1,14 @@
-import type { ReactNode } from "react";
 import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from "react";
+import {
+  ChevronDown,
+  Cloud,
   Compass,
   Moon,
   Settings,
@@ -8,10 +17,12 @@ import {
   Target,
   Timer as TimerIcon,
   User,
+  UserCircle,
 } from "lucide-react";
 import type { V3Mode } from "../../app/routePaths";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { APermLogo } from "../../components/APermLogo";
+import { getAccountInitials } from "../me/ProfileView";
 
 const V3_DESTINATIONS: readonly {
   id: V3Mode;
@@ -33,6 +44,7 @@ export function V3Shell({
   locked = false,
   theme,
   onNavigateMode,
+  onNavigateProfile,
   onToggleTheme,
   onOpenSettings,
   onOpenAuth,
@@ -45,6 +57,7 @@ export function V3Shell({
   locked?: boolean;
   theme: "light" | "dark";
   onNavigateMode: (mode: V3Mode) => void;
+  onNavigateProfile: () => void;
   onToggleTheme: () => void;
   onOpenSettings: () => void;
   onOpenAuth: (mode: "signup" | "login") => void;
@@ -52,8 +65,98 @@ export function V3Shell({
   children: ReactNode;
 }) {
   const account = useOptionalAccount();
-  const isSignedIn = account?.scope.kind === "account";
+  const activeScope = account?.scope.kind === "account" ? account.scope : null;
+  const isSignedIn = Boolean(activeScope);
   const authConfigured = Boolean(account?.configured);
+  const signedInName = activeScope?.displayName?.trim() ?? "";
+  const triggerLabel = isSignedIn ? signedInName || "Account" : "Account";
+  const initials = isSignedIn && signedInName ? getAccountInitials(signedInName) : "";
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuWrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (locked && menuOpen) {
+      setMenuOpen(false);
+    }
+  }, [locked, menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        menuWrapRef.current &&
+        e.target instanceof Node &&
+        !menuWrapRef.current.contains(e.target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [menuOpen]);
+
+  function focusMenuItem(index: number) {
+    const items = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    if (!items || items.length === 0) return;
+    const clamped = ((index % items.length) + items.length) % items.length;
+    items[clamped]?.focus();
+  }
+
+  function handleMenuKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    );
+    if (items.length === 0) return;
+    const currentIdx = items.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      focusMenuItem(currentIdx + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      focusMenuItem(currentIdx <= 0 ? items.length - 1 : currentIdx - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      focusMenuItem(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      focusMenuItem(items.length - 1);
+    } else if (e.key === "Tab") {
+      setMenuOpen(false);
+    }
+  }
+
+  function handleTriggerKeyDown(e: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!menuOpen) {
+        setMenuOpen(true);
+        requestAnimationFrame(() => {
+          focusMenuItem(e.key === "ArrowUp" ? -1 : 0);
+        });
+      }
+    }
+  }
+
+  function closeAndRestoreTrigger() {
+    setMenuOpen(false);
+    triggerRef.current?.focus();
+  }
   return (
     <div
       className="v3-shell"
@@ -95,71 +198,141 @@ export function V3Shell({
         </nav>
 
         <div className="v3-top-actions">
-          {isSignedIn ? (
+          {!isSignedIn && authConfigured && (
+            <div className="v3-topbar-auth" data-testid="v3-topbar-auth">
+              <button
+                type="button"
+                className="v3-topbar-login-btn"
+                disabled={locked}
+                onClick={() => onOpenAuth("login")}
+                data-testid="v3-topbar-login-btn"
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                className="v3-topbar-signup-btn"
+                disabled={locked}
+                onClick={() => onOpenAuth("signup")}
+                data-testid="v3-topbar-signup-btn"
+              >
+                Sign up
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="v3-icon-btn"
+            disabled={locked}
+            onClick={onToggleTheme}
+            aria-label={
+              theme === "light"
+                ? "Switch to dark theme"
+                : "Switch to light theme"
+            }
+            data-testid="v3-theme-toggle"
+          >
+            {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
+          </button>
+
+          <div className="v3-account-menu-wrap" ref={menuWrapRef}>
             <button
+              ref={triggerRef}
               type="button"
               className="v3-topbar-account-btn"
               disabled={locked}
-              onClick={onOpenAccountDrawer}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              onKeyDown={handleTriggerKeyDown}
               data-testid="v3-topbar-account-btn"
-              aria-label="Open account drawer"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? menuId : undefined}
+              aria-label={
+                isSignedIn
+                  ? `Account menu (${triggerLabel})`
+                  : "Account menu"
+              }
+              title={triggerLabel}
             >
-              <span
-                className={`v3-sync-dot is-${account?.syncStatus.state ?? "pending"}`}
+              {isSignedIn && (
+                <span
+                  className={`v3-sync-dot is-${account?.syncStatus.state ?? "pending"}`}
+                  aria-hidden="true"
+                />
+              )}
+              {initials ? (
+                <span className="v3-topbar-avatar" aria-hidden="true">
+                  {initials}
+                </span>
+              ) : (
+                <User size={15} strokeWidth={2.1} aria-hidden="true" />
+              )}
+              <span className="v3-topbar-account-label">{triggerLabel}</span>
+              <ChevronDown
+                size={14}
+                strokeWidth={2.1}
+                className={`v3-topbar-chevron ${menuOpen ? "is-open" : ""}`}
                 aria-hidden="true"
               />
-              <User size={15} strokeWidth={2.1} aria-hidden="true" />
-              <span>Account</span>
             </button>
-          ) : (
-            <>
-              {authConfigured && (
-                <div className="v3-topbar-auth" data-testid="v3-topbar-auth">
+
+            {menuOpen && (
+              <div
+                ref={menuRef}
+                id={menuId}
+                role="menu"
+                aria-label="Account menu"
+                className="v3-account-menu"
+                data-testid="v3-account-menu"
+                onKeyDown={handleMenuKeyDown}
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="v3-account-menu-item"
+                  data-testid="v3-account-menu-profile"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onNavigateProfile();
+                  }}
+                >
+                  <UserCircle size={15} aria-hidden="true" />
+                  <span>Profile</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="v3-account-menu-item"
+                  data-testid="v3-account-menu-settings"
+                  onClick={() => {
+                    closeAndRestoreTrigger();
+                    onOpenSettings();
+                  }}
+                >
+                  <Settings size={15} aria-hidden="true" />
+                  <span>Settings</span>
+                </button>
+
+                {isSignedIn && (
                   <button
                     type="button"
-                    className="v3-topbar-login-btn"
-                    disabled={locked}
-                    onClick={() => onOpenAuth("login")}
-                    data-testid="v3-topbar-login-btn"
+                    role="menuitem"
+                    className="v3-account-menu-item"
+                    data-testid="v3-account-menu-manage"
+                    onClick={() => {
+                      closeAndRestoreTrigger();
+                      onOpenAccountDrawer();
+                    }}
                   >
-                    Log in
+                    <Cloud size={15} aria-hidden="true" />
+                    <span>Account &amp; sync</span>
                   </button>
-                  <button
-                    type="button"
-                    className="v3-topbar-signup-btn"
-                    disabled={locked}
-                    onClick={() => onOpenAuth("signup")}
-                    data-testid="v3-topbar-signup-btn"
-                  >
-                    Sign up
-                  </button>
-                </div>
-              )}
-              <button
-                type="button"
-                className="v3-icon-btn"
-                disabled={locked}
-                onClick={onToggleTheme}
-                aria-label={
-                  theme === "light"
-                    ? "Switch to dark theme"
-                    : "Switch to light theme"
-                }
-                data-testid="v3-theme-toggle"
-              >
-                {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
-              </button>
-              <button
-                type="button"
-                className="v3-icon-btn"
-                disabled={locked}
-                onClick={onOpenSettings}
-                aria-label="Settings"
-              >
-                <Settings size={17} />
-              </button>
-            </>
-          )}
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
