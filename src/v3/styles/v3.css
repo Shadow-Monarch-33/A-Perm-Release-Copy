@@ -206,7 +206,7 @@
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   border: 0;
   background: transparent;
   color: var(--v3-ink);
@@ -221,6 +221,18 @@
 
 .v3-brand-btn:hover:not(:disabled) {
   background: var(--v3-well);
+}
+
+.v3-brand-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.v3-brand-wordmark {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
 
 .v3-dock {
@@ -371,6 +383,10 @@
 
   .v3-dock {
     display: none;
+  }
+
+  .v3-brand-btn {
+    padding-inline: 4px;
   }
 
   .v3-brand-wordmark {

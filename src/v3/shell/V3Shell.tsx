@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import type { V3Mode } from "../../app/routePaths";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
-import { APermLogo } from "../../components/APermLogo";
 import { getAccountInitials } from "../me/ProfileView";
 import {
   profileScopeKey,
@@ -188,7 +187,13 @@ export function V3Shell({
           onClick={() => onNavigateMode("solve")}
           aria-label="A Perm Solve"
         >
-          <APermLogo size={20} />
+          <img
+            className="v3-brand-mark"
+            src={`${import.meta.env.BASE_URL}aperm-mark.svg`}
+            width={28}
+            height={28}
+            alt=""
+          />
           <span className="v3-brand-wordmark">A Perm</span>
         </button>
 
