@@ -50,7 +50,10 @@ export function LivingCube({
     supportsTactile3D && !prefer2D && (!isMobileViewport || Boolean(!scramble));
 
   return (
-    <div className="v3-living-cube" data-testid="v3-living-cube">
+    <div
+      className={`v3-living-cube ${compact ? "is-compact" : ""}`}
+      data-testid="v3-living-cube"
+    >
       {render3D ? (
         <TactileCube3D
           scramble={scramble || undefined}
@@ -62,7 +65,11 @@ export function LivingCube({
         />
       ) : (
         <div className="v3-living-cube-2d">
-          <ScramblePreview scramble={scramble} eventId={eventId} />
+          <ScramblePreview
+            scramble={scramble}
+            eventId={eventId}
+            separatedFaces={compact}
+          />
         </div>
       )}
 

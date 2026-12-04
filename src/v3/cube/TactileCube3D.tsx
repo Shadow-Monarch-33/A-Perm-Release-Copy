@@ -141,8 +141,8 @@ export function TactileCube3D({
     <div
       className={`v3-cube-scene ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
       style={{
-        width: size * 1.42,
-        height: size * 1.42,
+        width: Math.round(size * 1.45),
+        height: Math.round(size * 1.45),
         perspective: `${size * 5.2}px`,
       }}
       role="img"

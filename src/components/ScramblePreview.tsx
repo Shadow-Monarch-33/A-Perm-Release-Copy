@@ -13,14 +13,25 @@ const offsets: Record<string, number[]> = {
   D: [3, 6],
 };
 
+const faceGridCoords: Record<string, readonly [number, number]> = {
+  U: [1, 0],
+  L: [0, 1],
+  F: [1, 1],
+  R: [2, 1],
+  B: [3, 1],
+  D: [1, 2],
+};
+
 export function ScramblePreview({
   scramble,
   whiteTop = false,
   eventId = "333",
+  separatedFaces = false,
 }: {
   scramble: string;
   whiteTop?: boolean;
   eventId?: EventId;
+  separatedFaces?: boolean;
 }) {
   const [stickers, setStickers] = useState<Awaited<ReturnType<typeof scrambleStickers>> | null>(null);
   const [vectorSvg, setVectorSvg] = useState<SVGElement | null>(null);
@@ -83,6 +94,53 @@ export function ScramblePreview({
     const label = whiteTop
       ? "Scramble cube net: white U, yellow D, green F, orange R, blue B, red L"
       : "Scramble cube net: yellow U, white D, green F, red R, blue B, orange L";
+
+    if (separatedFaces) {
+      const faceSize = 29;
+      const facePitch = 32;
+      const pad = 1.5;
+      const step = 9;
+      const stickerSize = 8;
+      return (
+        <svg
+          viewBox="-2 -2 130 98"
+          role="img"
+          aria-label={label}
+          className="scramble-preview is-separated"
+        >
+          {(["U", "L", "F", "R", "B", "D"] as const).map((face) => {
+            const [gx, gy] = faceGridCoords[face];
+            return (
+              <rect
+                key={`bg-${face}`}
+                x={gx * facePitch}
+                y={gy * facePitch}
+                width={faceSize}
+                height={faceSize}
+                rx="1.6"
+                fill="#141513"
+              />
+            );
+          })}
+          {stickers.map((s) => {
+            const [gx, gy] = faceGridCoords[s.face];
+            return (
+              <rect
+                key={`${s.orbit}-${s.location}-${s.orientation}`}
+                data-face={s.face}
+                data-color={s.color}
+                x={gx * facePitch + pad + s.col * step}
+                y={gy * facePitch + pad + s.row * step}
+                width={stickerSize}
+                height={stickerSize}
+                rx="0.9"
+                fill={referenceColors[s.color]}
+              />
+            );
+          })}
+        </svg>
+      );
+    }
 
     return (
       <svg

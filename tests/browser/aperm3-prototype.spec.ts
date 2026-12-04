@@ -39,6 +39,21 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     expect(geom.cubeLeft).toBeGreaterThanOrEqual(geom.timerRight);
     expect(geom.baselineBottom).toBeLessThanOrEqual(720);
 
+    // Cohesive 3D cube seams & stable 3D/2D companion footprint
+    const faceCheck = await page.locator(".v3-cube-face").first().evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { borderRadius: cs.borderRadius, borderTopWidth: cs.borderTopWidth };
+    });
+    expect(faceCheck).toEqual({ borderRadius: "0px", borderTopWidth: "0px" });
+    const comp3d = await page.locator(".v3-cube-companion").boundingBox();
+    await page.getByRole("button", { name: "Switch to flat 2D net" }).click();
+    await expect(page.locator(".v3-living-cube-2d svg")).toBeVisible();
+    const comp2d = await page.locator(".v3-cube-companion").boundingBox();
+    expect(Math.abs((comp3d?.width ?? 0) - (comp2d?.width ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((comp3d?.height ?? 0) - (comp2d?.height ?? 0))).toBeLessThanOrEqual(1);
+    await page.getByRole("button", { name: "Switch to interactive 3D cube" }).click();
+    await expect(page.getByTestId("v3-tactile-cube")).toBeVisible();
+
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // Start solve via Space: nav recedes and full-viewport immersive timer activates
