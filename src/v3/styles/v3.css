@@ -3290,15 +3290,49 @@
 }
 
 .v3-auth-guest-footer {
-  padding-top: 14px;
-  margin-top: 2px;
+  display: flex;
+  justify-content: center;
+  padding-top: 16px;
+  margin-top: 4px;
   border-top: 1px solid var(--v3-line);
-  text-align: center;
 }
 
 .v3-auth-guest-btn {
-  font-size: 0.85rem;
-  color: var(--v3-ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v3-ink) 5%, var(--v3-surface));
+  color: var(--v3-ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.v3-auth-guest-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--v3-ink) 9%, var(--v3-surface));
+  border-color: var(--v3-ink-2);
+  color: var(--v3-ink);
+}
+
+.v3-auth-guest-btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--v3-ink) 13%, var(--v3-surface));
+}
+
+.v3-auth-guest-btn:focus-visible {
+  outline: 2px solid var(--v3-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-auth-guest-btn {
+    transition: none;
+  }
 }
 
 .v3-delete-warning {

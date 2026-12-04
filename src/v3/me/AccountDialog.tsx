@@ -781,7 +781,7 @@ export function AccountDialog({
           <div className="v3-auth-guest-footer">
             <button
               type="button"
-              className="v3-link-btn v3-auth-guest-btn"
+              className="v3-auth-guest-btn"
               data-testid="v3-account-continue-guest"
               onClick={onClose}
               disabled={busy}
