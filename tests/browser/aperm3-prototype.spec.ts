@@ -393,6 +393,7 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await expect(page.getByTestId("v3-open-history-btn")).toContainText("4");
 
     // 2. Pre-run arming Escape cancels cleanly without saving
+    await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 10000 });
     await timer.focus();
     await page.keyboard.down("Space");
     await expect(timer).toHaveClass(/arming|ready/);
