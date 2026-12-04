@@ -45,6 +45,35 @@ const HERO_METHODS: readonly HeroMethodSpec[] = [
   },
 ];
 
+const WORKSHOP_IDS = new Set(["petrus", "belt", "lau"]);
+
+function MethodTiles({
+  items,
+  onOpen,
+}: {
+  items: readonly SolvingMethod[];
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <div className="v3-other-methods-list">
+      {items.map((method) => (
+        <button
+          key={method.id}
+          type="button"
+          className="v3-other-method-row"
+          onClick={() => onOpen(method.id)}
+        >
+          <div className="v3-other-method-main">
+            <strong>{method.name}</strong>
+            <span className="v3-other-method-cat">{method.category}</span>
+          </div>
+          <p>{method.description}</p>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function LearnHome({
   onOpenMethod,
   onOpenCollection,
@@ -58,7 +87,8 @@ export function LearnHome({
 
   const heroIds = new Set(HERO_METHODS.map((h) => h.id));
   const methodById = new Map(methods.map((m) => [m.id, m]));
-  const otherMethods: SolvingMethod[] = methods.filter((m) => !heroIds.has(m.id));
+  const workshops = methods.filter((m) => WORKSHOP_IDS.has(m.id));
+  const otherMethods = methods.filter((m) => !heroIds.has(m.id) && !WORKSHOP_IDS.has(m.id));
 
   return (
     <div className="v3-learn-home" data-testid="v3-learn-home">
@@ -125,6 +155,11 @@ export function LearnHome({
         </div>
       </section>
 
+      <section className="v3-learn-tier" aria-label="Method Workshops">
+        <div className="v3-group-label">Method Workshops</div>
+        <MethodTiles items={workshops} onOpen={onOpenMethod} />
+      </section>
+
       <section className="v3-learn-tier v3-other-methods" aria-label="Additional documented methods">
         <div className="v3-group-label">More Methods</div>
         <button
@@ -134,28 +169,11 @@ export function LearnHome({
           onClick={() => setShowAllMethods((v) => !v)}
           data-testid="v3-all-methods-toggle"
         >
-          <span>All {methods.length} Speedcubing Methods</span>
+          <span>{otherMethods.length} Additional Methods</span>
           {showAllMethods ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
 
-        {showAllMethods && (
-          <div className="v3-other-methods-list">
-            {otherMethods.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className="v3-other-method-row"
-                onClick={() => onOpenMethod(m.id)}
-              >
-                <div className="v3-other-method-main">
-                  <strong>{m.name}</strong>
-                  <span className="v3-other-method-cat">{m.category}</span>
-                </div>
-                <p>{m.description}</p>
-              </button>
-            ))}
-          </div>
-        )}
+        {showAllMethods && <MethodTiles items={otherMethods} onOpen={onOpenMethod} />}
       </section>
     </div>
   );

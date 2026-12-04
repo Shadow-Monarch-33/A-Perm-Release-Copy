@@ -250,9 +250,12 @@ export const methods: SolvingMethod[] = [
       ),
     ],
     variants: ["Two-/three-/four-look finishes", "EO-first belt variants"],
-    references: [wiki("Belt_Method")],
+    references: [
+      wiki("Belt_Method"),
+      { title: "Hodari · separation-first Belt discussion", url: "https://www.speedsolving.com/threads/belt-method.26875/" },
+    ],
     availability: "documented",
-    note: "OLL and PLL can be shared after suitable layer setup and parity correction. CubeLab has not implemented or validated Belt-specific separation, orientation/parity handling or the two-layer workflow; these stages are overviews only.",
+    note: "The Learn workshop includes a verified Belt solve and targeted two-cap corrections, not a full Belt-specific case library. Standard OLL and PLL apply after correcting any mismatch shared by the two caps.",
   },
   {
     id: "mehta",
@@ -444,6 +447,7 @@ export const methods: SolvingMethod[] = [
     ],
     variants: ["VHLL finish", "ZB finish", "LXS extensions"],
     references: [
+      { title: "Ralph Laurence I. Roque · Lau method guide", url: "https://anyflip.com/zdxdo/zzuv/basic/" },
       {
         title: "Ralph Laurence · proposal and corrections",
         url: "https://www.speedsolving.com/threads/thoughts-on-lau-method.96384/",

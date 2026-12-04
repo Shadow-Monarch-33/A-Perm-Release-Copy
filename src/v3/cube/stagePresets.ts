@@ -50,7 +50,12 @@ export type StagePresetId =
   | "coll"
   | "petrus-222"
   | "petrus-223"
+  | "petrus-left-223"
+  | "petrus-left-eo"
   | "belt-equator"
+  | "belt-caps"
+  | "lau-inverted-base"
+  | "lau-inverted-pairs"
   | "corners-8"
   | "waterman-layer"
   | "abstract-centers";
@@ -360,6 +365,9 @@ export function defaultAnglesForPreset(preset: StagePresetId): {
   if (
     preset === "roux-first" ||
     preset === "petrus-222" ||
+    preset === "petrus-left-223" ||
+    preset === "petrus-left-eo" ||
+    preset === "lau-inverted-pairs" ||
     preset === "waterman-layer"
   ) {
     return { x: -25, y: 36 };
@@ -370,6 +378,9 @@ export function defaultAnglesForPreset(preset: StagePresetId): {
 export function defaultLongitudeForPreset(preset: StagePresetId): number {
   return preset === "roux-first" ||
     preset === "petrus-222" ||
+    preset === "petrus-left-223" ||
+    preset === "petrus-left-eo" ||
+    preset === "lau-inverted-pairs" ||
     preset === "waterman-layer"
     ? -35
     : 35;
@@ -523,6 +534,35 @@ function getOrbitRules(preset: StagePresetId): OrbitRules {
         CENTERS: makeModes(6, [1, 2, 3, 5]),
         EDGES: makeModes(12, [4, 5, 7, 8, 9]),
         CORNERS: makeModes(8, [4, 5]),
+      };
+
+    case "petrus-left-223":
+    case "petrus-left-eo":
+      return {
+        CENTERS: makeModes(6, [1, 2, 4, 5]),
+        EDGES: makeModes(12, [4, 6, 7, 9, 11], "regular", preset === "petrus-left-eo" ? "oriented" : "ignored"),
+        CORNERS: makeModes(8, [5, 6]),
+      };
+
+    case "belt-caps":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [8, 9, 10, 11], "regular", "oriented"),
+        CORNERS: makeModes(8, [], "regular", "oriented"),
+      };
+
+    case "lau-inverted-base":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 6, 7]),
+        CORNERS: makeModes(8, []),
+      };
+
+    case "lau-inverted-pairs":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 6, 7, 9, 11]),
+        CORNERS: makeModes(8, [5, 6]),
       };
 
     case "belt-equator":

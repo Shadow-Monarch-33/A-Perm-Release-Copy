@@ -52,7 +52,8 @@ it('only explicitly validated CFOP stages expose populated collections', () => {
     for(const stage of method.stages) expect(stageCollections(method,stage.id)).toEqual([]);
   expect(stageCollections(methods.find(m=>m.id==='cfop')!,'belt-orient')).toEqual([]);
   expect(methods.find(m=>m.id==='belt')!.stages.flatMap(s=>s.familyIds)).toEqual(['oll','pll']);
-  expect(methods.find(m=>m.id==='belt')!.note).toMatch(/not implemented or validated/);
+  expect(methods.find(m=>m.id==='belt')!.note).toMatch(/verified Belt solve/);
+  expect(methods.find(m=>m.id==='belt')!.note).toMatch(/not a full Belt-specific case library/);
 });
 it('preserves all fifteen audited ordered stage identities',()=>{
   const expected:Record<string,string[]>={cfop:['cross','f2l','oll','pll'],roux:['first-block','second-block','cmll','lse'],zz:['eo','f2l','corners','edges'],lbl:['cross','corners','middle','ll-orient','ll-permute'],petrus:['222','223','eo','f2l','cp','co','ep'],belt:['belt','separate','orient','permute'],mehta:['fb','3qb','eole','6co','6cp','l5ep'],cfce:['cross','f2l','cll','ell'],waterman:['layer','wcll','lu-r','r-eo','m'],heise:['squares','match-eo','edges-corners','3corners'],lau:['ib-1','if2l','ll'],zb:['f2l-minus','zbls','zbll'],yruru:['cp-line','peo','eobf','f2l','ll'],columns:['columns','corners','centers-edges','eo','ep'],corners:['first-corners','remaining-corners','edges']};

@@ -16,6 +16,7 @@ import {
   ZZ_F2L_CASES,
   ZZ_OCLL_CASES,
 } from "../../algorithms/data/zz";
+import { METHOD_WORKSHOPS, type MethodStageEntry } from "./methodWorkshops";
 import { TactileCube3D } from "../cube/TactileCube3D";
 import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
 import {
@@ -34,27 +35,6 @@ const CubeViewer = lazy(() =>
   })),
 );
 
-interface StageExample {
-  id: string;
-  title: string;
-  detail: string;
-  alg?: string;
-  setup?: string;
-  preset?: StagePresetId;
-}
-
-interface MethodStageEntry {
-  id: string;
-  label: string;
-  title: string;
-  description: string;
-  preset: StagePresetId;
-  defaultExampleId?: string;
-  collectionLinks?: { id: string; label: string }[];
-  notes?: string[];
-  examples?: StageExample[];
-}
-
 function lseSubstepPreset(substep: "4a-eo" | "4b-ulur" | "4c-m-slice"): StagePresetId {
   if (substep === "4a-eo") return "roux-lse-4a";
   if (substep === "4b-ulur") return "roux-lse-4b";
@@ -68,21 +48,6 @@ function genericStagePreset(
   total: number,
 ): StagePresetId {
   const s = stageId.toLowerCase();
-  if (methodId === "petrus") {
-    if (s === "222") return "petrus-222";
-    if (s === "223") return "petrus-223";
-    if (s === "eo") return "zz-eocross";
-    if (s === "f2l") return "zz-f2l";
-    if (s === "cp") return "2look-cp";
-    if (s === "co") return "zz-ocll";
-    return "cfop-pll";
-  }
-  if (methodId === "belt") {
-    if (s === "belt") return "belt-equator";
-    if (s === "orient") return "2look-eo";
-    if (s === "separate") return "abstract-centers";
-    return "cfop-pll";
-  }
   if (methodId === "corners") {
     if (s.includes("corner")) return "corners-8";
     if (s.includes("edge")) return "roux-blocks";
@@ -113,11 +78,6 @@ function genericStagePreset(
     if (s === "zbls") return "zz-ocll";
     return "cfop-pll";
   }
-  if (methodId === "lau") {
-    if (s.includes("ib")) return "roux-first";
-    if (s.includes("f2l")) return "roux-blocks";
-    return "roux-cmll";
-  }
   if (s.includes("222")) return "petrus-222";
   if (s.includes("223") || s.includes("square")) return "petrus-223";
   if (s.includes("block")) return "roux-blocks";
@@ -129,7 +89,10 @@ function genericStagePreset(
   return "abstract-centers";
 }
 
-function buildMethodStages(methodId: string): MethodStageEntry[] {
+function buildMethodStages(methodId: string): readonly MethodStageEntry[] {
+  const workshop = METHOD_WORKSHOPS[methodId];
+  if (workshop) return workshop;
+
   if (methodId === "cfop") {
     return [
       {
@@ -442,6 +405,7 @@ export function MethodOverview({
     );
   }
 
+  const isWorkshop = Boolean(METHOD_WORKSHOPS[method.id]);
   const activeExample =
     activeStage.examples?.find((e) => e.id === selectedExampleId) ?? null;
   const effectivePreset = activeExample?.preset ?? activeStage.preset;
@@ -529,6 +493,7 @@ export function MethodOverview({
                     reference: { title: method.name, url: "" },
                   }}
                   visible={true}
+                  revealOnMount={isWorkshop}
                   stickeringMask={toTwistyStickeringMask(effectivePreset)}
                   maskBlack={true}
                   cameraLongitude={defaultLongitudeForPreset(effectivePreset)}
@@ -604,6 +569,11 @@ export function MethodOverview({
 
           {activeStage.examples && activeStage.examples.length > 0 && (
             <div className="v3-stage-examples">
+              {isWorkshop && (
+                <p className="v3-stage-lead">
+                  Follow the worked examples in stage order to replay one solve.
+                </p>
+              )}
               {activeStage.examples.map((ex) => {
                 const isSelectable = Boolean(ex.setup !== undefined || ex.preset);
                 const isSelected = ex.id === selectedExampleId;
