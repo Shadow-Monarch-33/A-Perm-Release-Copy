@@ -168,7 +168,7 @@ export function RaceView({
             <div>
               <h1 data-v3-screen-heading>Race</h1>
               <p className="v3-section-sub">
-                Head-to-head rooms, ghost races, and scramble challenges.
+                Race live or chase a time.
               </p>
             </div>
           </header>
@@ -183,7 +183,7 @@ export function RaceView({
                   <h2>Live 1v1 Battle</h2>
                 </div>
                 <p>
-                  Create a shared scramble room, send a 6-character code, and race point-by-point in real time.
+                  Race on the same scrambles. Share a room code to invite a friend.
                 </p>
                 <div className="v3-race-hero-actions">
                   <button
@@ -235,7 +235,7 @@ export function RaceView({
                   <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
                 </div>
                 <strong>Ghost Race</strong>
-                <p>Replay any PB, local solve, shared link, or community solve against a live target clock.</p>
+                <p>Race against a past solve.</p>
               </button>
 
               <button
@@ -249,7 +249,7 @@ export function RaceView({
                   <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
                 </div>
                 <strong>Challenges</strong>
-                <p>Fixed-scramble Sprints, Ao5 Duels, PB Hunts, and rotating Daily Events.</p>
+                <p>Sprints, Ao5 duels, PB hunts, and dailies.</p>
               </button>
 
               <button
@@ -263,7 +263,7 @@ export function RaceView({
                   <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
                 </div>
                 <strong>Community Highlights</strong>
-                <p>Browse opted-in verified solves by event and launch any run as a Ghost Race.</p>
+                <p>Browse and race shared solves.</p>
               </button>
             </div>
           </section>

@@ -63,7 +63,8 @@ test.describe("A Perm V3 Phase 1 regressions", () => {
     expect(ariaLabel).not.toMatch(/OLL \d+|PLL/i);
 
     // Open Settings and press 1 — should NOT grade the question
-    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByTestId("v3-topbar-account-btn").click();
+    await page.getByTestId("v3-account-menu-settings").click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("1");
     await expect(page.locator(".v3-choice-card.is-correct, .v3-choice-card.is-wrong")).toHaveCount(0);

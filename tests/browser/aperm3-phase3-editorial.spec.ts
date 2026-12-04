@@ -34,7 +34,8 @@ test.describe("A Perm V3 Phase 3: editorial link removal & mobile Train layout",
 
     // Settings modal check
     await page.goto("/#/solve");
-    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByTestId("v3-topbar-account-btn").click();
+    await page.getByTestId("v3-account-menu-settings").click();
     await expect(page.getByRole("dialog")).toBeVisible();
     const settingsHrefs = await page.evaluate(() =>
       Array.from(document.querySelectorAll("[role='dialog'] a[href]")).map(

@@ -1005,32 +1005,34 @@ export function TrainView({
           ) : (
             <div className="v3-exec-layout">
               <div className="v3-exec-case-stage">
-                <CaseVisual
-                  collection={
-                    (execFamily === "oll" ||
-                    execFamily === "pll" ||
-                    execFamily === "f2l" ||
-                    execFamily === "cmll" ||
-                    execFamily === "coll"
-                      ? execFamily
-                      : "oll") as LearnCollectionId
-                  }
-                  entry={
-                    algorithmCases.find((c) => c.id === activeExecCase.id) ?? {
-                      id: activeExecCase.id,
-                      name: activeExecCase.name,
-                      familyId: execFamily,
-                      classification: activeExecCase.family.toUpperCase(),
-                      corners: [],
-                      edges: [],
-                      variants: activeExecCase.variants,
-                      references: [],
-                      contentVersion: 1,
-                      subgroup: activeExecCase.family.toUpperCase(),
+                <div className="v3-exec-case-figure">
+                  <CaseVisual
+                    collection={
+                      (execFamily === "oll" ||
+                      execFamily === "pll" ||
+                      execFamily === "f2l" ||
+                      execFamily === "cmll" ||
+                      execFamily === "coll"
+                        ? execFamily
+                        : "oll") as LearnCollectionId
                     }
-                  }
-                  size={112}
-                />
+                    entry={
+                      algorithmCases.find((c) => c.id === activeExecCase.id) ?? {
+                        id: activeExecCase.id,
+                        name: activeExecCase.name,
+                        familyId: execFamily,
+                        classification: activeExecCase.family.toUpperCase(),
+                        corners: [],
+                        edges: [],
+                        variants: activeExecCase.variants,
+                        references: [],
+                        contentVersion: 1,
+                        subgroup: activeExecCase.family.toUpperCase(),
+                      }
+                    }
+                    size={112}
+                  />
+                </div>
                 <div className="v3-exec-alg-info">
                   <h2>{exercise.caseName}</h2>
                   <code className="v3-primary-alg v3-mono" data-testid="v3-exec-alg">
@@ -1084,45 +1086,48 @@ export function TrainView({
                   </dl>
 
                   {execStats.rows.length > 0 && (
-                    <ul className="v3-exec-attempts" aria-label="Recent execution attempts">
-                      {execStats.rows.slice(0, 8).map((row) => {
-                        const res = effectiveResult(row);
-                        const setPen = (p: Penalty) =>
-                          void execHistory.penalty(
-                            row.id,
-                            row.manualPenalty === p ? "none" : p,
+                    <details className="v3-exec-history">
+                      <summary>Recent attempts</summary>
+                      <ul className="v3-exec-attempts" aria-label="Recent execution attempts">
+                        {execStats.rows.slice(0, 8).map((row) => {
+                          const res = effectiveResult(row);
+                          const setPen = (p: Penalty) =>
+                            void execHistory.penalty(
+                              row.id,
+                              row.manualPenalty === p ? "none" : p,
+                            );
+                          return (
+                            <li key={row.id} className="v3-exec-attempt-row">
+                              <span className="v3-mono">{res.label}</span>
+                              <div className="v3-exec-row-actions">
+                                <button
+                                  type="button"
+                                  className={`v3-mini-btn ${row.manualPenalty === "+2" ? "is-active" : ""}`}
+                                  onClick={() => setPen("+2")}
+                                >
+                                  +2
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`v3-mini-btn ${row.manualPenalty === "dnf" ? "is-active" : ""}`}
+                                  onClick={() => setPen("dnf")}
+                                >
+                                  DNF
+                                </button>
+                                <button
+                                  type="button"
+                                  className="v3-mini-btn"
+                                  aria-label="Delete execution attempt"
+                                  onClick={() => void execHistory.remove(row.id)}
+                                >
+                                  <Trash2 size={12} />
+                                </button>
+                              </div>
+                            </li>
                           );
-                        return (
-                          <li key={row.id} className="v3-exec-attempt-row">
-                            <span className="v3-mono">{res.label}</span>
-                            <div className="v3-exec-row-actions">
-                              <button
-                                type="button"
-                                className={`v3-mini-btn ${row.manualPenalty === "+2" ? "is-active" : ""}`}
-                                onClick={() => setPen("+2")}
-                              >
-                                +2
-                              </button>
-                              <button
-                                type="button"
-                                className={`v3-mini-btn ${row.manualPenalty === "dnf" ? "is-active" : ""}`}
-                                onClick={() => setPen("dnf")}
-                              >
-                                DNF
-                              </button>
-                              <button
-                                type="button"
-                                className="v3-mini-btn"
-                                aria-label="Delete execution attempt"
-                                onClick={() => void execHistory.remove(row.id)}
-                              >
-                                <Trash2 size={12} />
-                              </button>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                        })}
+                      </ul>
+                    </details>
                   )}
                 </div>
               )}
