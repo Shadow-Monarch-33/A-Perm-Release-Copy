@@ -1,7 +1,14 @@
 import { useLocation, useNavigate } from "react-router";
+import { useOptionalAccount } from "../../accounts/AccountProvider";
 import type { ExecutionTarget } from "../../execution/exercises";
 import { normalizePathname } from "../../app/routePaths";
 import { LearnHome } from "./LearnHome";
+import {
+  quickCaseSetStorageKey,
+  rankQuickCaseSets,
+  readQuickCaseSetCounts,
+  recordQuickCaseSetOpen,
+} from "./quickCaseSets";
 import { MethodOverview } from "./MethodOverview";
 import { CollectionGrid } from "./CollectionGrid";
 import { CaseDetailView } from "./CaseDetailView";
@@ -99,6 +106,15 @@ export function LearnView({
   const navigate = useNavigate();
 
   const route = parseLearnRoute(location.pathname, location.search);
+  const account = useOptionalAccount();
+  const quickCaseKey = quickCaseSetStorageKey(account?.scope ?? { kind: "guest" });
+
+  function openCollection(collectionId: string) {
+    // Only a deliberate selection counts: loading, refreshing, or returning
+    // from a particular case does not train the quick-set ranking.
+    recordQuickCaseSetOpen(quickCaseKey, collectionId);
+    navigate(`/learn/${encodeURIComponent(collectionId)}`);
+  }
 
   return (
     <section
@@ -109,7 +125,8 @@ export function LearnView({
       {route.view === "home" && (
         <LearnHome
           onOpenMethod={(id) => navigate(`/learn/method/${encodeURIComponent(id)}`)}
-          onOpenCollection={(col) => navigate(`/learn/${encodeURIComponent(col)}`)}
+          onOpenCollection={openCollection}
+          quickCaseSets={rankQuickCaseSets(readQuickCaseSetCounts(quickCaseKey))}
         />
       )}
 
@@ -119,7 +136,7 @@ export function LearnView({
           methodId={route.methodId}
           initialStageId={route.stageId}
           onBack={() => navigate("/learn")}
-          onOpenCollection={(col) => navigate(`/learn/${encodeURIComponent(col)}`)}
+          onOpenCollection={openCollection}
         />
       )}
 

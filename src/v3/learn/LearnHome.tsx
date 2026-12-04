@@ -4,6 +4,7 @@ import { methods } from "../../algorithms/data/methods";
 import type { SolvingMethod } from "../../algorithms/types";
 import { TactileCube3D } from "../cube/TactileCube3D";
 import type { StagePresetId } from "../cube/stagePresets";
+import type { QUICK_CASE_SETS } from "./quickCaseSets";
 
 interface HeroMethodSpec {
   id: string;
@@ -44,22 +45,14 @@ const HERO_METHODS: readonly HeroMethodSpec[] = [
   },
 ];
 
-const DIRECT_COLLECTIONS = [
-  { id: "oll", label: "OLL", count: "57" },
-  { id: "pll", label: "PLL", count: "21" },
-  { id: "2look-oll", label: "2-Look OLL", count: "10" },
-  { id: "2look-pll", label: "2-Look PLL", count: "6" },
-  { id: "f2l", label: "F2L", count: "41" },
-  { id: "cmll", label: "CMLL", count: "42" },
-  { id: "coll", label: "COLL", count: "42" },
-] as const;
-
 export function LearnHome({
   onOpenMethod,
   onOpenCollection,
+  quickCaseSets,
 }: {
   onOpenMethod: (methodId: string) => void;
   onOpenCollection: (collectionId: string) => void;
+  quickCaseSets: readonly (typeof QUICK_CASE_SETS)[number][];
 }) {
   const [showAllMethods, setShowAllMethods] = useState(false);
 
@@ -117,7 +110,7 @@ export function LearnHome({
       <section className="v3-learn-tier v3-surface-muted v3-collections-bar" aria-label="Algorithm case sets">
         <div className="v3-group-label">Quick Case Sets</div>
         <div className="v3-pill-row">
-          {DIRECT_COLLECTIONS.map((item) => (
+          {quickCaseSets.map((item) => (
             <button
               key={item.id}
               type="button"
