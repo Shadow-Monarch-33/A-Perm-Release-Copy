@@ -128,6 +128,7 @@ export function createAppRouter() {
         { path: "me", element: null },
         { path: "me/*", element: null },
         { path: "profile", element: null },
+        { path: "profile/:subview", element: null },
         // Legacy A Perm 2 URL aliases mapped cleanly into A Perm 3
         { path: "timer", element: null },
         { path: "progress", element: null },

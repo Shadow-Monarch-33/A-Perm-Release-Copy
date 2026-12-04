@@ -250,7 +250,7 @@ test.describe("V3 Release-Readiness: Real Local Supabase & Mailpit Auth + Sync",
     await pageB.getByTestId("v3-account-password-input").fill(pass2);
     await pageB.getByTestId("v3-account-login-submit").click();
     await expect(pageB.getByTestId("v3-topbar-auth")).toHaveCount(0, { timeout: 15000 });
-    await expect(pageB.getByTestId("v3-me-count")).toHaveText("1", { timeout: 15000 });
+    await expect(pageB.getByTestId("v3-profile-kpi-count")).toHaveText("1", { timeout: 15000 });
     await ctxB.close();
   });
 });

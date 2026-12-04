@@ -14,7 +14,7 @@ async function viewportFit(page: Page) {
 }
 
 for (const [width, height] of [[1280, 720], [390, 844]]) {
-  test(`core tools fit at ${width}×${height}; Learn and Me can scroll`, async ({ page }) => {
+  test(`core tools fit at ${width}×${height}; Learn and Profile can scroll`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const [route, primary] of [
       ["/solve", '[data-testid="v3-baseline-strip"]'],
@@ -46,7 +46,7 @@ for (const [width, height] of [[1280, 720], [390, 844]]) {
       return Boolean(box && box.y + box.height <= (await viewportFit(page)).bottom + 1);
     }).toBe(true);
 
-    for (const [route, heading] of [["/learn", "Learn"], ["/me", "Me"]]) {
+    for (const [route, heading] of [["/learn", "Learn"], ["/profile", "Profile"]]) {
       await page.goto(`/#${route}`);
       await expect(page.getByTestId(`v3-screen-${heading.toLowerCase()}`)).toBeVisible();
       await expect.poll(async () => (await viewportFit(page)).overflow).toBeGreaterThan(0);

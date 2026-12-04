@@ -9,6 +9,9 @@ import {
   pathForLegalSection,
   pathForV3Mode,
   v3ModeFromPathname,
+  isLegacyV3ProfilePath,
+  pathForProfileAnalytics,
+  profileAnalyticsSubviewFromPath,
   type LegalSection,
   type V3Mode,
 } from "../app/routePaths";
@@ -32,7 +35,7 @@ import { SolveView } from "./solve/SolveView";
 import { LearnView } from "./learn/LearnView";
 import { TrainView } from "./train/TrainView";
 import { RaceView } from "./race/RaceView";
-import { MeView } from "./me/MeView";
+import { ProfileAnalytics } from "./me/ProfileAnalytics";
 import { ProfileView } from "./me/ProfileView";
 import { AccountDialog, type AuthModalMode } from "./me/AccountDialog";
 import { AccountDrawer } from "./me/AccountDrawer";
@@ -64,7 +67,15 @@ export default function Aperm3App() {
   const mode = v3ModeFromPathname(location.pathname);
   const onLegalRoute = isLegalPath(location.pathname);
   const onProfileRoute = isProfilePath(location.pathname);
-  const isSecondaryRoute = onLegalRoute || onProfileRoute;
+  const isSecondaryRoute = onLegalRoute;
+  const analyticsSubview = profileAnalyticsSubviewFromPath(location.pathname);
+  useEffect(() => {
+    if (!isLegacyV3ProfilePath(location.pathname)) return;
+    routerNavigate(
+      { pathname: pathForProfileAnalytics(analyticsSubview), search: location.search },
+      { replace: true },
+    );
+  }, [analyticsSubview, location.pathname, location.search, routerNavigate]);
   const legalSection = legalSectionFromPathname(location.pathname);
 
   const {
@@ -499,7 +510,26 @@ export default function Aperm3App() {
             onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
             onGoToSolve={() => handleNavigateMode("solve")}
             onGoToLearn={() => handleNavigateMode("learn")}
-          />
+          >
+            <ProfileAnalytics
+              currentEvent={currentEvent}
+              onEventChange={changeEvent}
+              solves={history.solves}
+              sessions={sessions.sessions}
+              activeSessionId={sessions.activeSessionId}
+              onSelectSession={sessions.selectSession}
+              onCreateSession={sessions.createSession}
+              onRenameSession={sessions.renameSession}
+              onArchiveSession={sessions.archiveSession}
+              onRestoreSession={sessions.restoreSession}
+              onDeleteSession={handleDeleteSession}
+              onGoToSolve={() => handleNavigateMode("solve")}
+              onOpenLegal={(section) => routerNavigate(pathForLegalSection(section))}
+              onAnalyticsDialog={setNestedHistoryDialog}
+              subview={analyticsSubview}
+              onSubviewChange={(subview) => routerNavigate({ pathname: pathForProfileAnalytics(subview), search: location.search })}
+            />
+          </ProfileView>
         )}
 
         {!isSecondaryRoute && mode === "learn" && (
@@ -557,27 +587,6 @@ export default function Aperm3App() {
           />
         )}
 
-        {!isSecondaryRoute && mode === "me" && (
-          <MeView
-            visible={true}
-            currentEvent={currentEvent}
-            onEventChange={changeEvent}
-            solves={history.solves}
-            sessions={sessions.sessions}
-            activeSessionId={sessions.activeSessionId}
-            onSelectSession={sessions.selectSession}
-            onCreateSession={sessions.createSession}
-            onRenameSession={sessions.renameSession}
-            onArchiveSession={sessions.archiveSession}
-            onRestoreSession={sessions.restoreSession}
-            onDeleteSession={handleDeleteSession}
-            onGoToSolve={() => handleNavigateMode("solve")}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
-            onOpenLegal={(section) => routerNavigate(pathForLegalSection(section))}
-            onAnalyticsDialog={setNestedHistoryDialog}
-          />
-        )}
 
         <Settings
           open={settingsOpen}

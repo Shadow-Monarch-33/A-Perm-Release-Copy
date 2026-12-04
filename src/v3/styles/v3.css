@@ -4083,15 +4083,40 @@
 
 .v3-profile-edit-form {
   display: grid;
+  grid-template-areas: "intro" "fields" "privacy" "actions";
   gap: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--v3-line);
+}
+
+.v3-profile-form-intro {
+  grid-area: intro;
+}
+
+.v3-profile-form-intro .v3-profile-actions,
+.v3-profile-form-intro .v3-profile-hint {
+  margin-top: 8px;
 }
 
 .v3-profile-form-grid {
+  grid-area: fields;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+
+.v3-profile-form-grid > * {
+  min-width: 0;
+}
+
+.v3-profile-bio-field textarea {
+  resize: vertical;
+  min-height: 70px;
+  padding-block: 10px;
+  line-height: 1.4;
+}
+
+.v3-profile-form-privacy {
+  grid-area: privacy;
+  overflow-wrap: anywhere;
 }
 
 .v3-profile-bio-field {
@@ -4099,10 +4124,11 @@
 }
 
 .v3-profile-form-footer {
+  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px 16px;
 }
 
@@ -4170,15 +4196,96 @@
 
 .v3-profile-dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
 }
 
-.v3-profile-col {
-  display: grid;
-  gap: 16px;
+.v3-profile-dashboard-grid > * {
   min-width: 0;
+  align-content: start;
+}
+
+.v3-profile-trend-empty {
+  margin: 8px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--v3-line);
+  color: var(--v3-muted);
+  font-size: 0.82rem;
+}
+
+@media (min-width: 768px) {
+  .v3-profile-dashboard-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .v3-profile-band-records {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  .v3-profile-band-trend {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .v3-profile-dashboard-grid:has(> .v3-profile-band-snapshot) .v3-profile-band-records {
+    grid-column-end: 9;
+  }
+
+  .v3-profile-dashboard-grid:has(> .v3-profile-band-milestones) .v3-profile-band-trend {
+    grid-column-end: 8;
+  }
+
+  .v3-profile-band-snapshot {
+    grid-area: 1 / 9 / 2 / -1;
+  }
+
+  .v3-profile-band-milestones {
+    grid-area: 2 / 8 / 3 / -1;
+  }
+
+  .v3-profile-edit-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-areas: "intro fields" "privacy actions";
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .v3-profile-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1050px) {
+  .v3-profile-form-grid:not(.is-signed-in) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .v3-profile-form-footer,
+  .v3-profile-form-footer .v3-profile-actions,
+  .v3-profile-form-footer button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .v3-profile-dashboard-grid .v3-profile-card {
+    padding: 12px 10px;
+  }
+
+  .v3-profile-band-records .v3-profile-pb-table :is(th, td) {
+    padding: 6px 3px;
+    font-size: 0.72rem;
+  }
+
+  .v3-profile-band-records .v3-profile-ev-name {
+    gap: 3px;
+  }
+
+  .v3-profile-band-records .v3-profile-fav-tag {
+    padding-inline: 3px;
+  }
 }
 
 .v3-profile-card {
@@ -4471,7 +4578,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
+  border: 0;
+  border-radius: 3px;
+  padding: 0;
+  background: transparent;
+  color: var(--v3-ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 .v3-profile-fav-tag {
@@ -4520,13 +4634,35 @@
 
 .v3-profile-training-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr));
+  gap: 12px;
+  margin: 0;
 }
 
-.v3-profile-training-stats > div {
+.v3-profile-training-stats dt {
+  color: var(--v3-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.v3-profile-training-stats dd {
   display: grid;
   gap: 2px;
+  margin: 3px 0 0;
+}
+
+.v3-profile-training-stats strong {
+  font-size: clamp(1.1rem, 2.3vw, 1.7rem);
+  line-height: 1.15;
+}
+
+.v3-profile-training-stats > div:only-child strong {
+  font-size: clamp(2rem, 3.3vw, 2.5rem);
+}
+
+.v3-profile-training-stats dd span {
+  color: var(--v3-muted);
+  font-size: 0.75rem;
 }
 
 /* Avatar Cropper Dialog */
@@ -4627,14 +4763,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .v3-profile-dashboard-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.v3-profile-edit-section .v3-profile-edit-form {
-  padding-top: 0;
-  border-top: 0;
 }
 
 @media (max-width: 600px) {

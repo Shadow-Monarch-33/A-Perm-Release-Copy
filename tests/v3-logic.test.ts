@@ -3,6 +3,9 @@ import { classifySolveOutcome } from "../src/v3/solve/resultFeedback";
 import { computeMeInsights, formatSignedDelta } from "../src/v3/me/meInsights";
 import {
   isV2Path,
+  isLegacyV3ProfilePath,
+  pathForProfileAnalytics,
+  profileAnalyticsSubviewFromPath,
   pathForV3Mode,
   raceSubmodeFromPathname,
   stripV2Prefix,
@@ -142,6 +145,11 @@ describe("A Perm 3 route paths & Living Cube stage presets", () => {
     expect(v3ModeFromPathname("/progress")).toBe("me");
 
     expect(pathForV3Mode("learn")).toBe("/learn");
+    expect(pathForV3Mode("me")).toBe("/profile");
+    expect(v3ModeFromPathname("/profile/compare")).toBe("me");
+    expect(isLegacyV3ProfilePath("/me/charts")).toBe(true);
+    expect(isLegacyV3ProfilePath("/v2/progress/charts")).toBe(false);
+    expect(pathForProfileAnalytics(profileAnalyticsSubviewFromPath("/me/charts"))).toBe("/profile/charts");
     expect(trainModeFromPathname("/train/recall")).toBe("recall");
     expect(raceSubmodeFromPathname("/race/ghost")).toBe("ghost");
     expect(v3RoomCodeFromPathname("/race/battle/ab12cd")).toBe("AB12CD");

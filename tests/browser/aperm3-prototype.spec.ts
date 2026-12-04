@@ -232,13 +232,13 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
 
     // Navigate to ME and toggle theme
     await page.goto("/#/me");
-    await expect(page.getByTestId("v3-screen-me")).toBeVisible();
+    await expect(page.getByTestId("v3-screen-profile")).toBeVisible();
     await page.getByTestId("v3-theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     // Progressive Analytics disclosure mounts full Analytics cleanly
-    await page.getByTestId("v3-me-analytics-toggle").click();
-    await expect(page.getByTestId("v3-me-analytics-panel")).toBeVisible({ timeout: 15000 });
+    await page.getByTestId("v3-profile-analytics-toggle").click();
+    await expect(page.getByTestId("v3-profile-analytics-panel")).toBeVisible({ timeout: 15000 });
   });
 
   test("Reduced motion preference disables CSS transitions cleanly", async ({

@@ -159,6 +159,21 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     await expect(earliestDay).toHaveCSS("outline-style", "none");
     await expect(page.getByTestId("v3-profile-pb-table")).toBeVisible();
     await expect(page.getByTestId("v3-profile-milestones")).toBeVisible();
+    const bands = page.locator(".v3-profile-dashboard-grid");
+    await expect(bands.locator(".v3-profile-band-snapshot")).toHaveCount(0);
+    const geometry = await bands.evaluate((grid) => {
+      const bounds = (name: string) => grid.querySelector(`.v3-profile-band-${name}`)!.getBoundingClientRect();
+      const records = bounds("records");
+      const trend = bounds("trend");
+      const milestones = bounds("milestones");
+      return {
+        recordsFillRow: Math.abs(records.width - grid.getBoundingClientRect().width) < 1,
+        lowerBandAligns: Math.abs(trend.top - milestones.top) < 1 && Math.abs(trend.bottom - milestones.bottom) < 1,
+      };
+    });
+    expect(geometry).toEqual({ recordsFillRow: true, lowerBandAligns: true });
+    await page.getByTestId("v3-profile-edit-jump").click();
+    await expect(page.getByTestId("v3-profile-fav-event-select")).toBeFocused();
 
     // Check 320px and 390px mobile zero horizontal overflow
     for (const [w, h] of [

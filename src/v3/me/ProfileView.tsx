@@ -6,6 +6,7 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
+  type ReactNode,
 } from "react";
 import {
   Award,
@@ -74,6 +75,7 @@ export function ProfileView({
   onOpenAccountDrawer,
   onGoToSolve,
   onGoToLearn,
+  children,
 }: {
   publicDisplayName: string;
   allSolves?: Solve[];
@@ -84,6 +86,7 @@ export function ProfileView({
   onOpenAccountDrawer: () => void;
   onGoToSolve?: () => void;
   onGoToLearn?: () => void;
+  children?: ReactNode;
 }) {
   const account = useOptionalAccount();
   const scope: AccountScope = account?.scope ?? { kind: "guest" };
@@ -796,160 +799,168 @@ export function ProfileView({
           </article>
 
           <div className="v3-profile-dashboard-grid">
-            <div className="v3-profile-col">
-              <article className="v3-surface-card v3-profile-card">
-                <div className="v3-profile-card-head">
-                  <h3>{getPuzzle(selectedEvent).name} Trend</h3>
-                  {selectedEventInsights.trendDeltaMs !== null && (
-                    <span className="v3-profile-meta v3-mono">
-                      Last 10 vs prior 10:{" "}
-                      {formatSignedDelta(selectedEventInsights.trendDeltaMs).label}
-                    </span>
-                  )}
-                </div>
+            <article className="v3-surface-card v3-profile-card v3-profile-band-records">
+              <div className="v3-profile-card-head">
+                <h3>Personal Bests by Event</h3>
+                <span className="v3-profile-meta">Local &amp; synced solves</span>
+              </div>
 
-                {selectedEventInsights.sparkline.length >= 2 ? (
-                  <ProfileSparkline points={selectedEventInsights.sparkline} />
-                ) : (
-                  <p className="v3-profile-hint">
-                    Complete at least 2 valid {getPuzzle(selectedEvent).name}{" "}
-                    solves to plot your recent trend.
-                  </p>
-                )}
-              </article>
-            </div>
-
-            <div className="v3-profile-col">
-              <article className="v3-surface-card v3-profile-card">
-                <div className="v3-profile-card-head">
-                  <h3>Personal Bests by Event</h3>
-                  <span className="v3-profile-meta">Local &amp; synced solves</span>
-                </div>
-
-                {dashboard.eventRows.length === 0 ? (
-                  <p className="v3-profile-hint">
-                    No solves in this period yet. Switch to All time to see all
-                    events.
-                  </p>
-                ) : (
-                  <div className="v3-profile-table-wrap">
-                    <table
-                      className="v3-profile-pb-table"
-                      data-testid="v3-profile-pb-table"
-                    >
-                      <thead>
-                        <tr>
-                          <th>Event</th>
-                          <th>Single</th>
-                          <th>Ao5</th>
-                          <th>Ao12</th>
-                          <th>Solves</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dashboard.eventRows.map((row) => (
-                          <tr
-                            key={row.eventId}
-                            className={
-                              row.eventId === selectedEvent ? "is-selected" : ""
-                            }
-                            onClick={() => setSelectedEvent(row.eventId)}
-                          >
-                            <td>
-                              <span className="v3-profile-ev-name">
-                                {row.eventName}
-                                {row.eventId === prefs.favoriteEvent && (
-                                  <span className="v3-profile-fav-tag">Main</span>
-                                )}
-                              </span>
-                            </td>
-                            <td className="v3-mono">
-                              {formatStatistic(row.bestSingle)}
-                            </td>
-                            <td className="v3-mono">
-                              {formatStatistic(row.bestAo5)}
-                            </td>
-                            <td className="v3-mono">
-                              {formatStatistic(row.bestAo12)}
-                            </td>
-                            <td className="v3-mono">{row.totalSolves}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </article>
-
-              {dashboard.recentMilestones.length > 0 && (
-                <article className="v3-surface-card v3-profile-card">
-                  <div className="v3-profile-card-head">
-                    <h3>Recent Milestones</h3>
-                    <Award size={15} aria-hidden="true" />
-                  </div>
-                  <ul
-                    className="v3-profile-milestones"
-                    data-testid="v3-profile-milestones"
+              {dashboard.eventRows.length === 0 ? (
+                <p className="v3-profile-hint">
+                  No solves in this period yet. Switch to All time to see all
+                  events.
+                </p>
+              ) : (
+                <div className="v3-profile-table-wrap">
+                  <table
+                    className="v3-profile-pb-table"
+                    data-testid="v3-profile-pb-table"
                   >
-                    {dashboard.recentMilestones.map((m) => (
-                      <li key={m.solveId} className="v3-profile-milestone-row">
-                        <div>
-                          <strong>{m.eventName} PB</strong>
-                          <span className="v3-profile-meta">
-                            {" "}
-                            · {new Date(m.completedAt).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <div className="v3-profile-milestone-right v3-mono">
-                          <strong>{formatTime(m.ms)}</strong>
-                          {m.improvementMs !== null && m.improvementMs > 0 && (
-                            <span className="v3-profile-delta">
-                              −{formatTime(m.improvementMs)}
-                            </span>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
+                    <thead>
+                      <tr>
+                        <th>Event</th>
+                        <th>Single</th>
+                        <th>Ao5</th>
+                        <th>Ao12</th>
+                        <th>Solves</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dashboard.eventRows.map((row) => (
+                        <tr
+                          key={row.eventId}
+                          className={
+                            row.eventId === selectedEvent ? "is-selected" : ""
+                          }
+                          onClick={() => setSelectedEvent(row.eventId)}
+                        >
+                          <th scope="row">
+                            <button
+                              type="button"
+                              className="v3-profile-ev-name"
+                              aria-pressed={row.eventId === selectedEvent}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setSelectedEvent(row.eventId);
+                              }}
+                            >
+                              {row.eventName}
+                              {row.eventId === prefs.favoriteEvent && (
+                                <span className="v3-profile-fav-tag">Main</span>
+                              )}
+                            </button>
+                          </th>
+                          <td className="v3-mono">
+                            {formatStatistic(row.bestSingle)}
+                          </td>
+                          <td className="v3-mono">
+                            {formatStatistic(row.bestAo5)}
+                          </td>
+                          <td className="v3-mono">
+                            {formatStatistic(row.bestAo12)}
+                          </td>
+                          <td className="v3-mono">{row.totalSolves}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
+            </article>
 
-              {hasTrainingData && (
-                <article className="v3-surface-card v3-profile-card">
-                  <h3>Training &amp; Battle Snapshot</h3>
-                  <div className="v3-profile-training-stats">
-                    {selectedEventInsights.training.practiceAttempts > 0 && (
-                      <div>
-                        <span className="v3-profile-kpi-label">Recognition</span>
-                        <strong className="v3-mono">
-                          {selectedEventInsights.training.practiceAccuracyPercent ??
-                            0}
-                          % ({selectedEventInsights.training.practiceSessions}{" "}
-                          sessions)
-                        </strong>
-                      </div>
-                    )}
-                    {selectedEventInsights.training.executionAttempts > 0 && (
-                      <div>
-                        <span className="v3-profile-kpi-label">Execution</span>
-                        <strong className="v3-mono">
-                          {selectedEventInsights.training.executionAttempts} reps
-                        </strong>
-                      </div>
-                    )}
-                    {selectedEventInsights.battles.total > 0 && (
-                      <div>
-                        <span className="v3-profile-kpi-label">Battles</span>
-                        <strong className="v3-mono">
-                          {selectedEventInsights.battles.wins}W –{" "}
-                          {selectedEventInsights.battles.losses}L
-                        </strong>
-                      </div>
-                    )}
-                  </div>
-                </article>
+            <article className="v3-surface-card v3-profile-card v3-profile-band-trend">
+              <div className="v3-profile-card-head">
+                <h3>{getPuzzle(selectedEvent).name} Trend</h3>
+                {selectedEventInsights.trendDeltaMs !== null && (
+                  <span className="v3-profile-meta v3-mono">
+                    Last 10 vs prior 10:{" "}
+                    {formatSignedDelta(selectedEventInsights.trendDeltaMs).label}
+                  </span>
+                )}
+              </div>
+
+              {selectedEventInsights.sparkline.length >= 2 ? (
+                <ProfileSparkline points={selectedEventInsights.sparkline} />
+              ) : (
+                <p className="v3-profile-trend-empty">
+                  Log 2 valid {getPuzzle(selectedEvent).name}{" "}
+                  solves to plot your trend.
+                </p>
               )}
-            </div>
+            </article>
+
+            {hasTrainingData && (
+              <article className="v3-surface-card v3-profile-card v3-profile-band-snapshot">
+                <h3>Training &amp; Battle Snapshot</h3>
+                <dl className="v3-profile-training-stats">
+                  {selectedEventInsights.training.practiceAttempts > 0 && (
+                    <div>
+                      <dt>Practice accuracy</dt>
+                      <dd>
+                        <strong className="v3-mono">
+                          {selectedEventInsights.training.practiceAccuracyPercent ?? 0}%
+                        </strong>
+                        <span>
+                          {selectedEventInsights.training.practiceSessions} practice{" "}
+                          {selectedEventInsights.training.practiceSessions === 1 ? "session" : "sessions"}
+                        </span>
+                      </dd>
+                    </div>
+                  )}
+                  {selectedEventInsights.training.executionAttempts > 0 && (
+                    <div>
+                      <dt>Execution</dt>
+                      <dd>
+                        <strong className="v3-mono">{selectedEventInsights.training.executionAttempts}</strong>
+                        <span>timed reps</span>
+                      </dd>
+                    </div>
+                  )}
+                  {selectedEventInsights.battles.total > 0 && (
+                    <div>
+                      <dt>Battles</dt>
+                      <dd>
+                        <strong className="v3-mono">{selectedEventInsights.battles.wins}W · {selectedEventInsights.battles.losses}L</strong>
+                        <span>{selectedEventInsights.battles.total} completed</span>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </article>
+            )}
+
+            {dashboard.recentMilestones.length > 0 && (
+              <article className="v3-surface-card v3-profile-card v3-profile-band-milestones">
+                <div className="v3-profile-card-head">
+                  <h3>Recent Milestones</h3>
+                  <Award size={15} aria-hidden="true" />
+                </div>
+                <ul
+                  className="v3-profile-milestones"
+                  data-testid="v3-profile-milestones"
+                >
+                  {dashboard.recentMilestones.slice(0, 5).map((m) => (
+                    <li key={m.solveId} className="v3-profile-milestone-row">
+                      <div>
+                        <strong>{m.eventName} PB</strong>
+                        <span className="v3-profile-meta">
+                          {" "}
+                          · {new Date(m.completedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <div className="v3-profile-milestone-right v3-mono">
+                        <strong>{formatTime(m.ms)}</strong>
+                        {m.improvementMs !== null && m.improvementMs > 0 && (
+                          <span className="v3-profile-delta">
+                            −{formatTime(m.improvementMs)}
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            )}
           </div>
         </>
       )}
@@ -960,35 +971,35 @@ export function ProfileView({
         className="v3-surface-card v3-profile-card v3-profile-edit-section"
         aria-label="Edit profile and cubing goals"
       >
-        <div className="v3-profile-card-head">
-          <h3>Profile details &amp; goals</h3>
-          {!isSignedIn && account?.configured && (
-            <div className="v3-profile-actions">
-              <button
-                type="button"
-                className="v3-pill-btn"
-                onClick={() => onOpenAuth("login")}
-                data-testid="v3-profile-login-btn"
-              >
-                Log in
-              </button>
-              <button
-                type="button"
-                className="v3-pill-btn"
-                onClick={() => onOpenAuth("signup")}
-                data-testid="v3-profile-signup-btn"
-              >
-                Sign up
-              </button>
-            </div>
-          )}
-        </div>
-
         <form
           className="v3-profile-edit-form"
           onSubmit={(e) => void handleSaveProfile(e)}
         >
-          <div className="v3-profile-form-grid">
+          <div className="v3-profile-form-intro">
+            <h3>Profile details &amp; goals</h3>
+            <p className="v3-profile-hint">Set your main event and weekly solve goal.</p>
+            {!isSignedIn && account?.configured && (
+              <div className="v3-profile-actions">
+                <button
+                  type="button"
+                  className="v3-pill-btn"
+                  onClick={() => onOpenAuth("login")}
+                  data-testid="v3-profile-login-btn"
+                >
+                  Log in
+                </button>
+                <button
+                  type="button"
+                  className="v3-pill-btn"
+                  onClick={() => onOpenAuth("signup")}
+                  data-testid="v3-profile-signup-btn"
+                >
+                  Sign up
+                </button>
+              </div>
+            )}
+          </div>
+          <div className={`v3-profile-form-grid${isSignedIn ? " is-signed-in" : ""}`}>
             {isSignedIn && (
               <div className="v3-auth-field">
                 <label
@@ -1095,9 +1106,9 @@ export function ProfileView({
               <label className="v3-auth-label" htmlFor="v3-profile-bio">
                 Cubing note (optional)
               </label>
-              <input
+              <textarea
                 id="v3-profile-bio"
-                type="text"
+                rows={2}
                 className="v3-input"
                 value={draftBio}
                 onChange={(e) => {
@@ -1112,12 +1123,12 @@ export function ProfileView({
             </div>
           </div>
 
+          <p className="v3-profile-hint v3-profile-form-privacy">
+            {publicDisplayName
+              ? `Private. Your public Race handle is ${publicDisplayName}.`
+              : isSignedIn ? "Private to your account. Not shared to Race or Community." : "Saved only on this device."}
+          </p>
           <div className="v3-profile-form-footer">
-            <p className="v3-profile-hint">
-              {publicDisplayName
-                ? `Private to your account. Separate from your public Race handle (${publicDisplayName}).`
-                : "Private to your account. Never shared to Race or Community."}
-            </p>
             <div className="v3-profile-actions">
               {error && (
                 <p className="v3-inline-error" role="alert">
@@ -1136,6 +1147,8 @@ export function ProfileView({
           </div>
         </form>
       </article>
+
+      {children}
 
       <AvatarCropModal
         open={cropModalOpen}

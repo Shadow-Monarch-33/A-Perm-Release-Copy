@@ -90,7 +90,7 @@ async function signUpWithPasswordAndConfirm(
 ) {
   const existingIds = await listMessageIdsFor(email);
   await page.goto("/#/me");
-  await expect(page.getByTestId("v3-screen-me")).toBeVisible();
+  await expect(page.getByTestId("v3-screen-profile")).toBeVisible();
   await page.getByTestId("v3-topbar-signup-btn").click();
   await expect(page.getByTestId("v3-account-dialog")).toBeVisible();
   await page.getByTestId("v3-account-email-input").fill(email);
@@ -125,7 +125,7 @@ async function loginWithPassword(
   password: string,
 ) {
   await page.goto("/#/me");
-  await expect(page.getByTestId("v3-screen-me")).toBeVisible();
+  await expect(page.getByTestId("v3-screen-profile")).toBeVisible();
   await page.getByTestId("v3-topbar-login-btn").click();
   await expect(page.getByTestId("v3-account-dialog")).toBeVisible();
   await page.getByTestId("v3-account-email-input").fill(email);
@@ -169,10 +169,10 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     });
     await recordSolve(guestPage);
     await guestPage.goto("/#/me");
-    await expect(guestPage.getByTestId("v3-me-identity")).toContainText(
+    await expect(guestPage.getByTestId("v3-profile-email")).toContainText(
       "On this device",
     );
-    await expect(guestPage.getByTestId("v3-me-count")).toHaveText("1");
+    await expect(guestPage.getByTestId("v3-profile-kpi-count")).toHaveText("1");
     await expect(guestPage.getByTestId("v3-topbar-signup-btn")).toBeVisible();
     await expect(guestPage.getByTestId("v3-topbar-login-btn")).toBeVisible();
     await expect(guestPage.getByTestId("v3-topbar-account-btn")).toContainText("Account");
@@ -223,7 +223,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       ["/#/learn", "v3-learn-home"],
       ["/#/train", "v3-train-setup"],
       ["/#/race", "v3-race-hub"],
-      ["/#/me", "v3-me-primary-flow"],
+      ["/#/me", "v3-screen-profile"],
     ] as const) {
       await guestPage.goto(route);
       await expect(guestPage.getByTestId("v3-topbar-signup-btn")).toBeVisible();
@@ -388,7 +388,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await signUpWithPasswordAndConfirm(pageA, emailA, passwordA);
     await recordSolve(pageA);
     await pageA.goto("/#/me");
-    await expect(pageA.getByTestId("v3-me-count")).toHaveText("1");
+    await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("1");
 
     // V2 is blocked while signed in
     await pageA.goto("/#/v2");
@@ -399,8 +399,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await recordSolve(pageA);
     await pageA.reload();
     await pageA.goto("/#/me");
-    await expect(pageA.getByTestId("v3-me-count")).toHaveText("2");
-    await expect(pageA.getByTestId("v3-me-identity")).toContainText("Offline");
+    await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("2");
+    await expect(pageA.getByTestId("v3-profile-email")).toContainText("Offline");
 
     await ctxA.setOffline(false);
     await openAccountDrawerFromTopbar(pageA);
@@ -488,7 +488,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageB.getByRole("button", { name: "Close account dialog" }).click();
 
     await loginWithPassword(pageB, emailA, passwordA);
-    await expect(pageB.getByTestId("v3-me-count")).toHaveText("2", {
+    await expect(pageB.getByTestId("v3-profile-kpi-count")).toHaveText("2", {
       timeout: 15000,
     });
     await pageB.goto("/#/learn/oll");
@@ -528,7 +528,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     await ctxB.setOffline(false);
     await pageB.goto("/#/me");
-    await pageB.getByTestId("v3-me-account-btn").click();
+    await pageB.getByTestId("v3-profile-manage-account").click();
     await pageB.getByTestId("v3-account-sync-now").click();
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",
@@ -567,26 +567,26 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     await pageB.getByRole("button", { name: "Keep server" }).first().click();
     await pageB.keyboard.press("Escape");
-    await expect(pageB.getByTestId("v3-me-count")).toHaveText("0");
+    await expect(pageB.getByTestId("v3-profile-empty")).toBeVisible();
 
     // 6. Cross-tab BroadcastChannel sign-out still works after offline/online toggle
     const pageA2 = await ctxA.newPage();
     await pageA2.goto("/#/me");
-    await expect(pageA2.getByTestId("v3-me-identity")).toContainText(
+    await expect(pageA2.getByTestId("v3-profile-email")).toContainText(
       "Synced",
       { timeout: 10000 },
     );
-    await pageA.getByTestId("v3-me-account-btn").click();
+    await pageA.getByTestId("v3-profile-manage-account").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
     );
     await pageA.getByTestId("v3-account-signout-btn").click();
-    await expect(pageA.getByTestId("v3-me-identity")).toContainText(
+    await expect(pageA.getByTestId("v3-profile-email")).toContainText(
       "On this device",
       { timeout: 10000 },
     );
-    await expect(pageA2.getByTestId("v3-me-identity")).toContainText(
+    await expect(pageA2.getByTestId("v3-profile-email")).toContainText(
       "On this device",
       { timeout: 10000 },
     );
@@ -596,14 +596,14 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await signUpWithPasswordAndConfirm(pageA, emailB, passwordB);
     await recordSolve(pageA);
     await pageA.goto("/#/me");
-    await expect(pageA.getByTestId("v3-me-count")).toHaveText("1");
-    await pageA.getByTestId("v3-me-account-btn").click();
+    await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("1");
+    await pageA.getByTestId("v3-profile-manage-account").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
     );
     await pageA.getByTestId("v3-account-signout-btn").click();
-    await expect(pageA.getByTestId("v3-me-identity")).toContainText(
+    await expect(pageA.getByTestId("v3-profile-email")).toContainText(
       "On this device",
       { timeout: 10000 },
     );
@@ -628,7 +628,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     });
     // Recovery alone must NOT render signed-in app or write to main persistent session storage
     await expect(pageA.getByTestId("v3-topbar-auth")).toBeVisible();
-    await expect(pageA.getByTestId("v3-me-identity")).toContainText("On this device");
+    await expect(pageA.getByTestId("v3-profile-email")).toContainText("On this device");
     const persistedMainSession = await pageA.evaluate(() =>
       localStorage.getItem("aperm-auth-session-v1"),
     );
@@ -705,14 +705,14 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageA.getByTestId("v3-account-delete-otp-input").fill(delOtp);
     await pageA.getByTestId("v3-account-delete-input").fill("DELETE");
     await pageA.getByTestId("v3-account-delete-confirm").click();
-    await expect(pageA.getByTestId("v3-me-identity")).toContainText(
+    await expect(pageA.getByTestId("v3-profile-email")).toContainText(
       "On this device",
       { timeout: 15000 },
     );
 
     // Stale client B still holding emailA session is rejected on sync
     await pageB.goto("/#/me");
-    await pageB.getByTestId("v3-me-account-btn").click();
+    await pageB.getByTestId("v3-profile-manage-account").click();
     await pageB.getByTestId("v3-account-sync-now").click();
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",

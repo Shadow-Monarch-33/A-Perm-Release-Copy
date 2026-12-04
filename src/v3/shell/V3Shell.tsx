@@ -39,7 +39,7 @@ const V3_DESTINATIONS: readonly {
   { id: "learn", label: "Learn", ariaLabel: "Learn methods and cases", Icon: Compass },
   { id: "train", label: "Train", ariaLabel: "Train recognition, recall, and execution", Icon: Target },
   { id: "race", label: "Race", ariaLabel: "Race battles, ghosts, challenges, and community", Icon: Swords },
-  { id: "me", label: "Me", ariaLabel: "Me — progress and preferences", Icon: User },
+  { id: "me", label: "Profile", ariaLabel: "Profile and analytics", Icon: User },
 ];
 
 export function V3Shell({

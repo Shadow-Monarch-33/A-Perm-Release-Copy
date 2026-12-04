@@ -163,6 +163,20 @@ export function stripV2Prefix(pathname: string): string {
   return path;
 }
 
+export function isLegacyV3ProfilePath(pathname: string): boolean {
+  const path = normalizePathname(pathname);
+  return path === "/me" || path.startsWith("/me/") || path === "/progress" || path.startsWith("/progress/");
+}
+
+export function profileAnalyticsSubviewFromPath(pathname: string): ProgressRouteSubview {
+  const path = normalizePathname(pathname).replace(/^\/(?:me|profile)(?=\/|$)/, "/progress");
+  return progressSubviewFromPathname(path);
+}
+
+export function pathForProfileAnalytics(subview: ProgressRouteSubview): string {
+  return subview === "summary" ? "/profile" : `/profile/${subview}`;
+}
+
 export function v3ModeFromPathname(pathname: string): V3Mode {
   const path = normalizePathname(pathname);
   if (path === "/learn" || path.startsWith("/learn/") || path === "/algorithms" || path.startsWith("/algorithms/")) {
@@ -174,7 +188,7 @@ export function v3ModeFromPathname(pathname: string): V3Mode {
   if (path === "/race" || path.startsWith("/race/") || path === "/compete" || path.startsWith("/compete/")) {
     return "race";
   }
-  if (path === "/me" || path.startsWith("/me/") || path === "/progress" || path.startsWith("/progress/")) {
+  if (isProfilePath(path) || isLegacyV3ProfilePath(path)) {
     return "me";
   }
   return "solve";
@@ -191,7 +205,7 @@ export function pathForV3Mode(mode: V3Mode): string {
     case "race":
       return "/race";
     case "me":
-      return "/me";
+      return "/profile";
   }
 }
 
