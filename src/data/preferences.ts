@@ -7,6 +7,7 @@ export type Preferences = {
   hideRunningTime: boolean;
   inspectionWarnings: boolean;
   warningSound: boolean;
+  warningVolume: number;
   sidebarCollapsed: boolean;
   theme: "system" | "light" | "dark";
   currentEvent: EventId;
@@ -21,6 +22,7 @@ export const defaultPreferences: Preferences = {
   hideRunningTime: false,
   inspectionWarnings: true,
   warningSound: false,
+  warningVolume: 80,
   sidebarCollapsed: false,
   theme: "system",
   currentEvent: "333",
@@ -48,6 +50,10 @@ export function normalizePreferences(value: unknown): Preferences {
     inspectionWarnings:
       typeof p.inspectionWarnings === "boolean" ? p.inspectionWarnings : true,
     warningSound: typeof p.warningSound === "boolean" ? p.warningSound : false,
+    warningVolume:
+      typeof p.warningVolume === "number" && Number.isFinite(p.warningVolume)
+        ? Math.min(100, Math.max(0, Math.round(p.warningVolume)))
+        : 80,
     sidebarCollapsed: typeof p.sidebarCollapsed === "boolean" ? p.sidebarCollapsed : false,
     theme: p.theme === "light" || p.theme === "dark" ? p.theme : "system",
     currentEvent: isEventId(p.currentEvent) ? p.currentEvent : "333",

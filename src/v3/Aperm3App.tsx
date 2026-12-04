@@ -578,6 +578,7 @@ export default function Aperm3App() {
           close={() => setSettingsOpen(false)}
           preferences={preferences}
           update={update}
+          showInspectionFootnote={false}
           onOpenLegal={(section) => {
             setSettingsOpen(false);
             routerNavigate(pathForLegalSection(section));

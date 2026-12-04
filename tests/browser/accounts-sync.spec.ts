@@ -71,6 +71,9 @@ async function recordSolve(page: Page) {
   await page.waitForTimeout(80);
   await page.keyboard.press("Space");
   await expect(timer).toHaveClass(/stopped/);
+  await expect(timer).toHaveAttribute("data-timer-ready", "true", {
+    timeout: 10000,
+  });
 }
 
 async function openAccountDrawerFromTopbar(page: Page) {

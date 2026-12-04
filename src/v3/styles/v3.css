@@ -4075,6 +4075,37 @@
   text-decoration-color: currentColor;
 }
 
+.v3-shell .setting-row-volume {
+  gap: 12px;
+}
+
+.v3-shell .volume-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.v3-shell .volume-control input[type="range"] {
+  width: 132px;
+  min-height: 36px;
+  accent-color: var(--v3-green);
+  cursor: pointer;
+}
+
+.v3-shell .volume-control input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v3-shell .volume-value {
+  min-width: 38px;
+  text-align: right;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--v3-ink);
+}
+
 @media (max-width: 520px) {
   .v3-top-actions {
     gap: 4px;

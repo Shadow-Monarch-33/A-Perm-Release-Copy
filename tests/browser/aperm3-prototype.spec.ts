@@ -372,4 +372,125 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     const historyBox = await historyBtn.boundingBox();
     expect((historyBox?.x ?? 0) + (historyBox?.width ?? 0)).toBeLessThanOrEqual(320);
   });
+
+  test("SETTINGS: inspection warning volume default, single preview on pointer/keyboard adjust, 0% mute, reload persistence, and 320px layout", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const log: { freq: number; peakGain: number }[] = [];
+      (window as unknown as { __audioLog: typeof log }).__audioLog = log;
+      class MockGain {
+        gain = {
+          value: 0,
+          setValueAtTime: (v: number) => {
+            this.gain.value = v;
+          },
+          linearRampToValueAtTime: (v: number) => {
+            this.gain.value = v;
+            const entry = log[log.length - 1];
+            if (entry) entry.peakGain = Math.max(entry.peakGain, v);
+          },
+          exponentialRampToValueAtTime: () => {},
+          cancelScheduledValues: () => {},
+        };
+        connect() {}
+        disconnect() {}
+      }
+      class MockOsc {
+        type = "sine";
+        onended: (() => void) | null = null;
+        frequency = {
+          setValueAtTime: (f: number) => {
+            log.push({ freq: f, peakGain: 0 });
+          },
+        };
+        connect() {}
+        disconnect() {}
+        start() {}
+        stop() {}
+      }
+      class MockCtx {
+        state = "running";
+        currentTime = 1;
+        destination = {};
+        resume = async () => {
+          this.state = "running";
+        };
+        close = async () => {};
+        createOscillator() {
+          return new MockOsc();
+        }
+        createGain() {
+          return new MockGain();
+        }
+      }
+      (window as unknown as { AudioContext: typeof MockCtx }).AudioContext = MockCtx;
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/#/me");
+    await page.getByTestId("v3-topbar-account-btn").click();
+    await page.getByTestId("v3-account-menu-settings").click();
+    const dlg = page.getByRole("dialog", { name: "Settings" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg).not.toContainText("8s and 12s warnings");
+
+    const slider = page.getByTestId("settings-warning-volume");
+    await expect(slider).toHaveValue("80");
+    await expect(slider).toBeDisabled();
+
+    // Enable warning sound -> slider becomes enabled
+    await page.getByRole("switch", { name: "Inspection warning sound" }).click();
+    await expect(slider).toBeEnabled();
+
+    // Pointer drag across slider -> fires ONLY 1 preview on pointerup
+    const box = await slider.boundingBox();
+    expect(box).toBeTruthy();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2, { steps: 5 });
+      await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2, { steps: 5 });
+      await page.mouse.up();
+    }
+    await page.waitForTimeout(80);
+    const countAfterDrag = await page.evaluate(
+      () => (window as unknown as { __audioLog: unknown[] }).__audioLog.length,
+    );
+    expect(countAfterDrag).toBe(1);
+
+    // Keyboard ArrowRight -> fires 1 preview
+    await slider.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(80);
+    const countAfterKey = await page.evaluate(
+      () => (window as unknown as { __audioLog: unknown[] }).__audioLog.length,
+    );
+    expect(countAfterKey).toBe(2);
+
+    // Set to 0% -> silent (no additional preview)
+    await slider.fill("0");
+    await page.waitForTimeout(80);
+    await expect(page.getByTestId("settings-warning-volume-value")).toHaveText("0%");
+    const countAfterMute = await page.evaluate(
+      () => (window as unknown as { __audioLog: unknown[] }).__audioLog.length,
+    );
+    expect(countAfterMute).toBe(2);
+
+    // Set to 65% and verify persistence across reload
+    await slider.fill("65");
+    await page.waitForTimeout(80);
+    await page.reload();
+    await page.getByTestId("v3-topbar-account-btn").click();
+    await page.getByTestId("v3-account-menu-settings").click();
+    await expect(page.getByTestId("settings-warning-volume")).toHaveValue("65");
+
+    // 320px dark mode check
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    const fits320 = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
+    expect(fits320).toBe(true);
+  });
 });

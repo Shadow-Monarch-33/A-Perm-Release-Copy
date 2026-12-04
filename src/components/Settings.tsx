@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import type { Preferences } from "../data/preferences";
+import { createInspectionAudio } from "../core/inspectionAudio";
 import {
   generateCubingHandle,
   isValidCubingHandle,
@@ -20,6 +21,7 @@ export function Settings({
   update,
   onDataImported,
   onOpenLegal,
+  showInspectionFootnote = true,
 }: {
   open: boolean;
   close: () => void;
@@ -27,11 +29,37 @@ export function Settings({
   update: (patch: Partial<Omit<Preferences, "version">>) => void;
   onDataImported?: () => Promise<void> | void;
   onOpenLegal?: (section: LegalSection) => void;
+  showInspectionFootnote?: boolean;
 }) {
   const coordinator = useOptionalInputCoordinator();
   const pointerCloseRef = useRef(false);
   const legalNavRef = useRef(false);
+  const previewAudioRef = useRef<ReturnType<typeof createInspectionAudio> | null>(null);
+  const pointerDraggingVolumeRef = useRef(false);
+  const pendingVolumePreviewRef = useRef<number | null>(null);
   const p = preferences;
+
+  useEffect(() => {
+    return () => {
+      previewAudioRef.current?.dispose();
+      previewAudioRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open || !p.inspectionWarnings || !p.warningSound) {
+      previewAudioRef.current?.stopPreview();
+    }
+  }, [open, p.inspectionWarnings, p.warningSound]);
+
+  function triggerVolumePreview(volume: number) {
+    if (!p.inspectionWarnings || !p.warningSound || volume <= 0) {
+      previewAudioRef.current?.stopPreview();
+      return;
+    }
+    previewAudioRef.current ??= createInspectionAudio();
+    void previewAudioRef.current.preview(volume, 8);
+  }
   const [fallbackHandle, setFallbackHandle] = useState(() =>
     isValidCubingHandle(p.publicDisplayName)
       ? p.publicDisplayName
@@ -164,6 +192,65 @@ export function Settings({
               onChange={() => update({ warningSound: !p.warningSound })}
             />
           </div>
+          <div className="setting-row setting-row-volume">
+            <div>
+              <label htmlFor="warning-volume-slider">Warning volume</label>
+              <p>
+                {!p.inspectionWarnings || !p.warningSound
+                  ? "Enable warning sound to adjust."
+                  : p.warningVolume === 0
+                    ? "Silent (0%)."
+                    : `Plays at ${p.warningVolume}% volume.`}
+              </p>
+            </div>
+            <div className="volume-control">
+              <input
+                id="warning-volume-slider"
+                data-testid="settings-warning-volume"
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={p.warningVolume}
+                disabled={!p.inspectionWarnings || !p.warningSound}
+                aria-label="Inspection warning volume"
+                aria-valuetext={
+                  p.warningVolume === 0 ? "0%, silent" : `${p.warningVolume}%`
+                }
+                onPointerDown={() => {
+                  pointerDraggingVolumeRef.current = true;
+                  pendingVolumePreviewRef.current = null;
+                }}
+                onPointerUp={() => {
+                  pointerDraggingVolumeRef.current = false;
+                  const next = pendingVolumePreviewRef.current;
+                  pendingVolumePreviewRef.current = null;
+                  if (next !== null) {
+                    triggerVolumePreview(next);
+                  }
+                }}
+                onPointerCancel={() => {
+                  pointerDraggingVolumeRef.current = false;
+                  pendingVolumePreviewRef.current = null;
+                }}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  update({ warningVolume: next });
+                  if (pointerDraggingVolumeRef.current) {
+                    pendingVolumePreviewRef.current = next;
+                  } else {
+                    triggerVolumePreview(next);
+                  }
+                }}
+              />
+              <span
+                className="volume-value v3-mono"
+                data-testid="settings-warning-volume-value"
+              >
+                {p.warningVolume}%
+              </span>
+            </div>
+          </div>
         </section>
         <section aria-labelledby="community-settings">
           <h3 id="community-settings">Community Sharing</h3>
@@ -287,9 +374,11 @@ export function Settings({
               ))}
             </div>
           )}
-          <p className="field-note">
-            8s and 12s warnings; 15.00s–16.99s adds +2; 17.00s+ is DNF.
-          </p>
+          {showInspectionFootnote && (
+            <p className="field-note">
+              8s and 12s warnings; 15.00s–16.99s adds +2; 17.00s+ is DNF.
+            </p>
+          )}
         </section>
       </div>
     </Dialog>

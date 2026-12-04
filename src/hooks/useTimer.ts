@@ -165,7 +165,7 @@ export function useTimer(
         warned.current = stage;
         if (
           attemptPreferences.current.warningSound &&
-          !audio.current?.warn(stage)
+          !audio.current?.warn(stage, attemptPreferences.current.warningVolume)
         )
           setNotice(
             "Sound unavailable. Visual inspection warnings are active.",
