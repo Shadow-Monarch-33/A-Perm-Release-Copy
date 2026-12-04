@@ -831,14 +831,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .v3-solve-page .timer-area {
+  flex: 0 0 auto;
   width: 100%;
   max-width: none;
-  min-height: clamp(180px, 28vh, 280px);
-  padding: clamp(16px, 2.4vh, 26px) 20px;
+  min-height: clamp(168px, 22vh, 210px);
+  padding: clamp(20px, 2.8vh, 30px) 20px 14px;
   border: 1px solid transparent;
   border-radius: 20px;
   background: transparent;
@@ -853,6 +854,10 @@
   transition:
     background-color var(--v3-dur) var(--v3-ease),
     border-color var(--v3-dur) var(--v3-ease);
+}
+
+.v3-solve-page .timer-area > :empty {
+  display: none;
 }
 
 .v3-solve-page .timer-area[data-timer-ready="true"]:focus-visible {
@@ -1001,12 +1006,16 @@
 }
 
 .v3-post-solve-slot {
-  min-height: 40px;
+  min-height: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+.v3-post-solve-slot:empty {
+  display: none;
 }
 
 .v3-muted-note {
@@ -1045,6 +1054,7 @@
 
 .v3-baseline-strip {
   flex-shrink: 0;
+  margin-top: 4px;
   display: inline-flex;
   align-items: center;
   gap: 10px;

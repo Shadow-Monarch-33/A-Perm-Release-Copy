@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { effectiveResult, type Penalty } from "../../core/penalties";
 import type { EventId } from "../../core/events";
 import { formatTime, isInspecting } from "../../core/timer";
@@ -31,6 +31,7 @@ export function SolveStage({
   onRetryPublication,
   onDismissPublication,
   mobilePreviewOpen,
+  footerSlot,
 }: {
   eventId: EventId;
   scramble: string;
@@ -58,6 +59,7 @@ export function SolveStage({
   onRetryPublication?: () => void;
   onDismissPublication?: () => void;
   mobilePreviewOpen: boolean;
+  footerSlot?: ReactNode;
 }) {
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const timer = useTimer(scramble, enabled, complete, preferences, onActive);
@@ -195,6 +197,7 @@ export function SolveStage({
               />
             )}
           </div>
+          {footerSlot}
         </div>
 
         <aside

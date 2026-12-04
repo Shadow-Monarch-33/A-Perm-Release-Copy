@@ -286,34 +286,34 @@ export function SolveView({
           onRetryPublication={onRetryPublication}
           onDismissPublication={onDismissPublication}
           mobilePreviewOpen={mobilePreviewOpen}
+          footerSlot={
+            <button
+              type="button"
+              className="v3-baseline-strip"
+              disabled={locked}
+              onClick={() => setDrawer(true)}
+              data-testid="v3-baseline-strip"
+              aria-label="Session personal best, Ao5, and Ao12. Open solve history."
+            >
+              <span>
+                Session PB <strong className="v3-mono">{formatStatistic(stats.pb)}</strong>
+              </span>
+              <span className="v3-dot" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                Ao5 <strong className="v3-mono">{formatStatistic(stats.ao5)}</strong>
+              </span>
+              <span className="v3-dot" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                Ao12 <strong className="v3-mono">{formatStatistic(stats.ao12)}</strong>
+              </span>
+            </button>
+          }
         />
       </div>
-
-      {/* Subordinate footer stats pill -> opens HistoryDrawer */}
-      <button
-        type="button"
-        className="v3-baseline-strip"
-        disabled={locked}
-        onClick={() => setDrawer(true)}
-        data-testid="v3-baseline-strip"
-        aria-label="Session personal best, Ao5, and Ao12. Open solve history."
-      >
-        <span>
-          Session PB <strong className="v3-mono">{formatStatistic(stats.pb)}</strong>
-        </span>
-        <span className="v3-dot" aria-hidden="true">
-          ·
-        </span>
-        <span>
-          Ao5 <strong className="v3-mono">{formatStatistic(stats.ao5)}</strong>
-        </span>
-        <span className="v3-dot" aria-hidden="true">
-          ·
-        </span>
-        <span>
-          Ao12 <strong className="v3-mono">{formatStatistic(stats.ao12)}</strong>
-        </span>
-      </button>
 
       {errorBanner && (
         <div role="alert" className="error-banner">
