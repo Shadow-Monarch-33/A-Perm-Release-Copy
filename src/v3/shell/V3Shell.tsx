@@ -23,6 +23,7 @@ import { APermWordmark } from "./APermWordmark";
 import type { V3Mode } from "../../app/routePaths";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { accountProfileName, getAccountInitials } from "../me/profileIdentity";
+import { ACTIVITY_LABEL, type CuberActivity } from "../me/publicCuberCards";
 import {
   profileScopeKey,
   readCachedAvatarDataUrl,
@@ -49,6 +50,7 @@ export function V3Shell({
   isSecondaryRoute = false,
   locked = false,
   theme,
+  profileActivity,
   onNavigateMode,
   onNavigateProfile,
   onToggleTheme,
@@ -62,6 +64,7 @@ export function V3Shell({
   isSecondaryRoute?: boolean;
   locked?: boolean;
   theme: "light" | "dark";
+  profileActivity: CuberActivity;
   onNavigateMode: (mode: V3Mode) => void;
   onNavigateProfile: () => void;
   onToggleTheme: () => void;
@@ -289,10 +292,13 @@ export function V3Shell({
                   : "Account menu"
               }
               title={triggerLabel}
+              aria-description={isSignedIn ? `Activity: ${ACTIVITY_LABEL[profileActivity]}` : undefined}
             >
               {isSignedIn && (
                 <span
-                  className={`v3-sync-dot is-${account?.syncStatus.state ?? "pending"}`}
+                  className="v3-topbar-activity-dot"
+                  data-activity={profileActivity}
+                  data-testid="v3-topbar-activity-dot"
                   aria-hidden="true"
                 />
               )}

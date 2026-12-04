@@ -28,6 +28,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.1.0",
     "cubing": "^0.63.3",
+    "emoji-picker-react": "5.1.4",
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

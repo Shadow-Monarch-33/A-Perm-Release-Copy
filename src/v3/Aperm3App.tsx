@@ -119,8 +119,9 @@ export default function Aperm3App() {
   const presenceAccountId = account?.scope.kind === "account" ? account.scope.accountId : undefined;
   const automaticActivity = useCuberActivity(presenceAccountId);
   const activityPreference = useCuberActivityPreference(presenceAccountId);
-  const profileActivity = automaticActivity === "offline" || activityPreference.mode === "automatic"
-    ? automaticActivity : activityPreference.mode;
+  const profileActivity = activityPreference.mode === "invisible" ? "offline"
+    : automaticActivity === "offline" || activityPreference.mode === "automatic"
+      ? automaticActivity : activityPreference.mode;
   useEffect(() => {
     if (account?.oauthError && account.scope.kind === "guest") {
       setAuthModalMode("login");
@@ -375,6 +376,7 @@ export default function Aperm3App() {
         isSecondaryRoute={isSecondaryRoute}
         locked={activity.isLocked}
         theme={theme}
+        profileActivity={profileActivity}
         onNavigateMode={handleNavigateMode}
         onNavigateProfile={() => {
           publication.flushPending();

@@ -12,6 +12,11 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     await expect(page.getByTestId("v3-profile-empty")).toBeVisible();
     await expect(page.getByTestId("v3-profile-heading-name")).toHaveText("Guest");
     await expect(page.getByTestId("v3-profile-start-solve")).toBeVisible();
+    const emptyHeatmap = page.getByTestId("v3-profile-heatmap");
+    await expect(emptyHeatmap).toBeVisible();
+    await expect(emptyHeatmap.locator('[data-day][data-count="0"]')).toHaveCount(365);
+    await expect(page.locator(".v3-practice-calendar-subtitle")).toHaveText("0 solves in the last year");
+    await expect(page.getByRole("progressbar", { name: "Weekly solve goal" })).toHaveCount(0);
 
     await expect(page.getByTestId("v3-profile-email")).toHaveText("On this device · Local storage");
     const about = page.getByRole("textbox", { name: "About me", exact: true });
@@ -39,7 +44,25 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
       return c.toDataURL("image/png").split(",")[1];
     });
 
-    await page.getByTestId("v3-profile-avatar-input").setInputFiles({
+    const editPhoto = page.getByRole("button", { name: "Edit profile photo" });
+    const pencil = editPhoto.locator(".v3-profile-photo-pencil");
+    await page.mouse.move(0, 0);
+    await expect(pencil).toHaveCSS("opacity", "0");
+    await page.locator(".v3-profile-photo-wrap").hover();
+    await expect(pencil).toHaveCSS("opacity", "1");
+    const imageBox = (await page.getByTestId("v3-profile-avatar").boundingBox())!;
+    const pencilBox = (await pencil.boundingBox())!;
+    expect(pencilBox.x + pencilBox.width / 2).toBeCloseTo(imageBox.x + imageBox.width / 2, 0);
+    expect(pencilBox.y + pencilBox.height / 2).toBeCloseTo(imageBox.y + imageBox.height / 2, 0);
+    expect(await editPhoto.boundingBox()).toEqual(imageBox);
+    await editPhoto.click({ position: { x: 15, y: 24 } });
+    const photoPicker = page.getByRole("dialog", { name: "Profile photo" });
+    await expect(photoPicker.getByRole("button", { name: "Remove photo" })).toHaveCount(0);
+    const [chooser] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      photoPicker.getByRole("button", { name: "Choose image" }).click(),
+    ]);
+    await chooser.setFiles({
       name: "asymmetric.png",
       mimeType: "image/png",
       buffer: Buffer.from(pngBase64, "base64"),
@@ -194,7 +217,11 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     }
 
     // Remove avatar and confirm clean removal across reload
-    await page.getByTestId("v3-profile-avatar-remove-btn").click();
+    await expect(page.getByRole("button", { name: "Remove photo" })).toHaveCount(0);
+    await editPhoto.focus();
+    await page.keyboard.press("Enter");
+    await photoPicker.getByRole("button", { name: "Remove photo" }).click();
+    await expect(photoPicker).toHaveCount(0);
     await expect(page.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
     await page.reload();
     await expect(page.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
@@ -247,84 +274,289 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
   }
 
   test("Public card is opt-in, limited to three public fields, and revocable", async ({ browser }) => {
-    test.setTimeout(60000);
+    test.setTimeout(90000);
     const owner = await browser.newContext({ viewport: { width: 320, height: 800 } });
     const visitor = await browser.newContext({ viewport: { width: 390, height: 800 } });
     const ownerPage = await owner.newPage();
     const visitorPage = await visitor.newPage();
+    ownerPage.setDefaultTimeout(10000);
+    visitorPage.setDefaultTimeout(10000);
     const email = `status-card-${Date.now()}@example.test`;
     try {
       await signUpAndConfirm(ownerPage, email, "ProfilePass123!");
-      const mode = ownerPage.getByRole("combobox", { name: "Activity", exact: true });
+      await expect(ownerPage.getByTestId("v3-profile-empty")).toBeVisible();
+      const emptyHeatmap = ownerPage.getByTestId("v3-profile-heatmap");
+      await expect(emptyHeatmap).toBeVisible();
+      await expect(emptyHeatmap.locator('[data-day][data-count="0"]')).toHaveCount(365);
+      await expect(ownerPage.getByRole("group", { name: "Practice activity year" }).getByRole("button")).toHaveCount(1);
       const ownerActivity = ownerPage.getByTestId("v3-profile-activity");
-      await expect(ownerActivity).toContainText("Online");
-      await expect(mode).toHaveValue("automatic");
-      await mode.selectOption("away");
-      await expect(ownerActivity).toContainText("Away");
-      await ownerPage.reload();
-      await expect(mode).toHaveValue("away");
-      await expect(ownerActivity).toContainText("Away");
-      await ownerPage.getByRole("button", { name: "Public profile", exact: true }).click();
-      await expect(ownerPage.getByRole("link", { name: "View public profile" })).toHaveCount(0);
-      await ownerPage.getByRole("textbox", { name: "Public name" }).fill("Public Cuber");
-      await ownerPage.getByRole("textbox", { name: "Public status" }).fill("Trying Roux 🧩");
-      const duration = ownerPage.getByRole("combobox", { name: "Note duration" });
+      const topbarDot = ownerPage.getByTestId("v3-topbar-activity-dot");
+      const dotColors = { online: "green", idle: "amber", away: "blue", offline: "muted" } as const;
+      const checkTopbarDot = async (activity: keyof typeof dotColors) => {
+        await expect(topbarDot).toHaveAttribute("data-activity", activity);
+        const color = dotColors[activity];
+        const expected = await topbarDot.evaluate((dot, color) => {
+          const probe = document.createElement("span");
+          probe.style.color = `var(--v3-${color})`;
+          dot.append(probe);
+          const rgb = getComputedStyle(probe).color;
+          probe.remove();
+          return rgb;
+        }, color);
+        await expect(topbarDot).toHaveCSS("background-color", expected);
+      };
+      const activityTrigger = ownerPage.getByTestId("v3-profile-activity-trigger");
+      const selectActivity = async (mode: string, label: string) => {
+        await activityTrigger.click();
+        await ownerPage.getByRole("group", { name: "Choose activity" })
+          .getByRole("button", { name: new RegExp(`^${mode}\\b`, "i") }).click();
+        await expect(ownerActivity).toHaveText(label);
+        await expect(activityTrigger).toHaveAccessibleName(`Change activity, currently ${label}`);
+        await expect(activityTrigger).toHaveAttribute("aria-expanded", "false");
+      };
+      await expect(ownerActivity).toHaveText("Online");
+      await checkTopbarDot("online");
+      await expect(activityTrigger).toHaveAccessibleName("Change activity, currently Online");
+      const photoButton = ownerPage.getByRole("button", { name: "Edit profile photo" });
+      const photoArea = (await photoButton.boundingBox())!;
+      const activityArea = (await activityTrigger.boundingBox())!;
+      expect(activityArea.y).toBeGreaterThan(photoArea.y + photoArea.height);
+      await photoButton.click({ position: { x: 15, y: 24 } });
+      await expect(ownerPage.getByRole("dialog", { name: "Profile photo" })).toBeVisible();
+      await expect(activityTrigger).toHaveAttribute("aria-expanded", "false");
+      await ownerPage.keyboard.press("Escape");
+      await expect(photoButton).toBeFocused();
+      await activityTrigger.focus();
+      await ownerPage.keyboard.press("Enter");
+      await expect(ownerPage.getByRole("button", { name: /^Automatic/ })).toBeFocused();
+      await ownerPage.keyboard.press("ArrowDown");
+      await expect(ownerPage.getByRole("button", { name: /^Online/ })).toBeFocused();
+      await ownerPage.keyboard.press("Escape");
+      await expect(activityTrigger).toBeFocused();
+
+      await selectActivity("Away", "Away");
+      await checkTopbarDot("away");
+      await ownerPage.goto("/#/solve");
+      await checkTopbarDot("away");
+      await ownerPage.goto("/#/profile");
+      await expect(ownerActivity).toHaveText("Away");
+
+      const photo = ownerPage.getByTestId("v3-profile-avatar");
+      const initialPhotoBox = await photo.boundingBox();
+      await expect(photo).toHaveCSS("width", "74px");
+      await expect(ownerPage.getByTestId("v3-profile-avatar-upload-btn").locator(".lucide-pencil")).toBeVisible();
+      const noteText = "Trying Roux and aiming for a sub-15 personal best";
+      const sticker = "🚀";
+      const fullNote = `${sticker} ${noteText}`;
+      const ownerNote = ownerPage.getByTestId("v3-profile-status-note");
+      await ownerPage.getByRole("button", { name: "Add status" }).click();
+      const chooseEmoji = ownerPage.getByRole("button", { name: "Choose emoji" });
+      await chooseEmoji.click();
+      const picker = ownerPage.getByRole("group", { name: "Status emoji" });
+      const search = picker.getByPlaceholder("Search emoji");
+      await expect(search).toBeFocused();
+      const pickerTop = (await search.boundingBox())!;
+      const pickerGrid = (await picker.locator('[data-epr-part="viewport"]').boundingBox())!;
+      const categoryBar = (await picker.locator('[data-epr-part="category-nav"]').boundingBox())!;
+      expect(pickerTop.y + pickerTop.height).toBeLessThan(pickerGrid.y);
+      expect(categoryBar.y).toBeGreaterThanOrEqual(pickerGrid.y + pickerGrid.height - 1);
+      expect(categoryBar.x + categoryBar.width).toBeLessThanOrEqual(320);
+      const tabIcons = picker.locator('[data-epr-part="category-tab"] svg');
+      await expect(tabIcons).toHaveCount(9);
+      expect(await tabIcons.evaluateAll((icons) =>
+        icons.every((icon) => icon.getBoundingClientRect().width >= 14),
+      )).toBe(true);
+      await search.fill("rocket");
+      await picker.locator('[data-epr-part="emoji"][data-epr-unified="1f680"]:visible').first().click();
+      await expect(picker).toHaveCount(0);
+      await expect(chooseEmoji).toHaveText(sticker);
+      await ownerPage.getByRole("textbox", { name: "Status text" }).fill(noteText);
+      const duration = ownerPage.getByRole("combobox", { name: "Clear after" });
       await duration.selectOption("180");
-      const publish = ownerPage.waitForResponse((r) => r.url().includes("/rpc/save_cuber_card_with_duration") && r.ok());
-      await ownerPage.getByRole("button", { name: "Publish profile" }).click();
-      expect((await publish).request().postDataJSON()).toMatchObject({ p_duration_minutes: 180 });
-      const link = ownerPage.getByRole("link", { name: "View public profile" });
+      const saveStatus = ownerPage.waitForResponse((r) => r.url().includes("/rpc/set_cuber_status_note") && r.ok());
+      await ownerPage.getByRole("button", { name: "Save status" }).click();
+      expect((await saveStatus).request().postDataJSON()).toMatchObject({ p_duration_minutes: 180, p_note: fullNote });
+      await expect(ownerNote.locator(".v3-profile-note-full")).toHaveText(noteText);
+      expect(await photo.boundingBox()).toEqual(initialPhotoBox);
+
+      const checkNoteLayout = async (page: import("@playwright/test").Page, noteId: string, heading: import("@playwright/test").Locator) => {
+        const note = page.getByTestId(noteId);
+        const label = note.locator(".v3-profile-note-text");
+        const full = note.locator(".v3-profile-note-full");
+        const avatar = page.locator(".v3-profile-avatar-stack .v3-profile-avatar-lg");
+        await page.mouse.move(0, 0);
+        await expect(note.locator(".v3-profile-note-full")).toHaveText(noteText);
+        await expect(label).toHaveCSS("text-overflow", "ellipsis");
+        expect(await label.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+        const noteBox = (await note.boundingBox())!;
+        const badge = note.locator(".v3-profile-note-sticker");
+        await expect(badge).toHaveText(sticker);
+        const badgeBox = (await badge.boundingBox())!;
+        expect(badgeBox.y).toBeLessThan(noteBox.y);
+        expect(Math.abs(badgeBox.x - noteBox.x)).toBeLessThan(10);
+        expect(await badge.evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+        const color = await note.evaluate((el) => {
+          const color = getComputedStyle(el).backgroundColor;
+          const ctx = document.createElement("canvas").getContext("2d")!;
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, 1, 1);
+          return { color, alpha: ctx.getImageData(0, 0, 1, 1).data[3] };
+        });
+        expect(color.alpha).toBe(255);
+        const avatarBox = await avatar.boundingBox();
+        const headingBox = await heading.boundingBox();
+        const checkMotion = () => note.evaluate((el) => {
+          const anim = el.getAnimations().find((a) => a instanceof CSSTransition && a.transitionProperty === "max-width");
+          if (!anim) return null;
+          const duration = Number(anim.effect!.getTiming().duration);
+          anim.pause();
+          anim.currentTime = duration / 3;
+          const midway = el.getBoundingClientRect().width;
+          anim.finish();
+          return { duration, midway, finished: el.getBoundingClientRect().width };
+        });
+        await page.mouse.move(noteBox.x + noteBox.width / 2, noteBox.y + noteBox.height / 2);
+        const motion = await checkMotion();
+        expect(motion?.duration).toBeGreaterThan(0);
+        expect(motion!.midway).toBeGreaterThan(noteBox.width);
+        expect(motion!.midway).toBeLessThan(motion!.finished);
+        await expect(full).toHaveCSS("opacity", "1");
+        await expect(note).toHaveCSS("background-color", color.color);
+        const openBox = (await note.boundingBox())!;
+        expect(openBox.width).toBeGreaterThan(noteBox.width);
+        expect(openBox.height).toBeGreaterThan(noteBox.height);
+        expect(openBox.x + openBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+        await expect(full).toHaveCSS("white-space", "normal");
+        expect(await full.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        expect(await avatar.boundingBox()).toEqual(avatarBox);
+        expect(await heading.boundingBox()).toEqual(headingBox);
+        await page.mouse.move(0, 0);
+        const closing = await checkMotion();
+        expect(closing?.duration).toBeGreaterThan(0);
+        expect(closing!.midway).toBeLessThan(openBox.width);
+        expect(closing!.midway).toBeGreaterThan(closing!.finished);
+        await expect.poll(() => note.boundingBox()).toEqual(noteBox);
+        await page.keyboard.press("Tab"); // Switch Chromium to keyboard focus modality.
+        await note.focus();
+        await expect(full).toHaveCSS("opacity", "1");
+        await note.blur();
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await note.focus();
+        expect(await note.evaluate((el) =>
+          Math.max(...getComputedStyle(el).transitionDuration.split(",").map((duration) => parseFloat(duration))),
+        )).toBeLessThan(0.001);
+        await expect(full).toHaveCSS("opacity", "1");
+        await note.blur();
+        await page.emulateMedia({ reducedMotion: null });
+      };
+      const ownerHeading = ownerPage.getByTestId("v3-profile-heading-name");
+      await checkNoteLayout(ownerPage, "v3-profile-status-note", ownerHeading);
+      await ownerPage.setViewportSize({ width: 1280, height: 800 });
+      await ownerPage.getByRole("button", { name: "Switch to dark theme" }).click();
+      await expect(photo).toHaveCSS("width", "88px");
+      await checkNoteLayout(ownerPage, "v3-profile-status-note", ownerHeading);
+      await ownerPage.setViewportSize({ width: 320, height: 800 });
+
+
+      const share = ownerPage.getByRole("button", { name: /Public profile.*Not shared/ });
+      await expect(share).toBeVisible();
+      const loadedLink = ownerPage.waitForResponse((r) => r.url().includes("/rest/v1/public_cuber_cards?") && r.ok());
+      await share.click();
+      await (await loadedLink).finished();
+      let shareDialog = ownerPage.getByRole("dialog", { name: "Public profile" });
+      await expect(shareDialog.getByRole("link", { name: "View public profile" })).toHaveCount(0);
+      await shareDialog.getByRole("textbox", { name: "Public name" }).fill("Public Cuber");
+      await shareDialog.getByRole("button", { name: "Preview", exact: true }).click();
+      await expect(shareDialog.getByLabel("Public card preview")).toContainText("Public Cuber");
+      await shareDialog.getByRole("button", { name: "Publish profile" }).click();
+      const link = shareDialog.getByRole("link", { name: "View public profile" });
       await expect(link).toBeVisible();
-      expect(await ownerPage.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       const href = (await link.getAttribute("href"))!;
+      expect(await ownerPage.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+      await shareDialog.getByRole("button", { name: "Close", exact: true }).click();
+
       const read = visitorPage.waitForResponse((r) => r.url().includes("/rpc/read_cuber_card") && r.ok());
       await visitorPage.goto("/" + href);
       const response = await (await read).json();
       expect(Object.keys(Array.isArray(response) ? response[0] : response).sort()).toEqual(["activity", "display_name", "status_note"]);
       await expect(visitorPage.getByRole("heading", { name: "Public Cuber" })).toBeVisible();
-      await expect(visitorPage.getByTestId("v3-public-status-note")).toHaveText("Trying Roux 🧩");
       await expect(visitorPage.getByTestId("v3-profile-email")).toHaveCount(0);
       await expect(visitorPage.getByText(email, { exact: false })).toHaveCount(0);
       const visitorActivity = visitorPage.getByTestId("v3-profile-activity");
       await expect(visitorActivity).toContainText("Away", { timeout: 35000 });
       const aboveAvatar = async (page: import("@playwright/test").Page, noteId: string) => {
         const note = page.getByTestId(noteId);
-        await expect(note).toHaveText("Trying Roux 🧩");
-        const noteBounds = (await note.boundingBox())!;
+        await expect(note.locator(".v3-profile-note-full")).toHaveText(noteText);
+        const bubble = (await note.boundingBox())!;
         const avatar = (await page.locator(".v3-profile-activity-avatar").boundingBox())!;
-        expect(noteBounds.y + noteBounds.height).toBeLessThan(avatar.y);
-        expect(Math.abs(noteBounds.x + noteBounds.width / 2 - (avatar.x + avatar.width / 2))).toBeLessThan(1);
+        expect(bubble.y + bubble.height).toBeLessThan(avatar.y);
       };
       await aboveAvatar(ownerPage, "v3-profile-status-note");
       await aboveAvatar(visitorPage, "v3-public-status-note");
+      await checkNoteLayout(visitorPage, "v3-public-status-note", visitorPage.getByRole("heading", { name: "Public Cuber" }));
 
+      await ownerNote.click();
       await duration.selectOption("custom");
       await ownerPage.getByRole("spinbutton", { name: "Amount" }).fill("90");
       await ownerPage.getByRole("combobox", { name: "Unit" }).selectOption("minutes");
-      const resave = ownerPage.waitForResponse((r) => r.url().includes("/rpc/save_cuber_card_with_duration") && r.ok());
-      await ownerPage.getByRole("button", { name: "Save changes" }).click();
+      const resave = ownerPage.waitForResponse((r) => r.url().includes("/rpc/set_cuber_status_note") && r.ok());
+      await ownerPage.getByRole("button", { name: "Save status" }).click();
       expect((await resave).request().postDataJSON()).toMatchObject({ p_duration_minutes: 90 });
-      const disclosure = ownerPage.getByRole("button", { name: "Public profile", exact: true });
-      await disclosure.click();
-      await disclosure.click();
+      await expect(ownerPage.getByRole("dialog")).toHaveCount(0);
+      await ownerNote.click();
       await expect(duration).toHaveValue("custom");
       await expect(ownerPage.getByRole("spinbutton", { name: "Amount" })).toHaveValue("90");
+      await expect(chooseEmoji).toHaveText(sticker);
+      const draft = ownerPage.getByRole("textbox", { name: "Status text" });
+      await draft.fill("Keeping this draft");
+      await chooseEmoji.click();
+      await search.fill("trophy");
+      await picker.getByRole("button", { name: "Close emoji picker" }).click();
+      await expect(picker).toHaveCount(0);
+      await expect(chooseEmoji).toHaveText(sticker);
+      await expect(chooseEmoji).toBeFocused();
+      await expect(draft).toHaveValue("Keeping this draft");
+      await chooseEmoji.click();
+      await expect(search).toBeFocused();
+      await ownerPage.keyboard.press("Escape");
+      await expect(picker).toHaveCount(0);
+      await expect(chooseEmoji).toHaveText(sticker);
+      await expect(draft).toHaveValue("Keeping this draft");
+      await chooseEmoji.click();
+      await expect(search).toBeFocused();
+      await draft.click();
+      await expect(picker).toHaveCount(0);
+      await expect(chooseEmoji).toHaveText(sticker);
+      await chooseEmoji.click();
+      await picker.getByRole("button", { name: "Remove emoji" }).click();
+      await expect(chooseEmoji).not.toHaveText(sticker);
+      await expect(chooseEmoji).toBeFocused();
+      await ownerPage.keyboard.press("Escape");
 
-      for (const value of ["idle", "online", "automatic"]) {
-        await mode.selectOption(value);
-        const label = value === "idle" ? "Idle" : "Online";
-        await expect(mode).toBeEnabled();
-        await expect(mode).toHaveValue(value);
-        await expect(ownerActivity).toContainText(label);
+      for (const [mode, ownerLabel, visitorLabel, activity] of [
+        ["Idle", "Idle", "Idle", "idle"],
+        ["Invisible", "Invisible", "Offline", "offline"],
+        ["Automatic", "Online", "Online", "online"],
+      ] as const) {
+        await selectActivity(mode, ownerLabel);
+        await checkTopbarDot(activity);
         await visitorPage.reload();
-        await expect(visitorActivity).toContainText(label);
+        await expect(visitorActivity).toContainText(visitorLabel);
       }
 
-      await ownerPage.getByRole("button", { name: "Unpublish", exact: true }).click();
-      await expect(ownerPage.getByText("Public link turned off.")).toBeVisible();
-      await expect(ownerPage.getByTestId("v3-profile-status-note")).toHaveCount(0);
+      await ownerPage.getByRole("button", { name: /Public profile.*Anyone with link/ }).click();
+      shareDialog = ownerPage.getByRole("dialog", { name: "Public profile" });
+      await shareDialog.getByRole("button", { name: "Unpublish", exact: true }).click();
+      await shareDialog.getByRole("button", { name: "Turn off link", exact: true }).click();
+      await expect(shareDialog.getByText("Public link turned off.")).toBeVisible();
+      await shareDialog.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(ownerNote.locator(".v3-profile-note-full")).toHaveText(noteText);
       await visitorPage.reload();
       await expect(visitorPage.getByRole("heading", { name: "This profile isn’t public" })).toBeVisible();
+      await ownerNote.click();
+      await ownerPage.getByRole("button", { name: "Clear status" }).click();
+      await expect(ownerNote).toHaveCount(0);
+      await expect(ownerPage.getByRole("button", { name: "Add status" })).toBeVisible();
     } finally {
       await visitor.close();
       await owner.close();
@@ -376,6 +608,9 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       g.fillRect(0, 0, 200, 200);
       return c.toDataURL("image/png").split(",")[1];
     });
+    await pageA.locator(".v3-profile-photo-wrap").hover();
+    await pageA.getByRole("button", { name: "Edit profile photo" }).click();
+    await expect(pageA.getByTestId("v3-profile-activity-trigger")).toHaveAttribute("aria-expanded", "false");
     await pageA.getByTestId("v3-profile-avatar-input").setInputFiles({
       name: "green.png",
       mimeType: "image/png",

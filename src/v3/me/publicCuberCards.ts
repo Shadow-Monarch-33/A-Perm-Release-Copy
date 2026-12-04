@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseClient, isAccountSyncConfigured } from "../../accounts/supabaseClient";
 
-export const ACTIVITY_MODES = ["automatic", "online", "idle", "away"] as const;
+export const ACTIVITY_MODES = ["automatic", "online", "idle", "away", "dnd", "invisible"] as const;
 export type CuberActivityMode = (typeof ACTIVITY_MODES)[number];
-export type CuberActivity = Exclude<CuberActivityMode, "automatic"> | "offline";
-export const ACTIVITY_LABEL = { automatic: "Automatic", online: "Online", idle: "Idle", away: "Away", offline: "Offline" } as const;
+export type CuberActivity = Exclude<CuberActivityMode, "automatic" | "invisible"> | "offline";
+export const ACTIVITY_LABEL = { automatic: "Automatic", online: "Online", idle: "Idle", away: "Away", dnd: "Do Not Disturb", invisible: "Invisible", offline: "Offline" } as const;
 
 export function useCuberActivityPreference(accountId: string | undefined) {
   const [saved, setSaved] = useState<{ accountId: string; mode: CuberActivityMode }>();
@@ -45,7 +45,7 @@ export function useCuberActivityPreference(accountId: string | undefined) {
   }, [accountId, pending]);
 
   async function setMode(mode: CuberActivityMode) {
-    if (!accountId || pending) return;
+    if (!accountId || pending) return false;
     ++request.current;
     setPendingFor(accountId);
     setErrorFor(undefined);
@@ -54,8 +54,10 @@ export function useCuberActivityPreference(accountId: string | undefined) {
       const { error } = await client.rpc("set_cuber_activity", { p_owner_id: accountId, p_mode: mode });
       if (error) throw error;
       setSaved({ accountId, mode });
+      return true;
     } catch {
       setErrorFor(accountId);
+      return false;
     } finally {
       setPendingFor((id) => id === accountId ? undefined : id);
     }
@@ -72,12 +74,16 @@ export function useCuberActivityPreference(accountId: string | undefined) {
 export type CuberActivityPreference = ReturnType<typeof useCuberActivityPreference>;
 const IDLE_MS = 5 * 60 * 1000;
 const CARD_CHANGED = "aperm:public-card-changed";
+const NOTE_CHANGED = "aperm:status-note-changed";
 
 export interface OwnedCuberCard {
   share_id: string;
   display_name: string;
+}
+
+export interface OwnedStatusNote {
   status_note: string;
-  note_expires_at: string | null;
+  note_expires_at: string;
   note_duration_minutes: number;
 }
 
@@ -90,11 +96,25 @@ export interface PublicCuberCard {
 export async function readOwnedCuberCard(accountId: string): Promise<OwnedCuberCard | null> {
   const client = await getSupabaseClient();
   const { data, error } = await client.from("public_cuber_cards")
-    .select("share_id, display_name, status_note, note_expires_at, note_duration_minutes")
+    .select("share_id, display_name")
     .eq("owner_id", accountId)
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+export async function readOwnedStatusNote(accountId: string): Promise<OwnedStatusNote | null> {
+  const client = await getSupabaseClient();
+  const { data, error } = await client.from("cuber_status_notes")
+    .select("status_note, note_expires_at, note_duration_minutes")
+    .eq("owner_id", accountId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export function notifyCuberStatusChanged() {
+  window.dispatchEvent(new Event(NOTE_CHANGED));
 }
 
 export async function readPublicCuberCard(shareId: string): Promise<PublicCuberCard | null> {
@@ -117,7 +137,7 @@ export function useOwnedStatusNote(accountId: string | undefined) {
     let expiry: ReturnType<typeof setTimeout> | undefined;
     function refresh() {
       const serial = ++generation;
-      void readOwnedCuberCard(accountId!).then((card) => {
+      void readOwnedStatusNote(accountId!).then((card) => {
         if (!live || serial !== generation) return;
         clearTimeout(expiry);
         const remaining = card?.note_expires_at ? Date.parse(card.note_expires_at) - Date.now() : 0;
@@ -130,13 +150,13 @@ export function useOwnedStatusNote(accountId: string | undefined) {
       }).catch(() => {});
     }
     refresh();
-    window.addEventListener(CARD_CHANGED, refresh);
+    window.addEventListener(NOTE_CHANGED, refresh);
     window.addEventListener("focus", refresh);
     window.addEventListener("online", refresh);
     return () => {
       live = false;
       clearTimeout(expiry);
-      window.removeEventListener(CARD_CHANGED, refresh);
+      window.removeEventListener(NOTE_CHANGED, refresh);
       window.removeEventListener("focus", refresh);
       window.removeEventListener("online", refresh);
     };

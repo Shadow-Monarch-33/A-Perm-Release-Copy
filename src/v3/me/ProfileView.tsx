@@ -10,7 +10,6 @@ import {
 } from "react";
 import {
   Award,
-  Camera,
   Cloud,
   Flame,
   Pencil,
@@ -61,8 +60,8 @@ import {
   type ProfilePreferences,
 } from "./profileStorage";
 import { accountProfileName, getAccountInitials } from "./profileIdentity";
-import { ProfileActivityAvatar, ProfileActivityLabel, PublicCuberCardEditor } from "./PublicCuberCard";
-import { ACTIVITY_LABEL, ACTIVITY_MODES, useOwnedStatusNote, type CuberActivity, type CuberActivityMode, type CuberActivityPreference } from "./publicCuberCards";
+import { CuberPresenceMenu, CuberStatusEditor, ProfileActivityAvatar, ProfileDialog, PublicCuberCardEditor } from "./PublicCuberCard";
+import { ACTIVITY_LABEL, useOwnedStatusNote, type CuberActivity, type CuberActivityPreference } from "./publicCuberCards";
 
 const METHOD_PRESETS = ["CFOP", "Roux", "ZZ", "Petrus", "Beginner"];
 
@@ -98,6 +97,16 @@ export function ProfileView({
   const isSignedIn = scope.kind === "account";
   const activeScope = scope.kind === "account" ? scope : null;
   const statusNote = useOwnedStatusNote(activeScope?.accountId);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const statusTrigger = useRef<HTMLElement | null>(null);
+  function openStatus() {
+    statusTrigger.current = document.activeElement as HTMLElement | null;
+    setStatusOpen(true);
+  }
+  function closeStatus() {
+    setStatusOpen(false);
+    requestAnimationFrame(() => statusTrigger.current?.focus());
+  }
   const scopeKey = profileScopeKey(scope);
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
@@ -124,6 +133,8 @@ export function ProfileView({
 
   const [busy, setBusy] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [photoPickerScope, setPhotoPickerScope] = useState<string | null>(null);
+  const photoPickerOpen = photoPickerScope === scopeKey;
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [avatarError, setAvatarError] = useState("");
@@ -368,6 +379,7 @@ export function ProfileView({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    const expectedKey = scopeKey;
     setAvatarError("");
     const fileErr = validateAvatarFile(file);
     if (fileErr) {
@@ -376,11 +388,13 @@ export function ProfileView({
     }
     try {
       const img = await loadImageFromFile(file);
+      if (scopeKeyRef.current !== expectedKey) return;
       const dimErr = validateAvatarDimensions(img.naturalWidth, img.naturalHeight);
       if (dimErr) {
         setAvatarError(dimErr);
         return;
       }
+      setPhotoPickerScope(null);
       setCropImage(img);
       setCropModalOpen(true);
     } catch (err) {
@@ -442,6 +456,7 @@ export function ProfileView({
       if (!isStillActive()) return;
       setPrefs(updated);
       setAvatarDataUrl(updated.avatarPath ? readCachedAvatarDataUrl(scopeKey) : null);
+      setPhotoPickerScope(null);
       setNotice(updated.avatarPath ? "Synced newer photo from another device." : "Profile photo removed.");
     } catch (err) {
       if (!isStillActive()) return;
@@ -457,6 +472,17 @@ export function ProfileView({
     selectedEventInsights.training.practiceAttempts > 0 ||
     selectedEventInsights.training.executionAttempts > 0 ||
     selectedEventInsights.battles.total > 0;
+
+  const hasSyncedProfile = Boolean(activeScope && account?.configured);
+  const avatarContent = avatarDataUrl ? (
+    <img src={avatarDataUrl} alt="Profile photo" className="v3-profile-avatar-img" data-testid="v3-profile-avatar-img" />
+  ) : initials ? <span aria-hidden="true">{initials}</span>
+    : <User size={24} strokeWidth={1.8} aria-hidden="true" />;
+
+  const photoEdit = {
+    disabled: avatarBusy,
+    onClick: () => { setAvatarError(""); setPhotoPickerScope(scopeKey); },
+  };
 
   return (
     <section
@@ -490,62 +516,14 @@ export function ProfileView({
       <article className="v3-surface-card v3-profile-hero-card v3-owner-identity-card">
         <div className="v3-profile-hero-top">
           <div className="v3-profile-avatar-block">
-            <ProfileActivityAvatar activity={profileActivity} testId="v3-profile-avatar" note={statusNote} noteTestId="v3-profile-status-note">
-              {avatarDataUrl ? (
-                <img
-                  src={avatarDataUrl}
-                  alt="Profile photo"
-                  className="v3-profile-avatar-img"
-                  data-testid="v3-profile-avatar-img"
-                />
-              ) : initials ? (
-                <span aria-hidden="true">{initials}</span>
-              ) : (
-                <User size={24} strokeWidth={1.8} aria-hidden="true" />
-              )}
+            <ProfileActivityAvatar activity={profileActivity} testId="v3-profile-avatar" photoEdit={photoEdit}
+              note={hasSyncedProfile ? statusNote : undefined} noteTestId="v3-profile-status-note"
+              onStatus={hasSyncedProfile ? openStatus : undefined} showActivityDot={!hasSyncedProfile}>
+              {avatarContent}
             </ProfileActivityAvatar>
-
-            <div className="v3-profile-avatar-controls">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="v3-sr-only"
-                onChange={(e) => void handleAvatarFileSelected(e)}
-                data-testid="v3-profile-avatar-input"
-              />
-              <button
-                type="button"
-                className="v3-pill-btn"
-                disabled={avatarBusy}
-                onClick={() => fileInputRef.current?.click()}
-                data-testid="v3-profile-avatar-upload-btn"
-                aria-label={avatarDataUrl ? "Change profile photo" : "Upload profile photo"}
-              >
-                <Camera size={13} aria-hidden="true" />
-              </button>
-              {avatarDataUrl && (
-                <button
-                  type="button"
-                  className="v3-pill-btn is-danger"
-                  disabled={avatarBusy}
-                  onClick={() => void handleRemoveAvatar()}
-                  aria-label="Remove profile photo"
-                  data-testid="v3-profile-avatar-remove-btn"
-                >
-                  <Trash2 size={13} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-            {avatarError && (
-              <p
-                className="v3-inline-error"
-                role="alert"
-                data-testid="v3-profile-avatar-error"
-              >
-                {avatarError}
-              </p>
-            )}
+            {hasSyncedProfile
+              ? <CuberPresenceMenu preference={activityPreference} activity={profileActivity} note={statusNote} onStatus={openStatus} />
+              : <span className="sr-only" role="status" data-testid="v3-profile-activity">{ACTIVITY_LABEL[profileActivity]}</span>}
           </div>
 
           <div className="v3-profile-hero-summary">
@@ -578,22 +556,9 @@ export function ProfileView({
           </div>
 
           <div className="v3-owner-actions">
-            {activeScope && account?.configured && (
-              <label className="v3-owner-activity-select">
-                <span>Activity</span>
-                <select
-                  className="v3-input"
-                  data-testid="v3-profile-activity-select"
-                  value={activityPreference.mode}
-                  disabled={activityPreference.pending}
-                  onChange={(e) => void activityPreference.setMode(e.target.value as CuberActivityMode)}
-                >
-                  {ACTIVITY_MODES.map((mode) => <option key={mode} value={mode}>{ACTIVITY_LABEL[mode]}</option>)}
-                </select>
-              </label>
-            )}
-            <ProfileActivityLabel activity={profileActivity} own />
             <div className="v3-profile-actions">
+              {activeScope && hasSyncedProfile &&
+                <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} note={statusNote} activity={profileActivity} />}
               <button
                 type="button"
                 className="v3-pill-btn"
@@ -618,7 +583,30 @@ export function ProfileView({
             {activityPreference.error && <p role="alert" className="v3-inline-error">Could not load or save your activity. Try again.</p>}
           </div>
         </div>
-        {activeScope && account?.configured && <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} />}
+        {photoPickerOpen && (
+          <ProfileDialog title="Profile photo" onClose={() => setPhotoPickerScope(null)}>
+            <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp"
+              hidden data-testid="v3-profile-avatar-input" onChange={(event) => void handleAvatarFileSelected(event)} />
+            <div className="v3-profile-photo-picker-actions">
+              <button type="button" className="v3-pill-btn" disabled={avatarBusy}
+                onClick={() => fileInputRef.current?.click()}>
+                Choose image
+              </button>
+              {avatarDataUrl && (
+                <button type="button" className="v3-pill-btn is-danger" disabled={avatarBusy}
+                  onClick={() => void handleRemoveAvatar()} data-testid="v3-profile-avatar-remove-btn">
+                  <Trash2 size={15} aria-hidden="true" /> Remove photo
+                </button>
+              )}
+            </div>
+            {avatarError && <p className="v3-inline-error" role="alert">{avatarError}</p>}
+          </ProfileDialog>
+        )}
+        {!photoPickerOpen && avatarError && (
+          <p className="v3-inline-error" role="alert" data-testid="v3-profile-avatar-error">{avatarError}</p>
+        )}
+        {activeScope && hasSyncedProfile && statusOpen &&
+          <CuberStatusEditor key={activeScope.accountId} accountId={activeScope.accountId} onClose={closeStatus} />}
         {notice && (
           <p className="v3-inline-notice" role="status" data-testid="v3-profile-save-notice">
             {notice}
@@ -679,7 +667,7 @@ export function ProfileView({
           <h2>No solves recorded yet</h2>
           <p className="v3-profile-hint">
             Complete your first timed solve to populate your personal bests,
-            rolling Ao5/Ao12 averages, and your practice calendar.
+            rolling averages, and practice activity.
           </p>
           <div className="v3-profile-actions">
             {onGoToSolve && (
@@ -704,122 +692,124 @@ export function ProfileView({
           </div>
         </article>
       ) : (
-        <>
-          <div
-            className="v3-profile-kpi-grid"
-            data-testid="v3-profile-kpis"
-          >
-            <div className="v3-surface-card v3-profile-kpi">
-              <span className="v3-profile-kpi-label">
-                {getPuzzle(selectedEvent).name} Best Single
-              </span>
-              <strong
-                className="v3-profile-kpi-value v3-mono"
-                data-testid="v3-profile-kpi-single"
-              >
-                {formatStatistic(selectedEventRow?.bestSingle ?? null)}
-              </strong>
-            </div>
-
-            <div className="v3-surface-card v3-profile-kpi">
-              <span className="v3-profile-kpi-label">Best Ao5</span>
-              <strong
-                className="v3-profile-kpi-value v3-mono"
-                data-testid="v3-profile-kpi-ao5"
-              >
-                {formatStatistic(selectedEventRow?.bestAo5 ?? null)}
-              </strong>
-            </div>
-
-            <div className="v3-surface-card v3-profile-kpi">
-              <span className="v3-profile-kpi-label">Best Ao12</span>
-              <strong
-                className="v3-profile-kpi-value v3-mono"
-                data-testid="v3-profile-kpi-ao12"
-              >
-                {formatStatistic(selectedEventRow?.bestAo12 ?? null)}
-              </strong>
-            </div>
-
-            <div className="v3-surface-card v3-profile-kpi">
-              <span className="v3-profile-kpi-label">
-                {period === "all" ? "Total Solves" : "Period Solves"}
-              </span>
-              <strong
-                className="v3-profile-kpi-value v3-mono"
-                data-testid="v3-profile-kpi-count"
-              >
-                {dashboard.totalSolvesAllEvents}
-              </strong>
-              <span className="v3-profile-kpi-sub">
-                {dashboard.validSolvesAllEvents} valid ·{" "}
-                {dashboard.activeEventsCount}{" "}
-                {dashboard.activeEventsCount === 1 ? "event" : "events"}
-              </span>
-            </div>
+        <div
+          className="v3-profile-kpi-grid"
+          data-testid="v3-profile-kpis"
+        >
+          <div className="v3-surface-card v3-profile-kpi">
+            <span className="v3-profile-kpi-label">
+              {getPuzzle(selectedEvent).name} Best Single
+            </span>
+            <strong
+              className="v3-profile-kpi-value v3-mono"
+              data-testid="v3-profile-kpi-single"
+            >
+              {formatStatistic(selectedEventRow?.bestSingle ?? null)}
+            </strong>
           </div>
 
-          <article className="v3-surface-card v3-profile-card v3-practice-calendar-card">
-            <div className="v3-profile-card-head">
-              <div>
-                <h3>Practice activity</h3>
-                <p className="v3-practice-calendar-subtitle">
-                  {activity.solvesLastYear} {activity.solvesLastYear === 1 ? "solve" : "solves"} {activityRangeLabel}
-                </p>
-              </div>
-              <span className="v3-profile-streak">
-                <Flame size={14} aria-hidden="true" />
-                {practiceRange === undefined && `${dashboard.currentStreakDays}d streak · `}
-                {activity.activeDaysLastYear} {activity.activeDaysLastYear === 1 ? "active day" : "active days"}
+          <div className="v3-surface-card v3-profile-kpi">
+            <span className="v3-profile-kpi-label">Best Ao5</span>
+            <strong
+              className="v3-profile-kpi-value v3-mono"
+              data-testid="v3-profile-kpi-ao5"
+            >
+              {formatStatistic(selectedEventRow?.bestAo5 ?? null)}
+            </strong>
+          </div>
+
+          <div className="v3-surface-card v3-profile-kpi">
+            <span className="v3-profile-kpi-label">Best Ao12</span>
+            <strong
+              className="v3-profile-kpi-value v3-mono"
+              data-testid="v3-profile-kpi-ao12"
+            >
+              {formatStatistic(selectedEventRow?.bestAo12 ?? null)}
+            </strong>
+          </div>
+
+          <div className="v3-surface-card v3-profile-kpi">
+            <span className="v3-profile-kpi-label">
+              {period === "all" ? "Total Solves" : "Period Solves"}
+            </span>
+            <strong
+              className="v3-profile-kpi-value v3-mono"
+              data-testid="v3-profile-kpi-count"
+            >
+              {dashboard.totalSolvesAllEvents}
+            </strong>
+            <span className="v3-profile-kpi-sub">
+              {dashboard.validSolvesAllEvents} valid ·{" "}
+              {dashboard.activeEventsCount}{" "}
+              {dashboard.activeEventsCount === 1 ? "event" : "events"}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <article className="v3-surface-card v3-profile-card v3-practice-calendar-card">
+        <div className="v3-profile-card-head">
+          <div>
+            <h3>Practice activity</h3>
+            <p className="v3-practice-calendar-subtitle">
+              {activity.solvesLastYear} {activity.solvesLastYear === 1 ? "solve" : "solves"} {activityRangeLabel}
+            </p>
+          </div>
+          <span className="v3-profile-streak">
+            <Flame size={14} aria-hidden="true" />
+            {practiceRange === undefined && `${dashboard.currentStreakDays}d streak · `}
+            {activity.activeDaysLastYear} {activity.activeDaysLastYear === 1 ? "active day" : "active days"}
+          </span>
+        </div>
+
+        <div className="v3-practice-calendar-with-years">
+          <div className="v3-practice-calendar-year-list" role="group" aria-label="Practice activity year">
+            {practiceYears.map((year) => (
+              <button
+                type="button"
+                className="v3-practice-calendar-year"
+                key={year}
+                aria-pressed={year === practiceYear}
+                onClick={() => setPracticeYearChoice({ scopeKey, year })}
+              >
+                {year}
+              </button>
+            ))}
+          </div>
+          <PracticeActivityCalendar
+            key={`${scopeKey}:${practiceYear}`}
+            days={activity.activityGrid}
+            rangeLabel={practiceRange === undefined ? "the last 365 days" : String(practiceRange)}
+          />
+        </div>
+
+        {allSolves.length > 0 && practiceRange === undefined && prefs.weeklyTarget > 0 && (
+          <div className="v3-profile-goal-wrap">
+            <div className="v3-profile-goal-label">
+              <span>Weekly solve goal</span>
+              <span className="v3-mono">
+                {dashboard.solvesThisWeek} / {prefs.weeklyTarget} solves
               </span>
             </div>
-
-            <div className="v3-practice-calendar-with-years">
-              <div className="v3-practice-calendar-year-list" role="group" aria-label="Practice activity year">
-                {practiceYears.map((year) => (
-                  <button
-                    type="button"
-                    className="v3-practice-calendar-year"
-                    key={year}
-                    aria-pressed={year === practiceYear}
-                    onClick={() => setPracticeYearChoice({ scopeKey, year })}
-                  >
-                    {year}
-                  </button>
-                ))}
-              </div>
-              <PracticeActivityCalendar
-                key={`${scopeKey}:${practiceYear}`}
-                days={activity.activityGrid}
-                rangeLabel={practiceRange === undefined ? "the last 365 days" : String(practiceRange)}
+            <div
+              className="v3-profile-goal-track"
+              role="progressbar"
+              aria-label="Weekly solve goal"
+              aria-valuenow={weeklyGoalPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="v3-profile-goal-fill"
+                style={{ width: `${weeklyGoalPct}%` }}
               />
             </div>
+          </div>
+        )}
+      </article>
 
-            {practiceRange === undefined && prefs.weeklyTarget > 0 && (
-              <div className="v3-profile-goal-wrap">
-                <div className="v3-profile-goal-label">
-                  <span>Weekly solve goal</span>
-                  <span className="v3-mono">
-                    {dashboard.solvesThisWeek} / {prefs.weeklyTarget} solves
-                  </span>
-                </div>
-                <div
-                  className="v3-profile-goal-track"
-                  role="progressbar"
-                  aria-label="Weekly solve goal"
-                  aria-valuenow={weeklyGoalPct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <div
-                    className="v3-profile-goal-fill"
-                    style={{ width: `${weeklyGoalPct}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </article>
-
+      {allSolves.length > 0 && (
+        <>
           <div className="v3-profile-dashboard-grid">
             <article className="v3-surface-card v3-profile-card v3-profile-band-records">
               <div className="v3-profile-card-head">

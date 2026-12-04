@@ -1,9 +1,14 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ChevronDown, Globe2, User } from "lucide-react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, SmilePlus, Trash2, User, X } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { getAccountInitials } from "./profileIdentity";
+import { splitStatusNote } from "./profileStatusEmoji";
 import {
   ACTIVITY_LABEL,
+  ACTIVITY_MODES,
+  notifyCuberStatusChanged,
+  readOwnedStatusNote,
+  type CuberActivityPreference,
   notifyCuberCardChanged,
   readOwnedCuberCard,
   readPublicCuberCard,
@@ -13,6 +18,8 @@ import {
 } from "./publicCuberCards";
 
 import "./profileIdentityCard.css";
+
+const StatusEmojiPicker = lazy(() => import("./ProfileEmojiPicker"));
 
 const SHARE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cardPath = (id: string) => `/u/${id}`;
@@ -30,13 +37,55 @@ export function ProfileActivityAvatar({
   testId,
   note,
   noteTestId,
-}: { activity: CuberActivity; children: ReactNode; testId?: string; note?: string; noteTestId?: string }) {
+  reserveNoteSpace,
+  photoEdit,
+  onStatus,
+  showActivityDot = true,
+}: {
+  activity: CuberActivity; children: ReactNode; testId?: string; note?: string; noteTestId?: string;
+  reserveNoteSpace?: boolean; photoEdit?: { onClick: () => void; disabled: boolean };
+  onStatus?: () => void; showActivityDot?: boolean;
+}) {
+  const avatar = <>
+    <span className="v3-profile-avatar-lg" data-testid={testId}>{children}</span>
+    {showActivityDot && <span className="v3-profile-activity-dot" data-activity={activity} aria-hidden="true" />}
+  </>;
+  const { emoji, message } = splitStatusNote(note ?? "");
+  const text = message || emoji;
+  const noteCopy = note && <>
+    {emoji && message && <span className="v3-profile-note-sticker">{emoji}</span>}
+    <span className="v3-profile-note-copy">
+      <span className="v3-profile-note-text" aria-hidden="true">{text}</span>
+      <span className="v3-profile-note-full">{text}</span>
+    </span>
+  </>;
   return (
     <div className="v3-profile-avatar-stack">
-      {note && <p className="v3-profile-note-bubble" data-testid={noteTestId}>{note}</p>}
-      <div className="v3-profile-activity-avatar">
-        <div className="v3-profile-avatar-lg" data-testid={testId}>{children}</div>
-        <span className="v3-profile-activity-dot" data-activity={activity} aria-hidden="true" />
+      {(note || onStatus || reserveNoteSpace) && (
+        <div className="v3-profile-note-slot">
+          {note ? onStatus ? (
+            <button type="button" className="v3-profile-note-bubble v3-profile-note-action" data-testid={noteTestId}
+              aria-label={`Edit status: ${note}`} onClick={onStatus}>{noteCopy}</button>
+          ) : (
+            <p className="v3-profile-note-bubble" data-testid={noteTestId} tabIndex={0}>
+              {noteCopy}
+            </p>
+          ) : onStatus && (
+            <button type="button" className="v3-profile-note-bubble v3-profile-note-action is-empty" onClick={onStatus}>
+              <MessageCirclePlus size={13} aria-hidden="true" /> Add status
+            </button>
+          )}
+        </div>
+      )}
+      <div className="v3-profile-photo-wrap">
+        {photoEdit ? (
+          <button type="button" className="v3-profile-activity-avatar v3-profile-photo-edit"
+            disabled={photoEdit.disabled} onClick={photoEdit.onClick}
+            data-testid="v3-profile-avatar-upload-btn" aria-label="Edit profile photo" aria-haspopup="dialog">
+            {avatar}
+            <span className="v3-profile-photo-pencil" aria-hidden="true"><Pencil size={17} /></span>
+          </button>
+        ) : <div className="v3-profile-activity-avatar">{avatar}</div>}
       </div>
     </div>
   );
@@ -49,64 +98,277 @@ export function ProfileActivityLabel({ activity, own }: { activity: CuberActivit
   </span>;
 }
 
-export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
+export function ProfileDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const heading = useId();
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => { if (dialog?.open) dialog.close(); };
+  }, []);
+  function dismiss() {
+    // Close before React unmounts the dialog so the browser can restore focus.
+    ref.current?.close();
+    onClose();
+  }
+  return (
+    <dialog ref={ref} className="v3-profile-dialog" aria-labelledby={heading}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
+      <div className="v3-profile-dialog-inner">
+        <header>
+          <h2 id={heading}>{title}</h2>
+          <button type="button" className="v3-profile-dialog-close" aria-label="Close" onClick={dismiss}><X size={18} /></button>
+        </header>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+export function CuberStatusEditor({ accountId, onClose }: { accountId: string; onClose: () => void }) {
+  const [ready, setReady] = useState(false);
+  const [hasNote, setHasNote] = useState(false);
+  const [message, setMessage] = useState("");
+  const [emoji, setEmoji] = useState("");
+  const [showEmoji, setShowEmoji] = useState(false);
+  const pickerId = useId();
+  const pickerToggle = useRef<HTMLButtonElement>(null);
+  const pickerPanel = useRef<HTMLDivElement>(null);
+  const messageInput = useRef<HTMLInputElement>(null);
+  const [duration, setDuration] = useState(String(DEFAULT_NOTE_DURATION));
+  const [customAmount, setCustomAmount] = useState("");
+  const [customUnit, setCustomUnit] = useState<NoteUnit>("hours");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const composed = [emoji, message.trim()].filter(Boolean).join(" ");
+  const length = Array.from(composed).length;
+  const minutes = duration === "custom" ? Number(customAmount) * NOTE_UNITS[customUnit] : Number(duration);
+  const valid = Number.isInteger(minutes) && minutes >= 1 && minutes <= 43200;
+
+  useEffect(() => {
+    let live = true;
+    void readOwnedStatusNote(accountId).then((record) => {
+      if (!live) return;
+      if (record && Date.parse(record.note_expires_at) > Date.now()) {
+        const savedNote = splitStatusNote(record.status_note);
+        setHasNote(true);
+        setEmoji(savedNote.emoji);
+        setMessage(savedNote.message);
+        const saved = record.note_duration_minutes;
+        const preset = NOTE_DURATIONS.some(([value]) => value === saved);
+        setDuration(preset ? String(saved) : "custom");
+        setCustomAmount(preset ? "" : String(saved));
+        setCustomUnit(preset ? "hours" : "minutes");
+      }
+      setReady(true);
+    }).catch(() => { if (live) setError("Could not load your status. Close and try again."); });
+    return () => { live = false; };
+  }, [accountId]);
+
+  async function save(clear: boolean) {
+    if (!ready || pending || (!clear && (!valid || !length || length > 60))) return;
+    setPending(true);
+    setError("");
+    try {
+      const client = await getSupabaseClient();
+      const { error: failure } = await client.rpc("set_cuber_status_note", {
+        p_owner_id: accountId, p_note: clear ? "" : composed,
+        p_duration_minutes: clear ? DEFAULT_NOTE_DURATION : minutes,
+      });
+      if (failure) throw failure;
+      notifyCuberStatusChanged();
+      onClose();
+    } catch {
+      setError("Could not save your status. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function dismissEmojiPicker() {
+    setShowEmoji(false);
+    pickerToggle.current?.focus();
+  }
+
+  return (
+    <ProfileDialog title={hasNote ? "Edit status" : "Set a custom status"} onClose={onClose}>
+      <form className="v3-profile-dialog-form"
+        onKeyDownCapture={(event) => {
+          if (!showEmoji || event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          dismissEmojiPicker();
+        }}
+        onClick={(event) => {
+          const target = event.target as Node;
+          if (showEmoji && !pickerPanel.current?.contains(target) && !pickerToggle.current?.contains(target)) {
+            setShowEmoji(false);
+          }
+        }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!pickerPanel.current?.contains(document.activeElement)) void save(false);
+        }}>
+        <div className="v3-profile-note-compose">
+          <button ref={pickerToggle} className="v3-pill-btn" type="button" aria-label="Choose emoji" aria-expanded={showEmoji}
+            aria-controls={showEmoji ? pickerId : undefined} disabled={!ready}
+            onClick={() => setShowEmoji(!showEmoji)}>{emoji || <SmilePlus size={17} aria-hidden="true" />}</button>
+          <label><span className="sr-only">Status text</span>
+            <input ref={messageInput} className="v3-input" autoFocus disabled={!ready} value={message}
+              onChange={(event) => setMessage(limit(event.target.value))} placeholder="What are you up to?" />
+          </label>
+        </div>
+        {showEmoji && <div className="v3-profile-emoji-picker" ref={pickerPanel} id={pickerId} role="group" aria-label="Status emoji">
+          <Suspense fallback={<p className="v3-profile-dialog-hint" role="status">Loading emoji…</p>}>
+            <StatusEmojiPicker onClose={dismissEmojiPicker} onSelect={(choice) => {
+              setEmoji(choice);
+              setShowEmoji(false);
+              messageInput.current?.focus();
+            }} />
+          </Suspense>
+          {emoji && <button className="v3-profile-emoji-remove" type="button" onClick={() => {
+            setEmoji("");
+            dismissEmojiPicker();
+          }}>Remove emoji</button>}
+        </div>}
+        <small className="v3-profile-dialog-hint">{length}/60 · Shown to link visitors only if you publish your profile.</small>
+        <div className="v3-public-note-duration">
+          <label>Clear after
+            <select className="v3-input" value={duration} disabled={!ready} onChange={(event) => setDuration(event.target.value)}>
+              {NOTE_DURATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          {duration === "custom" && <>
+            <label>Amount
+              <input className="v3-input" type="number" min="1" max={Math.floor(43200 / NOTE_UNITS[customUnit])}
+                value={customAmount} onChange={(event) => setCustomAmount(event.target.value)} required />
+            </label>
+            <label>Unit
+              <select className="v3-input" value={customUnit} onChange={(event) => setCustomUnit(event.target.value as NoteUnit)}>
+                <option value="minutes">Minutes</option><option value="hours">Hours</option><option value="days">Days</option>
+              </select>
+            </label>
+          </>}
+        </div>
+        {error && <p className="v3-inline-error" role="alert">{error}</p>}
+        <footer>
+          {hasNote && <button className="v3-pill-btn is-danger" type="button" disabled={pending} onClick={() => void save(true)}>
+            <Trash2 size={14} aria-hidden="true" /> Clear status
+          </button>}
+          <button className="v3-btn-primary" type="submit" disabled={!ready || pending || !valid || !length || length > 60}>Save status</button>
+        </footer>
+      </form>
+    </ProfileDialog>
+  );
+}
+
+const MODE_HINT = {
+  automatic: "Follow your activity", online: "Available", idle: "Taking a break", away: "Away for now",
+  dnd: "Busy", invisible: "Appear offline to others",
+};
+
+export function CuberPresenceMenu({
+  preference, activity, onStatus, note,
+}: {
+  preference: CuberActivityPreference; activity: CuberActivity; onStatus: () => void; note: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const group = useId();
+  const current = preference.mode === "invisible" ? "invisible" : activity;
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node)) setOpen(false);
+    };
+    menu.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+    window.addEventListener("pointerdown", outside);
+    return () => window.removeEventListener("pointerdown", outside);
+  }, [open]);
+  return (
+    <div ref={menu} className="v3-presence-menu" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }} onKeyDown={(event) => {
+      if (!open) return;
+      if (event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const choices = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>(".v3-presence-popover button:not(:disabled)") ?? []);
+        const selected = choices.indexOf(document.activeElement as HTMLButtonElement);
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        choices[(selected + step + choices.length) % choices.length]?.focus();
+      }
+    }}>
+      <button type="button" ref={trigger} className="v3-presence-trigger"
+        data-testid="v3-profile-activity-trigger" aria-label={`Change activity, currently ${ACTIVITY_LABEL[current]}`}
+        aria-expanded={open} aria-controls={open ? group : undefined} onClick={() => setOpen(!open)}>
+        <span className="v3-presence-mark" data-mode={current} aria-hidden="true" />
+        <span>{ACTIVITY_LABEL[current]}</span>
+        <ChevronDown size={12} aria-hidden="true" />
+      </button>
+      <span className="sr-only" role="status" data-testid="v3-profile-activity">{ACTIVITY_LABEL[current]}</span>
+      {open && <div className="v3-presence-popover" id={group} role="group" aria-label="Choose activity">
+        {ACTIVITY_MODES.filter((mode) => mode !== "dnd").map((mode) => (
+          <button type="button" key={mode} aria-pressed={preference.mode === mode} disabled={preference.pending}
+            onClick={async () => { if (await preference.setMode(mode)) { setOpen(false); trigger.current?.focus(); } }}>
+            <span className="v3-presence-mark" data-mode={mode} aria-hidden="true" />
+            <span>{ACTIVITY_LABEL[mode]}<small>{mode === "automatic" && preference.mode === "automatic"
+              ? `Currently ${ACTIVITY_LABEL[activity].toLowerCase()}` : MODE_HINT[mode]}</small></span>
+            {preference.mode === mode && <Check size={14} aria-hidden="true" />}
+          </button>
+        ))}
+        <button type="button" className="v3-presence-edit-status" onClick={() => {
+          setOpen(false); trigger.current?.focus(); onStatus();
+        }}>
+          <MessageCirclePlus size={14} aria-hidden="true" /><span>{note ? "Edit custom status" : "Set custom status"}</span>
+        </button>
+      </div>}
+    </div>
+  );
+}
+
+export function PublicCuberCardEditor({ accountId, note, activity }: { accountId: string; note: string; activity: CuberActivity }) {
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<OwnedCuberCard | null>(null);
   const [ready, setReady] = useState(false);
   const [name, setName] = useState("");
-  const [note, setNote] = useState("");
-  const [duration, setDuration] = useState(String(DEFAULT_NOTE_DURATION));
-  const [customAmount, setCustomAmount] = useState("");
-  const [customUnit, setCustomUnit] = useState<NoteUnit>("hours");
-  const minutes = duration === "custom" ? Number(customAmount) * NOTE_UNITS[customUnit] : Number(duration);
-  const validDuration = Number.isInteger(minutes) && minutes >= 1 && minutes <= 43200;
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
-  const [failure, setFailure] = useState("");
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState(false);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
     let live = true;
     setReady(false);
-    setFailure("");
-    setMessage("");
-    void readOwnedCuberCard(accountId).then((ownCard) => {
+    setError("");
+    void readOwnedCuberCard(accountId).then((value) => {
       if (!live) return;
-      setCard(ownCard);
-      setName(ownCard?.display_name ?? "");
-      setNote(ownCard?.note_expires_at && Date.parse(ownCard.note_expires_at) > Date.now() ? ownCard.status_note : "");
-      const savedDuration = ownCard?.note_duration_minutes ?? DEFAULT_NOTE_DURATION;
-      const preset = NOTE_DURATIONS.some(([value]) => value === savedDuration);
-      setDuration(preset ? String(savedDuration) : "custom");
-      setCustomAmount(preset ? "" : String(savedDuration));
-      setCustomUnit(preset ? "hours" : "minutes");
+      setCard(value);
+      setName(value?.display_name ?? "");
       setReady(true);
-    }).catch(() => {
-      if (live) setFailure("Could not load public profile settings. Close and try again.");
-    });
+    }).catch(() => { if (live) setError("Could not load link settings."); });
     return () => { live = false; };
   }, [accountId, open]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!ready || pending || !name.trim() || (note.trim() && !validDuration)) return;
-    const displayName = name.trim();
-    const status = note.trim();
+    if (pending || !ready || !name.trim()) return;
     setPending(true);
-    setFailure("");
+    setError("");
     setMessage("");
     try {
       const client = await getSupabaseClient();
-      const chosenDuration = validDuration ? minutes : DEFAULT_NOTE_DURATION;
-      const { data, error } = await client.rpc("save_cuber_card_with_duration", {
-        p_name: displayName, p_note: status, p_duration_minutes: chosenDuration,
-      });
-      if (error || typeof data !== "string") throw error ?? new Error();
-      setCard({ share_id: data, display_name: displayName, status_note: status, note_expires_at: null, note_duration_minutes: chosenDuration });
+      const { data, error: failure } = await client.rpc("save_cuber_profile_link", { p_owner_id: accountId, p_name: name.trim() });
+      if (failure || typeof data !== "string") throw failure ?? new Error();
+      setCard({ share_id: data, display_name: name.trim() });
       notifyCuberCardChanged();
-      setMessage("Public profile updated.");
+      setMessage(card ? "Public profile updated." : "Public link is on.");
     } catch {
-      setFailure("Could not save your public profile.");
+      setError("Could not save public profile. Try again.");
     } finally {
       setPending(false);
     }
@@ -115,18 +377,18 @@ export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
   async function unpublish() {
     if (!card || pending) return;
     setPending(true);
-    setFailure("");
+    setError("");
     setMessage("");
     try {
       const client = await getSupabaseClient();
-      const { error } = await client.rpc("unpublish_cuber_card", { p_share_id: card.share_id });
-      if (error) throw error;
+      const { error: failure } = await client.rpc("unpublish_cuber_card", { p_share_id: card.share_id });
+      if (failure) throw failure;
       setCard(null);
-      setNote("");
+      setConfirmUnpublish(false);
       notifyCuberCardChanged();
       setMessage("Public link turned off.");
     } catch {
-      setFailure("Could not turn off your public link. Try again.");
+      setError("Could not turn off your public link. Try again.");
     } finally {
       setPending(false);
     }
@@ -143,66 +405,45 @@ export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
   }
 
   return (
-    <div className="v3-public-card-settings">
-      <button type="button" className="v3-owner-share-toggle" aria-label="Public profile" aria-expanded={open} aria-controls="v3-public-card-editor" onClick={() => setOpen(!open)}>
-        <Globe2 size={15} aria-hidden="true" />
-        <span>Public profile</span>
-        <small>Link sharing</small>
-        <ChevronDown size={15} aria-hidden="true" />
+    <>
+      <button type="button" className="v3-pill-btn v3-profile-share-button"
+        onClick={() => { setMessage(""); setPreview(false); setConfirmUnpublish(false); setOpen(true); }}>
+        {card ? <Globe2 size={14} aria-hidden="true" /> : <LockKeyhole size={14} aria-hidden="true" />}
+        <span>Public profile</span><small>{!ready ? "Link sharing" : card ? "Anyone with link" : "Not shared"}</small>
       </button>
-      {open && (
-        <div className="v3-public-card-editor v3-surface-muted" id="v3-public-card-editor">
-          <p>Anyone with the link can see your public name, activity, and unexpired note.</p>
-          {ready && (
-            <form onSubmit={save}>
-              <label>Public name
-                <input className="v3-input" required value={name} onChange={(e) => setName(limit(e.target.value))} placeholder="Your cuber name" />
-              </label>
-              <label>Public status <small>Optional</small>
-                <input className="v3-input" value={note} onChange={(e) => setNote(limit(e.target.value))} placeholder="Chasing sub-15 🧩" />
-              </label>
-              {note.trim() && (
-                <div className="v3-public-note-duration">
-                  <label>Note duration
-                    <select className="v3-input" value={duration} onChange={(e) => setDuration(e.target.value)}>
-                      {NOTE_DURATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                      <option value="custom">Custom</option>
-                    </select>
-                  </label>
-                  {duration === "custom" && (
-                    <>
-                      <label>Amount
-                        <input className="v3-input" type="number" min="1" max={43200 / NOTE_UNITS[customUnit]} step="1"
-                          value={customAmount} onChange={(e) => setCustomAmount(e.target.value)} required />
-                      </label>
-                      <label>Unit
-                        <select className="v3-input" value={customUnit} onChange={(e) => setCustomUnit(e.target.value as NoteUnit)}>
-                          <option value="minutes">Minutes</option>
-                          <option value="hours">Hours</option>
-                          <option value="days">Days</option>
-                        </select>
-                      </label>
-                    </>
-                  )}
-                </div>
-              )}
-              <div className="v3-public-card-controls">
-                <button className="v3-pill-btn" type="submit" disabled={pending || !name.trim() || (Boolean(note.trim()) && !validDuration)}>{card ? "Save changes" : "Publish profile"}</button>
-                {card && (
-                  <>
-                    <a className="v3-link-btn" href={href}>View public profile</a>
-                    <button className="v3-link-btn" type="button" onClick={() => void copyLink()}>Copy link</button>
-                    <button className="v3-link-btn" type="button" disabled={pending} onClick={() => void unpublish()}>Unpublish</button>
-                  </>
-                )}
-              </div>
-            </form>
-          )}
-          {message && <p role="status">{message}</p>}
-          {failure && <p role="alert">{failure}</p>}
-        </div>
-      )}
-    </div>
+      {open && <ProfileDialog title="Public profile" onClose={() => setOpen(false)}>
+        <p className="v3-profile-dialog-hint">A separate card for anyone with the link. It shows only your public name, activity, and current status. Your photo, email, and solves stay private.</p>
+        <form className="v3-profile-dialog-form" onSubmit={save}>
+          <label>Public name
+            <input className="v3-input" value={name} disabled={!ready || pending} required
+              onChange={(event) => setName(limit(event.target.value))} placeholder="Your cuber name" />
+          </label>
+          {preview && <div className="v3-profile-sharing-preview" aria-label="Public card preview">
+            <ProfileActivityAvatar activity={activity} note={note}>
+              <span aria-hidden="true">{getAccountInitials(name.trim() || "Cuber")}</span>
+            </ProfileActivityAvatar>
+            <div><strong>{name.trim() || "Your public name"}</strong><p>{ACTIVITY_LABEL[activity]}</p></div>
+          </div>}
+          {confirmUnpublish ? (
+            <div className="v3-profile-unpublish-confirm">
+              <p>Turn this link off? Your status stays on your own profile.</p>
+              <button className="v3-pill-btn" type="button" onClick={() => setConfirmUnpublish(false)}>Keep link</button>
+              <button className="v3-pill-btn is-danger" type="button" disabled={pending} onClick={() => void unpublish()}>Turn off link</button>
+            </div>
+          ) : <footer>
+            <button className="v3-pill-btn" type="button" aria-expanded={preview} onClick={() => setPreview(!preview)}>{preview ? "Hide preview" : "Preview"}</button>
+            <button className="v3-btn-primary" type="submit" disabled={!ready || pending || !name.trim()}>{card ? "Save name" : "Publish profile"}</button>
+          </footer>}
+        </form>
+        {card && !confirmUnpublish && <div className="v3-profile-link-tools">
+          <button className="v3-link-btn" type="button" onClick={() => void copyLink()}><Copy size={14} /> Copy link</button>
+          <a className="v3-link-btn" href={href} target="_blank" rel="noreferrer"><ExternalLink size={14} /> View public profile</a>
+          <button className="v3-link-btn" type="button" onClick={() => setConfirmUnpublish(true)}>Unpublish</button>
+        </div>}
+        {message && <p className="v3-profile-dialog-hint" role="status">{message}</p>}
+        {error && <p className="v3-inline-error" role="alert">{error}</p>}
+      </ProfileDialog>}
+    </>
   );
 }
 
@@ -244,7 +485,7 @@ export function PublicCuberCardView({ shareId }: { shareId: string }) {
       {card ? (
         <article className="v3-surface-card v3-profile-hero-card">
           <div className="v3-profile-hero-top">
-            <ProfileActivityAvatar activity={card.activity} note={card.status_note} noteTestId="v3-public-status-note">
+            <ProfileActivityAvatar activity={card.activity} note={card.status_note} noteTestId="v3-public-status-note" reserveNoteSpace>
               <span aria-hidden="true">{getAccountInitials(card.display_name) || <User size={24} />}</span>
             </ProfileActivityAvatar>
             <div className="v3-profile-identity-text">
