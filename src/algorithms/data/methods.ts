@@ -304,7 +304,7 @@ export const methods: SolvingMethod[] = [
   {
     id: "cfce",
     name: "CFCE",
-    aliases: ["CELL", "CLL/ELL"],
+    aliases: ["CLL/ELL"],
     category: "Alternative",
     description:
       "Keep the cross and pairs of CFOP, but solve last-layer corners before edges.",
@@ -326,8 +326,12 @@ export const methods: SolvingMethod[] = [
         ["ell"],
       ),
     ],
-    variants: ["Combined CLL and edge-orientation approaches"],
-    references: [wiki("CFCE")],
+    variants: ["CLL followed by ELL"],
+    references: [
+      { title: "Alex Tarasov · CFCE guides and algorithms", url: "https://github.com/TAR-ALEX/CFCE" },
+      { title: "Alex Tarasov · ELL cases (worked finish on page 2)", url: "https://raw.githubusercontent.com/TAR-ALEX/CFCE/master/ELL.pdf#page=2" },
+      { title: "Method Library · CFCE history and solver correspondence", url: "https://sites.google.com/view/methodlibrary/3x3-methods/cfce" },
+    ],
     availability: "documented",
   },
   {
@@ -390,7 +394,7 @@ export const methods: SolvingMethod[] = [
       stage(
         "squares",
         "Build four squares",
-        "Construct four 1×2×2 blocks without requiring their colors to match yet.",
+        "Build four 1×2×2 squares sharing a base color, without requiring each square to be aligned yet.",
       ),
       stage(
         "match-eo",
@@ -414,6 +418,10 @@ export const methods: SolvingMethod[] = [
         title: "Ryan Heise · original method",
         url: "https://www.ryanheise.com/cube/heise_method.html",
       },
+      { title: "Ryan Heise · Building squares", url: "https://www.ryanheise.com/cube/squares.html" },
+      { title: "Ryan Heise · Matching squares and orienting edges", url: "https://www.ryanheise.com/cube/match_squares_and_orient_edges.html" },
+      { title: "Ryan Heise · Five edges and two corners", url: "https://www.ryanheise.com/cube/five_edges_and_two_corners.html" },
+      { title: "Ryan Heise · Last three corners", url: "https://www.ryanheise.com/cube/last_three_corners.html" },
     ],
     availability: "documented",
   },
@@ -506,13 +514,13 @@ export const methods: SolvingMethod[] = [
       stage(
         "cp-line",
         "CP-line",
-        "Solve a bottom-left 1×1×3 line and corner permutation.",
+        "Solve the DL line and reduce corner permutation, without needing all corners in place.",
         "mixed",
       ),
       stage(
         "peo",
         "pEO-extension",
-        "Extend to a 1×2×3 block while partially orienting edges.",
+        "Build the left 1×2×3 block and orient some edges, including the edge in DB.",
         "mixed",
       ),
       stage(
@@ -524,7 +532,7 @@ export const methods: SolvingMethod[] = [
       stage(
         "f2l",
         "F2L",
-        "Complete the reduced two-generator F2L state.",
+        "Finish the lower two layers using only R and U.",
         "intuitive",
         ["f2l"],
       ),
@@ -540,9 +548,12 @@ export const methods: SolvingMethod[] = [
     references: [
       {
         title: "Yash Mehta · YruRU",
-        url: "https://devagio.github.io/YruRU/about.html",
+        url: "https://devagio.github.io/YruRU/",
       },
-      wiki("YruRU"),
+      { title: "Yash Mehta · CP-line recognition", url: "https://devagio.github.io/YruRU/CPLINE/beginners/beginners.html" },
+      { title: "Yash Mehta · pEO-extension", url: "https://devagio.github.io/YruRU/PEOEXT/beginners/beginners.html" },
+      { title: "Yash Mehta · EO-BF", url: "https://devagio.github.io/YruRU/EOBR/int/intuit.html" },
+      { title: "Yash Mehta · Example solves", url: "https://devagio.github.io/YruRU/examples.html" },
     ],
     availability: "documented",
   },

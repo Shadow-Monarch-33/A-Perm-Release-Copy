@@ -3,6 +3,7 @@ import { ChevronRight, ChevronDown } from "lucide-react";
 import { methods } from "../../algorithms/data/methods";
 import { LearnCubeThumbnail } from "./LearnCubeThumbnail";
 import type { StagePresetId } from "../cube/stagePresets";
+import { METHOD_WORKSHOPS } from "./methodWorkshops";
 import type { QUICK_CASE_SETS } from "./quickCaseSets";
 import "./learnHome.css";
 
@@ -20,7 +21,10 @@ const WORKSHOPS = [
   { id: "mehta", title: "Mehta", summary: "Build a flat first block and a belt, then finish with the 6CP route." },
   { id: "zb", title: "ZB", summary: "Orient the last-layer edges while inserting the final pair." },
   { id: "waterman", title: "Waterman", summary: "Solve the left layer, the opposite corners, then the remaining edges." },
-] as const;
+  { id: "cfce", title: "CFCE", summary: "Build a cross and F2L pairs, then solve last-layer corners before edges." },
+  { id: "heise", title: "Heise", summary: "Fit four squares together, orient the edges, and finish with a corner commutator." },
+  { id: "yruru", title: "YruRU", summary: "Start with corner permutation and reduce the finish to R and U turns." },
+].filter(({ id }) => Boolean(METHOD_WORKSHOPS[id]));
 
 const CASE_DESCRIPTIONS = {
   oll: "Orient last layer",

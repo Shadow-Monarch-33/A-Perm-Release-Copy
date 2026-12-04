@@ -9,10 +9,10 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       const additional = page.getByRole("region", { name: "Additional documented methods" });
       await page.goto("/#/learn");
       await expect(page.getByRole("region", { name: "Core solving methods" }).getByRole("button")).toHaveCount(4);
-      await expect(workshops.getByRole("button")).toHaveCount(6);
+      await expect(workshops.getByRole("button")).toHaveCount(9);
       await additional.getByRole("button", { name: "Coming Soon", exact: true }).click();
 
-      for (const [name, id] of [["Petrus", "petrus"], ["Belt", "belt"], ["Lau", "lau"], ["Mehta", "mehta"], ["ZB", "zb"], ["Waterman", "waterman"]]) {
+      for (const [name, id] of [["Petrus", "petrus"], ["Belt", "belt"], ["Lau", "lau"], ["Mehta", "mehta"], ["ZB", "zb"], ["Waterman", "waterman"], ["CFCE", "cfce"], ["Heise", "heise"], ["YruRU", "yruru"]]) {
         const startsWithName = new RegExp(`^${name}(?:\\b|$)`, "i");
         await expect(additional.getByRole("button", { name: startsWithName })).toHaveCount(0);
         await workshops.getByRole("button", { name: startsWithName }).click();

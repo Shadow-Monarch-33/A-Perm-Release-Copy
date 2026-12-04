@@ -166,3 +166,143 @@ export const WATERMAN_WORKSHOP = verifiedWalkthrough("waterman", "M2 U2 M2 U' M2
     "checkpoint": "The middle-ring cycle finishes the cube. This setup keeps the centers aligned at every checkpoint."
   }
 ]);
+
+export const CFCE_WORKSHOP = verifiedWalkthrough(
+  "cfce",
+  "U' R2 F2 L2 D2 L2 D L2 R2 U F2 U2 L' B' D2 U B' F2 L' D' R",
+  [
+    {
+      id: "cross",
+      label: "1. Cross",
+      title: "Build a center-matched cross",
+      description: "Solve the four D-layer edges and match their side colors to the corresponding centers.",
+      preset: "cfop-cross",
+      moves: "F2 D L R' B",
+      checkpoint: "All four cross edges match their centers. None of the F2L pairs is solved yet.",
+    },
+    {
+      id: "f2l",
+      label: "2. F2L",
+      title: "Insert the four corner–edge pairs",
+      description: "Complete the lower two layers as in CFOP. From here, CFCE handles the last-layer corners and edges separately.",
+      preset: "cfop-f2l",
+      moves: "L' U' L L U L' R' U' R R U R'",
+      checkpoint: "The four three-turn insertions solve FL, BL, BR, then FR. Three upper corners are twisted and two upper edges are flipped.",
+      collectionLinks: [{ id: "f2l", label: "Browse F2L pairs" }],
+    },
+    {
+      id: "cll",
+      label: "3. CLL",
+      title: "Solve the last-layer corners",
+      description: "Orient and permute the four upper corners without losing F2L. Last-layer edges can move or flip during this step.",
+      preset: "2look-cp",
+      moves: "R U R' U R U2 R'",
+      checkpoint: "All eight corners are solved. Three upper edges still need to change slots, and two are flipped.",
+    },
+    {
+      id: "ell",
+      label: "4. ELL",
+      title: "Orient and permute the last-layer edges",
+      description: "Finish the four upper edges in one algorithm while restoring the solved corners and keeping F2L solved.",
+      preset: "solved",
+      moves: "M' U M U2 M' U M",
+      checkpoint: "This ELL algorithm fixes the edge flip and cycle together. The whole cube is solved.",
+    },
+  ],
+);
+
+export const YRURU_WORKSHOP = verifiedWalkthrough(
+  "yruru",
+  "L2 U' F2 U2 R2 D L2 F2 U2 F2 U' F2 L U R2 U2 L2 R' B R' B'",
+  [
+    {
+      id: "cp-line",
+      label: "1. CP-line",
+      title: "Build the bottom-left line and reduce corner permutation",
+      description: "Solve DFL, DL, and DBL. Arrange the other corners so the rest of the solve can use r, u, R and U. They do not all have to sit in their final slots yet.",
+      preset: "yruru-cp-line",
+      moves: "F U' F'",
+      checkpoint: "The bottom-left line is solved and corner permutation is reduced. FL and BL still need to join the block.",
+      notes: ["Lowercase r and u mean wide turns: the outer face and the adjacent middle slice move together."],
+    },
+    {
+      id: "peo",
+      label: "2. pEO-extension",
+      title: "Complete the left block and orient some edges",
+      description: "Add FL and BL to form a 1×2×3 block. Set up DB so its edge is oriented, without needing to solve that slot yet. Use only r, u, R and U.",
+      preset: "roux-first",
+      moves: "r2 u' R2 r2 R u' U",
+      checkpoint: "The left block is complete. The edge in DB is oriented but out of place. Only the edges in UB and DR are misoriented.",
+    },
+    {
+      id: "eobf",
+      label: "3. EO-BF",
+      title: "Finish edge orientation and place DF and DB",
+      description: "Use r, R and U to orient the remaining edges and place the two bottom edges. Together with the left block, this leaves only R and U turns for the rest of the solve.",
+      preset: "petrus-left-eo",
+      moves: "r' R U' R2 U' R' r R2",
+      checkpoint: "All edges are oriented and both DF and DB are solved. The bottom-left 2×2×3 block stays intact.",
+    },
+    {
+      id: "f2l",
+      label: "4. F2L",
+      title: "Complete the first two layers with R and U",
+      description: "Keep the left block intact and finish the right-side block using only R and U. The last-layer edges remain oriented.",
+      preset: "zz-f2l",
+      moves: "R U R' U' R U' R' U2 R' U R",
+      checkpoint: "Both lower layers are solved. The upper corners still need orientation, and three upper edges are out of place.",
+    },
+    {
+      id: "ll",
+      label: "5. 2GLL",
+      title: "Finish the last layer with R and U",
+      description: "Choose a two-generator last-layer algorithm for the remaining case. It orients the corners and places the edges, with any needed U-layer alignment.",
+      preset: "solved",
+      moves: "R U R' U R U2 R'",
+      checkpoint: "Sune solves this particular case all the way. Other 2GLL cases need different algorithms.",
+    },
+  ],
+);
+
+export const HEISE_WORKSHOP = verifiedWalkthrough(
+  "heise",
+  "U R' D' R U' R' D R U' R U' R' U' F' R U R2 U R M U M' L U B2",
+  [
+    {
+      id: "squares",
+      label: "1. Four squares",
+      title: "Build four squares without forcing them to line up",
+      description: "Fit together four 1×2×2 squares that share a base color: three outer squares and one inner square. A square can be lined up later if it is easier to build at an angle now.",
+      preset: "heise-squares",
+      moves: "B2 U' L' M U' M' R' U' R R U' R'",
+      checkpoint: "The four three-turn sequences build the back-left outer square, the inner square around DB, the back-right outer square, and the front-left outer square. The front square is still rotated.",
+    },
+    {
+      id: "match-eo",
+      label: "2. Match / orient",
+      title: "Line up the squares and orient the free edges",
+      description: "Turn any offset squares into alignment with their centers. Then orient the remaining edges, or combine both jobs when one move can do both.",
+      preset: "heise-match",
+      moves: "F",
+      checkpoint: "One front turn aligns the rotated square and leaves every edge oriented. Five free edges are still out of place.",
+    },
+    {
+      id: "edges-corners",
+      label: "3. Edges + two corners",
+      title: "Solve the five free edges and any two corners",
+      description: "Place the free edges and solve two of the five remaining corners. You do not have to leave the last three corners in the same layer.",
+      preset: "solved",
+      moves: "U R U R' U",
+      checkpoint: "All the edges and the two upper-left corners are solved. The only unsolved corner slots are UFR, UBR, and DFR.",
+    },
+    {
+      id: "3corners",
+      label: "4. Last three corners",
+      title: "Finish with a corner commutator",
+      description: "Use a commutator to fix the three corners without disturbing anything else. A different case might need in-place twists rather than a cycle.",
+      preset: "solved",
+      moves: "R' D' R U R' D R U'",
+      checkpoint: "The sequence is A B A⁻¹ B⁻¹, with A = R′ D′ R and B = U. It cycles the three remaining corners and solves the cube.",
+    },
+  ],
+);

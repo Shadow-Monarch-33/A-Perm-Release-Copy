@@ -34,6 +34,9 @@ const BUILD_STAGE_PREVIEWS: Readonly<Partial<Record<string, readonly string[]>>>
   mehta: ["fb", "3qb", "eole"],
   zb: ["f2l-minus", "zbls"],
   waterman: ["layer"],
+  cfce: ["cross", "f2l"],
+  heise: ["squares", "match-eo"],
+  yruru: ["cp-line", "peo", "eobf", "f2l"],
 };
 
 function lseSubstepPreset(substep: "4a-eo" | "4b-ulur" | "4c-m-slice"): StagePresetId {
@@ -534,7 +537,7 @@ export function MethodOverview({
             </div>
           )}
 
-          {["mehta", "zb", "waterman"].includes(method.id) && isWorkshop && (
+          {["mehta", "zb", "waterman", "cfce", "heise", "yruru"].includes(method.id) && isWorkshop && (
             <footer className="v3-stage-source-note">
               <p>One verified worked solve, not a complete algorithm library.</p>
               <div className="v3-stage-refs" aria-label="Method sources">

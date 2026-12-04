@@ -63,6 +63,9 @@ export type StagePresetId =
   | "mehta-6co"
   | "waterman-corners"
   | "waterman-layer"
+  | "yruru-cp-line"
+  | "heise-squares"
+  | "heise-match"
   | "abstract-centers";
 
 export interface StageMaskOptions {
@@ -419,7 +422,8 @@ export function defaultAnglesForPreset(preset: StagePresetId): {
     preset === "lau-inverted-pairs" ||
     preset === "waterman-layer" ||
     preset === "waterman-corners" ||
-    preset === "mehta-fb"
+    preset === "mehta-fb" ||
+    preset === "yruru-cp-line"
   ) {
     return { x: -25, y: 36 };
   }
@@ -434,7 +438,8 @@ export function defaultLongitudeForPreset(preset: StagePresetId): number {
     preset === "lau-inverted-pairs" ||
     preset === "waterman-layer" ||
     preset === "waterman-corners" ||
-    preset === "mehta-fb"
+    preset === "mehta-fb" ||
+    preset === "yruru-cp-line"
     ? -35
     : 35;
 }
@@ -647,6 +652,23 @@ function getOrbitRules(preset: StagePresetId): OrbitRules {
         CENTERS: allCenters,
         EDGES: makeModes(12, [4, 6, 7, 8, 9, 10, 11], "regular", preset === "mehta-belt" ? "ignored" : "oriented"),
         CORNERS: makeModes(8, [5, 6], "regular", preset === "mehta-6co" ? "oriented" : "ignored"),
+      };
+
+    case "heise-squares":
+    case "heise-match":
+      // The three outer squares plus the DB inner square used in this worked solve.
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 5, 6, 7, 9, 10, 11], "regular", preset === "heise-match" ? "oriented" : "ignored"),
+        CORNERS: makeModes(8, [5, 6, 7]),
+      };
+
+    case "yruru-cp-line":
+      // Keep every corner visible for CP recognition, with DL as the only target edge.
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [7]),
+        CORNERS: allCorners,
       };
 
     case "waterman-corners":
