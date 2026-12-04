@@ -228,16 +228,11 @@
   background: var(--v3-well);
 }
 
-.v3-brand-mark {
+.v3-brand-wordmark {
   display: block;
   flex-shrink: 0;
-}
-
-.v3-brand-wordmark {
-  font-size: 16px;
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
+  width: 106px;
+  height: auto;
 }
 
 .v3-dock {
@@ -395,7 +390,7 @@
   }
 
   .v3-brand-wordmark {
-    display: none;
+    width: clamp(59px, 21vw, 92px);
   }
 
   .v3-stage-container {
@@ -5717,4 +5712,29 @@
   background: #202329;
   color: #f2f2ee;
   box-shadow: inset 0 0 0 1px #414754, 0 3px 10px rgb(0 0 0 / 30%);
+}
+
+
+@media (max-width: 374px) {
+  .v3-topbar { padding-inline: 6px; }
+  .v3-brand-btn { padding-inline: 1px; }
+  .v3-brand-wordmark { width: 58px; }
+  .v3-topbar .v3-topbar-login-btn,
+  .v3-topbar .v3-topbar-signup-btn,
+  .v3-topbar .v3-topbar-account-btn { padding-inline: 6px; }
+  .v3-topbar .v3-top-actions,
+  .v3-topbar .v3-topbar-auth { gap: 2px; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .v3-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 4px;
+    padding-inline: 10px;
+  }
+
+  .v3-brand-wordmark { width: 76px; }
+  .v3-dock { gap: 1px; }
+  .v3-dock-item { gap: 4px; padding-inline: 5px; font-size: 11px; }
+  .v3-dock-item svg { width: 14px; height: 14px; }
 }
