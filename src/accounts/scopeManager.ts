@@ -82,6 +82,7 @@ export function readPersistedAccountScope(
       accountId?: unknown;
       email?: unknown;
       displayName?: unknown;
+      createdAt?: unknown;
       generation?: unknown;
     };
     if (
@@ -95,6 +96,7 @@ export function readPersistedAccountScope(
         email: parsed.email,
         displayName:
           typeof parsed.displayName === "string" ? parsed.displayName : undefined,
+        ...(typeof parsed.createdAt === "string" ? { createdAt: parsed.createdAt } : {}),
         generation:
           typeof parsed.generation === "number" &&
           Number.isFinite(parsed.generation)
@@ -124,6 +126,7 @@ export function persistAccountScope(
       ...(typeof scope.displayName === "string"
         ? { displayName: scope.displayName }
         : {}),
+      ...(scope.createdAt ? { createdAt: scope.createdAt } : {}),
       generation: scope.generation,
     }),
   );
@@ -282,6 +285,7 @@ export class ScopeController {
     accountId: string,
     email: string,
     displayName?: string,
+    createdAt?: string,
   ): AccountScope {
     this.generation += 1;
     this.scope = {
@@ -289,6 +293,7 @@ export class ScopeController {
       accountId,
       email,
       ...(typeof displayName === "string" ? { displayName } : {}),
+      ...(createdAt ? { createdAt } : {}),
       generation: this.generation,
     };
     persistAccountScope(this.scope);
@@ -310,16 +315,18 @@ export class ScopeController {
     accountId: string,
     generation: number,
     displayName: string,
+    createdAt?: string,
   ): boolean {
     if (!this.isCurrent(accountId, generation) || this.scope.kind !== "account") {
       return false;
     }
-    if ((this.scope.displayName ?? "") === displayName) {
+    if ((this.scope.displayName ?? "") === displayName && (!createdAt || this.scope.createdAt === createdAt)) {
       return true;
     }
     this.scope = {
       ...this.scope,
       displayName,
+      ...(createdAt ? { createdAt } : {}),
     };
     persistAccountScope(this.scope);
     this.emit();

@@ -42,7 +42,8 @@ export interface ProfileDashboardSummary {
   validSolvesAllEvents: number;
   activeEventsCount: number;
   solvesThisWeek: number;
-  activeDaysLast84: number;
+  activeDaysLastYear: number;
+  solvesLastYear: number;
   currentStreakDays: number;
   activityGrid: ActivityDayCell[];
   eventRows: EventPersonalRecordRow[];
@@ -148,6 +149,98 @@ export function computeEventRecordRow(
   };
 }
 
+export function computePracticeActivity(
+  allSolves: readonly Solve[],
+  nowMs: number = Date.now(),
+  year?: number,
+) {
+  const countsByDay = new Map<string, number>();
+  for (const s of allSolves) {
+    if (!Number.isFinite(s.completedAt)) continue;
+    const key = toLocalDateKey(s.completedAt);
+    countsByDay.set(key, (countsByDay.get(key) ?? 0) + 1);
+  }
+
+  const today = new Date(nowMs);
+  today.setHours(12, 0, 0, 0);
+
+  const end = year === undefined ? today : new Date(year, 11, 31, 12);
+  const firstKey = year === undefined
+    ? toLocalDateKey(dateDaysBefore(today, 364).getTime())
+    : toLocalDateKey(new Date(year, 0, 1, 12).getTime());
+
+  const activityGrid: ActivityDayCell[] = [];
+  let solvesThisWeek = 0;
+  let activeDaysLastYear = 0;
+  let solvesLastYear = 0;
+
+  // Start of current local week (Monday = 0 .. Sunday = 6)
+  const dayOfWeek = (today.getDay() + 6) % 7;
+  const weekStartKey = toLocalDateKey(dateDaysBefore(today, dayOfWeek).getTime());
+
+  const todayKey = toLocalDateKey(today.getTime());
+  for (let i = 0; i < 366; i++) {
+    const cellDate = dateDaysBefore(end, i);
+    const key = toLocalDateKey(cellDate.getTime());
+    if (key < firstKey) break;
+    if (key > todayKey) continue;
+    const count = countsByDay.get(key) ?? 0;
+    if (count > 0) activeDaysLastYear += 1;
+    solvesLastYear += count;
+    if (key >= weekStartKey) solvesThisWeek += count;
+    const level: 0 | 1 | 2 | 3 | 4 =
+      count === 0
+        ? 0
+        : count <= 3
+          ? 1
+          : count <= 10
+            ? 2
+            : count <= 25
+              ? 3
+              : 4;
+    activityGrid.push({ dateKey: key, count, level });
+  }
+
+  // Current streak (counting today if active, or up to yesterday if today is 0)
+  let currentStreakDays = 0;
+  const startOffset = (countsByDay.get(todayKey) ?? 0) > 0 ? 0 : 1;
+  for (let i = startOffset; i < 365; i++) {
+    const d = dateDaysBefore(today, i);
+    const key = toLocalDateKey(d.getTime());
+    if ((countsByDay.get(key) ?? 0) > 0) {
+      currentStreakDays += 1;
+    } else {
+      break;
+    }
+  }
+
+  return {
+    activityGrid: activityGrid.reverse(),
+    solvesThisWeek,
+    solvesLastYear,
+    activeDaysLastYear,
+    currentStreakDays,
+  };
+}
+
+export function practiceActivityYears(
+  now: Date,
+  accountCreatedAt: string | null,
+  guestSolves: readonly Solve[] = [],
+): number[] {
+  const current = now.getFullYear();
+  if (accountCreatedAt !== null) {
+    const created = new Date(accountCreatedAt).getFullYear();
+    const first = Number.isFinite(created) && created >= 2000 && created <= current ? created : current;
+    return Array.from({ length: current - first + 1 }, (_, i) => current - i);
+  }
+  return [...new Set([
+    current,
+    ...guestSolves.filter((solve) => Number.isFinite(solve.completedAt) && solve.completedAt <= now.getTime())
+      .map((solve) => new Date(solve.completedAt).getFullYear()),
+  ])].sort((a, b) => b - a);
+}
+
 export function computeProfileDashboard(
   allSolves: readonly Solve[],
   period: ProfilePeriod = "all",
@@ -175,60 +268,6 @@ export function computeProfileDashboard(
     const list = byEvent.get(puzzle.id);
     if (list && list.length > 0) {
       eventRows.push(computeEventRecordRow(puzzle.id, list));
-    }
-  }
-
-  // Local-timezone activity over the last 84 days (12 weeks) using allSolves
-  const countsByDay = new Map<string, number>();
-  for (const s of allSolves) {
-    if (!Number.isFinite(s.completedAt)) continue;
-    const key = toLocalDateKey(s.completedAt);
-    countsByDay.set(key, (countsByDay.get(key) ?? 0) + 1);
-  }
-
-  const today = new Date(nowMs);
-  today.setHours(12, 0, 0, 0);
-
-  const activityGrid: ActivityDayCell[] = [];
-  let solvesThisWeek = 0;
-  let activeDaysLast84 = 0;
-
-  // Start of current local week (Monday = 0 .. Sunday = 6)
-  const dayOfWeek = (today.getDay() + 6) % 7;
-  const weekStartKey = toLocalDateKey(dateDaysBefore(today, dayOfWeek).getTime());
-
-  for (let i = 83; i >= 0; i--) {
-    const cellDate = dateDaysBefore(today, i);
-    const key = toLocalDateKey(cellDate.getTime());
-    const count = countsByDay.get(key) ?? 0;
-    if (count > 0) activeDaysLast84 += 1;
-    if (key >= weekStartKey) {
-      solvesThisWeek += count;
-    }
-    const level: 0 | 1 | 2 | 3 | 4 =
-      count === 0
-        ? 0
-        : count <= 3
-          ? 1
-          : count <= 10
-            ? 2
-            : count <= 25
-              ? 3
-              : 4;
-    activityGrid.push({ dateKey: key, count, level });
-  }
-
-  // Current streak (counting today if active, or up to yesterday if today is 0)
-  let currentStreakDays = 0;
-  const todayKey = toLocalDateKey(today.getTime());
-  const startOffset = (countsByDay.get(todayKey) ?? 0) > 0 ? 0 : 1;
-  for (let i = startOffset; i < 365; i++) {
-    const d = dateDaysBefore(today, i);
-    const key = toLocalDateKey(d.getTime());
-    if ((countsByDay.get(key) ?? 0) > 0) {
-      currentStreakDays += 1;
-    } else {
-      break;
     }
   }
 
@@ -260,10 +299,7 @@ export function computeProfileDashboard(
     totalSolvesAllEvents: periodSolves.length,
     validSolvesAllEvents,
     activeEventsCount: eventRows.length,
-    solvesThisWeek,
-    activeDaysLast84,
-    currentStreakDays,
-    activityGrid,
+    ...computePracticeActivity(allSolves, nowMs),
     eventRows,
     recentMilestones: milestones.slice(0, 6),
   };

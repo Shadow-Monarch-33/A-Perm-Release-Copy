@@ -16,6 +16,7 @@ export type AccountScope =
       accountId: string;
       email: string;
       displayName?: string;
+      createdAt?: string;
       generation: number;
     };
 

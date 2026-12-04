@@ -37,6 +37,7 @@ import type { ExecutionAttempt } from "../../execution/records";
 import type { Session as PracticeSession } from "../../practice/session";
 import type { AuthModalMode } from "./AccountDialog";
 import { AvatarCropModal } from "./AvatarCropModal";
+import { PracticeActivityCalendar } from "./PracticeActivityCalendar";
 import {
   loadImageFromFile,
   validateAvatarDimensions,
@@ -44,7 +45,9 @@ import {
 } from "./avatarCrop";
 import { computeMeInsights, formatSignedDelta } from "./meInsights";
 import {
+  computePracticeActivity,
   computeProfileDashboard,
+  practiceActivityYears,
   type ProfilePeriod,
 } from "./profileInsights";
 import {
@@ -135,6 +138,7 @@ export function ProfileView({
 
   // Dashboard filters
   const [period, setPeriod] = useState<ProfilePeriod>("all");
+  const [practiceYearChoice, setPracticeYearChoice] = useState<{ scopeKey: string; year: number } | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventId>(currentEvent);
 
   // Training & Battle data for current scope
@@ -230,6 +234,25 @@ export function ProfileView({
       );
     }
   }, [dashboard.eventRows, selectedEvent, prefs.favoriteEvent]);
+
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const practiceYears = practiceActivityYears(
+    now,
+    activeScope ? activeScope.createdAt ?? "" : null,
+    allSolves,
+  );
+  const practiceYear = practiceYearChoice?.scopeKey === scopeKey &&
+    practiceYears.includes(practiceYearChoice.year)
+    ? practiceYearChoice.year
+    : currentYear;
+  const practiceRange = practiceYear === currentYear ? undefined : practiceYear;
+  const historicalActivity = useMemo(
+    () => practiceRange === undefined ? null : computePracticeActivity(allSolves, Date.now(), practiceRange),
+    [allSolves, practiceRange],
+  );
+  const activity = historicalActivity ?? dashboard;
+  const activityRangeLabel = practiceRange === undefined ? "in the last year" : `in ${practiceRange}`;
 
   const selectedEventRow = useMemo(
     () =>
@@ -541,14 +564,6 @@ export function ProfileView({
                   Method: <strong>{prefs.mainMethod}</strong>
                 </span>
               )}
-              {prefs.weeklyTarget > 0 && (
-                <span className="v3-profile-chip">
-                  Week:{" "}
-                  <strong className="v3-mono">
-                    {dashboard.solvesThisWeek}/{prefs.weeklyTarget}
-                  </strong>
-                </span>
-              )}
             </div>
 
             <div className="v3-profile-actions">
@@ -639,7 +654,7 @@ export function ProfileView({
           <h2>No solves recorded yet</h2>
           <p className="v3-profile-hint">
             Complete your first timed solve to populate your personal bests,
-            rolling Ao5/Ao12 averages, and 12-week practice activity.
+            rolling Ao5/Ao12 averages, and your practice calendar.
           </p>
           <div className="v3-profile-actions">
             {onGoToSolve && (
@@ -719,61 +734,69 @@ export function ProfileView({
             </div>
           </div>
 
-          {/* 3. Main Dashboard Grid: Activity & Trend (left) + Event PBs & Milestones (right) */}
-          <div className="v3-profile-dashboard-grid">
-            <div className="v3-profile-col">
-              <article className="v3-surface-card v3-profile-card">
-                <div className="v3-profile-card-head">
-                  <h3>Practice Activity (12 Weeks)</h3>
-                  <span className="v3-profile-streak">
-                    <Flame size={14} aria-hidden="true" />
-                    <span>
-                      {dashboard.currentStreakDays}d streak ·{" "}
-                      {dashboard.activeDaysLast84} active days
-                    </span>
+          <article className="v3-surface-card v3-profile-card v3-practice-calendar-card">
+            <div className="v3-profile-card-head">
+              <div>
+                <h3>Practice activity</h3>
+                <p className="v3-practice-calendar-subtitle">
+                  {activity.solvesLastYear} {activity.solvesLastYear === 1 ? "solve" : "solves"} {activityRangeLabel}
+                </p>
+              </div>
+              <span className="v3-profile-streak">
+                <Flame size={14} aria-hidden="true" />
+                {practiceRange === undefined && `${dashboard.currentStreakDays}d streak · `}
+                {activity.activeDaysLastYear} {activity.activeDaysLastYear === 1 ? "active day" : "active days"}
+              </span>
+            </div>
+
+            <div className="v3-practice-calendar-with-years">
+              <div className="v3-practice-calendar-year-list" role="group" aria-label="Practice activity year">
+                {practiceYears.map((year) => (
+                  <button
+                    type="button"
+                    className="v3-practice-calendar-year"
+                    key={year}
+                    aria-pressed={year === practiceYear}
+                    onClick={() => setPracticeYearChoice({ scopeKey, year })}
+                  >
+                    {year}
+                  </button>
+                ))}
+              </div>
+              <PracticeActivityCalendar
+                key={`${scopeKey}:${practiceYear}`}
+                days={activity.activityGrid}
+                rangeLabel={practiceRange === undefined ? "the last 365 days" : String(practiceRange)}
+              />
+            </div>
+
+            {practiceRange === undefined && prefs.weeklyTarget > 0 && (
+              <div className="v3-profile-goal-wrap">
+                <div className="v3-profile-goal-label">
+                  <span>Weekly solve goal</span>
+                  <span className="v3-mono">
+                    {dashboard.solvesThisWeek} / {prefs.weeklyTarget} solves
                   </span>
                 </div>
-
-                {prefs.weeklyTarget > 0 && (
-                  <div className="v3-profile-goal-wrap">
-                    <div className="v3-profile-goal-label">
-                      <span>Weekly goal</span>
-                      <span className="v3-mono">
-                        {dashboard.solvesThisWeek} / {prefs.weeklyTarget} (
-                        {weeklyGoalPct}%)
-                      </span>
-                    </div>
-                    <div
-                      className="v3-profile-goal-track"
-                      role="progressbar"
-                      aria-valuenow={weeklyGoalPct}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                    >
-                      <div
-                        className="v3-profile-goal-fill"
-                        style={{ width: `${weeklyGoalPct}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-
                 <div
-                  className="v3-profile-heatmap"
-                  role="img"
-                  aria-label={`Practice activity over the last 12 weeks: ${dashboard.activeDaysLast84} active days`}
-                  data-testid="v3-profile-heatmap"
+                  className="v3-profile-goal-track"
+                  role="progressbar"
+                  aria-label="Weekly solve goal"
+                  aria-valuenow={weeklyGoalPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
                 >
-                  {dashboard.activityGrid.map((cell) => (
-                    <span
-                      key={cell.dateKey}
-                      className={`v3-heatmap-cell is-lv-${cell.level}`}
-                      title={`${cell.dateKey}: ${cell.count} ${cell.count === 1 ? "solve" : "solves"}`}
-                    />
-                  ))}
+                  <div
+                    className="v3-profile-goal-fill"
+                    style={{ width: `${weeklyGoalPct}%` }}
+                  />
                 </div>
-              </article>
+              </div>
+            )}
+          </article>
 
+          <div className="v3-profile-dashboard-grid">
+            <div className="v3-profile-col">
               <article className="v3-surface-card v3-profile-card">
                 <div className="v3-profile-card-head">
                   <h3>{getPuzzle(selectedEvent).name} Trend</h3>

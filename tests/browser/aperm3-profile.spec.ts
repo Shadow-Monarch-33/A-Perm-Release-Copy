@@ -111,7 +111,52 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
 
     await page.goto("/#/profile");
     await expect(page.getByTestId("v3-profile-kpis")).toBeVisible();
-    await expect(page.getByTestId("v3-profile-heatmap")).toBeVisible();
+    const heatmap = page.getByTestId("v3-profile-heatmap");
+    await expect(heatmap).toBeVisible();
+    await expect(heatmap.locator("[data-day]")).toHaveCount(365);
+    const edges = await heatmap.locator(".v3-profile-heatmap").evaluate((graph) => {
+      const cells = [...graph.querySelectorAll<HTMLElement>("[data-day], [data-calendar-padding]")];
+      const last = cells.at(-1)!;
+      const column = last.style.gridColumn;
+      return {
+        leadingWeek: cells.filter((cell) => cell.style.gridColumn === "1").length,
+        trailingWeek: cells.filter((cell) => cell.style.gridColumn === column).length,
+        lastWeekday: Number(last.style.gridRow) - 1,
+      };
+    });
+    expect(edges.leadingWeek).toBe(7);
+    expect(edges.trailingWeek).toBe(edges.lastWeekday);
+    expect(await heatmap.locator(".v3-practice-calendar-month").count()).toBeGreaterThanOrEqual(11);
+    expect(await heatmap.locator(".v3-practice-calendar-month").evaluateAll((labels) =>
+      labels.every((label) => {
+        const month = label as HTMLElement;
+        if (month.style.gridColumn === "1") return true;
+        const sunday = [...month.parentElement!.querySelectorAll<HTMLElement>("[data-day]")]
+          .find((day) => day.style.gridColumn === month.style.gridColumn && day.style.gridRow === "2");
+        if (!sunday?.dataset.day) return false;
+        const labelForDate = new Intl.DateTimeFormat("en", { month: "short" })
+          .format(new Date(`${sunday.dataset.day}T12:00:00`));
+        return labelForDate === month.textContent!.trim();
+      }),
+    )).toBe(true);
+    await expect(page.locator(".v3-profile-hero-badges")).not.toContainText("Week:");
+    await expect(page.getByRole("progressbar", { name: "Weekly solve goal" })).toBeVisible();
+    await heatmap.focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator(".v3-practice-calendar-selection")).toContainText(": 0 solves");
+    await page.keyboard.press("End");
+    await expect(page.locator(".v3-practice-calendar-selection")).toContainText(": 1 solve");
+    const yearRail = page.getByRole("group", { name: "Practice activity year" });
+    await expect(yearRail.getByRole("button")).toHaveCount(1);
+    await expect(yearRail.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+    const latestDay = heatmap.locator("[data-day]").last();
+    await latestDay.hover();
+    await expect(page.getByRole("tooltip")).toContainText("1 solve on");
+    await expect(latestDay).toHaveCSS("outline-style", "none");
+    const earliestDay = heatmap.locator("[data-day]").first();
+    await earliestDay.click();
+    await expect(page.locator(".v3-practice-calendar-selection")).toContainText(": 0 solves");
+    await expect(earliestDay).toHaveCSS("outline-style", "none");
     await expect(page.getByTestId("v3-profile-pb-table")).toBeVisible();
     await expect(page.getByTestId("v3-profile-milestones")).toBeVisible();
 
@@ -184,6 +229,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
   test("Signed-in avatar & profile prefs sync to second browser, sign-out clears UI, and Account B cannot read Account A", async ({
     browser,
   }) => {
+    test.setTimeout(60000);
     const emailA = `prof-a-${Date.now()}@example.test`;
     const emailB = `prof-b-${Date.now()}@example.test`;
     const pass = "ProfilePass123!";
@@ -191,6 +237,10 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     const ctxA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const pageA = await ctxA.newPage();
     await signUpAndConfirm(pageA, emailA, pass);
+    await expect.poll(() => pageA.evaluate(() => {
+      const created = JSON.parse(localStorage.getItem("aperm-active-account-v1") ?? "{}").createdAt;
+      return new Date(created).getFullYear();
+    })).toBe(new Date().getFullYear());
 
     const nameA = pageA.getByTestId("v3-profile-heading-name");
     const topbarA = pageA.getByTestId("v3-topbar-account-btn");

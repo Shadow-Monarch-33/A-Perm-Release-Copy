@@ -5,7 +5,7 @@ import {
   validateAvatarDimensions,
   validateAvatarFile,
 } from "../src/v3/me/avatarCrop";
-import { computeProfileDashboard } from "../src/v3/me/profileInsights";
+import { computePracticeActivity, computeProfileDashboard, practiceActivityYears } from "../src/v3/me/profileInsights";
 import type { Solve } from "../src/data/solves";
 
 function makeSolve(
@@ -98,7 +98,41 @@ describe("profileInsights aggregation", () => {
     expect(summary.totalSolvesAllEvents).toBe(0);
     expect(summary.eventRows).toEqual([]);
     expect(summary.recentMilestones).toEqual([]);
-    expect(summary.activityGrid).toHaveLength(84);
+    expect(summary.activityGrid).toHaveLength(365);
+  });
+
+  it("counts the last year in local calendar days independently of the stats filter", () => {
+    const now = new Date(2026, 11, 4, 12);
+    function daysBefore(days: number) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - days);
+      return date.getTime();
+    }
+    const dashboard = computeProfileDashboard([
+      makeSolve("today", "333", 10_000, daysBefore(0)),
+      makeSolve("last-calendar-day", "333", 10_000, daysBefore(364)),
+      makeSolve("outside", "333", 10_000, daysBefore(365)),
+    ], "7d", now.getTime());
+    expect(dashboard.activityGrid[0].count).toBe(1);
+    expect(dashboard.activityGrid.at(-1)?.count).toBe(1);
+    expect(dashboard.activeDaysLastYear).toBe(2);
+    expect(dashboard.solvesLastYear).toBe(2);
+    expect(dashboard.totalSolvesAllEvents).toBe(1);
+    expect(dashboard.solvesThisWeek).toBe(1);
+  });
+
+  it("offers years from account creation and isolates historical calendar years", () => {
+    const now = new Date(2026, 11, 4, 12);
+    expect(practiceActivityYears(now, new Date(2026, 3, 1, 12).toISOString())).toEqual([2026]);
+    expect(practiceActivityYears(now, new Date(2024, 5, 1, 12).toISOString())).toEqual([2026, 2025, 2024]);
+    const previous = makeSolve("older", "333", 10_000, new Date(2024, 1, 29, 12).getTime());
+    expect(practiceActivityYears(now, null, [previous])).toEqual([2026, 2024]);
+    const calendar = computePracticeActivity([previous], now.getTime(), 2024);
+    expect(calendar.activityGrid).toHaveLength(366);
+    expect(calendar.activityGrid[0].dateKey).toBe("2024-01-01");
+    expect(calendar.activityGrid.at(-1)?.dateKey).toBe("2024-12-31");
+    expect(calendar.activityGrid.find((cell) => cell.dateKey === "2024-02-29")?.count).toBe(1);
+    expect(calendar.solvesLastYear).toBe(1);
   });
 
   it("only shows real personal records in a date range", () => {

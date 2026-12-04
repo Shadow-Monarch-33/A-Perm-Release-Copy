@@ -4236,20 +4236,178 @@
   transition: width 240ms var(--v3-ease);
 }
 
+.v3-practice-calendar-card {
+  min-width: 0;
+}
+
+.v3-practice-calendar-subtitle {
+  margin: 3px 0 0;
+  color: var(--v3-muted);
+  font-size: 0.83rem;
+}
+
+.v3-practice-calendar {
+  --v3-calendar-cell: clamp(10px, calc((100cqi - 214px) / 54), 15px);
+  --v3-calendar-gap: 3px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.v3-practice-calendar-with-years {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.v3-practice-calendar-with-years .v3-practice-calendar {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.v3-practice-calendar-year-list {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.v3-practice-calendar-year {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--v3-line);
+  border-radius: 8px;
+  background: var(--v3-surface);
+  color: var(--v3-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v3-practice-calendar-year[aria-pressed="true"] {
+  border-color: var(--v3-green);
+  background: var(--v3-green-soft);
+}
+
+.v3-practice-calendar-tooltip {
+  position: fixed;
+  z-index: 60;
+  max-width: calc(100vw - 16px);
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #27342f;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  font-size: 0.78rem;
+  font-weight: 500;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.v3-practice-calendar-tooltip.is-below {
+  transform: translateX(-50%);
+}
+
+@media (max-width: 767px) {
+  .v3-practice-calendar-with-years {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .v3-practice-calendar-with-years .v3-practice-calendar {
+    grid-row: 2;
+  }
+
+  .v3-practice-calendar-year-list {
+    grid-column: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+}
+
+.v3-practice-calendar-frame {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px;
+}
+
+.v3-practice-calendar-days,
 .v3-profile-heatmap {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-flow: column;
-  grid-template-rows: repeat(7, 1fr);
-  gap: 4px;
+  grid-template-rows: 18px repeat(7, var(--v3-calendar-cell));
+  gap: var(--v3-calendar-gap);
+  align-content: start;
+  padding-block: 2px;
+}
+
+.v3-practice-calendar-days,
+.v3-practice-calendar-month {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--v3-muted);
+}
+
+.v3-practice-calendar-days span,
+.v3-practice-calendar-month {
+  align-self: center;
+}
+
+.v3-practice-calendar-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  border-radius: 2px;
+}
+
+.v3-practice-calendar-scroll:focus-visible {
+  outline-offset: 1px;
+}
+
+.v3-profile-heatmap {
+  width: max-content;
+  margin-right: auto;
+  padding-inline: 2px 16px;
+  user-select: none;
+}
+
+.v3-practice-calendar-month {
+  grid-row: 1;
+  white-space: nowrap;
 }
 
 .v3-heatmap-cell {
-  aspect-ratio: 1;
-  width: 100%;
-  border-radius: 3px;
+  display: block;
+  width: var(--v3-calendar-cell);
+  height: var(--v3-calendar-cell);
+  border-radius: 2px;
   background: var(--v3-well);
   border: 1px solid var(--v3-line);
+}
+
+.v3-profile-heatmap [data-day] {
+  cursor: pointer;
+}
+
+.v3-practice-calendar-footer,
+.v3-practice-calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--v3-muted);
+  font-size: 0.75rem;
+}
+
+.v3-practice-calendar-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 6px;
+}
+
+.v3-practice-calendar-legend .v3-heatmap-cell {
+  width: 10px;
+  height: 10px;
 }
 
 .v3-heatmap-cell.is-lv-1 {

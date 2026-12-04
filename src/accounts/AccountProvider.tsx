@@ -282,6 +282,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
                   data.user.id,
                   data.user.email ?? "",
                   extractPrivateDisplayName(data.user.user_metadata),
+                  data.user.created_at,
                 );
                 if (nextScope.kind === "account") {
                   await runSyncCycle(
@@ -319,6 +320,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
                   accountId,
                   generation,
                   extractPrivateDisplayName(data.user.user_metadata),
+                  data.user.created_at,
                 );
               }
             })
@@ -399,13 +401,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   );
 
   const enterVerifiedSession = useCallback(
-    async (userId: string, userEmail: string, displayName?: string) => {
+    async (userId: string, userEmail: string, displayName?: string, createdAt?: string) => {
       const current = controller.getScope();
       if (current.kind === "account" && current.accountId !== userId) {
         await controller.teardownToGuest();
       }
 
-      const nextScope = controller.enterAccount(userId, userEmail, displayName);
+      const nextScope = controller.enterAccount(userId, userEmail, displayName, createdAt);
       if (nextScope.kind !== "account") return;
 
       await runSyncCycle(controller, userId, nextScope.generation);
@@ -435,6 +437,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         user.id,
         user.email ?? email.trim(),
         extractPrivateDisplayName(user.user_metadata),
+        user.created_at,
       );
     },
     [enterVerifiedSession],
@@ -473,6 +476,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         user.id,
         user.email ?? email.trim(),
         extractPrivateDisplayName(user.user_metadata),
+        user.created_at,
       );
     },
     [enterVerifiedSession],
@@ -503,6 +507,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         user.id,
         user.email ?? email.trim(),
         extractPrivateDisplayName(user.user_metadata),
+        user.created_at,
       );
     },
     [enterVerifiedSession],
