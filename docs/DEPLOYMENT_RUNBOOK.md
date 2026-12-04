@@ -49,23 +49,38 @@ In **Vercel**:
    - `VITE_LEGAL_EFFECTIVE_DATE=...`
 2. Update `vercel.json` `Content-Security-Policy` `connect-src` from:
    `connect-src 'self'`
-   to the exact origins only (no wildcards):
-   `connect-src 'self' https://api.aperm.app wss://api.aperm.app`
+   to the exact origins only (no wildcards), covering both the Worker (HTTPS + WSS) and your hosted Supabase project (HTTPS):
+   `connect-src 'self' https://api.aperm.app wss://api.aperm.app https://<project-ref>.supabase.co`
    (Also keep `public/_headers` synchronized if used as a fallback.)
 
 ### Step 3 — Configure Cloudflare Worker (`worker/wrangler.toml`) & Secrets
-In `worker/wrangler.toml`, uncomment and configure `[env.production.vars]`:
+In `worker/wrangler.toml`, uncomment and configure `[env.production.vars]` **and** explicit `[[env.production.durable_objects.bindings]]` (Durable Object bindings do **not** inherit into Wrangler named environments):
 ```toml
 [env.production.vars]
 ENVIRONMENT = "production"
 APP_VERSION = "0.4.0"
 ALLOWED_ORIGINS = "https://aperm.app"
+
+[[env.production.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDurableObject"
+
+[[env.production.durable_objects.bindings]]
+name = "COMMUNITY"
+class_name = "CommunityDurableObject"
 ```
 Set the fail-closed moderation secret (`>= 16` random characters):
 ```bash
 npx wrangler secret put ADMIN_MODERATION_TOKEN --env production
 ```
 Never store `ADMIN_MODERATION_TOKEN` in git, `.env.example`, or `wrangler.toml`.
+
+### Step 3b — Hosted Supabase Project Prerequisites (Accounts & Sync)
+Before enabling accounts in production:
+1. Create a hosted Supabase project and apply `supabase/migrations/` (tables, RLS policies, and `delete-account` Edge Function).
+2. Configure custom SMTP (avoid Supabase built-in rate limits) and update confirmation + password-recovery OTP email templates to display `{{ .Token }}`.
+3. Configure Auth Site URL (`https://aperm.app`) and Redirect / OAuth callback URLs (`https://aperm.app/`), plus any enabled OAuth providers.
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel and add the exact `https://<project-ref>.supabase.co` origin to `vercel.json` `connect-src`.
 
 ### Step 4 — Cloudflare-Native Edge Rate Limiting (Required Before Public Beta)
 A Perm intentionally **does not store hashed IPs or quota tables inside Community SQLite**, relying instead on ephemeral Worker RAM bounds plus Cloudflare-native WAF Rate Limiting rules at the edge:
