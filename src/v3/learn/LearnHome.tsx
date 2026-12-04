@@ -1,78 +1,37 @@
-import { useState } from "react";
-import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { methods } from "../../algorithms/data/methods";
-import type { SolvingMethod } from "../../algorithms/types";
 import { TactileCube3D } from "../cube/TactileCube3D";
 import type { StagePresetId } from "../cube/stagePresets";
+import { METHOD_WORKSHOPS } from "./methodWorkshops";
 import type { QUICK_CASE_SETS } from "./quickCaseSets";
+import "./learnHome.css";
 
-interface HeroMethodSpec {
-  id: string;
-  preset: StagePresetId;
-  tagline: string;
-  stagesSummary: string;
-  accentColor: string;
-}
+const CORE_METHODS = [
+  { id: "cfop", title: "CFOP", preset: "cfop-f2l", summary: "Build a cross and F2L pairs, then finish with OLL and PLL.", stages: ["Cross", "F2L", "OLL", "PLL"], accent: "green" },
+  { id: "roux", title: "Roux", preset: "roux-blocks", summary: "Build two blocks, solve the corners, then finish six edges.", stages: ["First block", "Second block", "CMLL", "LSE"], accent: "blue" },
+  { id: "zz", title: "ZZ", preset: "zz-eocross", summary: "Orient edges first, then build pairs without cube rotations.", stages: ["EOCross", "F2L", "OCLL", "PLL"], accent: "amber" },
+  { id: "lbl", title: "Beginner layer-by-layer", preset: "lbl-layers", summary: "Your first solve, one layer at a time.", stages: ["Cross", "Corners", "Middle", "Last layer"], accent: "red" },
+] as const satisfies readonly { id: string; title: string; preset: StagePresetId; summary: string; stages: readonly string[]; accent: string }[];
 
-const HERO_METHODS: readonly HeroMethodSpec[] = [
-  {
-    id: "cfop",
-    preset: "cfop-f2l",
-    tagline: "Cross, F2L pairs, OLL, PLL — the modern speedsolving standard.",
-    stagesSummary: "Cross → F2L → OLL → PLL",
-    accentColor: "var(--v3-green)",
-  },
-  {
-    id: "roux",
-    preset: "roux-blocks",
-    tagline: "Rotationless two-block solving, CMLL corners, and M-slice LSE.",
-    stagesSummary: "FB → SB → CMLL → LSE",
-    accentColor: "var(--v3-blue)",
-  },
-  {
-    id: "zz",
-    preset: "zz-eocross",
-    tagline: "Orient every edge upfront to build F2L pairs with R, U, and L moves.",
-    stagesSummary: "EOCross → F2L → OCLL → PLL",
-    accentColor: "var(--v3-amber)",
-  },
-  {
-    id: "lbl",
-    preset: "lbl-layers",
-    tagline: "Step-by-step layer-by-layer path to your first reliable solve.",
-    stagesSummary: "Cross → Corners → Middle → Last Layer",
-    accentColor: "var(--v3-red)",
-  },
-];
+const WORKSHOPS = [
+  { id: "petrus", title: "Petrus", summary: "Build a corner block, extend it, then orient the remaining edges." },
+  { id: "belt", title: "Belt", summary: "Solve the equator first, then finish the pieces above and below it." },
+  { id: "lau", title: "Lau", summary: "Build around an offset cross, then align the block with a half-turn." },
+] as const;
 
-const WORKSHOP_IDS = new Set(["petrus", "belt", "lau"]);
+const CASE_DESCRIPTIONS = {
+  oll: "Orient last layer",
+  pll: "Permute last layer",
+  "2look-oll": "Two-step orientation",
+  "2look-pll": "Two-step permutation",
+  f2l: "First two layers",
+  cmll: "Roux corners",
+  coll: "Corners with edges oriented",
+} satisfies Record<(typeof QUICK_CASE_SETS)[number]["id"], string>;
 
-function MethodTiles({
-  items,
-  onOpen,
-}: {
-  items: readonly SolvingMethod[];
-  onOpen: (id: string) => void;
-}) {
-  return (
-    <div className="v3-other-methods-list">
-      {items.map((method) => (
-        <button
-          key={method.id}
-          type="button"
-          className="v3-other-method-row"
-          onClick={() => onOpen(method.id)}
-        >
-          <div className="v3-other-method-main">
-            <strong>{method.name}</strong>
-            <span className="v3-other-method-cat">{method.category}</span>
-          </div>
-          <p>{method.description}</p>
-        </button>
-      ))}
-    </div>
-  );
-}
+const featuredIds = new Set<string>([...CORE_METHODS, ...WORKSHOPS].map(({ id }) => id));
+const otherMethods = methods.filter(({ id }) => !featuredIds.has(id));
 
 export function LearnHome({
   onOpenMethod,
@@ -85,95 +44,108 @@ export function LearnHome({
 }) {
   const [showAllMethods, setShowAllMethods] = useState(false);
 
-  const heroIds = new Set(HERO_METHODS.map((h) => h.id));
-  const methodById = new Map(methods.map((m) => [m.id, m]));
-  const workshops = methods.filter((m) => WORKSHOP_IDS.has(m.id));
-  const otherMethods = methods.filter((m) => !heroIds.has(m.id) && !WORKSHOP_IDS.has(m.id));
-
   return (
-    <div className="v3-learn-home" data-testid="v3-learn-home">
-      <header className="v3-section-head">
-        <div>
-          <h1 data-v3-screen-heading>Learn</h1>
-          <p className="v3-section-sub">
-            Explore solving methods and case libraries.
-          </p>
-        </div>
+    <div className="v3-learn-ledger" data-testid="v3-learn-home">
+      <header className="v3-ledger-header">
+        <h1 data-v3-screen-heading>Learn</h1>
+        <p>{CORE_METHODS.length} core <span>·</span> {quickCaseSets.length} case sets <span>·</span> {WORKSHOPS.length} workshops</p>
       </header>
 
-      <section className="v3-learn-tier" aria-label="Core solving methods">
-        <div className="v3-group-label">Core Methods</div>
-        <div className="v3-hero-methods-grid">
-          {HERO_METHODS.map((hero) => {
-            const method = methodById.get(hero.id);
-            if (!method) return null;
+      <section className="v3-ledger-section" aria-label="Core solving methods">
+        <h2>Core Methods</h2>
+        <div className="v3-ledger-core">
+          {CORE_METHODS.map((method, index) => (
+            <button
+              key={method.id}
+              type="button"
+              className="v3-ledger-card v3-ledger-method"
+              style={{ "--method-accent": `var(--v3-${method.accent})` } as CSSProperties}
+              data-method-id={method.id}
+              data-testid={`v3-hero-method-${method.id}`}
+              aria-label={method.title}
+              aria-describedby={`v3-ledger-summary-${method.id}`}
+              onClick={() => onOpenMethod(method.id)}
+            >
+              <span className="v3-ledger-method-body">
+                <span className="v3-ledger-method-copy">
+                  <span className="v3-ledger-index" aria-hidden="true">0{index + 1} <span> / </span> {method.stages.length} stages</span>
+                  <span className="v3-ledger-title">{method.title}</span>
+                  <span id={`v3-ledger-summary-${method.id}`} className="v3-ledger-desc">{method.summary}</span>
+                </span>
+                <span className="v3-ledger-cube" aria-hidden="true">
+                  <TactileCube3D stagePreset={method.preset} size={44} interactive={false} />
+                </span>
+              </span>
+              <span className="v3-ledger-method-footer">
+                <span className="v3-ledger-stages">
+                  {method.stages.map((stage) => <span key={stage}>{stage}</span>)}
+                </span>
+                <ArrowRight size={16} className="v3-ledger-arrow" aria-hidden="true" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="v3-ledger-section" aria-label="Algorithm case sets">
+        <h2>Quick Case Sets</h2>
+        <div className="v3-ledger-cases">
+          {quickCaseSets.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="v3-ledger-card v3-ledger-case"
+              data-testid={`v3-learn-collection-${item.id}`}
+              onClick={() => onOpenCollection(item.id)}
+            >
+              <strong>{item.label}</strong>
+              <span className="v3-ledger-case-count">{item.count}<span className="sr-only"> cases</span></span>
+              <span className="v3-ledger-desc">{CASE_DESCRIPTIONS[item.id]}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="v3-ledger-section" aria-label="Method Workshops">
+        <h2>Method Workshops</h2>
+        <div className="v3-ledger-workshops">
+          {WORKSHOPS.map((workshop) => {
+            const moves = METHOD_WORKSHOPS[workshop.id]?.[0]?.examples?.[0]?.alg?.split(" ").slice(0, 4).join(" ");
             return (
-              <button
-                key={hero.id}
-                type="button"
-                className="v3-hero-method-tile"
-                data-method-id={hero.id}
-                data-testid={`v3-hero-method-${hero.id}`}
-                onClick={() => onOpenMethod(hero.id)}
-              >
-                <div className="v3-hero-method-cube" aria-hidden="true">
-                  <TactileCube3D
-                    stagePreset={hero.preset}
-                    size={88}
-                    ariaLabel={`${method.name} cube stage preview`}
-                  />
-                </div>
-                <div className="v3-hero-method-meta">
-                  <div className="v3-hero-method-title-row">
-                    <h2>{method.name}</h2>
-                    <ArrowRight size={15} className="v3-tile-arrow" aria-hidden="true" />
-                  </div>
-                  <p className="v3-hero-method-desc">{hero.tagline}</p>
-                  <span className="v3-stage-chain">{hero.stagesSummary}</span>
-                </div>
+              <button key={workshop.id} type="button" className="v3-ledger-card v3-ledger-workshop" onClick={() => onOpenMethod(workshop.id)}>
+                <span className="v3-ledger-title">{workshop.title}</span>
+                <span className="v3-ledger-desc">{workshop.summary}</span>
+                <span className="v3-ledger-replay">
+                  <span className="v3-ledger-moves" aria-hidden="true">{moves}</span>
+                  <span className="v3-ledger-replay-action"><Play size={12} aria-hidden="true" /> Worked solve</span>
+                </span>
               </button>
             );
           })}
         </div>
       </section>
 
-      <section className="v3-learn-tier v3-surface-muted v3-collections-bar" aria-label="Algorithm case sets">
-        <div className="v3-group-label">Quick Case Sets</div>
-        <div className="v3-pill-row">
-          {quickCaseSets.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="v3-library-pill"
-              data-testid={`v3-learn-collection-${item.id}`}
-              onClick={() => onOpenCollection(item.id)}
-            >
-              <span>{item.label}</span>
-              <span className="v3-count-chip v3-mono">{item.count}</span>
+      <section className="v3-ledger-more" aria-label="Additional documented methods">
+        <button
+          type="button"
+          className="v3-ledger-card v3-ledger-more-trigger"
+          aria-expanded={showAllMethods}
+          aria-controls="v3-ledger-other-methods"
+          onClick={() => setShowAllMethods((value) => !value)}
+          data-testid="v3-all-methods-toggle"
+        >
+          <strong>More Methods</strong>
+          <span className="v3-ledger-case-count">{otherMethods.length}<span className="sr-only"> additional methods</span></span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        <div id="v3-ledger-other-methods" className="v3-ledger-workshops v3-ledger-other" hidden={!showAllMethods}>
+          {showAllMethods && otherMethods.map((method) => (
+            <button key={method.id} type="button" className="v3-ledger-card v3-ledger-workshop" onClick={() => onOpenMethod(method.id)}>
+              <span className="v3-ledger-title">{method.name}</span>
+              <span className="v3-ledger-desc">{method.description}</span>
             </button>
           ))}
         </div>
-      </section>
-
-      <section className="v3-learn-tier" aria-label="Method Workshops">
-        <div className="v3-group-label">Method Workshops</div>
-        <MethodTiles items={workshops} onOpen={onOpenMethod} />
-      </section>
-
-      <section className="v3-learn-tier v3-other-methods" aria-label="Additional documented methods">
-        <div className="v3-group-label">More Methods</div>
-        <button
-          type="button"
-          className="v3-disclosure-btn"
-          aria-expanded={showAllMethods}
-          onClick={() => setShowAllMethods((v) => !v)}
-          data-testid="v3-all-methods-toggle"
-        >
-          <span>{otherMethods.length} Additional Methods</span>
-          {showAllMethods ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
-
-        {showAllMethods && <MethodTiles items={otherMethods} onOpen={onOpenMethod} />}
       </section>
     </div>
   );

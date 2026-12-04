@@ -24,3 +24,21 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     });
   });
 }
+
+test("Learn stays within a small screen and has a visible keyboard path", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/#/learn");
+  const home = page.getByTestId("v3-learn-home");
+  const cfop = home.getByRole("button", { name: "CFOP", exact: true });
+  await expect(cfop).toBeVisible();
+  const overflow = await home.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await expect(home.getByRole("region", { name: "Algorithm case sets" }).getByRole("button")).toHaveCount(7);
+
+  await page.getByTestId("v3-topbar-account-btn").focus();
+  await page.keyboard.press("Tab");
+  await expect(cfop).toBeFocused();
+  await expect(cfop).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/learn\/method\/cfop$/);
+});
