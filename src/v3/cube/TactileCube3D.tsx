@@ -141,8 +141,8 @@ export function TactileCube3D({
     <div
       className={`v3-cube-scene ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
       style={{
-        width: Math.round(size * 1.45),
-        height: Math.round(size * 1.45),
+        width: Math.round(size * 1.68),
+        height: Math.round(size * 1.68),
         perspective: `${size * 5.2}px`,
       }}
       role="img"
@@ -197,6 +197,13 @@ export function TactileCube3D({
           ["--v3-cube-half" as string]: `${half}px`,
         }}
       >
+        {FACES.map((face) => (
+          <div
+            key={`core-${face}`}
+            className={`v3-cube-core-face v3-core-${face}`}
+            aria-hidden="true"
+          />
+        ))}
         {FACES.map((face) => (
           <div key={face} className={`v3-cube-face v3-face-${face}`}>
             {(byFace.get(face) ?? []).map((st) => (

@@ -60,7 +60,7 @@ export function LivingCube({
           stagePreset={stagePreset}
           snapSolvedSerial={snapSolvedSerial}
           suspended={suspended}
-          size={compact ? 116 : isMobileViewport ? 124 : 156}
+          size={compact ? 112 : isMobileViewport ? 120 : 156}
           ariaLabel={ariaLabel}
         />
       ) : (
