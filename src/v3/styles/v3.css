@@ -696,6 +696,13 @@
   overflow-y: auto;
 }
 
+@media (min-width: 960px) {
+  .v3-solve-page {
+    /* Use some of the empty space below the workspace to center the digits. */
+    padding-bottom: calc(20px + clamp(0px, 30dvh - 186px, 84px));
+  }
+}
+
 .v3-solve-context {
   width: 100%;
   flex-shrink: 0;
@@ -831,6 +838,7 @@
 }
 
 .v3-timer-column {
+  container-type: inline-size;
   min-width: 0;
   width: 100%;
   display: flex;
@@ -844,7 +852,7 @@
   flex: 0 0 auto;
   width: 100%;
   max-width: none;
-  min-height: clamp(168px, 22vh, 210px);
+  min-height: clamp(196px, 39dvh, 370px);
   padding: clamp(20px, 2.8vh, 30px) 20px 14px;
   border: 1px solid transparent;
   border-radius: 20px;
@@ -866,9 +874,14 @@
   display: none;
 }
 
-.v3-solve-page .timer-area[data-timer-ready="true"]:focus-visible {
-  background: var(--v3-surface);
-  border-color: var(--v3-line-strong);
+/* Keep the timer frame and label clean; indicate Tab focus at the status dot. */
+.v3-solve-page .timer-area:focus-visible {
+  outline: none;
+}
+
+.v3-solve-page .timer-area:is(.idle, .stopped):not([data-timer-auto-focus]):focus-visible .status-dot {
+  outline: 2px solid var(--v3-ink);
+  outline-offset: 2px;
 }
 
 .v3-solve-page .timer-area.arming {
@@ -883,7 +896,8 @@
 
 .v3-solve-page .timer-digits {
   font-family: var(--v3-font-mono);
-  font-size: clamp(4.2rem, 11vw, 8.6rem);
+  /* Use the available timer column without overrunning the cube or controls. */
+  font-size: clamp(3rem, min(15vw, 24dvh, 27cqi), 12rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -893,7 +907,7 @@
 }
 
 .v3-solve-page .timer-digits.minutes {
-  font-size: clamp(3.3rem, 8.6vw, 6.8rem);
+  font-size: clamp(2.4rem, min(12vw, 20dvh, 18.5cqi), 9.5rem);
 }
 
 .v3-solve-page .timer-area.ready .timer-digits {
@@ -1454,11 +1468,6 @@
     gap: 10px;
   }
 
-  .v3-solve-workspace {
-    margin-block: 0;
-    gap: 10px;
-  }
-
   .v3-solve-context {
     gap: 6px 8px;
   }
@@ -1524,8 +1533,8 @@
     gap: 6px;
   }
 
-  .v3-solve-page .timer-digits {
-    font-size: clamp(3.4rem, 15vw, 5rem);
+  .v3-solve-page .timer-digits:not(.minutes) {
+    font-size: clamp(3.4rem, min(19vw, 25cqi), 6.6rem);
   }
 
   .v3-post-solve-slot {

@@ -12,6 +12,9 @@ test.describe("A Perm V3 Phase 1 regressions", () => {
     const scrambleEl = page.getByTestId("v3-scramble-text");
     await expect(scrambleEl).not.toContainText("Generating", { timeout: 20000 });
 
+    const timer = page.locator("#timer");
+    await expect(timer).toHaveAttribute("data-timer-ready", "true");
+    await expect(timer).toBeFocused();
     const stage = page.locator(".v3-solve-stage");
     await page.keyboard.down("Space");
     await expect(stage).toHaveAttribute("data-timer-phase", "ready", { timeout: 3000 });

@@ -75,8 +75,20 @@ export function InputProvider({ children }: { children: ReactNode }) {
       (preferredSurfaceId
         ? surfaces.find((s) => s.id === preferredSurfaceId && s.visible)
         : undefined) ?? surfaces.find((s) => s.visible);
-    if (!target?.root) return false;
-    target.root.focus({ preventScroll: true });
+    const root = target?.root;
+    if (!root) return false;
+    if (document.activeElement === root) return true;
+
+    // Quiet app-driven focus, not native focus reached with Tab/Shift+Tab.
+    root.setAttribute("data-timer-auto-focus", "");
+    root.focus({ preventScroll: true });
+    if (document.activeElement !== root) {
+      root.removeAttribute("data-timer-auto-focus");
+      return false;
+    }
+    root.addEventListener("blur", () => {
+      root.removeAttribute("data-timer-auto-focus");
+    }, { once: true });
     return true;
   }, []);
 

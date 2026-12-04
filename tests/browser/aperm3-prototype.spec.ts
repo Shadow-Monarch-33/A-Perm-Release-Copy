@@ -17,17 +17,43 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     const timer = page.locator("#timer");
     await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 15000 });
 
+    // Only the status dot indicates deliberate Tab focus. Neither the timer
+    // frame nor its label should acquire a selection-like highlight.
+    const timerStatus = timer.locator(".timer-status");
+    const statusDot = timerStatus.locator(".status-dot");
+    await expect(timer).toBeFocused();
+    await expect(timer).toHaveCSS("outline-style", "none");
+    await expect(timerStatus).toHaveCSS("text-decoration-line", "none");
+    await expect(statusDot).toHaveCSS("outline-style", "none");
+    await page.keyboard.press("Tab");
+    await expect(timer).not.toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(timer).toBeFocused();
+    await expect(timer).toHaveCSS("outline-style", "none");
+    await expect(timerStatus).toHaveCSS("text-decoration-line", "none");
+    await expect(statusDot).toHaveCSS("outline-style", "solid");
+
+    const desktopDigitsCenter = await timer.getByTestId("timer-digits").evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return (rect.top + rect.height / 2) / window.innerHeight;
+    });
+    expect(desktopDigitsCenter).toBeGreaterThanOrEqual(0.46);
+    expect(desktopDigitsCenter).toBeLessThanOrEqual(0.57);
+
     // Check dominant timer geometry at 1280x720 (no scramble/cube overlap, baseline visible)
     await page.setViewportSize({ width: 1280, height: 720 });
     const geom = await page.evaluate(() => {
       const ws = document.querySelector("[data-testid=v3-solve-workspace]")?.getBoundingClientRect();
       const timerRect = document.querySelector("#timer")?.getBoundingClientRect();
+      const digits = document.querySelector("#timer .timer-digits");
       const cubeRect = document.querySelector(".v3-cube-companion")?.getBoundingClientRect();
       const scrambleRect = document.querySelector("[data-testid=v3-scramble-text]")?.getBoundingClientRect();
       const baselineRect = document.querySelector("[data-testid=v3-baseline-strip]")?.getBoundingClientRect();
       return {
         widthShare: ws && timerRect ? timerRect.width / ws.width : 0,
         timerWidth: timerRect?.width ?? 0,
+        timerHeight: timerRect?.height ?? 0,
+        digitsSize: digits ? parseFloat(getComputedStyle(digits).fontSize) : 0,
         cubeWidth: cubeRect?.width ?? 0,
         scrambleBottom: scrambleRect?.bottom ?? 0,
         timerTop: timerRect?.top ?? 0,
@@ -37,6 +63,8 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
       };
     });
     expect(geom.widthShare).toBeGreaterThanOrEqual(0.54);
+    expect(geom.digitsSize).toBeGreaterThanOrEqual(165);
+    expect(geom.timerHeight).toBeGreaterThanOrEqual(275);
     expect(geom.timerWidth).toBeGreaterThanOrEqual(geom.cubeWidth * 2.5);
     expect(geom.timerTop).toBeGreaterThanOrEqual(geom.scrambleBottom);
     expect(geom.cubeLeft).toBeGreaterThanOrEqual(geom.timerRight);
@@ -63,14 +91,19 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await timer.focus();
     await page.keyboard.down("Space");
     await expect(timer).toHaveClass(/ready/);
+    await expect(timerStatus).toHaveCSS("text-decoration-line", "none");
+    await expect(timer).toHaveCSS("outline-style", "none");
     await page.keyboard.up("Space");
     await expect(timer).toHaveClass(/running/);
+    await expect(timer).toHaveCSS("outline-style", "none");
     await expect(timer).toHaveClass(/immersive-timer/);
     await expect(page.locator(".v3-shell")).toHaveAttribute("data-receded", "true");
 
     await page.waitForTimeout(90);
     await page.keyboard.press("Space");
     await expect(timer).toHaveClass(/stopped/);
+    await expect(timerStatus).toHaveCSS("text-decoration-line", "none");
+    await expect(timer).toHaveCSS("outline-style", "none");
     await expect(page.locator(".v3-shell")).toHaveAttribute("data-receded", "false");
 
     // First solve earns PERSONAL BEST badge and increments history count
@@ -94,6 +127,20 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     );
     expect(noOverflow320).toBe(true);
+    const mobileDigits = timer.getByTestId("timer-digits");
+    const mobileGeometry = await mobileDigits.evaluate((el) => {
+      const face = el.closest("#timer")!.getBoundingClientRect();
+      const digits = el.getBoundingClientRect();
+      return {
+        fits: digits.left >= face.left && digits.right <= face.right,
+        fontSize: parseFloat(getComputedStyle(el).fontSize),
+      };
+    });
+    expect(mobileGeometry.fits).toBe(true);
+    expect(mobileGeometry.fontSize).toBeGreaterThanOrEqual(60);
+    const baseline = page.getByTestId("v3-baseline-strip");
+    await baseline.scrollIntoViewIfNeeded();
+    await expect(baseline).toBeInViewport();
     expect(errors).toEqual([]);
   });
 
