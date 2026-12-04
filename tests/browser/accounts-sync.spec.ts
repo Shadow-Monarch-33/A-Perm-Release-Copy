@@ -644,7 +644,9 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     // Profile route + private display name + ellipsis at 320px + reload persistence + user-scope isolation + Settings focus recovery
     await expect(pageA.locator('.v3-topbar button[aria-label="Settings"]')).toHaveCount(0);
-    await expect(pageA.getByTestId("v3-topbar-account-btn")).toContainText("Account");
+    const fallbackNameA = (await pageA.getByTestId("v3-profile-heading-name").innerText()).trim();
+    expect(fallbackNameA).toMatch(/^[A-Za-z]+\d{3}$/);
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toHaveAttribute("title", fallbackNameA);
     await expect(pageA.getByTestId("v3-topbar-account-btn")).not.toContainText(emailA);
 
     await pageA.getByTestId("v3-topbar-account-btn").click();
@@ -724,8 +726,9 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const pageC = await ctxC.newPage();
     await loginWithPassword(pageC, emailB, passwordB);
     await pageC.goto("/#/profile");
-    await expect(pageC.getByTestId("v3-profile-heading-name")).toHaveText("Account");
-    await expect(pageC.getByTestId("v3-topbar-account-btn")).toContainText("Account");
+    const fallbackNameC = (await pageC.getByTestId("v3-profile-heading-name").innerText()).trim();
+    expect(fallbackNameC).toMatch(/^[A-Za-z]+\d{3}$/);
+    await expect(pageC.getByTestId("v3-topbar-account-btn")).toHaveAttribute("title", fallbackNameC);
     await expect(pageC.getByTestId("v3-topbar-account-btn")).not.toContainText(longName);
     await ctxC.close();
 
