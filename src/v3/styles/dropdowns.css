@@ -1,0 +1,367 @@
+/* Shared V3 picker appearance. Portal surfaces use the same tokens as the shell. */
+:where(.v3-shell, .v3-picker) {
+  --v3-menu-surface: #faf9f6;
+  --v3-menu-line: #ddd9ce;
+  --v3-menu-ink: #20241f;
+  --v3-menu-muted: #58625b;
+  --v3-menu-accent: #086841;
+  --v3-menu-selected: #e2efe8;
+  --v3-menu-selected-line: #b7d6c5;
+  --v3-menu-hover: #eeece5;
+  --v3-menu-shadow: 0 8px 24px rgb(20 28 23 / 14%);
+}
+
+:root[data-theme="dark"] :where(.v3-shell, .v3-picker) {
+  --v3-menu-surface: #1b1e1a;
+  --v3-menu-line: #3b4139;
+  --v3-menu-ink: #f0eee8;
+  --v3-menu-muted: #a9afa6;
+  --v3-menu-accent: #63ddb0;
+  --v3-menu-selected: #20382d;
+  --v3-menu-selected-line: #365f4b;
+  --v3-menu-hover: #272c26;
+  --v3-menu-shadow: 0 10px 25px rgb(0 0 0 / 30%);
+}
+
+.v3-picker-backdrop {
+  background: rgb(15 20 16 / 14%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.v3-picker.puzzle-popover,
+.v3-shell .v3-account-menu {
+  box-sizing: border-box;
+  padding: 6px;
+  background: var(--v3-menu-surface);
+  color: var(--v3-menu-ink);
+  border: 1px solid var(--v3-menu-line);
+  border-radius: 10px;
+  box-shadow: var(--v3-menu-shadow);
+}
+
+.v3-picker.puzzle-popover {
+  display: flex;
+  flex-direction: column;
+  max-height: min(68dvh, 420px);
+  overflow: hidden;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  animation: v3-picker-in 120ms ease-out;
+}
+
+.v3-event-picker {
+  width: min(415px, calc(100vw - 16px));
+}
+
+.v3-session-picker {
+  width: min(376px, calc(100vw - 16px));
+}
+
+@keyframes v3-picker-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.v3-picker .puzzle-popover-header {
+  flex: none;
+  gap: 8px;
+  min-height: 38px;
+  margin: 0;
+  padding: 2px 6px 5px;
+  border-color: var(--v3-menu-line);
+}
+
+.v3-picker .puzzle-popover-title {
+  margin: 0;
+  color: var(--v3-menu-ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.v3-picker .puzzle-popover-subtitle {
+  margin: 1px 0 0;
+  color: var(--v3-menu-muted);
+  font-size: 11px;
+}
+
+.v3-picker .puzzle-close-btn {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--v3-menu-ink);
+}
+
+.v3-picker .puzzle-popover-body {
+  min-height: 0;
+  padding: 6px 2px 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: none;
+}
+
+.v3-picker .puzzle-group {
+  margin: 0;
+}
+
+.v3-picker .puzzle-group + .puzzle-group {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--v3-menu-line);
+}
+
+.v3-picker .puzzle-group-title {
+  margin: 0 0 3px 5px;
+  color: var(--v3-menu-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+}
+
+.v3-picker .puzzle-event-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.v3-picker .puzzle-option,
+.v3-picker .session-row,
+.v3-shell .v3-account-menu-item {
+  min-width: 0;
+  min-height: 36px;
+  padding: 3px 7px;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v3-menu-ink);
+  font-size: 13px;
+  transition: background-color 100ms ease;
+}
+
+.v3-picker .puzzle-option:not(:disabled):hover,
+.v3-picker .session-row:hover,
+.v3-picker .puzzle-close-btn:hover,
+.v3-shell .v3-account-menu-item:hover {
+  background: var(--v3-menu-hover);
+}
+
+.v3-picker .puzzle-option[aria-selected="true"],
+.v3-picker .puzzle-option[aria-selected="true"]:hover,
+.v3-picker .session-row.selected {
+  background: var(--v3-menu-selected);
+  border-color: var(--v3-menu-selected-line);
+}
+
+.v3-picker .puzzle-option[aria-selected="true"] .puzzle-option-name,
+.v3-picker .puzzle-option-check {
+  color: var(--v3-menu-accent);
+}
+
+.v3-picker :is(.puzzle-option, .puzzle-close-btn, .session-select-btn, .session-row-actions button):focus-visible,
+.v3-shell .v3-account-menu-item:focus-visible {
+  outline: 2px solid var(--v3-menu-accent);
+  outline-offset: -2px;
+}
+
+.v3-picker .puzzle-option-badge {
+  width: auto;
+  min-width: 25px;
+  height: 24px;
+  padding-inline: 3px;
+  border-radius: 5px;
+  border-color: var(--v3-menu-line);
+  background: var(--v3-menu-surface);
+  color: var(--v3-menu-ink);
+  font-size: 10px;
+}
+
+.v3-picker .puzzle-option-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--v3-menu-ink);
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.v3-picker .puzzle-option--pending {
+  opacity: 0.7;
+}
+
+.v3-picker .puzzle-option--pending .puzzle-option-name {
+  color: var(--v3-menu-muted);
+}
+
+.v3-picker :is(.puzzle-unofficial-tag, .puzzle-pending-tag) {
+  flex: none;
+  margin-left: auto;
+  padding-inline: 4px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.v3-picker .puzzle-option-check {
+  width: 14px;
+  height: 14px;
+}
+
+.v3-picker .session-popover-body {
+  gap: 7px;
+}
+
+.v3-picker .session-list,
+.v3-picker .session-archived-group {
+  gap: 3px;
+}
+
+.v3-picker .session-select-btn {
+  border-radius: 5px;
+  padding: 4px 3px;
+}
+
+.v3-picker .session-row-name {
+  font-size: 13px;
+}
+
+.v3-picker .session-row-actions .icon-button {
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 5px;
+}
+
+.v3-shell :is(.puzzle-selector-trigger, .session-selector-trigger) {
+  min-height: 36px;
+  border: 1px solid var(--v3-menu-line);
+  border-radius: 8px;
+  background: var(--v3-menu-surface);
+  color: var(--v3-menu-ink);
+}
+
+.v3-shell :is(.puzzle-selector-trigger, .session-selector-trigger):hover:not(:disabled),
+.v3-shell :is(.puzzle-selector-trigger, .session-selector-trigger)[aria-expanded="true"] {
+  background: var(--v3-menu-hover);
+  border-color: var(--v3-menu-selected-line);
+  box-shadow: none;
+}
+
+.v3-shell .v3-account-menu {
+  width: min(184px, calc(100vw - 16px));
+  max-height: min(65dvh, 420px);
+  overflow: auto;
+}
+
+.v3-shell .v3-account-menu-item {
+  /* Keep the shell's aligned icon and label columns. */
+  padding-inline: 8px;
+}
+
+/* Native controls keep form semantics and OS fallback in unsupported browsers. */
+.v3-shell select:not([multiple], [size]) {
+  appearance: none;
+  min-height: 36px;
+  max-width: 100%;
+  padding-inline: 9px 27px;
+  border: 1px solid var(--v3-menu-line);
+  border-radius: 8px;
+  background-color: var(--v3-menu-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23758078' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  color: var(--v3-menu-ink);
+  text-overflow: ellipsis;
+}
+
+.v3-shell select:not([multiple], [size]):focus-visible {
+  outline: 2px solid var(--v3-menu-accent);
+  outline-offset: 1px;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .v3-shell select:not([multiple], [size]),
+  .v3-shell select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+
+  .v3-shell select:not([multiple], [size]) {
+    align-items: center;
+    gap: 6px;
+    padding-inline-end: 8px;
+    background-image: none;
+  }
+
+  .v3-shell select:not([multiple], [size])::picker(select) {
+    box-sizing: border-box;
+    max-block-size: min(65dvh, 420px);
+    max-inline-size: calc(100vw - 16px);
+    padding: 6px;
+    border: 1px solid var(--v3-menu-line);
+    border-radius: 10px;
+    background: var(--v3-menu-surface);
+    color: var(--v3-menu-ink);
+    box-shadow: var(--v3-menu-shadow);
+    overflow: auto;
+  }
+
+  .v3-shell select:not([multiple], [size])::picker-icon {
+    color: var(--v3-menu-muted);
+    font-size: 12px;
+  }
+
+  .v3-shell select:not([multiple], [size]) option {
+    min-height: 36px;
+    padding: 6px 8px;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--v3-menu-ink);
+    font-size: 13px;
+  }
+
+  .v3-shell select:not([multiple], [size]) option:checked {
+    background: var(--v3-menu-selected);
+    border-color: var(--v3-menu-selected-line);
+  }
+
+  .v3-shell select:not([multiple], [size]) option:hover:not(:disabled, :checked) {
+    background: var(--v3-menu-hover);
+  }
+
+  .v3-shell select:not([multiple], [size]) option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--v3-menu-accent);
+  }
+}
+
+@media (max-width: 379px) {
+  .v3-event-picker .puzzle-event-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .v3-picker .puzzle-option,
+  .v3-shell .v3-account-menu-item,
+  .v3-shell select:not([multiple], [size]) option {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-picker.puzzle-popover,
+  .v3-picker *,
+  .v3-shell .v3-account-menu,
+  .v3-shell .v3-account-menu-item {
+    animation: none;
+    transition: none;
+  }
+}

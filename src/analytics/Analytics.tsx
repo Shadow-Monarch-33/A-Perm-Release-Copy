@@ -54,6 +54,7 @@ export default function Analytics({
   onDialog,
   routeSubview = "summary",
   onRouteSubviewChange,
+  compactPickers = false,
 }: {
   currentEvent: EventId;
   onEventChange: (eventId: EventId) => void;
@@ -70,6 +71,7 @@ export default function Analytics({
   onDialog: (open: boolean) => void;
   routeSubview?: ProgressRouteSubview;
   onRouteSubviewChange?: (subview: ProgressRouteSubview) => void;
+  compactPickers?: boolean;
 }) {
   const [scopeSessionId, setScopeSessionId] = useState<string>(activeSessionId);
   const [dateRange, setDateRange] = useState<DateRangeFilter>("all");
@@ -192,6 +194,7 @@ export default function Analytics({
 
         <div className="analytics-controls">
           <PuzzleSelector
+            compact={compactPickers}
             currentEvent={currentEvent}
             onSelect={onEventChange}
           />

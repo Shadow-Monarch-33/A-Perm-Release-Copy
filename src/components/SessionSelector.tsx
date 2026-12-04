@@ -22,6 +22,7 @@ export function SessionSelector({
   activeSessionId,
   solves,
   disabled = false,
+  compact = false,
   onSelect,
   onCreate,
   onRename,
@@ -35,6 +36,7 @@ export function SessionSelector({
   activeSessionId: string;
   solves: readonly Solve[];
   disabled?: boolean;
+  compact?: boolean;
   onSelect: (sessionId: string) => void;
   onCreate: (name: string) => void;
   onRename: (sessionId: string, name: string) => void;
@@ -133,8 +135,9 @@ export function SessionSelector({
         onClose={() => setOpenSafe(false)}
         triggerRef={triggerRef}
         ariaLabel={`${puzzle.name} recording sessions`}
-        className="puzzle-popover session-popover"
-        backdropClassName="puzzle-backdrop"
+        className={`puzzle-popover session-popover${compact ? " v3-picker v3-session-picker" : ""}`}
+        backdropClassName={compact ? "puzzle-backdrop v3-picker-backdrop" : "puzzle-backdrop"}
+        compactPicker={compact}
       >
         <div className="puzzle-popover-header">
           <div>
@@ -142,7 +145,7 @@ export function SessionSelector({
               Recording session · {puzzle.shortName}
             </h3>
             <p className="puzzle-popover-subtitle">
-              New solves in Timer save to this {puzzle.name} recording session
+              {compact ? "New solves go to the selected session." : `New solves in Timer save to this ${puzzle.name} recording session`}
             </p>
           </div>
           <button

@@ -34,6 +34,8 @@ export function Popover({
   showBackdrop = true,
   autoFocusOnOpen = true,
   restoreFocusOnClose = true,
+  compactPicker = false,
+  initialFocusSelector,
   onPointerEnter,
   onPointerLeave,
   onKeyDownExtra,
@@ -50,6 +52,8 @@ export function Popover({
   showBackdrop?: boolean;
   autoFocusOnOpen?: boolean;
   restoreFocusOnClose?: boolean;
+  compactPicker?: boolean;
+  initialFocusSelector?: string;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
   onKeyDownExtra?: (e: ReactKeyboardEvent<HTMLDivElement>) => void;
@@ -83,13 +87,13 @@ export function Popover({
       setFloatingStyle({
         position: "fixed",
         top: "auto",
-        bottom: 0,
-        left: 0,
-        right: 0,
+        bottom: compactPicker ? "calc(8px + env(safe-area-inset-bottom, 0px))" : 0,
+        left: compactPicker ? 8 : 0,
+        right: compactPicker ? 8 : 0,
         margin: 0,
-        width: "100%",
-        maxWidth: "100vw",
-        maxHeight: "82dvh",
+        width: compactPicker ? "auto" : "100%",
+        maxWidth: compactPicker ? "calc(100vw - 16px)" : "100vw",
+        maxHeight: compactPicker ? "min(68dvh, 420px)" : "82dvh",
         zIndex: 201,
       });
       return;
@@ -157,10 +161,10 @@ export function Popover({
       bottom: "auto",
       margin: 0,
       maxWidth: `calc(100vw - ${VIEWPORT_MARGIN * 2}px)`,
-      maxHeight: `calc(100dvh - ${VIEWPORT_MARGIN * 2}px)`,
+      maxHeight: compactPicker ? "min(68dvh, 420px)" : `calc(100dvh - ${VIEWPORT_MARGIN * 2}px)`,
       zIndex: 201,
     });
-  }, [placement, triggerRef]);
+  }, [compactPicker, placement, triggerRef]);
 
   useLayoutEffect(() => {
     const panel = popoverRef.current;
@@ -236,12 +240,23 @@ export function Popover({
       queueMicrotask(() => {
         const container = popoverRef.current;
         if (!container) return;
-        if (container.contains(document.activeElement)) return;
+        if (!initialFocusSelector && container.contains(document.activeElement)) return;
         const firstFocusable =
+          (initialFocusSelector ? container.querySelector<HTMLElement>(initialFocusSelector) : null) ??
           container.querySelector<HTMLElement>("[autofocus]") ??
           container.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ??
           container;
         firstFocusable.focus({ preventScroll: true });
+        if (initialFocusSelector) {
+          // Bring the current option into the picker without moving the page.
+          const scrollArea = firstFocusable.closest<HTMLElement>(".puzzle-popover-body");
+          if (scrollArea) {
+            const row = firstFocusable.getBoundingClientRect();
+            const area = scrollArea.getBoundingClientRect();
+            if (row.top < area.top) scrollArea.scrollTop -= area.top - row.top;
+            else if (row.bottom > area.bottom) scrollArea.scrollTop += row.bottom - area.bottom;
+          }
+        }
       });
     }
 
@@ -249,7 +264,7 @@ export function Popover({
       document.removeEventListener("pointerdown", handleOutsidePointer, true);
       unregisterOverlay?.();
     };
-  }, [open, coordinator, overlayId, triggerRef, autoFocusOnOpen]);
+  }, [open, coordinator, overlayId, triggerRef, autoFocusOnOpen, initialFocusSelector]);
 
   function handleKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
     onKeyDownExtra?.(e);

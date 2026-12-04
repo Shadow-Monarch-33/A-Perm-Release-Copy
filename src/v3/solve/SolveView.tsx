@@ -165,11 +165,13 @@ export function SolveView({
       <div className="v3-solve-context v3-context-strip" data-testid="v3-solve-context">
         <div className="v3-solve-context-left">
           <PuzzleSelector
+            compact
             currentEvent={currentEvent}
             onSelect={onEventChange}
             disabled={locked}
           />
           <SessionSelector
+            compact
             currentEvent={currentEvent}
             sessions={sessions}
             activeSessionId={activeSessionId}
