@@ -67,3 +67,20 @@ export async function getSupabaseClient(): Promise<SupabaseClient> {
   cachedConfigKey = key;
   return cachedClient;
 }
+
+export async function createEphemeralSupabaseClient(): Promise<SupabaseClient> {
+  const cfg = getSupabaseConfig();
+  if (!cfg) {
+    throw new Error("Account sync is not configured in this build.");
+  }
+  const { createClient } = await import("@supabase/supabase-js");
+  return createClient(cfg.url, cfg.key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      flowType: "pkce",
+      storageKey: "aperm-auth-recovery-ephemeral-v1",
+    },
+  });
+}

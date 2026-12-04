@@ -25,6 +25,7 @@ import {
   type ActivityLockState,
 } from "./scopeManager";
 import {
+  createEphemeralSupabaseClient,
   getConfiguredOAuthProviders,
   getSupabaseClient,
   isAccountSyncConfigured,
@@ -63,6 +64,16 @@ export interface AccountContextValue {
     options?: { shouldCreateUser?: boolean },
   ) => Promise<void>;
   verifyOtp: (email: string, token: string) => Promise<void>;
+  signUpWithPassword: (email: string, password: string) => Promise<void>;
+  verifySignUpOtp: (email: string, token: string) => Promise<void>;
+  resendSignUpOtp: (email: string) => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
+  verifyRecoveryAndSetPassword: (
+    email: string,
+    token: string,
+    newPassword: string,
+  ) => Promise<void>;
   signInWithOAuth: (provider: OAuthProviderId) => Promise<void>;
   signOut: (
     mode: SignOutMode,
@@ -353,6 +364,26 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const enterVerifiedSession = useCallback(
+    async (userId: string, userEmail: string) => {
+      const current = controller.getScope();
+      if (current.kind === "account" && current.accountId !== userId) {
+        await controller.teardownToGuest();
+      }
+
+      const nextScope = controller.enterAccount(userId, userEmail);
+      if (nextScope.kind !== "account") return;
+
+      await runSyncCycle(controller, userId, nextScope.generation);
+      if (!controller.isCurrent(userId, nextScope.generation)) {
+        return;
+      }
+      await refreshStatus(controller.getScope());
+      setDataVersion((v) => v + 1);
+    },
+    [controller, refreshStatus],
+  );
+
   const verifyOtp = useCallback(
     async (email: string, token: string) => {
       const client = await getSupabaseClient();
@@ -366,27 +397,104 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (!user?.id) {
         throw new Error("Verification succeeded without an account ID.");
       }
-
-      // If switching from another account, run full fenced teardown first.
-      const current = controller.getScope();
-      if (current.kind === "account" && current.accountId !== user.id) {
-        await controller.teardownToGuest();
-      }
-
-      const nextScope = controller.enterAccount(
-        user.id,
-        user.email ?? email.trim(),
-      );
-      if (nextScope.kind !== "account") return;
-
-      await runSyncCycle(controller, user.id, nextScope.generation);
-      if (!controller.isCurrent(user.id, nextScope.generation)) {
-        return;
-      }
-      await refreshStatus(controller.getScope());
-      setDataVersion((v) => v + 1);
+      await enterVerifiedSession(user.id, user.email ?? email.trim());
     },
-    [controller, refreshStatus],
+    [enterVerifiedSession],
+  );
+
+  const signUpWithPassword = useCallback(
+    async (email: string, password: string) => {
+      const client = await getSupabaseClient();
+      const { data, error } = await client.auth.signUp({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw error;
+      // Never enter signed-in scope or run import before email confirmation.
+      if (data.session) {
+        await client.auth.signOut({ scope: "local" }).catch(() => {});
+      }
+    },
+    [],
+  );
+
+  const verifySignUpOtp = useCallback(
+    async (email: string, token: string) => {
+      const client = await getSupabaseClient();
+      const { data, error } = await client.auth.verifyOtp({
+        email: email.trim(),
+        token: token.trim(),
+        type: "signup",
+      });
+      if (error) throw error;
+      const user = data.user;
+      if (!user?.id || !data.session) {
+        throw new Error("Confirmation succeeded without an active session.");
+      }
+      await enterVerifiedSession(user.id, user.email ?? email.trim());
+    },
+    [enterVerifiedSession],
+  );
+
+  const resendSignUpOtp = useCallback(async (email: string) => {
+    const client = await getSupabaseClient();
+    const { error } = await client.auth.resend({
+      type: "signup",
+      email: email.trim(),
+    });
+    if (error) throw error;
+  }, []);
+
+  const signInWithPassword = useCallback(
+    async (email: string, password: string) => {
+      const client = await getSupabaseClient();
+      const { data, error } = await client.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw error;
+      const user = data.user;
+      if (!user?.id || !data.session) {
+        throw new Error("Sign-in succeeded without an active session.");
+      }
+      await enterVerifiedSession(user.id, user.email ?? email.trim());
+    },
+    [enterVerifiedSession],
+  );
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    const recoveryClient = await createEphemeralSupabaseClient();
+    const { error } = await recoveryClient.auth.resetPasswordForEmail(
+      email.trim(),
+    );
+    if (error && !/user not found|not allowed/i.test(error.message)) {
+      throw error;
+    }
+  }, []);
+
+  const verifyRecoveryAndSetPassword = useCallback(
+    async (email: string, token: string, newPassword: string) => {
+      const recoveryClient = await createEphemeralSupabaseClient();
+      const { data, error } = await recoveryClient.auth.verifyOtp({
+        email: email.trim(),
+        token: token.trim(),
+        type: "recovery",
+      });
+      if (error) throw error;
+      if (!data.session) {
+        throw new Error("Recovery code could not be verified.");
+      }
+      try {
+        // Isolated non-persisting client: never touches main browser session or app scope.
+        const { error: updateErr } = await recoveryClient.auth.updateUser({
+          password: newPassword,
+        });
+        if (updateErr) throw updateErr;
+      } finally {
+        await recoveryClient.auth.signOut({ scope: "local" }).catch(() => {});
+      }
+    },
+    [],
   );
 
   const signInWithOAuth = useCallback(
@@ -672,6 +780,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       notifyLocalWrite,
       sendOtp,
       verifyOtp,
+      signUpWithPassword,
+      verifySignUpOtp,
+      resendSignUpOtp,
+      signInWithPassword,
+      sendPasswordReset,
+      verifyRecoveryAndSetPassword,
       signInWithOAuth,
       signOut,
       exportAccountBackup,
@@ -695,6 +809,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       notifyLocalWrite,
       sendOtp,
       verifyOtp,
+      signUpWithPassword,
+      verifySignUpOtp,
+      resendSignUpOtp,
+      signInWithPassword,
+      sendPasswordReset,
+      verifyRecoveryAndSetPassword,
       signInWithOAuth,
       signOut,
       exportAccountBackup,

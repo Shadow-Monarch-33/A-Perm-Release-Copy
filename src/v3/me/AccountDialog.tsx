@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Mail, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import {
   isOAuthDemoPreviewEnabled,
@@ -8,6 +8,7 @@ import {
 import { useDialogFocus } from "../components/useDialogFocus";
 
 export type AuthModalMode = "signup" | "login";
+type InternalAuthMode = AuthModalMode | "forgot";
 
 function GoogleColorIcon() {
   return (
@@ -45,6 +46,8 @@ function GitHubMark() {
   );
 }
 
+const MIN_PASSWORD_LENGTH = 8;
+
 export function AccountDialog({
   open,
   initialMode = "login",
@@ -57,9 +60,11 @@ export function AccountDialog({
   const account = useOptionalAccount();
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  const [mode, setMode] = useState<AuthModalMode>(initialMode);
+  const [mode, setMode] = useState<InternalAuthMode>(initialMode);
+  const [step, setStep] = useState<"form" | "confirm">("form");
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState<"email" | "otp">("email");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState<OAuthProviderId | null>(null);
@@ -77,6 +82,7 @@ export function AccountDialog({
   useEffect(() => {
     if (open) {
       setMode(initialMode);
+      setStep("form");
     }
   }, [open, initialMode]);
 
@@ -84,7 +90,9 @@ export function AccountDialog({
     if (!open) {
       setError("");
       setNotice("");
-      setStep("email");
+      setStep("form");
+      setPassword("");
+      setConfirmPassword("");
       setOtp("");
       setOauthBusy(null);
     }
@@ -101,14 +109,22 @@ export function AccountDialog({
   const activeError = error || account.oauthError;
   const activeNotice = notice || account.oauthNotice;
 
-  function switchAuthMode(nextMode: AuthModalMode) {
+  function switchAuthMode(nextMode: InternalAuthMode) {
     if (busy) return;
     setMode(nextMode);
-    setStep("email");
+    setStep("form");
+    setPassword("");
+    setConfirmPassword("");
     setOtp("");
     setError("");
     setNotice("");
     account?.clearOAuthFeedback();
+    window.requestAnimationFrame(() => {
+      const input = dialogRef.current?.querySelector<HTMLInputElement>(
+        'input[type="email"]',
+      );
+      input?.focus();
+    });
   }
 
   async function handleOAuth(provider: OAuthProviderId) {
@@ -131,7 +147,7 @@ export function AccountDialog({
     }
   }
 
-  async function handleSendOtp(e: React.FormEvent) {
+  async function handleLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!account) return;
     setError("");
@@ -139,47 +155,157 @@ export function AccountDialog({
     account.clearOAuthFeedback();
     setBusy(true);
     try {
-      const shouldCreateUser = mode === "signup";
-      await account.sendOtp(email, { shouldCreateUser });
-      setStep("otp");
+      await account.signInWithPassword(email, password);
+      setPassword("");
+      onClose();
+    } catch (err) {
+      setPassword("");
+      const msg = err instanceof Error ? err.message : "";
+      if (/email not confirmed/i.test(msg)) {
+        setError("Confirm your email address before logging in.");
+      } else if (/invalid login credentials/i.test(msg)) {
+        setError("Invalid email or password.");
+      } else {
+        setError(msg || "Could not log in. Check your email and password.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSignupSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!account) return;
+    setError("");
+    setNotice("");
+    account.clearOAuthFeedback();
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await account.signUpWithPassword(email, password);
+      setPassword("");
+      setConfirmPassword("");
+      setStep("confirm");
       setResendCooldown(30);
       setNotice(
-        shouldCreateUser
-          ? "If this email is valid, a 6-digit sign-up code has been sent."
-          : "If an account exists for this email, a 6-digit log-in code has been sent.",
+        "If this email can be registered, a 6-digit confirmation code has been sent.",
       );
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not send verification code.",
+        err instanceof Error ? err.message : "Could not create account.",
       );
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleVerifyOtp(e: React.FormEvent) {
+  async function handleVerifySignup(e: React.FormEvent) {
     e.preventDefault();
     if (!account) return;
     setError("");
     setNotice("");
     setBusy(true);
     try {
-      await account.verifyOtp(email, otp);
+      await account.verifySignUpOtp(email, otp);
       setOtp("");
-      setStep("email");
+      setStep("form");
       onClose();
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Code invalid or expired. Request a new code.",
+          : "Confirmation code invalid or expired. Request a new code.",
       );
     } finally {
       setBusy(false);
     }
   }
 
-  const isSignup = mode === "signup";
+  async function handleResendSignup() {
+    if (!account) return;
+    setError("");
+    setNotice("");
+    setBusy(true);
+    try {
+      await account.resendSignUpOtp(email);
+      setResendCooldown(30);
+      setNotice("Sent a fresh 6-digit confirmation code.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not resend confirmation code.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSendReset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!account) return;
+    setError("");
+    setNotice("");
+    account.clearOAuthFeedback();
+    setBusy(true);
+    try {
+      await account.sendPasswordReset(email);
+      setStep("confirm");
+      setResendCooldown(30);
+      setNotice(
+        "If an account exists for this email, a 6-digit reset code has been sent.",
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not send reset code.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleResetSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!account) return;
+    setError("");
+    setNotice("");
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await account.verifyRecoveryAndSetPassword(email, otp, password);
+      setPassword("");
+      setConfirmPassword("");
+      setOtp("");
+      setMode("login");
+      setStep("form");
+      setNotice("Password updated. Log in with your email and new password.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Reset code invalid or expired. Request a new code.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const showUnconfiguredOAuth = isOAuthDemoPreviewEnabled();
   const providerList: Array<{
     id: OAuthProviderId;
@@ -195,6 +321,15 @@ export function AccountDialog({
   const anyOAuthDisabled = visibleProviders.some(
     (p) => !account.oauthProviders[p.id],
   );
+
+  const headingText =
+    mode === "signup"
+      ? step === "confirm"
+        ? "Confirm your email"
+        : "Create account"
+      : mode === "forgot"
+        ? "Reset password"
+        : "Log in";
 
   return (
     <div
@@ -213,10 +348,9 @@ export function AccountDialog({
         tabIndex={-1}
         data-testid="v3-account-dialog"
       >
-        <div className="v3-account-dialog-head">
-          <h2 id="v3-account-dialog-title">
-            {isSignup ? "Create account" : "Log in"}
-          </h2>
+        <div className="v3-account-dialog-head v3-auth-head-centered">
+          <span className="v3-auth-head-spacer" aria-hidden="true" />
+          <h2 id="v3-account-dialog-title">{headingText}</h2>
           <button
             type="button"
             className="v3-icon-btn"
@@ -240,115 +374,177 @@ export function AccountDialog({
         )}
 
         <div className="v3-account-section">
-          <div
-            className="v3-auth-tabs"
-            role="tablist"
-            aria-label="Account access mode"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isSignup}
-              className={`v3-auth-tab ${isSignup ? "is-active" : ""}`}
-              data-testid="v3-auth-tab-signup"
-              onClick={() => switchAuthMode("signup")}
-              disabled={busy}
-            >
-              Sign Up
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isSignup}
-              className={`v3-auth-tab ${!isSignup ? "is-active" : ""}`}
-              data-testid="v3-auth-tab-login"
-              onClick={() => switchAuthMode("login")}
-              disabled={busy}
-            >
-              Log In
-            </button>
-          </div>
-
           {!account.configured ? (
             <p className="v3-muted-note" data-testid="v3-account-unconfigured">
               Account sync is not configured in this preview.
             </p>
           ) : (
             <div key={`${mode}-${step}`} className="v3-auth-panel">
-              {visibleProviders.length > 0 && (
+              {mode === "login" && (
                 <>
-                  <div className="v3-oauth-stack" aria-label="Third-party sign-in">
-                    {visibleProviders.map((p) => {
-                      const enabled = account.oauthProviders[p.id];
-                      const isLoading = oauthBusy === p.id;
-                      return (
+                  <form
+                    onSubmit={(e) => void handleLoginSubmit(e)}
+                    className="v3-account-form"
+                  >
+                    <div className="v3-auth-field">
+                      <label htmlFor="v3-account-email" className="v3-sr-only">
+                        Email
+                      </label>
+                      <input
+                        id="v3-account-email"
+                        data-testid="v3-account-email-input"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Email"
+                        autoComplete="email"
+                      />
+                    </div>
+                    <div className="v3-auth-field">
+                      <label
+                        htmlFor="v3-account-password"
+                        className="v3-sr-only"
+                      >
+                        Password
+                      </label>
+                      <input
+                        id="v3-account-password"
+                        data-testid="v3-account-password-input"
+                        type="password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Password"
+                        autoComplete="current-password"
+                      />
+                      <div className="v3-auth-forgot-row">
                         <button
-                          key={p.id}
                           type="button"
-                          className="v3-oauth-btn"
-                          data-testid={`v3-oauth-${p.id}-btn`}
-                          disabled={!enabled || busy}
-                          aria-disabled={!enabled || busy}
-                          aria-describedby={!enabled ? "v3-oauth-preview-note" : undefined}
-                          title={!enabled ? "Not configured in this preview" : undefined}
-                          onClick={() => void handleOAuth(p.id)}
+                          className="v3-link-btn v3-auth-inline-link"
+                          data-testid="v3-auth-forgot-btn"
+                          disabled={busy}
+                          onClick={() => switchAuthMode("forgot")}
                         >
-                          {p.icon}
-                          <span>{isLoading ? "Redirecting…" : p.label}</span>
+                          Forgot password?
                         </button>
-                      );
-                    })}
-                    {anyOAuthDisabled && (
-                      <span id="v3-oauth-preview-note" className="v3-sr-only">
-                        Disabled provider options are not configured in this preview.
-                      </span>
-                    )}
-                  </div>
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      className="v3-btn-primary v3-auth-submit"
+                      data-testid="v3-account-login-submit"
+                      disabled={busy}
+                    >
+                      {busy ? "Logging in…" : "Log in"}
+                    </button>
+                  </form>
 
-                  <div className="v3-auth-divider" aria-hidden="true">
-                    <span>or with email</span>
-                  </div>
+                  <p className="v3-auth-cross-link">
+                    <span>Don&apos;t have an account?</span>{" "}
+                    <button
+                      type="button"
+                      className="v3-link-btn"
+                      data-testid="v3-auth-switch-signup"
+                      disabled={busy}
+                      onClick={() => switchAuthMode("signup")}
+                    >
+                      Sign up
+                    </button>
+                  </p>
                 </>
               )}
 
-              {step === "email" ? (
-                <form
-                  onSubmit={(e) => void handleSendOtp(e)}
-                  className="v3-account-form"
-                >
-                  <label htmlFor="v3-account-email">Email address</label>
-                  <input
-                    id="v3-account-email"
-                    data-testid="v3-account-email-input"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                  />
-                  <button
-                    type="submit"
-                    className="v3-btn-primary v3-auth-submit"
-                    data-testid="v3-account-send-otp"
-                    disabled={busy}
+              {mode === "signup" && step === "form" && (
+                <>
+                  <form
+                    onSubmit={(e) => void handleSignupSubmit(e)}
+                    className="v3-account-form"
                   >
-                    <Mail size={15} />
-                    <span>
-                      {busy
-                        ? "Sending code…"
-                        : isSignup
-                          ? "Send sign-up code"
-                          : "Send log-in code"}
-                    </span>
-                  </button>
-                </form>
-              ) : (
+                    <div className="v3-auth-field">
+                      <label htmlFor="v3-account-email" className="v3-sr-only">
+                        Email
+                      </label>
+                      <input
+                        id="v3-account-email"
+                        data-testid="v3-account-email-input"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Email"
+                        autoComplete="email"
+                      />
+                    </div>
+                    <div className="v3-auth-field">
+                      <label
+                        htmlFor="v3-account-password"
+                        className="v3-sr-only"
+                      >
+                        Password
+                      </label>
+                      <input
+                        id="v3-account-password"
+                        data-testid="v3-account-password-input"
+                        type="password"
+                        required
+                        minLength={MIN_PASSWORD_LENGTH}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Password"
+                        autoComplete="new-password"
+                      />
+                    </div>
+                    <div className="v3-auth-field">
+                      <label
+                        htmlFor="v3-account-confirm-password"
+                        className="v3-sr-only"
+                      >
+                        Confirm Password
+                      </label>
+                      <input
+                        id="v3-account-confirm-password"
+                        data-testid="v3-account-confirm-password-input"
+                        type="password"
+                        required
+                        minLength={MIN_PASSWORD_LENGTH}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Confirm Password"
+                        autoComplete="new-password"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="v3-btn-primary v3-auth-submit"
+                      data-testid="v3-account-signup-submit"
+                      disabled={busy}
+                    >
+                      {busy ? "Creating account…" : "Sign up"}
+                    </button>
+                  </form>
+
+                  <p className="v3-auth-cross-link">
+                    <span>Already have an account?</span>{" "}
+                    <button
+                      type="button"
+                      className="v3-link-btn"
+                      data-testid="v3-auth-switch-login"
+                      disabled={busy}
+                      onClick={() => switchAuthMode("login")}
+                    >
+                      Log in
+                    </button>
+                  </p>
+                </>
+              )}
+
+              {mode === "signup" && step === "confirm" && (
                 <form
-                  onSubmit={(e) => void handleVerifyOtp(e)}
+                  onSubmit={(e) => void handleVerifySignup(e)}
                   className="v3-account-form"
                 >
-                  <label htmlFor="v3-account-otp">6-digit code</label>
+                  <label htmlFor="v3-account-otp">6-digit confirmation code</label>
                   <input
                     id="v3-account-otp"
                     data-testid="v3-account-otp-input"
@@ -364,24 +560,20 @@ export function AccountDialog({
                     placeholder="123456"
                     autoComplete="one-time-code"
                   />
+                  <button
+                    type="submit"
+                    className="v3-btn-primary v3-auth-submit"
+                    data-testid="v3-account-verify-otp"
+                    disabled={busy || otp.length !== 6}
+                  >
+                    {busy ? "Confirming…" : "Confirm & sign in"}
+                  </button>
                   <div className="v3-account-actions-row">
-                    <button
-                      type="submit"
-                      className="v3-btn-primary"
-                      data-testid="v3-account-verify-otp"
-                      disabled={busy || otp.length !== 6}
-                    >
-                      {busy
-                        ? "Verifying…"
-                        : isSignup
-                          ? "Verify & create account"
-                          : "Verify & log in"}
-                    </button>
                     <button
                       type="button"
                       className="v3-pill-btn"
                       disabled={busy || resendCooldown > 0}
-                      onClick={(e) => void handleSendOtp(e)}
+                      onClick={() => void handleResendSignup()}
                     >
                       {resendCooldown > 0
                         ? `Resend (${resendCooldown}s)`
@@ -392,7 +584,7 @@ export function AccountDialog({
                       className="v3-link-btn"
                       disabled={busy}
                       onClick={() => {
-                        setStep("email");
+                        setStep("form");
                         setOtp("");
                         setError("");
                       }}
@@ -401,6 +593,187 @@ export function AccountDialog({
                     </button>
                   </div>
                 </form>
+              )}
+
+              {mode === "forgot" && step === "form" && (
+                <>
+                  <form
+                    onSubmit={(e) => void handleSendReset(e)}
+                    className="v3-account-form"
+                  >
+                    <div className="v3-auth-field">
+                      <label
+                        htmlFor="v3-account-reset-email"
+                        className="v3-sr-only"
+                      >
+                        Email
+                      </label>
+                      <input
+                        id="v3-account-reset-email"
+                        data-testid="v3-account-reset-email-input"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Email"
+                        autoComplete="email"
+                      />
+                    </div>
+                    <p className="v3-muted-note">
+                      Works for password resets and existing email-code accounts.
+                    </p>
+                    <button
+                      type="submit"
+                      className="v3-btn-primary v3-auth-submit"
+                      data-testid="v3-account-reset-send"
+                      disabled={busy}
+                    >
+                      {busy ? "Sending reset code…" : "Send reset code"}
+                    </button>
+                  </form>
+
+                  <p className="v3-auth-cross-link">
+                    <button
+                      type="button"
+                      className="v3-link-btn"
+                      data-testid="v3-auth-back-login"
+                      disabled={busy}
+                      onClick={() => switchAuthMode("login")}
+                    >
+                      Back to log in
+                    </button>
+                  </p>
+                </>
+              )}
+
+              {mode === "forgot" && step === "confirm" && (
+                <>
+                  <form
+                    onSubmit={(e) => void handleResetSubmit(e)}
+                    className="v3-account-form"
+                  >
+                    <div className="v3-auth-field">
+                      <label
+                        htmlFor="v3-account-reset-code"
+                        className="v3-sr-only"
+                      >
+                        6-digit reset code
+                      </label>
+                      <input
+                        id="v3-account-reset-code"
+                        data-testid="v3-account-reset-code-input"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]{6}"
+                        maxLength={6}
+                        required
+                        value={otp}
+                        onChange={(e) =>
+                          setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                        }
+                        placeholder="6-digit reset code"
+                        autoComplete="one-time-code"
+                      />
+                    </div>
+                    <div className="v3-auth-field">
+                      <label
+                        htmlFor="v3-account-reset-password"
+                        className="v3-sr-only"
+                      >
+                        Password
+                      </label>
+                      <input
+                        id="v3-account-reset-password"
+                        data-testid="v3-account-reset-password-input"
+                        type="password"
+                        required
+                        minLength={MIN_PASSWORD_LENGTH}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Password"
+                        autoComplete="new-password"
+                      />
+                    </div>
+                    <div className="v3-auth-field">
+                      <label
+                        htmlFor="v3-account-reset-confirm"
+                        className="v3-sr-only"
+                      >
+                        Confirm Password
+                      </label>
+                      <input
+                        id="v3-account-reset-confirm"
+                        data-testid="v3-account-reset-confirm-input"
+                        type="password"
+                        required
+                        minLength={MIN_PASSWORD_LENGTH}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Confirm Password"
+                        autoComplete="new-password"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="v3-btn-primary v3-auth-submit"
+                      data-testid="v3-account-reset-submit"
+                      disabled={busy || otp.length !== 6}
+                    >
+                      {busy ? "Updating password…" : "Update password"}
+                    </button>
+                  </form>
+
+                  <p className="v3-auth-cross-link">
+                    <button
+                      type="button"
+                      className="v3-link-btn"
+                      data-testid="v3-auth-back-login"
+                      disabled={busy}
+                      onClick={() => switchAuthMode("login")}
+                    >
+                      Back to log in
+                    </button>
+                  </p>
+                </>
+              )}
+
+              {visibleProviders.length > 0 && mode !== "forgot" && step === "form" && (
+                <>
+                  <div className="v3-auth-divider" aria-hidden="true">
+                    <span>or</span>
+                  </div>
+                  <div className="v3-oauth-stack" aria-label="Third-party sign-in">
+                    {visibleProviders.map((p) => {
+                      const enabled = account.oauthProviders[p.id];
+                      const isLoading = oauthBusy === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className="v3-oauth-btn"
+                          data-testid={`v3-oauth-${p.id}-btn`}
+                          disabled={!enabled || busy}
+                          aria-disabled={!enabled || busy}
+                          aria-describedby={
+                            !enabled ? "v3-oauth-preview-note" : undefined
+                          }
+                          title={
+                            !enabled ? "Not configured in this preview" : undefined
+                          }
+                          onClick={() => void handleOAuth(p.id)}
+                        >
+                          {p.icon}
+                          <span>{isLoading ? "Redirecting…" : p.label}</span>
+                        </button>
+                      );
+                    })}
+                    {anyOAuthDisabled && (
+                      <span id="v3-oauth-preview-note" className="v3-sr-only">
+                        Disabled provider options are not configured in this preview.
+                      </span>
+                    )}
+                  </div>
+                </>
               )}
             </div>
           )}

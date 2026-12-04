@@ -73,26 +73,54 @@ async function recordSolve(page: Page) {
   await expect(timer).toHaveClass(/stopped/);
 }
 
-async function signUpOrLoginWithOtp(
+async function signUpWithPasswordAndConfirm(
   page: Page,
   email: string,
-  mode: "signup" | "login",
+  password: string,
 ) {
   const existingIds = await listMessageIdsFor(email);
   await page.goto("/#/me");
   await expect(page.getByTestId("v3-screen-me")).toBeVisible();
-  await page
-    .getByTestId(mode === "signup" ? "v3-topbar-signup-btn" : "v3-topbar-login-btn")
-    .click();
+  await page.getByTestId("v3-topbar-signup-btn").click();
   await expect(page.getByTestId("v3-account-dialog")).toBeVisible();
   await page.getByTestId("v3-account-email-input").fill(email);
-  await page.getByTestId("v3-account-send-otp").click();
+  await page.getByTestId("v3-account-password-input").fill(password);
+  await page.getByTestId("v3-account-confirm-password-input").fill(password);
+  await page.getByTestId("v3-account-signup-submit").click();
   await expect(page.getByTestId("v3-account-otp-input")).toBeVisible({
     timeout: 10000,
   });
+  // Must NOT enter signed-in app scope before email confirmation
+  await expect(page.getByTestId("v3-topbar-account-btn")).toHaveCount(0);
+
   const { code } = await fetchLatestOtp(email, existingIds);
   await page.getByTestId("v3-account-otp-input").fill(code);
   await page.getByTestId("v3-account-verify-otp").click();
+  await expect(page.getByTestId("v3-topbar-account-btn")).toBeVisible({
+    timeout: 15000,
+  });
+  await page.getByTestId("v3-topbar-account-btn").click();
+  await expect(page.getByTestId("v3-account-drawer")).toBeVisible();
+  await expect(page.getByTestId("v3-account-sync-status")).toContainText(
+    "Synced",
+    { timeout: 15000 },
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("v3-account-drawer")).toBeHidden();
+}
+
+async function loginWithPassword(
+  page: Page,
+  email: string,
+  password: string,
+) {
+  await page.goto("/#/me");
+  await expect(page.getByTestId("v3-screen-me")).toBeVisible();
+  await page.getByTestId("v3-topbar-login-btn").click();
+  await expect(page.getByTestId("v3-account-dialog")).toBeVisible();
+  await page.getByTestId("v3-account-email-input").fill(email);
+  await page.getByTestId("v3-account-password-input").fill(password);
+  await page.getByTestId("v3-account-login-submit").click();
   await expect(page.getByTestId("v3-topbar-account-btn")).toBeVisible({
     timeout: 15000,
   });
@@ -117,6 +145,9 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const emailA = `e2e-a-${suffix}@local.test`;
     const emailB = `e2e-b-${suffix}@local.test`;
     const unknownEmail = `unknown-${suffix}@local.test`;
+    const passwordA = `CubePass!${suffix}`;
+    const newPasswordA = `CubeNewPass!${suffix}`;
+    const passwordB = `CubePassB!${suffix}`;
 
     // 1. Guest context: zero Supabase network requests, V2 accessible, Sign Up / Log In UI at 320px
     const guestCtx = await browser.newContext({
@@ -160,17 +191,38 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const signupBox = await guestPage.getByTestId("v3-topbar-signup-btn").boundingBox();
     expect(loginBox?.height).toBeCloseTo(signupBox?.height ?? 0, 1);
 
-    // Check 320px responsive Sign Up / Log In modal & calm copy (production build hides unconfigured OAuth providers & divider)
+    // Check 320px responsive Sign Up / Log In modal & cross-link mode switch + mismatch validation
     await guestPage.getByTestId("v3-topbar-signup-btn").click();
     await expect(guestPage.getByTestId("v3-account-dialog")).toBeVisible();
-    await guestPage.waitForTimeout(220);
-    const dialogBoxSignup = await guestPage.getByTestId("v3-account-dialog").boundingBox();
-    await guestPage.getByTestId("v3-auth-tab-login").click();
-    await expect(guestPage.getByTestId("v3-auth-tab-login")).toBeFocused();
-    await guestPage.waitForTimeout(180);
-    const dialogBoxLogin = await guestPage.getByTestId("v3-account-dialog").boundingBox();
-    expect(dialogBoxLogin?.height).toBeCloseTo(dialogBoxSignup?.height ?? 0, 1);
-    await guestPage.getByTestId("v3-auth-tab-signup").click();
+    await expect(guestPage.getByTestId("v3-account-dialog")).toContainText(
+      "Create account",
+    );
+    await expect(guestPage.getByTestId("v3-account-email-input")).toHaveAttribute(
+      "placeholder",
+      "Email",
+    );
+    await expect(
+      guestPage.getByTestId("v3-account-password-input"),
+    ).toHaveAttribute("placeholder", "Password");
+    await expect(
+      guestPage.getByTestId("v3-account-confirm-password-input"),
+    ).toHaveAttribute("placeholder", "Confirm Password");
+    await guestPage.getByTestId("v3-account-email-input").fill(unknownEmail);
+    await guestPage.getByTestId("v3-account-password-input").fill("ValidPass123!");
+    await guestPage
+      .getByTestId("v3-account-confirm-password-input")
+      .fill("DifferentPass123!");
+    await guestPage.getByTestId("v3-account-signup-submit").click();
+    await expect(guestPage.getByRole("alert")).toContainText(
+      "Passwords do not match.",
+    );
+
+    await guestPage.getByTestId("v3-auth-switch-login").click();
+    await expect(guestPage.getByTestId("v3-account-dialog")).toContainText(
+      "Log in",
+    );
+    await expect(guestPage.getByTestId("v3-auth-forgot-btn")).toBeVisible();
+    await guestPage.getByTestId("v3-auth-switch-signup").click();
     await expect(guestPage.getByTestId("v3-oauth-google-btn")).toHaveCount(0);
     await expect(guestPage.getByTestId("v3-oauth-github-btn")).toHaveCount(0);
     await expect(guestPage.locator(".v3-auth-divider")).toHaveCount(0);
@@ -224,29 +276,29 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await desktopPage.screenshot({ path: "test-results/solve-desktop-1280.png" });
     await desktopCtx.close();
 
-    // 2. Email Log In with unknown email must not create an account (shouldCreateUser: false)
+    // 2. Non-enumerating password reset & wrong-password login check
     const loginCheckCtx = await browser.newContext();
     const loginCheckPage = await loginCheckCtx.newPage();
     await loginCheckPage.goto("/#/me");
     await loginCheckPage.getByTestId("v3-topbar-login-btn").click();
-    await loginCheckPage.getByTestId("v3-account-email-input").fill(unknownEmail);
-    await loginCheckPage.getByTestId("v3-account-send-otp").click();
-    await expect(loginCheckPage.getByTestId("v3-account-otp-input")).toBeVisible({
+    await loginCheckPage.getByTestId("v3-auth-forgot-btn").click();
+    await loginCheckPage.getByTestId("v3-account-reset-email-input").fill(unknownEmail);
+    await loginCheckPage.getByTestId("v3-account-reset-send").click();
+    await expect(loginCheckPage.getByTestId("v3-account-reset-code-input")).toBeVisible({
       timeout: 10000,
     });
-    // Wait briefly and verify no OTP email was sent for non-existent user
-    await loginCheckPage.waitForTimeout(1000);
+    await loginCheckPage.waitForTimeout(800);
     const unknownIds = await listMessageIdsFor(unknownEmail);
     expect(unknownIds.size).toBe(0);
     await loginCheckCtx.close();
 
-    // 3. Two fresh browser contexts A & B for emailA
+    // 3. Two fresh browser contexts A & B for emailA (Sign up with password + confirm)
     const ctxA = await browser.newContext();
     const ctxB = await browser.newContext();
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
 
-    await signUpOrLoginWithOtp(pageA, emailA, "signup");
+    await signUpWithPasswordAndConfirm(pageA, emailA, passwordA);
     await recordSolve(pageA);
     await pageA.goto("/#/me");
     await expect(pageA.getByTestId("v3-me-count")).toHaveText("1");
@@ -341,8 +393,16 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(pageA.getByTestId("v3-account-drawer")).toBeHidden();
     await expect(pageA.getByTestId("v3-topbar-account-btn")).toBeFocused();
 
-    // 4. Context B logs in to emailA -> pulls solves, starred OLL case, and execution attempt
-    await signUpOrLoginWithOtp(pageB, emailA, "login");
+    // 4. Context B logs in to emailA with wrong password first (fails), then right password -> pulls solves, starred OLL case, and execution attempt
+    await pageB.goto("/#/me");
+    await pageB.getByTestId("v3-topbar-login-btn").click();
+    await pageB.getByTestId("v3-account-email-input").fill(emailA);
+    await pageB.getByTestId("v3-account-password-input").fill("WrongPassword!999");
+    await pageB.getByTestId("v3-account-login-submit").click();
+    await expect(pageB.getByRole("alert")).toContainText("Invalid email or password.");
+    await pageB.getByRole("button", { name: "Close account dialog" }).click();
+
+    await loginWithPassword(pageB, emailA, passwordA);
     await expect(pageB.getByTestId("v3-me-count")).toHaveText("2", {
       timeout: 15000,
     });
@@ -448,8 +508,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     );
     await pageA2.close();
 
-    // 7. Sign in emailB on A (unaffected second account), then sign back in emailA on A and delete emailA via fresh OTP + Edge Function
-    await signUpOrLoginWithOtp(pageA, emailB, "signup");
+    // 7. Sign in emailB on A (unaffected second account), then recover emailA password and log in with new password before deleting emailA
+    await signUpWithPasswordAndConfirm(pageA, emailB, passwordB);
     await recordSolve(pageA);
     await pageA.goto("/#/me");
     await expect(pageA.getByTestId("v3-me-count")).toHaveText("1");
@@ -464,8 +524,38 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       { timeout: 10000 },
     );
 
-    // Log back into emailA on A and permanently delete emailA via fresh OTP + Edge Function
-    await signUpOrLoginWithOtp(pageA, emailA, "login");
+    // Password recovery for emailA -> must clean up temporary recovery session, reject old password, accept new password
+    await pageA.waitForTimeout(1500);
+    const preResetIds = await listMessageIdsFor(emailA);
+    await pageA.getByTestId("v3-topbar-login-btn").click();
+    await pageA.getByTestId("v3-auth-forgot-btn").click();
+    await pageA.getByTestId("v3-account-reset-email-input").fill(emailA);
+    await pageA.getByTestId("v3-account-reset-send").click();
+    await expect(pageA.getByTestId("v3-account-reset-code-input")).toBeVisible({
+      timeout: 10000,
+    });
+    const { code: resetCode } = await fetchLatestOtp(emailA, preResetIds);
+    await pageA.getByTestId("v3-account-reset-code-input").fill(resetCode);
+    await pageA.getByTestId("v3-account-reset-password-input").fill(newPasswordA);
+    await pageA.getByTestId("v3-account-reset-confirm-input").fill(newPasswordA);
+    await pageA.getByTestId("v3-account-reset-submit").click();
+    await expect(pageA.getByTestId("v3-account-login-submit")).toBeVisible({
+      timeout: 10000,
+    });
+    // Recovery alone must NOT render signed-in app or write to main persistent session storage
+    await expect(pageA.getByTestId("v3-topbar-account-btn")).toHaveCount(0);
+    const persistedMainSession = await pageA.evaluate(() =>
+      localStorage.getItem("aperm-auth-session-v1"),
+    );
+    expect(persistedMainSession).toBeNull();
+    // Old password fails, new password succeeds
+    await pageA.getByTestId("v3-account-email-input").fill(emailA);
+    await pageA.getByTestId("v3-account-password-input").fill(passwordA);
+    await pageA.getByTestId("v3-account-login-submit").click();
+    await expect(pageA.getByRole("alert")).toContainText("Invalid email or password.");
+    await pageA.getByRole("button", { name: "Close account dialog" }).click();
+
+    await loginWithPassword(pageA, emailA, newPasswordA);
     await pageA.waitForTimeout(1500);
     const preDelIds = await listMessageIdsFor(emailA);
     await pageA.getByTestId("v3-topbar-account-btn").click();
