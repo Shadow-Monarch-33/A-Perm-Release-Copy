@@ -1,8 +1,75 @@
 import { useEffect, useRef, useState } from "react";
 import { getSupabaseClient, isAccountSyncConfigured } from "../../accounts/supabaseClient";
 
-export type CuberActivity = "online" | "idle" | "offline";
-export const ACTIVITY_LABEL = { online: "Online", idle: "Idle", offline: "Offline" } as const;
+export const ACTIVITY_MODES = ["automatic", "online", "idle", "away"] as const;
+export type CuberActivityMode = (typeof ACTIVITY_MODES)[number];
+export type CuberActivity = Exclude<CuberActivityMode, "automatic"> | "offline";
+export const ACTIVITY_LABEL = { automatic: "Automatic", online: "Online", idle: "Idle", away: "Away", offline: "Offline" } as const;
+
+export function useCuberActivityPreference(accountId: string | undefined) {
+  const [saved, setSaved] = useState<{ accountId: string; mode: CuberActivityMode }>();
+  const [pendingFor, setPendingFor] = useState<string>();
+  const [errorFor, setErrorFor] = useState<string>();
+  const request = useRef(0);
+  const pending = accountId !== undefined && pendingFor === accountId;
+
+  useEffect(() => {
+    if (!accountId || !isAccountSyncConfigured()) return;
+    let active = true;
+    async function refresh() {
+      const serial = ++request.current;
+      try {
+        const client = await getSupabaseClient();
+        const { data, error } = await client.from("cuber_activity_preferences")
+          .select("mode").eq("owner_id", accountId!).maybeSingle();
+        if (error) throw error;
+        if (active && serial === request.current) {
+          const mode = ACTIVITY_MODES.find((value) => value === data?.mode) ?? "automatic";
+          setSaved({ accountId: accountId!, mode });
+          setErrorFor(undefined);
+        }
+      } catch {
+        if (active && serial === request.current) setErrorFor(accountId);
+      }
+    }
+    if (!pending) {
+      void refresh();
+      window.addEventListener("focus", refresh);
+      window.addEventListener("online", refresh);
+    }
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [accountId, pending]);
+
+  async function setMode(mode: CuberActivityMode) {
+    if (!accountId || pending) return;
+    ++request.current;
+    setPendingFor(accountId);
+    setErrorFor(undefined);
+    try {
+      const client = await getSupabaseClient();
+      const { error } = await client.rpc("set_cuber_activity", { p_owner_id: accountId, p_mode: mode });
+      if (error) throw error;
+      setSaved({ accountId, mode });
+    } catch {
+      setErrorFor(accountId);
+    } finally {
+      setPendingFor((id) => id === accountId ? undefined : id);
+    }
+  }
+
+  return {
+    mode: saved?.accountId === accountId ? saved?.mode ?? "automatic" : "automatic",
+    pending,
+    error: Boolean(accountId && accountId === errorFor),
+    setMode,
+  };
+}
+
+export type CuberActivityPreference = ReturnType<typeof useCuberActivityPreference>;
 const IDLE_MS = 5 * 60 * 1000;
 const CARD_CHANGED = "aperm:public-card-changed";
 
@@ -11,6 +78,7 @@ export interface OwnedCuberCard {
   display_name: string;
   status_note: string;
   note_expires_at: string | null;
+  note_duration_minutes: number;
 }
 
 export interface PublicCuberCard {
@@ -22,7 +90,7 @@ export interface PublicCuberCard {
 export async function readOwnedCuberCard(accountId: string): Promise<OwnedCuberCard | null> {
   const client = await getSupabaseClient();
   const { data, error } = await client.from("public_cuber_cards")
-    .select("share_id, display_name, status_note, note_expires_at")
+    .select("share_id, display_name, status_note, note_expires_at, note_duration_minutes")
     .eq("owner_id", accountId)
     .maybeSingle();
   if (error) throw error;
@@ -38,6 +106,42 @@ export async function readPublicCuberCard(shareId: string): Promise<PublicCuberC
 
 export function notifyCuberCardChanged() {
   window.dispatchEvent(new Event(CARD_CHANGED));
+}
+
+export function useOwnedStatusNote(accountId: string | undefined) {
+  const [note, setNote] = useState<{ accountId: string; text: string }>();
+  useEffect(() => {
+    if (!accountId || !isAccountSyncConfigured()) return;
+    let live = true;
+    let generation = 0;
+    let expiry: ReturnType<typeof setTimeout> | undefined;
+    function refresh() {
+      const serial = ++generation;
+      void readOwnedCuberCard(accountId!).then((card) => {
+        if (!live || serial !== generation) return;
+        clearTimeout(expiry);
+        const remaining = card?.note_expires_at ? Date.parse(card.note_expires_at) - Date.now() : 0;
+        const text = remaining > 0 ? card!.status_note : "";
+        setNote({ accountId: accountId!, text });
+        if (text) expiry = setTimeout(() => {
+          if (remaining > 2_000_000_000) refresh();
+          else setNote({ accountId: accountId!, text: "" });
+        }, Math.min(remaining, 2_000_000_000));
+      }).catch(() => {});
+    }
+    refresh();
+    window.addEventListener(CARD_CHANGED, refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    return () => {
+      live = false;
+      clearTimeout(expiry);
+      window.removeEventListener(CARD_CHANGED, refresh);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [accountId]);
+  return note?.accountId === accountId ? note?.text ?? "" : "";
 }
 
 export function useCuberActivity(accountId: string | undefined): CuberActivity {

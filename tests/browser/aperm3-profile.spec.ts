@@ -247,6 +247,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
   }
 
   test("Public card is opt-in, limited to three public fields, and revocable", async ({ browser }) => {
+    test.setTimeout(60000);
     const owner = await browser.newContext({ viewport: { width: 320, height: 800 } });
     const visitor = await browser.newContext({ viewport: { width: 390, height: 800 } });
     const ownerPage = await owner.newPage();
@@ -254,12 +255,24 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     const email = `status-card-${Date.now()}@example.test`;
     try {
       await signUpAndConfirm(ownerPage, email, "ProfilePass123!");
-      await expect(ownerPage.getByTestId("v3-profile-activity")).toContainText("Online");
+      const mode = ownerPage.getByRole("combobox", { name: "Activity", exact: true });
+      const ownerActivity = ownerPage.getByTestId("v3-profile-activity");
+      await expect(ownerActivity).toContainText("Online");
+      await expect(mode).toHaveValue("automatic");
+      await mode.selectOption("away");
+      await expect(ownerActivity).toContainText("Away");
+      await ownerPage.reload();
+      await expect(mode).toHaveValue("away");
+      await expect(ownerActivity).toContainText("Away");
       await ownerPage.getByRole("button", { name: "Public profile", exact: true }).click();
       await expect(ownerPage.getByRole("link", { name: "View public profile" })).toHaveCount(0);
       await ownerPage.getByRole("textbox", { name: "Public name" }).fill("Public Cuber");
       await ownerPage.getByRole("textbox", { name: "Public status" }).fill("Trying Roux 🧩");
+      const duration = ownerPage.getByRole("combobox", { name: "Note duration" });
+      await duration.selectOption("180");
+      const publish = ownerPage.waitForResponse((r) => r.url().includes("/rpc/save_cuber_card_with_duration") && r.ok());
       await ownerPage.getByRole("button", { name: "Publish profile" }).click();
+      expect((await publish).request().postDataJSON()).toMatchObject({ p_duration_minutes: 180 });
       const link = ownerPage.getByRole("link", { name: "View public profile" });
       await expect(link).toBeVisible();
       expect(await ownerPage.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -272,10 +285,44 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await expect(visitorPage.getByTestId("v3-public-status-note")).toHaveText("Trying Roux 🧩");
       await expect(visitorPage.getByTestId("v3-profile-email")).toHaveCount(0);
       await expect(visitorPage.getByText(email, { exact: false })).toHaveCount(0);
-      await expect(visitorPage.getByTestId("v3-profile-activity")).toContainText("Online", { timeout: 35000 });
+      const visitorActivity = visitorPage.getByTestId("v3-profile-activity");
+      await expect(visitorActivity).toContainText("Away", { timeout: 35000 });
+      const aboveAvatar = async (page: import("@playwright/test").Page, noteId: string) => {
+        const note = page.getByTestId(noteId);
+        await expect(note).toHaveText("Trying Roux 🧩");
+        const noteBounds = (await note.boundingBox())!;
+        const avatar = (await page.locator(".v3-profile-activity-avatar").boundingBox())!;
+        expect(noteBounds.y + noteBounds.height).toBeLessThan(avatar.y);
+        expect(Math.abs(noteBounds.x + noteBounds.width / 2 - (avatar.x + avatar.width / 2))).toBeLessThan(1);
+      };
+      await aboveAvatar(ownerPage, "v3-profile-status-note");
+      await aboveAvatar(visitorPage, "v3-public-status-note");
+
+      await duration.selectOption("custom");
+      await ownerPage.getByRole("spinbutton", { name: "Amount" }).fill("90");
+      await ownerPage.getByRole("combobox", { name: "Unit" }).selectOption("minutes");
+      const resave = ownerPage.waitForResponse((r) => r.url().includes("/rpc/save_cuber_card_with_duration") && r.ok());
+      await ownerPage.getByRole("button", { name: "Save changes" }).click();
+      expect((await resave).request().postDataJSON()).toMatchObject({ p_duration_minutes: 90 });
+      const disclosure = ownerPage.getByRole("button", { name: "Public profile", exact: true });
+      await disclosure.click();
+      await disclosure.click();
+      await expect(duration).toHaveValue("custom");
+      await expect(ownerPage.getByRole("spinbutton", { name: "Amount" })).toHaveValue("90");
+
+      for (const value of ["idle", "online", "automatic"]) {
+        await mode.selectOption(value);
+        const label = value === "idle" ? "Idle" : "Online";
+        await expect(mode).toBeEnabled();
+        await expect(mode).toHaveValue(value);
+        await expect(ownerActivity).toContainText(label);
+        await visitorPage.reload();
+        await expect(visitorActivity).toContainText(label);
+      }
 
       await ownerPage.getByRole("button", { name: "Unpublish", exact: true }).click();
       await expect(ownerPage.getByText("Public link turned off.")).toBeVisible();
+      await expect(ownerPage.getByTestId("v3-profile-status-note")).toHaveCount(0);
       await visitorPage.reload();
       await expect(visitorPage.getByRole("heading", { name: "This profile isn’t public" })).toBeVisible();
     } finally {

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Globe2, User } from "lucide-react";
+import { ChevronDown, Globe2, User } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { getAccountInitials } from "./profileIdentity";
 import {
@@ -12,26 +12,39 @@ import {
   type PublicCuberCard,
 } from "./publicCuberCards";
 
+import "./profileIdentityCard.css";
+
 const SHARE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cardPath = (id: string) => `/u/${id}`;
 const limit = (value: string) => Array.from(value).slice(0, 60).join("");
+const NOTE_DURATIONS = [
+  [60, "1 hour"], [180, "3 hours"], [480, "8 hours"], [1440, "24 hours"], [4320, "3 days"],
+] as const;
+const NOTE_UNITS = { minutes: 1, hours: 60, days: 1440 } as const;
+type NoteUnit = keyof typeof NOTE_UNITS;
+const DEFAULT_NOTE_DURATION = 1440;
 
 export function ProfileActivityAvatar({
   activity,
   children,
   testId,
-}: { activity: CuberActivity; children: ReactNode; testId?: string }) {
+  note,
+  noteTestId,
+}: { activity: CuberActivity; children: ReactNode; testId?: string; note?: string; noteTestId?: string }) {
   return (
-    <div className="v3-profile-activity-avatar">
-      <div className="v3-profile-avatar-lg" data-testid={testId}>{children}</div>
-      <span className="v3-profile-activity-dot" data-activity={activity} aria-hidden="true" />
+    <div className="v3-profile-avatar-stack">
+      {note && <p className="v3-profile-note-bubble" data-testid={noteTestId}>{note}</p>}
+      <div className="v3-profile-activity-avatar">
+        <div className="v3-profile-avatar-lg" data-testid={testId}>{children}</div>
+        <span className="v3-profile-activity-dot" data-activity={activity} aria-hidden="true" />
+      </div>
     </div>
   );
 }
 
 export function ProfileActivityLabel({ activity, own }: { activity: CuberActivity; own?: boolean }) {
   return <span className="v3-profile-activity-label" role="status" data-testid="v3-profile-activity">
-    <span className="sr-only">{own ? "Activity on this device: " : "Activity: "}</span>
+    <span className="sr-only">{own ? "Current activity: " : "Activity: "}</span>
     {ACTIVITY_LABEL[activity]}
   </span>;
 }
@@ -42,6 +55,11 @@ export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
   const [ready, setReady] = useState(false);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
+  const [duration, setDuration] = useState(String(DEFAULT_NOTE_DURATION));
+  const [customAmount, setCustomAmount] = useState("");
+  const [customUnit, setCustomUnit] = useState<NoteUnit>("hours");
+  const minutes = duration === "custom" ? Number(customAmount) * NOTE_UNITS[customUnit] : Number(duration);
+  const validDuration = Number.isInteger(minutes) && minutes >= 1 && minutes <= 43200;
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
@@ -57,6 +75,11 @@ export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
       setCard(ownCard);
       setName(ownCard?.display_name ?? "");
       setNote(ownCard?.note_expires_at && Date.parse(ownCard.note_expires_at) > Date.now() ? ownCard.status_note : "");
+      const savedDuration = ownCard?.note_duration_minutes ?? DEFAULT_NOTE_DURATION;
+      const preset = NOTE_DURATIONS.some(([value]) => value === savedDuration);
+      setDuration(preset ? String(savedDuration) : "custom");
+      setCustomAmount(preset ? "" : String(savedDuration));
+      setCustomUnit(preset ? "hours" : "minutes");
       setReady(true);
     }).catch(() => {
       if (live) setFailure("Could not load public profile settings. Close and try again.");
@@ -66,7 +89,7 @@ export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!ready || pending || !name.trim()) return;
+    if (!ready || pending || !name.trim() || (note.trim() && !validDuration)) return;
     const displayName = name.trim();
     const status = note.trim();
     setPending(true);
@@ -74,9 +97,12 @@ export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
     setMessage("");
     try {
       const client = await getSupabaseClient();
-      const { data, error } = await client.rpc("save_cuber_card", { p_name: displayName, p_note: status });
+      const chosenDuration = validDuration ? minutes : DEFAULT_NOTE_DURATION;
+      const { data, error } = await client.rpc("save_cuber_card_with_duration", {
+        p_name: displayName, p_note: status, p_duration_minutes: chosenDuration,
+      });
       if (error || typeof data !== "string") throw error ?? new Error();
-      setCard({ share_id: data, display_name: displayName, status_note: status, note_expires_at: null });
+      setCard({ share_id: data, display_name: displayName, status_note: status, note_expires_at: null, note_duration_minutes: chosenDuration });
       notifyCuberCardChanged();
       setMessage("Public profile updated.");
     } catch {
@@ -118,22 +144,50 @@ export function PublicCuberCardEditor({ accountId }: { accountId: string }) {
 
   return (
     <div className="v3-public-card-settings">
-      <button type="button" className="v3-pill-btn" aria-expanded={open} aria-controls="v3-public-card-editor" onClick={() => setOpen(!open)}>
-        <Globe2 size={13} aria-hidden="true" /> Public profile
+      <button type="button" className="v3-owner-share-toggle" aria-label="Public profile" aria-expanded={open} aria-controls="v3-public-card-editor" onClick={() => setOpen(!open)}>
+        <Globe2 size={15} aria-hidden="true" />
+        <span>Public profile</span>
+        <small>Link sharing</small>
+        <ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && (
         <div className="v3-public-card-editor v3-surface-muted" id="v3-public-card-editor">
-          <p>Anyone with the link can see this name, your activity dot, and your status. Your private Profile is unchanged.</p>
+          <p>Anyone with the link can see your public name, activity, and unexpired note.</p>
           {ready && (
             <form onSubmit={save}>
               <label>Public name
                 <input className="v3-input" required value={name} onChange={(e) => setName(limit(e.target.value))} placeholder="Your cuber name" />
               </label>
-              <label>Public status <small>Optional · 24 hours</small>
+              <label>Public status <small>Optional</small>
                 <input className="v3-input" value={note} onChange={(e) => setNote(limit(e.target.value))} placeholder="Chasing sub-15 🧩" />
               </label>
+              {note.trim() && (
+                <div className="v3-public-note-duration">
+                  <label>Note duration
+                    <select className="v3-input" value={duration} onChange={(e) => setDuration(e.target.value)}>
+                      {NOTE_DURATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      <option value="custom">Custom</option>
+                    </select>
+                  </label>
+                  {duration === "custom" && (
+                    <>
+                      <label>Amount
+                        <input className="v3-input" type="number" min="1" max={43200 / NOTE_UNITS[customUnit]} step="1"
+                          value={customAmount} onChange={(e) => setCustomAmount(e.target.value)} required />
+                      </label>
+                      <label>Unit
+                        <select className="v3-input" value={customUnit} onChange={(e) => setCustomUnit(e.target.value as NoteUnit)}>
+                          <option value="minutes">Minutes</option>
+                          <option value="hours">Hours</option>
+                          <option value="days">Days</option>
+                        </select>
+                      </label>
+                    </>
+                  )}
+                </div>
+              )}
               <div className="v3-public-card-controls">
-                <button className="v3-pill-btn" type="submit" disabled={pending || !name.trim()}>{card ? "Save changes" : "Publish profile"}</button>
+                <button className="v3-pill-btn" type="submit" disabled={pending || !name.trim() || (Boolean(note.trim()) && !validDuration)}>{card ? "Save changes" : "Publish profile"}</button>
                 {card && (
                   <>
                     <a className="v3-link-btn" href={href}>View public profile</a>
@@ -190,13 +244,12 @@ export function PublicCuberCardView({ shareId }: { shareId: string }) {
       {card ? (
         <article className="v3-surface-card v3-profile-hero-card">
           <div className="v3-profile-hero-top">
-            <ProfileActivityAvatar activity={card.activity}>
+            <ProfileActivityAvatar activity={card.activity} note={card.status_note} noteTestId="v3-public-status-note">
               <span aria-hidden="true">{getAccountInitials(card.display_name) || <User size={24} />}</span>
             </ProfileActivityAvatar>
             <div className="v3-profile-identity-text">
               <h1 data-v3-screen-heading>{card.display_name}</h1>
               <ProfileActivityLabel activity={card.activity} />
-              {card.status_note && <p className="v3-profile-bio-preview" data-testid="v3-public-status-note">{card.status_note}</p>}
             </div>
           </div>
         </article>

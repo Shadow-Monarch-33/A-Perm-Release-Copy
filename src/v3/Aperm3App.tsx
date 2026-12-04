@@ -38,7 +38,7 @@ import { RaceView } from "./race/RaceView";
 import { ProfileAnalytics } from "./me/ProfileAnalytics";
 import { ProfileView } from "./me/ProfileView";
 import { PublicCuberCardView } from "./me/PublicCuberCard";
-import { useCuberActivity } from "./me/publicCuberCards";
+import { useCuberActivity, useCuberActivityPreference } from "./me/publicCuberCards";
 import { AccountDialog, type AuthModalMode } from "./me/AccountDialog";
 import { AccountDrawer } from "./me/AccountDrawer";
 import { useOptionalAccount } from "../accounts/AccountProvider";
@@ -116,7 +116,11 @@ export default function Aperm3App() {
   const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
 
   const account = useOptionalAccount();
-  const profileActivity = useCuberActivity(account?.scope.kind === "account" ? account.scope.accountId : undefined);
+  const presenceAccountId = account?.scope.kind === "account" ? account.scope.accountId : undefined;
+  const automaticActivity = useCuberActivity(presenceAccountId);
+  const activityPreference = useCuberActivityPreference(presenceAccountId);
+  const profileActivity = automaticActivity === "offline" || activityPreference.mode === "automatic"
+    ? automaticActivity : activityPreference.mode;
   useEffect(() => {
     if (account?.oauthError && account.scope.kind === "guest") {
       setAuthModalMode("login");
@@ -506,6 +510,7 @@ export default function Aperm3App() {
           <ProfileView
             publicDisplayName={preferences.publicDisplayName}
             profileActivity={profileActivity}
+            activityPreference={activityPreference}
             allSolves={history.solves}
             sessions={sessions.sessions}
             currentEvent={currentEvent}

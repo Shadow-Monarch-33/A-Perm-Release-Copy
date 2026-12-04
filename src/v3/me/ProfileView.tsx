@@ -62,13 +62,14 @@ import {
 } from "./profileStorage";
 import { accountProfileName, getAccountInitials } from "./profileIdentity";
 import { ProfileActivityAvatar, ProfileActivityLabel, PublicCuberCardEditor } from "./PublicCuberCard";
-import type { CuberActivity } from "./publicCuberCards";
+import { ACTIVITY_LABEL, ACTIVITY_MODES, useOwnedStatusNote, type CuberActivity, type CuberActivityMode, type CuberActivityPreference } from "./publicCuberCards";
 
 const METHOD_PRESETS = ["CFOP", "Roux", "ZZ", "Petrus", "Beginner"];
 
 export function ProfileView({
   publicDisplayName,
   profileActivity,
+  activityPreference,
   allSolves = [],
   sessions = [],
   currentEvent = "333",
@@ -81,6 +82,7 @@ export function ProfileView({
 }: {
   publicDisplayName: string;
   profileActivity: CuberActivity;
+  activityPreference: CuberActivityPreference;
   allSolves?: Solve[];
   sessions?: SolvingSession[];
   currentEvent?: EventId;
@@ -95,6 +97,7 @@ export function ProfileView({
   const scope: AccountScope = account?.scope ?? { kind: "guest" };
   const isSignedIn = scope.kind === "account";
   const activeScope = scope.kind === "account" ? scope : null;
+  const statusNote = useOwnedStatusNote(activeScope?.accountId);
   const scopeKey = profileScopeKey(scope);
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
@@ -484,10 +487,10 @@ export function ProfileView({
       </header>
 
       {/* 1. Compact Identity Hero */}
-      <article className="v3-surface-card v3-profile-hero-card">
+      <article className="v3-surface-card v3-profile-hero-card v3-owner-identity-card">
         <div className="v3-profile-hero-top">
           <div className="v3-profile-avatar-block">
-            <ProfileActivityAvatar activity={profileActivity} testId="v3-profile-avatar">
+            <ProfileActivityAvatar activity={profileActivity} testId="v3-profile-avatar" note={statusNote} noteTestId="v3-profile-status-note">
               {avatarDataUrl ? (
                 <img
                   src={avatarDataUrl}
@@ -517,9 +520,9 @@ export function ProfileView({
                 disabled={avatarBusy}
                 onClick={() => fileInputRef.current?.click()}
                 data-testid="v3-profile-avatar-upload-btn"
+                aria-label={avatarDataUrl ? "Change profile photo" : "Upload profile photo"}
               >
                 <Camera size={13} aria-hidden="true" />
-                <span>{avatarDataUrl ? "Change" : "Upload"}</span>
               </button>
               {avatarDataUrl && (
                 <button
@@ -558,7 +561,6 @@ export function ProfileView({
                   ? `${activeScope.email} · ${account.syncStatus.label}`
                   : "On this device · Local storage"}
               </p>
-              <ProfileActivityLabel activity={profileActivity} own />
               {prefs.bio && <p className="v3-profile-bio-preview">{prefs.bio}</p>}
             </div>
 
@@ -573,6 +575,24 @@ export function ProfileView({
               )}
             </div>
 
+          </div>
+
+          <div className="v3-owner-actions">
+            {activeScope && account?.configured && (
+              <label className="v3-owner-activity-select">
+                <span>Activity</span>
+                <select
+                  className="v3-input"
+                  data-testid="v3-profile-activity-select"
+                  value={activityPreference.mode}
+                  disabled={activityPreference.pending}
+                  onChange={(e) => void activityPreference.setMode(e.target.value as CuberActivityMode)}
+                >
+                  {ACTIVITY_MODES.map((mode) => <option key={mode} value={mode}>{ACTIVITY_LABEL[mode]}</option>)}
+                </select>
+              </label>
+            )}
+            <ProfileActivityLabel activity={profileActivity} own />
             <div className="v3-profile-actions">
               <button
                 type="button"
@@ -595,18 +615,15 @@ export function ProfileView({
                 </button>
               )}
             </div>
-            {activeScope && account?.configured && <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} />}
-            {notice && (
-              <p
-                className="v3-inline-notice"
-                role="status"
-                data-testid="v3-profile-save-notice"
-              >
-                {notice}
-              </p>
-            )}
+            {activityPreference.error && <p role="alert" className="v3-inline-error">Could not load or save your activity. Try again.</p>}
           </div>
         </div>
+        {activeScope && account?.configured && <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} />}
+        {notice && (
+          <p className="v3-inline-notice" role="status" data-testid="v3-profile-save-notice">
+            {notice}
+          </p>
+        )}
       </article>
 
       {/* 2. Quick-read Personal Records & Period/Event Navigation */}
