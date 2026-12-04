@@ -109,7 +109,7 @@ export function StageCubePreview({
         ))}
       </div>
       <div className="v3-stage-cube-viewport">
-        <div hidden={viewMode !== "3d"}>
+        <div className="v3-stage-cube-format" hidden={viewMode !== "3d"}>
           <TactileCube3D
             stagePreset={preset}
             setupAlg={setupAtStep}
@@ -122,30 +122,34 @@ export function StageCubePreview({
           />
         </div>
         {viewMode === "2d" && (
-          startDiagram ?? <MaskedCubeNet2D stagePreset={preset} setupAlg={startSetup} size={168} ariaLabel={`${title} 2D net`} />
+          <div className="v3-stage-cube-format">
+            {startDiagram ?? <MaskedCubeNet2D stagePreset={preset} setupAlg={startSetup} size={168} ariaLabel={`${title} 2D net`} />}
+          </div>
         )}
       </div>
 
-      {viewMode === "3d" && length > 0 && (
-        <>
-          <div className="v3-stage-play-controls">
-            <button type="button" className="v3-btn-secondary" data-testid="v3-stage-play-3d" onClick={() => {
-              if (finished) restart();
-              setPlaying(!playing);
-            }}>
-              {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-              <span>{playing ? "Pause" : finished ? "Replay moves" : position > 0 ? "Resume" : "Play moves"}</span>
-            </button>
-            <button type="button" className="v3-btn-secondary" aria-label="Reset moves" disabled={position === 0 && !playing} onClick={() => {
-              setPlaying(false);
-              restart();
-            }}><RotateCcw size={14} aria-hidden="true" /></button>
-          </div>
-          <div className="v3-stage-play-progress v3-mono" data-testid="v3-stage-move-progress" data-completed={completed} data-total={length} aria-hidden="true">
-            {position === 0 ? `${length} moves` : finished ? `${length} / ${length}` : `${completed + 1} / ${length} · ${current}`}
-          </div>
-          <span className="sr-only" role="status">{finished ? "Playback complete. Replay to watch again." : ""}</span>
-        </>
+      {length > 0 && (
+        <div className="v3-stage-play-slot">
+          {viewMode === "3d" && (<>
+            <div className="v3-stage-play-controls">
+              <button type="button" className="v3-btn-secondary" data-testid="v3-stage-play-3d" onClick={() => {
+                if (finished) restart();
+                setPlaying(!playing);
+              }}>
+                {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+                <span>{playing ? "Pause" : finished ? "Replay moves" : position > 0 ? "Resume" : "Play moves"}</span>
+              </button>
+              <button type="button" className="v3-btn-secondary" aria-label="Reset moves" disabled={position === 0 && !playing} onClick={() => {
+                setPlaying(false);
+                restart();
+              }}><RotateCcw size={14} aria-hidden="true" /></button>
+            </div>
+            <div className="v3-stage-play-progress v3-mono" data-testid="v3-stage-move-progress" data-completed={completed} data-total={length} aria-hidden="true">
+              {position === 0 ? `${length} moves` : finished ? `${length} / ${length}` : `${completed + 1} / ${length} · ${current}`}
+            </div>
+            <span className="sr-only" role="status">{finished ? "Playback complete. Replay to watch again." : ""}</span>
+          </>)}
+        </div>
       )}
     </div>
   );

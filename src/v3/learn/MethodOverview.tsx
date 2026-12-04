@@ -410,7 +410,9 @@ export function MethodOverview({
 
   const isWorkshop = Boolean(METHOD_WORKSHOPS[method.id]);
   const activeExample =
-    activeStage.examples?.find((e) => e.id === selectedExampleId) ?? null;
+    activeStage.examples?.find((e) => e.id === selectedExampleId) ??
+    activeStage.examples?.find((e) => e.id === activeStage.defaultExampleId) ??
+    null;
   const effectivePreset = activeExample?.preset ?? activeStage.preset;
   const effectiveSetup = activeExample?.setup;
 

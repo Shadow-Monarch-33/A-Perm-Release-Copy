@@ -1933,12 +1933,13 @@
 
 .v3-method-stage-layout {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 312px) minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
 
 .v3-method-cube-panel {
+  min-width: 0;
   padding: 20px 24px;
   border-radius: 18px;
   border: 1px solid var(--v3-line);
