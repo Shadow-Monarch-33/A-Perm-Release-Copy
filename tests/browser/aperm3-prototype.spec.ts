@@ -167,7 +167,7 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
 
     await expect(page.getByTestId("v3-case-detail-oll-27")).toBeVisible();
     await expect(page.getByTestId("v3-case-primary-alg")).toContainText("R U R' U R U2 R'");
-    await expect(page.getByRole("button", { name: "Play 3D Animation" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play moves" })).toBeVisible();
     await expect(page.getByTestId("v3-case-train-btn")).toBeVisible();
 
     // Train CTA navigates directly to Execution for OLL 27
@@ -316,10 +316,11 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     // Case Detail Play 3D & Train CTA
     await page.getByTestId("v3-case-tile-cmll-o1").click();
     await expect(page.getByTestId("v3-case-detail-cmll-o1")).toBeVisible();
-    await page.getByTestId("v3-case-play-3d").click();
-    await expect(page.locator('[data-testid="v3-case-3d-stage"] twisty-player')).toBeVisible({
-      timeout: 15000,
-    });
+    await page.getByRole("button", { name: "Play moves", exact: true }).click();
+    const player = page.getByTestId("v3-stage-player");
+    await expect(player.getByTestId("v3-tactile-cube")).toBeVisible();
+    await expect(player.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+    await expect(player.locator("twisty-player")).toHaveCount(0);
     await expect(page.getByTestId("v3-case-train-btn")).toBeVisible();
 
     // ZZ: 4 stages (EOCross, ZZ F2L, OCLL, PLL) with distinct masks

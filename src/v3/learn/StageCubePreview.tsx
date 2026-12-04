@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alg, Move } from "cubing/alg";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
@@ -7,7 +7,7 @@ import { resolveStageSetup, stageTurnLayout, type StagePresetId } from "../cube/
 
 import "./stageCubePreview.css";
 
-const MOVE_MS = 450;
+const MOVE_MS = 1000;
 
 function playableMoves(alg: string | undefined): string[] {
   if (!alg) return [];
@@ -28,6 +28,7 @@ export function StageCubePreview({
   alg,
   viewMode,
   onViewMode,
+  startDiagram,
 }: {
   title: string;
   preset: StagePresetId;
@@ -35,11 +36,17 @@ export function StageCubePreview({
   alg?: string;
   viewMode: "3d" | "2d";
   onViewMode: (view: "3d" | "2d") => void;
+  startDiagram?: ReactNode;
 }) {
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState(false);
   const positionRef = useRef(0);
   const moves = useMemo(() => playableMoves(alg), [alg]);
+  const startSetup = useMemo(() => {
+    if (!setup) return setup;
+    const expanded = playableMoves(setup);
+    return expanded.length ? expanded.join(" ") : setup;
+  }, [setup]);
   const length = moves.length;
   const completed = Math.floor(position);
   const finished = length > 0 && completed === length;
@@ -73,9 +80,9 @@ export function StageCubePreview({
 
   const setupAtStep = useMemo(
     () => completed === 0
-      ? setup
-      : [resolveStageSetup(preset, setup), ...moves.slice(0, completed)].filter(Boolean).join(" "),
-    [completed, moves, preset, setup],
+      ? startSetup
+      : [resolveStageSetup(preset, startSetup), ...moves.slice(0, completed)].filter(Boolean).join(" "),
+    [completed, moves, preset, startSetup],
   );
   const current = moves[completed];
 
@@ -94,8 +101,11 @@ export function StageCubePreview({
             className={`v3-stage-view-btn ${viewMode === mode ? "is-active" : ""}`}
             data-testid={`v3-stage-view-${mode}`}
             aria-pressed={viewMode === mode}
-            onClick={() => onViewMode(mode)}
-          >{mode === "3d" ? "3D Cube" : "2D Net"}</button>
+            onClick={() => {
+              if (mode === "2d") setPlaying(false);
+              onViewMode(mode);
+            }}
+          >{mode === "3d" ? "3D Cube" : startDiagram ? "2D View" : "2D Net"}</button>
         ))}
       </div>
       <div className="v3-stage-cube-viewport">
@@ -105,16 +115,18 @@ export function StageCubePreview({
             setupAlg={setupAtStep}
             size={156}
             ariaLabel={`${title} 3D cube stage. Drag to inspect.`}
-            stagePlayback
+            learnStyle
             turn={viewMode === "3d" && !reducedMotion && progress > 0 && current
               ? { move: current, progress }
               : undefined}
           />
         </div>
-        {viewMode === "2d" && <MaskedCubeNet2D stagePreset={preset} setupAlg={setupAtStep} size={168} ariaLabel={`${title} 2D net stage mask`} />}
+        {viewMode === "2d" && (
+          startDiagram ?? <MaskedCubeNet2D stagePreset={preset} setupAlg={startSetup} size={168} ariaLabel={`${title} 2D net`} />
+        )}
       </div>
 
-      {length > 0 && (
+      {viewMode === "3d" && length > 0 && (
         <>
           <div className="v3-stage-play-controls">
             <button type="button" className="v3-btn-secondary" data-testid="v3-stage-play-3d" onClick={() => {

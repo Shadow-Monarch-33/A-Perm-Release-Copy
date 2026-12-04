@@ -73,7 +73,7 @@ export function LearnHome({
                   <span id={`v3-ledger-summary-${method.id}`} className="v3-ledger-desc">{method.summary}</span>
                 </span>
                 <span className="v3-ledger-cube" aria-hidden="true">
-                  <TactileCube3D stagePreset={method.preset} size={44} interactive={false} />
+                  <TactileCube3D stagePreset={method.preset} size={44} interactive={false} learnStyle />
                 </span>
               </span>
               <span className="v3-ledger-method-footer">

@@ -22,7 +22,7 @@ export function TactileCube3D({
   suspended = false,
   size = 152,
   interactive = true,
-  stagePlayback = false,
+  learnStyle = false,
   turn,
   ariaLabel,
 }: {
@@ -34,7 +34,7 @@ export function TactileCube3D({
   suspended?: boolean;
   size?: number;
   interactive?: boolean;
-  stagePlayback?: boolean;
+  learnStyle?: boolean;
   turn?: { move: string; progress: number };
   ariaLabel?: string;
 }) {
@@ -168,7 +168,7 @@ export function TactileCube3D({
 
   return (
     <div
-      className={`v3-cube-scene ${stagePlayback ? "is-stage-playback" : ""} ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
+      className={`v3-cube-scene ${learnStyle ? "is-learn-cube" : ""} ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
       style={{
         width: Math.round(size * 1.68),
         height: Math.round(size * 1.68),

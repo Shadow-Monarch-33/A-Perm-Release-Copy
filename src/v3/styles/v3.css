@@ -2375,31 +2375,6 @@
   align-items: start;
 }
 
-.v3-case-hero-visual {
-  padding: 20px;
-  border: 1px solid var(--v3-line);
-  border-radius: 18px;
-  background: var(--v3-surface);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.v3-case-2d-stage {
-  display: grid;
-  place-items: center;
-}
-
-.v3-case-2d-stage .case-diagram {
-  width: 156px;
-  height: 156px;
-}
-
-.v3-case-3d-stage {
-  width: 100%;
-}
-
 .v3-case-hero-info {
   display: flex;
   flex-direction: column;

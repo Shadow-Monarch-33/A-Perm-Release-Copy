@@ -1,11 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
-  Play,
   RefreshCw,
   Star,
   Target,
@@ -23,21 +22,8 @@ import {
   collectionTitle,
   type LearnCollectionId,
 } from "./CaseVisual";
-import {
-  defaultLongitudeForPreset,
-  toTwistyStickeringMask,
-  type StagePresetId,
-} from "../cube/stagePresets";
-
-const CubeViewer = lazy(() =>
-  import("../../algorithms/components/CubeViewer").catch(() => ({
-    default: () => (
-      <p role="status" className="v3-viewer-fallback">
-        3D player could not load. The 2D diagram and notation remain available.
-      </p>
-    ),
-  })),
-);
+import type { StagePresetId } from "../cube/stagePresets";
+import { StageCubePreview } from "./StageCubePreview";
 
 const VALID_BUILTIN_IDS = new Set(algorithmCases.map((c) => c.id));
 
@@ -58,7 +44,6 @@ export function CaseDetailView({
   collection,
   caseId,
   twoLookStageId,
-  visible,
   onBack,
   onNavigateCase,
   onTrainExecution,
@@ -67,7 +52,6 @@ export function CaseDetailView({
   collection: LearnCollectionId;
   caseId: string;
   twoLookStageId?: string;
-  visible: boolean;
   onBack: () => void;
   onNavigateCase: (caseId: string, twoLookStageId?: string) => void;
   onTrainExecution: (target: ExecutionTarget) => void;
@@ -82,7 +66,7 @@ export function CaseDetailView({
   const isTwoLook = collection === "2look-oll" || collection === "2look-pll";
 
   const [copied, setCopied] = useState(false);
-  const [viewer3dOpen, setViewer3dOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
   const [importedLoading, setImportedLoading] = useState(isImported);
   const [importedError, setImportedError] = useState(false);
   const [importedList, setImportedList] = useState<ResolvedCaseDetail[]>([]);
@@ -95,7 +79,6 @@ export function CaseDetailView({
 
   useEffect(() => {
     setCopied(false);
-    setViewer3dOpen(false);
   }, [collection, caseId]);
 
   useEffect(() => {
@@ -305,7 +288,7 @@ export function CaseDetailView({
   const prev = currentIdx > 0 ? list[currentIdx - 1] : null;
   const next = currentIdx < list.length - 1 ? list[currentIdx + 1] : null;
   const isStarred = favorites.includes(current.id);
-  const detailStagePreset: StagePresetId | undefined =
+  const detailStagePreset: StagePresetId =
     collection === "cmll"
       ? "roux-cmll"
       : collection === "coll"
@@ -322,7 +305,7 @@ export function CaseDetailView({
                 ? current.focus === "cp"
                   ? "2look-cp"
                   : "cfop-pll"
-                : undefined;
+                : "solved";
 
   return (
     <div className="v3-case-detail" data-testid={`v3-case-detail-${current.id}`}>
@@ -374,65 +357,20 @@ export function CaseDetailView({
       </header>
 
       <div className="v3-case-detail-hero">
-        <div className="v3-case-hero-visual">
-          <div className="v3-case-2d-stage">
-            <CaseVisual
-              collection={collection}
-              entry={current.visual}
-              focus={current.focus}
-              size={156}
-            />
-          </div>
-
-          {!viewer3dOpen ? (
-            <button
-              type="button"
-              className="v3-btn-secondary"
-              data-testid="v3-case-play-3d"
-              onClick={() => setViewer3dOpen(true)}
-            >
-              <Play size={14} />
-              <span>Play 3D Animation</span>
-            </button>
-          ) : (
-            <div className="v3-case-3d-stage" data-testid="v3-case-3d-stage">
-              <Suspense
-                fallback={
-                  <p role="status" className="v3-viewer-fallback">
-                    Loading interactive cube…
-                  </p>
-                }
-              >
-                <CubeViewer
-                  key={`${current.id}:${current.variant.id}`}
-                  variant={current.variant}
-                  visible={visible}
-                  stickeringMask={
-                    detailStagePreset
-                      ? toTwistyStickeringMask(detailStagePreset)
-                      : undefined
-                  }
-                  maskBlack={Boolean(detailStagePreset)}
-                  cameraLongitude={
-                    detailStagePreset
-                      ? defaultLongitudeForPreset(detailStagePreset)
-                      : 35
-                  }
-                  completionLabel={
-                    current.stage?.goal ??
-                    (collection === "f2l"
-                      ? "Pair inserted · cross preserved"
-                      : collection === "cmll"
-                        ? "Corners solved · LSE edges remain"
-                        : collection === "oll"
-                          ? "Last layer oriented"
-                          : "Case solved")
-                  }
-                />
-              </Suspense>
+        <StageCubePreview
+          key={`${current.stage?.id ?? collection}:${current.id}:${current.variant.id}`}
+          title={current.title}
+          preset={detailStagePreset}
+          setup={current.variant.setup}
+          alg={current.variant.notation}
+          viewMode={viewMode}
+          onViewMode={setViewMode}
+          startDiagram={
+            <div className="v3-case-start-diagram">
+              <CaseVisual collection={collection} entry={current.visual} focus={current.focus} size={156} />
             </div>
-          )}
-        </div>
+          }
+        />
 
         <div className="v3-case-hero-info">
           <div className="v3-primary-alg-block">

@@ -164,7 +164,6 @@ export function LearnView({
           collection={route.collection}
           caseId={route.caseId}
           twoLookStageId={route.twoLookStageId}
-          visible={visible}
           onBack={() => navigate(`/learn/${encodeURIComponent(route.collection)}`)}
           onNavigateCase={(caseId, twoLookStageId) => {
             const q = twoLookStageId ? `?stage=${encodeURIComponent(twoLookStageId)}` : "";

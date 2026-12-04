@@ -15,6 +15,7 @@ test("Petrus has all seven checkpoints, a real EO preview, and working playback"
   const first = await getNet();
   await workshop.getByTestId("v3-stage-example-petrus-orient-two").click();
   await expect.poll(getNet).not.toBe(first);
+  const start = await getNet();
   const replay = PETRUS_WORKSHOP.find((stage) => stage.id === "eo")!.examples!.find((example) => example.id === "petrus-orient-two")!;
   const expected = buildStagePresetStickers("petrus-left-eo", { setupAlg: `${replay.setup} ${replay.alg}` }).map((sticker) => sticker.color).join("");
   await workshop.getByTestId("v3-stage-view-3d").click();
@@ -38,24 +39,25 @@ test("Petrus has all seven checkpoints, a real EO preview, and working playback"
   await expect(cube).toHaveAttribute("data-turn", "F");
   await expect(cube.locator('.v3-cube-turn-layer[data-moving="true"]')).toHaveCount(1);
   expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
-  await viewer.getByRole("button", { name: "Pause", exact: true }).click();
+  await workshop.getByTestId("v3-stage-view-2d").click();
+  await expect(viewer.getByTestId("v3-stage-play-3d")).toHaveCount(0);
+  expect(await getNet()).toBe(start);
+  await workshop.getByTestId("v3-stage-view-3d").click();
   await expect(viewer.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
   expect(await readCamera()).toBe(rotated);
   await viewer.getByRole("button", { name: "Resume", exact: true }).click();
-  await expect(viewer.getByRole("status")).toContainText("Playback complete");
+  await expect(viewer.getByRole("status")).toContainText("Playback complete", { timeout: 12000 });
   expect(await readCamera()).toBe(rotated);
   const colors = await cube.locator("[data-color]").evaluateAll((cells) => cells.map((cell) => cell.getAttribute("data-color")).join(""));
   expect(colors).toBe(expected);
   await expect(viewer.locator("twisty-player")).toHaveCount(0);
   expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
   await workshop.getByTestId("v3-stage-view-2d").click();
-  expect(await getNet()).toBe(expected);
-  await viewer.getByRole("button", { name: "Reset moves" }).click();
-  await expect(viewer.getByRole("button", { name: "Play moves", exact: true })).toBeVisible();
-  expect(await getNet()).not.toBe(expected);
-  await viewer.getByRole("button", { name: "Play moves", exact: true }).click();
-  await expect(viewer.getByRole("status")).toContainText("Playback complete");
-  expect(await getNet()).toBe(expected);
+  expect(await getNet()).toBe(start);
+  await expect(viewer.getByTestId("v3-stage-play-3d")).toHaveCount(0);
+  await expect(viewer.getByRole("button", { name: "Reset moves" })).toHaveCount(0);
+  await workshop.getByTestId("v3-stage-view-3d").click();
+  await expect(viewer.getByRole("button", { name: "Replay moves", exact: true })).toBeVisible();
 });
 
 test("Belt compensation and Lau worked solve fit on a 320px phone", async ({ page }) => {
