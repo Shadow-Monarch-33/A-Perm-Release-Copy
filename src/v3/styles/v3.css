@@ -4034,6 +4034,11 @@
   gap: 8px;
 }
 
+.v3-profile-name-row h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .v3-profile-private-badge {
   display: inline-flex;
   align-items: center;

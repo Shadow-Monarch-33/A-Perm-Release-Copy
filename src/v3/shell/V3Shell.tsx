@@ -21,11 +21,12 @@ import {
 } from "lucide-react";
 import type { V3Mode } from "../../app/routePaths";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
-import { getAccountInitials } from "../me/ProfileView";
+import { accountProfileName, getAccountInitials } from "../me/profileIdentity";
 import {
   profileScopeKey,
   readCachedAvatarDataUrl,
   subscribeProfileChanges,
+  syncPrivateProfileFromServer,
 } from "../me/profileStorage";
 
 const V3_DESTINATIONS: readonly {
@@ -73,19 +74,38 @@ export function V3Shell({
   const isSignedIn = Boolean(activeScope);
   const authConfigured = Boolean(account?.configured);
   const scopeKey = profileScopeKey(account?.scope);
-  const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(() =>
-    readCachedAvatarDataUrl(scopeKey),
-  );
+  const signedInId = activeScope?.accountId;
+  const scopeKeyRef = useRef(scopeKey);
+  scopeKeyRef.current = scopeKey;
+  const [avatar, setAvatar] = useState(() => ({
+    scopeKey,
+    dataUrl: readCachedAvatarDataUrl(scopeKey),
+  }));
 
   useEffect(() => {
-    setAvatarDataUrl(readCachedAvatarDataUrl(scopeKey));
-    return subscribeProfileChanges(() => {
-      setAvatarDataUrl(readCachedAvatarDataUrl(scopeKey));
+    let active = true;
+    const isCurrent = () => active && scopeKeyRef.current === scopeKey;
+    const readCache = () => setAvatar({ scopeKey, dataUrl: readCachedAvatarDataUrl(scopeKey) });
+    readCache();
+    const unsubscribe = subscribeProfileChanges((refresh) => {
+      if (!isCurrent()) return;
+      if (refresh?.scopeKey === scopeKey) {
+        setAvatar({ scopeKey, dataUrl: refresh.avatarDataUrl });
+      } else if (!refresh) {
+        readCache();
+      }
     });
-  }, [scopeKey]);
-  const signedInName = activeScope?.displayName?.trim() ?? "";
-  const triggerLabel = isSignedIn ? signedInName || "Account" : "Account";
-  const initials = isSignedIn && signedInName ? getAccountInitials(signedInName) : "";
+    // The photo should already be there on Solve, even on a new browser.
+    if (signedInId) void syncPrivateProfileFromServer(signedInId, isCurrent).catch(() => {});
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [scopeKey, signedInId]);
+
+  const avatarDataUrl = avatar.scopeKey === scopeKey ? avatar.dataUrl : null;
+  const triggerLabel = activeScope ? accountProfileName(activeScope) : "Account";
+  const initials = activeScope ? getAccountInitials(triggerLabel) : "";
 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrapRef = useRef<HTMLDivElement>(null);
@@ -288,6 +308,7 @@ export function V3Shell({
                     src={avatarDataUrl}
                     alt=""
                     className="v3-topbar-avatar-img"
+                    data-testid="v3-topbar-avatar-img"
                   />
                 </span>
               ) : initials ? (

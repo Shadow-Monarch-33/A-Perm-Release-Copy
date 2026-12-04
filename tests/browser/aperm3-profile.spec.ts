@@ -192,13 +192,24 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     const pageA = await ctxA.newPage();
     await signUpAndConfirm(pageA, emailA, pass);
 
-    // Save private profile prefs + cropped 256px avatar on Context A
-    await pageA.getByTestId("v3-profile-display-name-input").fill("Private Cuber A");
+    const nameA = pageA.getByTestId("v3-profile-heading-name");
+    const topbarA = pageA.getByTestId("v3-topbar-account-btn");
+    await expect(nameA).toHaveText(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
+    const fallbackName = (await nameA.textContent())!.trim();
+    await expect(topbarA).toHaveAttribute("title", fallbackName);
+    await pageA.reload();
+    await expect(nameA).toHaveText(fallbackName);
+
+    // Save private profile prefs + cropped 256px avatar on Context A.
+    const longName = "An Extremely Long Cubing Display Name For This Local Test";
+    await pageA.getByTestId("v3-profile-display-name-input").fill(longName);
     await pageA.getByTestId("v3-profile-fav-event-select").selectOption("333oh");
     await pageA.getByTestId("v3-profile-method-input").fill("Roux");
     await pageA.getByTestId("v3-profile-weekly-target-input").fill("120");
     await pageA.getByTestId("v3-profile-save-name").click();
     await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile saved");
+    await expect(topbarA).toHaveAttribute("title", longName);
+    await expect(nameA).toHaveText(longName);
 
     const greenPngBase64 = await pageA.evaluate(() => {
       const c = document.createElement("canvas");
@@ -217,16 +228,31 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await pageA.getByTestId("v3-avatar-crop-save").click();
     await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible({ timeout: 10000 });
     await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile photo updated");
+    await expect(pageA.getByTestId("v3-topbar-avatar-img")).toBeVisible();
 
-    // Second browser context logs in as Account A -> pulls private prefs and avatar
-    const ctxA2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    // A fresh narrow browser loads the photo from Solve, without visiting Profile.
+    const ctxA2 = await browser.newContext({ viewport: { width: 320, height: 720 } });
     const pageA2 = await ctxA2.newPage();
-    await pageA2.goto("/#/profile");
+    await pageA2.goto("/#/solve");
     await pageA2.getByTestId("v3-topbar-login-btn").click();
     await pageA2.getByTestId("v3-account-email-input").fill(emailA);
     await pageA2.getByTestId("v3-account-password-input").fill(pass);
     await pageA2.getByTestId("v3-account-login-submit").click();
     await expect(pageA2.getByTestId("v3-topbar-auth")).toHaveCount(0, { timeout: 15000 });
+    const photoA2 = pageA2.getByTestId("v3-topbar-avatar-img");
+    await expect(photoA2).toBeVisible({ timeout: 15000 });
+    expect(await photoA2.evaluate(async (el: HTMLImageElement) => {
+      await el.decode();
+      return el.naturalWidth;
+    })).toBe(256);
+    const topbarA2 = pageA2.getByTestId("v3-topbar-account-btn");
+    await expect(topbarA2).toHaveAttribute("title", longName);
+    const labelFit = await topbarA2.locator(".v3-topbar-account-label").evaluate((el) => ({
+      truncated: el.scrollWidth > el.clientWidth && getComputedStyle(el).textOverflow === "ellipsis",
+      viewportFits: document.documentElement.scrollWidth <= window.innerWidth,
+    }));
+    expect(labelFit).toEqual({ truncated: true, viewportFits: true });
+    await pageA2.goto("/#/profile");
     await expect(pageA2.getByTestId("v3-profile-avatar-img")).toBeVisible({ timeout: 15000 });
     await expect(pageA2.getByTestId("v3-profile-fav-event-select")).toHaveValue("333oh");
     await expect(pageA2.getByTestId("v3-profile-method-input")).toHaveValue("Roux");
@@ -238,6 +264,8 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       timeout: 10000,
     });
     await expect(pageA2.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await expect(photoA2).toHaveCount(0);
+    await expect(topbarA2).toHaveAttribute("title", "Account");
     await ctxA2.close();
 
     // Context B signs up as Account B -> must NOT see Account A's profile or storage objects
@@ -245,6 +273,8 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     const pageB = await ctxB.newPage();
     await signUpAndConfirm(pageB, emailB, pass);
     await expect(pageB.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await expect(pageB.getByTestId("v3-topbar-avatar-img")).toHaveCount(0);
+    await expect(pageB.getByTestId("v3-topbar-account-btn")).not.toHaveAttribute("title", longName);
     await expect(pageB.getByTestId("v3-profile-method-input")).toHaveValue("");
     await ctxB.close();
 

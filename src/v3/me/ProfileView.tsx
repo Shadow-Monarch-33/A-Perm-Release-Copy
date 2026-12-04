@@ -55,23 +55,11 @@ import {
   saveCroppedAvatar,
   saveProfilePreferences,
   subscribeProfileChanges,
-  syncPrivateProfileFromServer,
   type ProfilePreferences,
 } from "./profileStorage";
+import { accountProfileName, getAccountInitials } from "./profileIdentity";
 
 const METHOD_PRESETS = ["CFOP", "Roux", "ZZ", "Petrus", "Beginner"];
-
-export function getAccountInitials(name: string): string {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (parts.length === 0) return "";
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
-  }
-  return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase();
-}
 
 export function ProfileView({
   publicDisplayName,
@@ -104,6 +92,7 @@ export function ProfileView({
   const dataVersion = account?.dataVersion ?? 0;
 
   const savedDisplayName = activeScope?.displayName ?? "";
+  const profileName = activeScope ? accountProfileName(activeScope) : "Guest";
 
   const [prefs, setPrefs] = useState<ProfilePreferences>(() =>
     readCachedProfilePreferences(scopeKey),
@@ -179,37 +168,26 @@ export function ProfileView({
     setDraftName(savedDisplayName);
   }, [savedDisplayName]);
 
-  // Reset & sync profile only when active account scope changes
   useEffect(() => {
     setNotice("");
     setError("");
     setAvatarError("");
     reloadLocalProfileCache();
 
-    const expectedKey = scopeKey;
-    const isStillActive = () => scopeKeyRef.current === expectedKey;
-    if (activeScope?.accountId) {
-      void syncPrivateProfileFromServer(activeScope.accountId, isStillActive)
-        .then((remote) => {
-          if (!isStillActive() || !remote) return;
-          setPrefs(remote.prefs);
-          setAvatarDataUrl(remote.avatarDataUrl);
-          setDraftFavEvent(remote.prefs.favoriteEvent);
-          setDraftMethod(remote.prefs.mainMethod);
-          setDraftWeeklyTarget(String(remote.prefs.weeklyTarget));
-          setDraftBio(remote.prefs.bio);
-        })
-        .catch(() => {
-          // Offline or unreachable: keep scoped local cache silently without bleeding across accounts.
-        });
-    }
-  }, [activeScope?.accountId, scopeKey, reloadLocalProfileCache]);
-
-  useEffect(() => {
-    return subscribeProfileChanges(() => {
-      setAvatarDataUrl(readCachedAvatarDataUrl(scopeKey));
+    return subscribeProfileChanges((refresh) => {
+      if (scopeKeyRef.current !== scopeKey) return;
+      if (refresh?.scopeKey === scopeKey) {
+        setPrefs(refresh.prefs);
+        setAvatarDataUrl(refresh.avatarDataUrl);
+        setDraftFavEvent(refresh.prefs.favoriteEvent);
+        setDraftMethod(refresh.prefs.mainMethod);
+        setDraftWeeklyTarget(String(refresh.prefs.weeklyTarget));
+        setDraftBio(refresh.prefs.bio);
+      } else if (!refresh) {
+        setAvatarDataUrl(readCachedAvatarDataUrl(scopeKey));
+      }
     });
-  }, [scopeKey]);
+  }, [scopeKey, reloadLocalProfileCache]);
 
   // Load scoped training & battle data
   useEffect(() => {
@@ -306,7 +284,7 @@ export function ProfileView({
     trimmedBio !== prefs.bio;
   const isDirty = isNameDirty || isPrefsDirty;
 
-  const initials = getAccountInitials(savedDisplayName);
+  const initials = activeScope ? getAccountInitials(profileName) : "";
   const weeklyGoalPct =
     prefs.weeklyTarget > 0
       ? Math.min(100, Math.round((dashboard.solvesThisWeek / prefs.weeklyTarget) * 100))
@@ -542,7 +520,7 @@ export function ProfileView({
             <div className="v3-profile-identity-text">
               <div className="v3-profile-name-row">
                 <h2 data-testid="v3-profile-heading-name">
-                  {activeScope ? savedDisplayName || "Account" : "Guest"}
+                  {profileName}
                 </h2>
                 <span className="v3-profile-private-badge">Private</span>
               </div>

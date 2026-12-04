@@ -24,18 +24,25 @@ export const DEFAULT_PROFILE_PREFERENCES: ProfilePreferences = {
 const META_KEY_PREFIX = "aperm-profile-meta:v1:";
 const AVATAR_KEY_PREFIX = "aperm-profile-avatar:v1:";
 
-const profileListeners = new Set<() => void>();
+type ProfileRefresh = {
+  scopeKey: string;
+  prefs: ProfilePreferences;
+  avatarDataUrl: string | null;
+};
+const profileListeners = new Set<(refresh?: ProfileRefresh) => void>();
 
-export function subscribeProfileChanges(listener: () => void): () => void {
+export function subscribeProfileChanges(
+  listener: (refresh?: ProfileRefresh) => void,
+): () => void {
   profileListeners.add(listener);
   return () => {
     profileListeners.delete(listener);
   };
 }
 
-function notifyProfileChanges() {
+function notifyProfileChanges(refresh?: ProfileRefresh) {
   for (const listener of profileListeners) {
-    listener();
+    listener(refresh);
   }
 }
 
@@ -148,6 +155,7 @@ export async function syncPrivateProfileFromServer(
   if (!client) return null;
 
   const scopeKey = `account:${accountId}`;
+  const cachedBefore = readCachedProfilePreferences(scopeKey);
   const { data, error } = await client
     .from("user_profiles")
     .select(
@@ -182,7 +190,7 @@ export async function syncPrivateProfileFromServer(
   let avatarDataUrl = readCachedAvatarDataUrl(scopeKey);
   if (!prefs.avatarPath) {
     avatarDataUrl = null;
-  } else {
+  } else if (!avatarDataUrl || cachedBefore.avatarPath !== prefs.avatarPath) {
     const { data: blob, error: dlError } = await client.storage
       .from("avatars")
       .download(prefs.avatarPath);
@@ -198,9 +206,13 @@ export async function syncPrivateProfileFromServer(
     return null;
   }
 
+  // A slow refresh must not replace a profile edit saved while it was in flight.
+  if (JSON.stringify(readCachedProfilePreferences(scopeKey)) !== JSON.stringify(cachedBefore)) {
+    return null;
+  }
   writeCachedProfilePreferences(scopeKey, prefs);
   writeCachedAvatarDataUrl(scopeKey, avatarDataUrl);
-  notifyProfileChanges();
+  notifyProfileChanges({ scopeKey, prefs, avatarDataUrl });
   return { prefs, avatarDataUrl };
 }
 
