@@ -12,15 +12,15 @@
 }
 
 :root[data-theme="dark"] :where(.v3-shell, .v3-picker) {
-  --v3-menu-surface: #1b1e1a;
-  --v3-menu-line: #3b4139;
-  --v3-menu-ink: #f0eee8;
-  --v3-menu-muted: #a9afa6;
-  --v3-menu-accent: #63ddb0;
-  --v3-menu-selected: #20382d;
-  --v3-menu-selected-line: #365f4b;
-  --v3-menu-hover: #272c26;
-  --v3-menu-shadow: 0 10px 25px rgb(0 0 0 / 30%);
+  --v3-menu-surface: #202329;
+  --v3-menu-line: #414754;
+  --v3-menu-ink: #f2f2ee;
+  --v3-menu-muted: #a4aab4;
+  --v3-menu-accent: #34d399;
+  --v3-menu-selected: #1b2a27;
+  --v3-menu-selected-line: #36866b;
+  --v3-menu-hover: #2b3039;
+  --v3-menu-shadow: 0 10px 25px rgb(0 0 0 / 38%);
 }
 
 .v3-picker-backdrop {

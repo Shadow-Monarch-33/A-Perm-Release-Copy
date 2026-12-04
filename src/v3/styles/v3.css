@@ -105,30 +105,35 @@
 }
 
 :root[data-theme="dark"] .v3-shell {
-  --v3-canvas: #111211;
-  --v3-surface: #1a1c19;
-  --v3-well: #0b0c0b;
-  --v3-ink: #f2f1eb;
-  --v3-ink-2: #bdbeb5;
-  --v3-muted: #93958b;
-  --v3-line: #292c27;
-  --v3-line-strong: #40443d;
+  --v3-canvas: #0a0b0d;
+  --v3-mat: #111315;
+  --v3-raised: #202329;
+  --v3-surface: #181a1e;
+  --v3-well: #08090b;
+  --v3-ink: #f2f2ee;
+  --v3-ink-2: #b4b7be;
+  --v3-muted: #9096a1;
+  --v3-line: #262930;
+  --v3-line-strong: #414754;
 
   --v3-green: #34d399;
-  --v3-green-soft: rgba(52, 211, 153, 0.14);
+  --v3-green-soft: rgba(52, 211, 153, 0.12);
   --v3-amber: #fbbf24;
   --v3-amber-soft: rgba(251, 191, 36, 0.14);
   --v3-red: #f87171;
-  --v3-red-soft: rgba(248, 113, 113, 0.15);
+  --v3-red-soft: rgba(248, 113, 113, 0.12);
   --v3-blue: #60a5fa;
   --v3-blue-soft: rgba(96, 165, 250, 0.14);
 
+  --v3-ink-muted: var(--v3-muted);
+  --v3-surface-2: var(--v3-raised);
+  --v3-accent: var(--v3-green);
   --bg: var(--v3-canvas);
   --surface: var(--v3-surface);
   --bg-surface: var(--v3-surface);
-  --bg-canvas: var(--v3-canvas);
+  --bg-canvas: var(--v3-mat);
   --bg-subtle: var(--v3-well);
-  --bg-elevated: var(--v3-surface);
+  --bg-elevated: var(--v3-raised);
   --subtle: var(--v3-well);
   --ink: var(--v3-ink);
   --text-primary: var(--v3-ink);
@@ -5664,4 +5669,52 @@
   .v3-race-tile-head {
     grid-row: 1;
   }
+}
+
+/* Dark V3: matte work surface, raised controls, recessed preview bays. */
+:root[data-theme="dark"] .v3-shell .v3-main {
+  background: var(--v3-mat);
+}
+
+:root[data-theme="dark"] .v3-shell :is(.v3-dock-item, .v3-mobile-nav-item).is-active {
+  background: var(--v3-raised);
+  color: var(--v3-ink);
+  box-shadow: inset 0 0 0 1px var(--v3-line-strong);
+}
+
+:root[data-theme="dark"] .v3-shell .v3-cube-companion {
+  background: var(--v3-well);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .v3-shell :is(.v3-account-dialog, .v3-account-drawer, .settings-dialog) {
+  background: var(--v3-raised);
+  color: var(--v3-ink);
+  border-color: var(--v3-line-strong);
+}
+
+:root[data-theme="dark"] .v3-shell :is(.v3-dialog-backdrop, .v3-drawer-backdrop),
+:root[data-theme="dark"] .v3-shell .settings-dialog::backdrop {
+  background: rgb(6 7 9 / 68%);
+}
+
+:root[data-theme="dark"] .v3-shell .v3-account-alert.is-error {
+  color: #fca5a5;
+  background: var(--v3-red-soft);
+}
+
+:root[data-theme="dark"] .v3-shell .v3-heatmap-cell.is-lv-0 {
+  background: #14171c;
+  border-color: #2a303a;
+}
+
+:root[data-theme="dark"] .v3-shell .v3-heatmap-cell.is-lv-1 { background: #0e3a2f; }
+:root[data-theme="dark"] .v3-shell .v3-heatmap-cell.is-lv-2 { background: #155e4b; }
+:root[data-theme="dark"] .v3-shell .v3-heatmap-cell.is-lv-3 { background: #1f8f6f; }
+
+/* The calendar tooltip is portaled outside the shell. */
+:root[data-theme="dark"] .v3-practice-calendar-tooltip {
+  background: #202329;
+  color: #f2f2ee;
+  box-shadow: inset 0 0 0 1px #414754, 0 3px 10px rgb(0 0 0 / 30%);
 }
