@@ -246,7 +246,7 @@ export function MeView({
               {account.scope.kind === "account" && onOpenAccountDrawer && (
                 <button
                   type="button"
-                  className="v3-link-btn"
+                  className="v3-pill-btn"
                   data-testid="v3-me-account-btn"
                   onClick={onOpenAccountDrawer}
                 >

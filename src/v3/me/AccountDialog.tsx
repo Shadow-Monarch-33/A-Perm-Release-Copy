@@ -581,7 +581,7 @@ export function AccountDialog({
                     </button>
                     <button
                       type="button"
-                      className="v3-link-btn"
+                      className="v3-pill-btn"
                       disabled={busy}
                       onClick={() => {
                         setStep("form");
@@ -635,7 +635,7 @@ export function AccountDialog({
                   <p className="v3-auth-cross-link">
                     <button
                       type="button"
-                      className="v3-link-btn"
+                      className="v3-pill-btn"
                       data-testid="v3-auth-back-login"
                       disabled={busy}
                       onClick={() => switchAuthMode("login")}
@@ -726,7 +726,7 @@ export function AccountDialog({
                   <p className="v3-auth-cross-link">
                     <button
                       type="button"
-                      className="v3-link-btn"
+                      className="v3-pill-btn"
                       data-testid="v3-auth-back-login"
                       disabled={busy}
                       onClick={() => switchAuthMode("login")}

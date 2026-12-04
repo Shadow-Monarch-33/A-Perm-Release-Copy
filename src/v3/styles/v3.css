@@ -300,12 +300,12 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--v3-line);
+  background: var(--v3-surface);
   color: var(--v3-ink-2);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color var(--v3-dur) var(--v3-ease), color var(--v3-dur) var(--v3-ease);
+  transition: background-color var(--v3-dur) var(--v3-ease), border-color var(--v3-dur) var(--v3-ease), color var(--v3-dur) var(--v3-ease), transform 90ms ease;
 }
 
 .v3-icon-btn svg {
@@ -314,7 +314,12 @@
 
 .v3-icon-btn:hover:not(:disabled) {
   background: var(--v3-well);
+  border-color: var(--v3-line-strong);
   color: var(--v3-ink);
+}
+
+.v3-icon-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .v3-icon-btn:disabled,
@@ -458,15 +463,27 @@
 .v3-pill-btn {
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid var(--v3-line);
+  border: 1px solid var(--v3-line-strong);
   background: var(--v3-surface);
   color: var(--v3-ink);
   font-size: 13px;
 }
 
 .v3-pill-btn:hover:not(:disabled) {
-  border-color: var(--v3-line-strong);
+  border-color: var(--v3-ink-2);
   background: var(--v3-well);
+}
+
+.v3-pill-btn.is-danger {
+  border-color: var(--v3-red);
+  background: var(--v3-red-soft);
+  color: var(--v3-red);
+}
+
+.v3-pill-btn.is-danger:hover:not(:disabled) {
+  border-color: var(--v3-red);
+  background: color-mix(in srgb, var(--v3-red) 18%, var(--v3-surface));
+  color: var(--v3-red);
 }
 
 .v3-btn-primary {
@@ -486,14 +503,15 @@
 }
 
 .v3-btn-ghost {
-  border: 1px solid var(--v3-line);
-  background: transparent;
+  border: 1px solid var(--v3-line-strong);
+  background: color-mix(in srgb, var(--v3-ink) 3%, var(--v3-surface));
   color: var(--v3-ink-2);
 }
 
 .v3-btn-ghost:hover:not(:disabled) {
   color: var(--v3-ink);
-  border-color: var(--v3-line-strong);
+  border-color: var(--v3-ink-2);
+  background: var(--v3-well);
 }
 
 .v3-btn-primary:disabled,
@@ -1205,16 +1223,26 @@
   align-items: center;
   gap: 6px;
   border: 0;
+  border-radius: 6px;
   background: transparent;
-  padding: 4px 0;
+  padding: 4px 2px;
   color: var(--v3-ink-2);
   font-size: 13.5px;
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--v3-line-strong);
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
-.v3-link-btn:hover {
+.v3-link-btn:hover:not(:disabled) {
   color: var(--v3-ink);
+  text-decoration-color: currentColor;
+}
+
+.v3-link-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .v3-btn-primary,
@@ -2111,7 +2139,7 @@
 .v3-seg-btn {
   min-height: 34px;
   padding: 0 14px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
   color: var(--v3-ink-2);
@@ -2119,11 +2147,12 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--v3-dur) var(--v3-ease), color var(--v3-dur) var(--v3-ease);
+  transition: background-color var(--v3-dur) var(--v3-ease), border-color var(--v3-dur) var(--v3-ease), color var(--v3-dur) var(--v3-ease);
 }
 
 .v3-seg-btn.is-active {
   background: var(--v3-surface);
+  border-color: var(--v3-line-strong);
   color: var(--v3-ink);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
@@ -3376,13 +3405,14 @@
 }
 
 .v3-topbar-login-btn {
-  border: 1px solid var(--v3-line);
-  background: transparent;
+  border: 1px solid var(--v3-line-strong);
+  background: var(--v3-surface);
   color: var(--v3-ink);
 }
 
 .v3-topbar-login-btn:hover:not(:disabled) {
-  background: var(--v3-surface-2, rgba(0, 0, 0, 0.04));
+  background: var(--v3-well);
+  border-color: var(--v3-ink-2);
 }
 
 .v3-topbar-signup-btn {
@@ -3751,13 +3781,38 @@
 
 /* Distinct tinted OAuth surface */
 .v3-oauth-btn {
-  background: var(--v3-surface-2, rgba(22, 24, 29, 0.045));
-  border-color: var(--v3-line);
+  background: color-mix(in srgb, var(--v3-ink) 4%, var(--v3-surface));
+  border-color: var(--v3-line-strong);
   transition: background 140ms ease, border-color 140ms ease;
 }
 
 .v3-oauth-btn:hover:not(:disabled) {
-  background: var(--v3-surface-3, rgba(22, 24, 29, 0.08));
+  background: var(--v3-well);
+  border-color: var(--v3-ink-2);
+}
+
+/* Scoped Settings modal controls inside V3 shell */
+.v3-shell .icon-button {
+  border: 1px solid var(--v3-line);
+  background: var(--v3-surface);
+  color: var(--v3-ink-2);
+}
+
+.v3-shell .icon-button:hover:not(:disabled) {
+  background: var(--v3-well);
+  border-color: var(--v3-line-strong);
+  color: var(--v3-ink);
+}
+
+.v3-shell .text-button.legal-inline-link {
+  text-decoration: underline;
+  text-decoration-color: var(--v3-line-strong);
+  text-underline-offset: 3px;
+}
+
+.v3-shell .text-button.legal-inline-link:hover {
+  color: var(--v3-ink);
+  text-decoration-color: currentColor;
 }
 
 @media (max-width: 520px) {

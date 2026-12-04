@@ -357,7 +357,7 @@ export function AccountDrawer({
                   </button>
                   <button
                     type="button"
-                    className="v3-link-btn"
+                    className="v3-pill-btn"
                     data-testid="v3-account-keep-separate"
                     onClick={() => setSelectedCategories(new Set())}
                   >
@@ -433,7 +433,7 @@ export function AccountDrawer({
 
               <button
                 type="button"
-                className="v3-link-btn"
+                className="v3-pill-btn v3-drawer-full-btn"
                 data-testid="v3-drawer-manage-toggle"
                 aria-expanded={manageExpanded}
                 onClick={() => setManageExpanded((v) => !v)}
@@ -446,7 +446,7 @@ export function AccountDrawer({
                   {!confirmDeleteOpen ? (
                     <button
                       type="button"
-                      className="v3-link-btn is-danger"
+                      className="v3-pill-btn is-danger v3-drawer-full-btn"
                       data-testid="v3-account-delete-open"
                       onClick={() => setConfirmDeleteOpen(true)}
                     >
@@ -474,7 +474,7 @@ export function AccountDrawer({
                           </button>
                           <button
                             type="button"
-                            className="v3-link-btn"
+                            className="v3-pill-btn"
                             disabled={busy}
                             onClick={() => setConfirmDeleteOpen(false)}
                           >
@@ -528,7 +528,7 @@ export function AccountDrawer({
                             </button>
                             <button
                               type="button"
-                              className="v3-link-btn"
+                              className="v3-pill-btn"
                               disabled={busy}
                               onClick={() => {
                                 setConfirmDeleteOpen(false);

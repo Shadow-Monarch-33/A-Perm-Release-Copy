@@ -232,10 +232,18 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       expect(fitsWidth).toBe(true);
     }
 
-    // Paired top-bar Sign Up / Log In buttons have matching height
+    // Paired top-bar Sign Up / Log In buttons have matching height and visible rest borders/surfaces
     const loginBox = await guestPage.getByTestId("v3-topbar-login-btn").boundingBox();
     const signupBox = await guestPage.getByTestId("v3-topbar-signup-btn").boundingBox();
     expect(loginBox?.height).toBeCloseTo(signupBox?.height ?? 0, 1);
+    const topbarBorders = await guestPage.evaluate(() =>
+      ["v3-topbar-login-btn", "v3-topbar-signup-btn", "v3-theme-toggle", "v3-topbar-account-btn"].map((id) => {
+        const el = document.querySelector(`[data-testid="${id}"]`);
+        const cs = el ? getComputedStyle(el) : null;
+        return cs ? parseFloat(cs.borderTopWidth) > 0 && cs.borderTopColor !== "rgba(0, 0, 0, 0)" : false;
+      }),
+    );
+    expect(topbarBorders).toEqual([true, true, true, true]);
 
     // Check 320px responsive Sign Up / Log In modal & cross-link mode switch + mismatch validation
     await guestPage.getByTestId("v3-topbar-signup-btn").click();
