@@ -1,0 +1,239 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
+  test("Guest empty state, responsive 320/390/1440 layout, asymmetric 256px avatar crop, and local persistence", async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+
+    await page.goto("/#/profile");
+    await expect(page.getByTestId("v3-screen-profile")).toBeVisible();
+    await expect(page.getByTestId("v3-profile-empty")).toBeVisible();
+    await expect(page.getByTestId("v3-profile-heading-name")).toHaveText("Guest");
+    await expect(page.getByTestId("v3-profile-start-solve")).toBeVisible();
+
+    // Check guest preferences save & reload persistence
+    await page.getByTestId("v3-profile-fav-event-select").selectOption("222");
+    await page.getByTestId("v3-profile-method-input").fill("Ortega");
+    await page.getByTestId("v3-profile-weekly-target-input").fill("75");
+    await page.getByTestId("v3-profile-bio-input").fill("Working on 1-look");
+    await page.getByTestId("v3-profile-save-name").click();
+    await expect(page.getByTestId("v3-profile-save-notice")).toContainText("Profile saved");
+
+    // Generate an asymmetric 400x200 PNG in-browser (left half red #ef4444, right half blue #2563eb)
+    const pngBase64 = await page.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 400;
+      c.height = 200;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#ef4444";
+      g.fillRect(0, 0, 200, 200);
+      g.fillStyle = "#2563eb";
+      g.fillRect(200, 0, 200, 200);
+      return c.toDataURL("image/png").split(",")[1];
+    });
+
+    await page.getByTestId("v3-profile-avatar-input").setInputFiles({
+      name: "asymmetric.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(pngBase64, "base64"),
+    });
+
+    await expect(page.getByTestId("v3-avatar-crop-dialog")).toBeVisible();
+    const stage = page.getByTestId("v3-avatar-crop-stage");
+    const box = (await stage.boundingBox())!;
+
+    // Drag image to the RIGHT (+140px) so the LEFT (red) half fills the circular crop
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 140, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+
+    // Also test zoom slider adjustment
+    await page.getByTestId("v3-avatar-zoom-in").click();
+    await page.getByTestId("v3-avatar-crop-save").click();
+    await expect(page.getByTestId("v3-avatar-crop-dialog")).toBeHidden();
+
+    // Verify 256x256 cropped output and that the chosen LEFT (red) half was captured
+    const imgEl = page.getByTestId("v3-profile-avatar-img");
+    await expect(imgEl).toBeVisible();
+    const cropCheck = await imgEl.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(128, 128, 1, 1).data;
+      return { w: img.naturalWidth, h: img.naturalHeight, r: px[0], g: px[1], b: px[2] };
+    });
+    expect(cropCheck.w).toBe(256);
+    expect(cropCheck.h).toBe(256);
+    expect(cropCheck.r).toBeGreaterThan(180);
+    expect(cropCheck.b).toBeLessThan(80);
+
+    // Reload and confirm guest photo + prefs persist locally
+    await page.reload();
+    await expect(page.getByTestId("v3-profile-avatar-img")).toBeVisible();
+    await expect(page.getByTestId("v3-profile-fav-event-select")).toHaveValue("222");
+    await expect(page.getByTestId("v3-profile-method-input")).toHaveValue("Ortega");
+
+    // Record a solve so KPIs, heatmap, PB table, and milestones populate
+    await page.goto("/#/solve");
+    const timer = page.locator("#timer");
+    await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 15000 });
+    await timer.focus();
+    await page.keyboard.down("Space");
+    await expect(timer).toHaveClass(/ready/, { timeout: 5000 });
+    await page.keyboard.up("Space");
+    await expect(timer).toHaveClass(/running/);
+    await page.waitForTimeout(80);
+    await page.keyboard.press("Space");
+    await expect(timer).toHaveClass(/stopped/);
+
+    await page.goto("/#/profile");
+    await expect(page.getByTestId("v3-profile-kpis")).toBeVisible();
+    await expect(page.getByTestId("v3-profile-heatmap")).toBeVisible();
+    await expect(page.getByTestId("v3-profile-pb-table")).toBeVisible();
+    await expect(page.getByTestId("v3-profile-milestones")).toBeVisible();
+
+    // Check 320px and 390px mobile zero horizontal overflow
+    for (const [w, h] of [
+      [320, 640],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(100);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow).toBe(false);
+    }
+
+    // Remove avatar and confirm clean removal across reload
+    await page.getByTestId("v3-profile-avatar-remove-btn").click();
+    await expect(page.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+
+    await ctx.close();
+  });
+});
+
+test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", () => {
+  const runSupabase = process.env.RUN_SUPABASE_E2E === "1";
+  const mailpitUrl = process.env.SUPABASE_MAILPIT_URL ?? "http://127.0.0.1:55424";
+  test.skip(!runSupabase, "Set RUN_SUPABASE_E2E=1 with local Supabase + Mailpit running.");
+
+  async function fetchOtp(email: string): Promise<string> {
+    for (let i = 0; i < 40; i++) {
+      const res = await fetch(`${mailpitUrl}/api/v1/messages`);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          messages?: Array<{ ID: string; To?: Array<{ Address: string }> }>;
+        };
+        const msg = (data.messages ?? []).find((m) =>
+          (m.To ?? []).some((t) => t.Address.toLowerCase() === email.toLowerCase()),
+        );
+        if (msg) {
+          const detail = await fetch(`${mailpitUrl}/api/v1/message/${msg.ID}`);
+          if (detail.ok) {
+            const payload = (await detail.json()) as { Text?: string; HTML?: string };
+            const match = `${payload.Text ?? ""} ${payload.HTML ?? ""}`.match(/\b(\d{6})\b/);
+            if (match) return match[1];
+          }
+        }
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    throw new Error(`Timed out waiting for OTP for ${email}`);
+  }
+
+  async function signUpAndConfirm(page: import("@playwright/test").Page, email: string, pass: string) {
+    await page.goto("/#/profile");
+    await page.getByTestId("v3-topbar-signup-btn").click();
+    await page.getByTestId("v3-account-email-input").fill(email);
+    await page.getByTestId("v3-account-password-input").fill(pass);
+    await page.getByTestId("v3-account-confirm-password-input").fill(pass);
+    await page.getByTestId("v3-account-signup-submit").click();
+    await expect(page.getByTestId("v3-account-otp-input")).toBeVisible({ timeout: 10000 });
+    const code = await fetchOtp(email);
+    await page.getByTestId("v3-account-otp-input").fill(code);
+    await page.getByTestId("v3-account-verify-otp").click();
+    await expect(page.getByTestId("v3-topbar-auth")).toHaveCount(0, { timeout: 15000 });
+  }
+
+  test("Signed-in avatar & profile prefs sync to second browser, sign-out clears UI, and Account B cannot read Account A", async ({
+    browser,
+  }) => {
+    const emailA = `prof-a-${Date.now()}@example.test`;
+    const emailB = `prof-b-${Date.now()}@example.test`;
+    const pass = "ProfilePass123!";
+
+    const ctxA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pageA = await ctxA.newPage();
+    await signUpAndConfirm(pageA, emailA, pass);
+
+    // Save private profile prefs + cropped 256px avatar on Context A
+    await pageA.getByTestId("v3-profile-display-name-input").fill("Private Cuber A");
+    await pageA.getByTestId("v3-profile-fav-event-select").selectOption("333oh");
+    await pageA.getByTestId("v3-profile-method-input").fill("Roux");
+    await pageA.getByTestId("v3-profile-weekly-target-input").fill("120");
+    await pageA.getByTestId("v3-profile-save-name").click();
+    await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile saved");
+
+    const greenPngBase64 = await pageA.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 200;
+      c.height = 200;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#16a34a";
+      g.fillRect(0, 0, 200, 200);
+      return c.toDataURL("image/png").split(",")[1];
+    });
+    await pageA.getByTestId("v3-profile-avatar-input").setInputFiles({
+      name: "green.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(greenPngBase64, "base64"),
+    });
+    await pageA.getByTestId("v3-avatar-crop-save").click();
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible({ timeout: 10000 });
+    await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile photo updated");
+
+    // Second browser context logs in as Account A -> pulls private prefs and avatar
+    const ctxA2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pageA2 = await ctxA2.newPage();
+    await pageA2.goto("/#/profile");
+    await pageA2.getByTestId("v3-topbar-login-btn").click();
+    await pageA2.getByTestId("v3-account-email-input").fill(emailA);
+    await pageA2.getByTestId("v3-account-password-input").fill(pass);
+    await pageA2.getByTestId("v3-account-login-submit").click();
+    await expect(pageA2.getByTestId("v3-topbar-auth")).toHaveCount(0, { timeout: 15000 });
+    await expect(pageA2.getByTestId("v3-profile-avatar-img")).toBeVisible({ timeout: 15000 });
+    await expect(pageA2.getByTestId("v3-profile-fav-event-select")).toHaveValue("333oh");
+    await expect(pageA2.getByTestId("v3-profile-method-input")).toHaveValue("Roux");
+
+    // Sign out on Context A2 -> avatar & private name clear immediately (no stale bleed)
+    await pageA2.getByTestId("v3-profile-manage-account").click();
+    await pageA2.getByTestId("v3-account-signout-btn").click();
+    await expect(pageA2.getByTestId("v3-profile-heading-name")).toHaveText("Guest", {
+      timeout: 10000,
+    });
+    await expect(pageA2.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await ctxA2.close();
+
+    // Context B signs up as Account B -> must NOT see Account A's profile or storage objects
+    const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pageB = await ctxB.newPage();
+    await signUpAndConfirm(pageB, emailB, pass);
+    await expect(pageB.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await expect(pageB.getByTestId("v3-profile-method-input")).toHaveValue("");
+    await ctxB.close();
+
+    // Cleanup Account A's avatar
+    await pageA.getByTestId("v3-profile-avatar-remove-btn").click();
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await ctxA.close();
+  });
+});

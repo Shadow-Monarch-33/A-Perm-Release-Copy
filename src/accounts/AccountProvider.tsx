@@ -31,6 +31,7 @@ import {
   isAccountSyncConfigured,
   type OAuthProviderId,
 } from "./supabaseClient";
+import { clearCachedProfileScope } from "../v3/me/profileStorage";
 import {
   computeSyncStatus,
   runSyncCycle,
@@ -688,6 +689,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         }
       }
 
+      const activeBeforeTeardown = controller.getScope();
+      if (activeBeforeTeardown.kind === "account") {
+        clearCachedProfileScope(`account:${activeBeforeTeardown.accountId}`);
+      }
       await controller.teardownToGuest({
         remoteSignOut: async () => {
           if (!isAccountSyncConfigured()) return;
@@ -788,6 +793,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           };
         }
 
+        clearCachedProfileScope(`account:${current.accountId}`);
         await controller.teardownToGuest({
           remoteSignOut: async () => {
             await client.auth.signOut({ scope: "local" }).catch(() => {});

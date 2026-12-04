@@ -127,6 +127,19 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  // Remove private avatar objects before purging account and auth user.
+  const { data: avatarObjects, error: listAvatarError } = await supabaseAdmin.storage
+    .from("avatars")
+    .list(user.id, { limit: 100 });
+  if (!listAvatarError && Array.isArray(avatarObjects) && avatarObjects.length > 0) {
+    const paths = avatarObjects
+      .map((obj) => (obj?.name ? `${user.id}/${obj.name}` : null))
+      .filter((p): p is string => Boolean(p));
+    if (paths.length > 0) {
+      await supabaseAdmin.storage.from("avatars").remove(paths).catch(() => {});
+    }
+  }
+
   const { data: purgeData, error: purgeError } = await supabaseAdmin.rpc(
     "sync_admin_purge_account",
     { target_account_id: user.id },

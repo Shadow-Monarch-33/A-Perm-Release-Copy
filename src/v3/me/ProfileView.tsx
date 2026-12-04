@@ -1,8 +1,64 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Cloud, Settings as SettingsIcon, User } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import {
+  Award,
+  Camera,
+  Cloud,
+  Flame,
+  Settings as SettingsIcon,
+  Trash2,
+  User,
+} from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
+import {
+  createScopedExecutionRepository,
+  createScopedPracticeRepository,
+} from "../../accounts/scopedRepositories";
 import { maskEmail } from "../../accounts/syncEngine";
+import type { AccountScope } from "../../accounts/types";
+import { PUZZLES, getPuzzle, type EventId } from "../../core/events";
+import { formatStatistic } from "../../core/statistics";
+import { formatTime } from "../../core/timer";
+import {
+  listCompletedBattles,
+  type CompletedBattleRecord,
+} from "../../data/battles";
+import type { SolvingSession } from "../../data/sessions";
+import type { Solve } from "../../data/solves";
+import type { ExecutionAttempt } from "../../execution/records";
+import type { Session as PracticeSession } from "../../practice/session";
 import type { AuthModalMode } from "./AccountDialog";
+import { AvatarCropModal } from "./AvatarCropModal";
+import {
+  loadImageFromFile,
+  validateAvatarDimensions,
+  validateAvatarFile,
+} from "./avatarCrop";
+import { computeMeInsights, formatSignedDelta } from "./meInsights";
+import {
+  computeProfileDashboard,
+  type ProfilePeriod,
+} from "./profileInsights";
+import {
+  profileScopeKey,
+  readCachedAvatarDataUrl,
+  readCachedProfilePreferences,
+  removeSavedAvatar,
+  saveCroppedAvatar,
+  saveProfilePreferences,
+  subscribeProfileChanges,
+  syncPrivateProfileFromServer,
+  type ProfilePreferences,
+} from "./profileStorage";
+
+const METHOD_PRESETS = ["CFOP", "Roux", "ZZ", "Petrus", "Beginner"];
 
 export function getAccountInitials(name: string): string {
   const parts = name
@@ -18,33 +74,193 @@ export function getAccountInitials(name: string): string {
 
 export function ProfileView({
   publicDisplayName,
+  allSolves = [],
+  sessions = [],
+  currentEvent = "333",
   onOpenSettings,
   onOpenAuth,
   onOpenAccountDrawer,
+  onGoToSolve,
+  onGoToLearn,
 }: {
   publicDisplayName: string;
+  allSolves?: Solve[];
+  sessions?: SolvingSession[];
+  currentEvent?: EventId;
   onOpenSettings: () => void;
   onOpenAuth: (mode: AuthModalMode) => void;
   onOpenAccountDrawer: () => void;
+  onGoToSolve?: () => void;
+  onGoToLearn?: () => void;
 }) {
   const account = useOptionalAccount();
-  const isSignedIn = account?.scope.kind === "account";
-  const activeScope = account?.scope.kind === "account" ? account.scope : null;
+  const scope: AccountScope = account?.scope ?? { kind: "guest" };
+  const isSignedIn = scope.kind === "account";
+  const activeScope = scope.kind === "account" ? scope : null;
+  const scopeKey = profileScopeKey(scope);
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const dataVersion = account?.dataVersion ?? 0;
+
   const savedDisplayName = activeScope?.displayName ?? "";
 
+  const [prefs, setPrefs] = useState<ProfilePreferences>(() =>
+    readCachedProfilePreferences(scopeKey),
+  );
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(() =>
+    readCachedAvatarDataUrl(scopeKey),
+  );
+
+  // Editable form drafts
   const [draftName, setDraftName] = useState(savedDisplayName);
+  const [draftFavEvent, setDraftFavEvent] = useState<EventId>(prefs.favoriteEvent);
+  const [draftMethod, setDraftMethod] = useState(prefs.mainMethod);
+  const [draftWeeklyTarget, setDraftWeeklyTarget] = useState(
+    String(prefs.weeklyTarget),
+  );
+  const [draftBio, setDraftBio] = useState(prefs.bio);
+
   const [busy, setBusy] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [avatarError, setAvatarError] = useState("");
 
+  // Cropper state
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [cropImage, setCropImage] = useState<HTMLImageElement | null>(null);
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+
+  // Dashboard filters
+  const [period, setPeriod] = useState<ProfilePeriod>("all");
+  const [selectedEvent, setSelectedEvent] = useState<EventId>(currentEvent);
+
+  // Training & Battle data for current scope
+  const scopedPracticeRepo = useMemo(
+    () => createScopedPracticeRepository(() => scopeRef.current),
+    [],
+  );
+  const scopedExecutionRepo = useMemo(
+    () => createScopedExecutionRepository(() => scopeRef.current),
+    [],
+  );
+  const [practiceSessions, setPracticeSessions] = useState<PracticeSession[]>([]);
+  const [executionAttempts, setExecutionAttempts] = useState<ExecutionAttempt[]>([]);
+  const [battles, setBattles] = useState<CompletedBattleRecord[]>([]);
+
+  const reloadLocalProfileCache = useCallback(() => {
+    const cachedPrefs = readCachedProfilePreferences(scopeKey);
+    const cachedAvatar = readCachedAvatarDataUrl(scopeKey);
+    setPrefs(cachedPrefs);
+    setAvatarDataUrl(cachedAvatar);
+    setDraftFavEvent(cachedPrefs.favoriteEvent);
+    setDraftMethod(cachedPrefs.mainMethod);
+    setDraftWeeklyTarget(String(cachedPrefs.weeklyTarget));
+    setDraftBio(cachedPrefs.bio);
+  }, [scopeKey]);
+
+  // Reset & sync profile when account scope changes
   useEffect(() => {
     setNotice("");
     setError("");
-  }, [activeScope?.accountId]);
+    setAvatarError("");
+    setDraftName(savedDisplayName);
+    reloadLocalProfileCache();
+
+    let cancelled = false;
+    if (activeScope?.accountId) {
+      void syncPrivateProfileFromServer(activeScope.accountId)
+        .then((remote) => {
+          if (cancelled || !remote) return;
+          setPrefs(remote.prefs);
+          setAvatarDataUrl(remote.avatarDataUrl);
+          setDraftFavEvent(remote.prefs.favoriteEvent);
+          setDraftMethod(remote.prefs.mainMethod);
+          setDraftWeeklyTarget(String(remote.prefs.weeklyTarget));
+          setDraftBio(remote.prefs.bio);
+        })
+        .catch(() => {
+          // Offline or unreachable: keep scoped local cache silently without bleeding across accounts.
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [activeScope?.accountId, savedDisplayName, reloadLocalProfileCache]);
 
   useEffect(() => {
-    setDraftName(savedDisplayName);
-  }, [savedDisplayName]);
+    return subscribeProfileChanges(() => {
+      setAvatarDataUrl(readCachedAvatarDataUrl(scopeKey));
+    });
+  }, [scopeKey]);
+
+  // Load scoped training & battle data
+  useEffect(() => {
+    let stale = false;
+    void Promise.all([
+      scopedPracticeRepo.listAll().then((r) => r.sessions),
+      scopedExecutionRepo.list(),
+      Promise.resolve(listCompletedBattles(activeScope?.accountId)),
+    ]).then(([pList, eList, bList]) => {
+      if (stale) return;
+      setPracticeSessions(pList);
+      setExecutionAttempts(eList);
+      setBattles(bList);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [scopeKey, dataVersion, scopedPracticeRepo, scopedExecutionRepo]);
+
+  const dashboard = useMemo(
+    () => computeProfileDashboard(allSolves, period),
+    [allSolves, period],
+  );
+
+  // Ensure selectedEvent always points to an event that has solves (when any exist)
+  useEffect(() => {
+    if (dashboard.eventRows.length === 0) {
+      setSelectedEvent(prefs.favoriteEvent);
+      return;
+    }
+    const hasSelected = dashboard.eventRows.some(
+      (r) => r.eventId === selectedEvent,
+    );
+    if (!hasSelected) {
+      const hasFav = dashboard.eventRows.some(
+        (r) => r.eventId === prefs.favoriteEvent,
+      );
+      setSelectedEvent(
+        hasFav ? prefs.favoriteEvent : dashboard.eventRows[0].eventId,
+      );
+    }
+  }, [dashboard.eventRows, selectedEvent, prefs.favoriteEvent]);
+
+  const selectedEventRow = useMemo(
+    () =>
+      dashboard.eventRows.find((r) => r.eventId === selectedEvent) ?? null,
+    [dashboard.eventRows, selectedEvent],
+  );
+
+  const selectedEventInsights = useMemo(
+    () =>
+      computeMeInsights({
+        eventId: selectedEvent,
+        solves: allSolves,
+        sessions,
+        practiceSessions,
+        executionAttempts,
+        battles,
+      }),
+    [
+      selectedEvent,
+      allSolves,
+      sessions,
+      practiceSessions,
+      executionAttempts,
+      battles,
+    ],
+  );
 
   if (account && !account.bootReady) {
     return (
@@ -57,28 +273,144 @@ export function ProfileView({
     );
   }
 
-  const trimmedDraft = draftName.trim().slice(0, 60);
-  const isDirty = trimmedDraft !== savedDisplayName;
-  const initials = getAccountInitials(savedDisplayName);
+  const trimmedDraftName = draftName.trim().slice(0, 60);
+  const parsedWeeklyTarget = Math.max(
+    0,
+    Math.min(10000, Math.round(Number(draftWeeklyTarget) || 0)),
+  );
+  const trimmedMethod = draftMethod.trim().slice(0, 32);
+  const trimmedBio = draftBio.trim().slice(0, 160);
 
-  async function handleSaveDisplayName(e: FormEvent) {
+  const isNameDirty = isSignedIn && trimmedDraftName !== savedDisplayName;
+  const isPrefsDirty =
+    draftFavEvent !== prefs.favoriteEvent ||
+    trimmedMethod !== prefs.mainMethod ||
+    parsedWeeklyTarget !== prefs.weeklyTarget ||
+    trimmedBio !== prefs.bio;
+  const isDirty = isNameDirty || isPrefsDirty;
+
+  const initials = getAccountInitials(savedDisplayName);
+  const weeklyGoalPct =
+    prefs.weeklyTarget > 0
+      ? Math.min(100, Math.round((dashboard.solvesThisWeek / prefs.weeklyTarget) * 100))
+      : 0;
+
+  async function handleSaveProfile(e: FormEvent) {
     e.preventDefault();
-    if (!account || !isSignedIn || busy) return;
+    if (busy) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const saved = await account.updateDisplayName(trimmedDraft);
-      setDraftName(saved);
-      setNotice(saved ? "Display name saved." : "Display name cleared.");
+      let savedNameValue = savedDisplayName;
+      if (isSignedIn && account && isNameDirty) {
+        savedNameValue = await account.updateDisplayName(trimmedDraftName);
+        setDraftName(savedNameValue);
+      }
+      const nextPrefs = await saveProfilePreferences(scope, {
+        ...prefs,
+        favoriteEvent: draftFavEvent,
+        mainMethod: trimmedMethod,
+        weeklyTarget: parsedWeeklyTarget,
+        bio: trimmedBio,
+      });
+      setPrefs(nextPrefs);
+      setNotice(
+        isNameDirty && !isPrefsDirty
+          ? savedNameValue
+            ? "Display name saved."
+            : "Display name cleared."
+          : "Profile saved.",
+      );
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not save display name.",
+        err instanceof Error ? err.message : "Could not save profile.",
       );
     } finally {
       setBusy(false);
     }
   }
+
+  async function handleAvatarFileSelected(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setAvatarError("");
+    const fileErr = validateAvatarFile(file);
+    if (fileErr) {
+      setAvatarError(fileErr);
+      return;
+    }
+    try {
+      const img = await loadImageFromFile(file);
+      const dimErr = validateAvatarDimensions(img.naturalWidth, img.naturalHeight);
+      if (dimErr) {
+        setAvatarError(dimErr);
+        return;
+      }
+      setCropImage(img);
+      setCropModalOpen(true);
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error ? err.message : "Could not open image file.",
+      );
+    }
+  }
+
+  async function handleCropSave({
+    blob,
+    dataUrl,
+  }: {
+    blob: Blob;
+    dataUrl: string;
+  }) {
+    setAvatarBusy(true);
+    setAvatarError("");
+    try {
+      const updated = await saveCroppedAvatar({
+        scope,
+        blob,
+        dataUrl,
+        currentPrefs: prefs,
+      });
+      setPrefs(updated);
+      setAvatarDataUrl(dataUrl);
+      setCropModalOpen(false);
+      setCropImage(null);
+      setNotice("Profile photo updated.");
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error ? err.message : "Could not upload profile photo.",
+      );
+      setCropModalOpen(false);
+      setCropImage(null);
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (avatarBusy) return;
+    setAvatarBusy(true);
+    setAvatarError("");
+    try {
+      const updated = await removeSavedAvatar({ scope, currentPrefs: prefs });
+      setPrefs(updated);
+      setAvatarDataUrl(null);
+      setNotice("Profile photo removed.");
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error ? err.message : "Could not remove profile photo.",
+      );
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  const hasTrainingData =
+    selectedEventInsights.training.practiceAttempts > 0 ||
+    selectedEventInsights.training.executionAttempts > 0 ||
+    selectedEventInsights.battles.total > 0;
 
   return (
     <section
@@ -90,8 +422,8 @@ export function ProfileView({
           <h1 data-v3-screen-heading>Profile</h1>
           <p className="v3-section-sub">
             {isSignedIn
-              ? "Private account identity and sync access."
-              : "Local guest identity on this device."}
+              ? "Private cuber dashboard, preferences, and event personal bests."
+              : "Private local cuber dashboard on this device."}
           </p>
         </div>
 
@@ -108,93 +440,105 @@ export function ProfileView({
         </div>
       </header>
 
-      <div className="v3-profile-grid">
-        {activeScope && account ? (
-          <>
-            <div className="v3-surface-card v3-profile-card">
-              <div className="v3-profile-identity">
-                <span className="v3-profile-avatar" aria-hidden="true">
-                  {initials || <User size={20} strokeWidth={2} />}
-                </span>
-                <div className="v3-profile-identity-text">
-                  <h2 data-testid="v3-profile-heading-name">
-                    {savedDisplayName || "Account"}
-                  </h2>
-                  <p className="v3-profile-meta" data-testid="v3-profile-email">
-                    {maskEmail(activeScope.email)} · {account.syncStatus.label}
-                  </p>
-                </div>
-              </div>
-
-              <form
-                className="v3-profile-form"
-                onSubmit={(e) => void handleSaveDisplayName(e)}
-              >
-                <div className="v3-auth-field">
-                  <label
-                    className="v3-auth-label"
-                    htmlFor="v3-profile-display-name"
-                  >
-                    Display name
-                  </label>
-                  <input
-                    id="v3-profile-display-name"
-                    type="text"
-                    className="v3-input"
-                    value={draftName}
-                    onChange={(e) => {
-                      setDraftName(e.target.value);
-                      if (notice) setNotice("");
-                      if (error) setError("");
-                    }}
-                    placeholder="Add a display name"
-                    maxLength={60}
-                    autoComplete="name"
-                    disabled={busy}
-                    data-testid="v3-profile-display-name-input"
-                  />
-                  <p className="v3-profile-hint">
-                    {publicDisplayName
-                      ? `Private to your account menu. Separate from your public Race handle (${publicDisplayName}).`
-                      : "Private to your account menu. Separate from your public Race handle."}
-                  </p>
-                </div>
-
-                {error && (
-                  <p className="v3-inline-error" role="alert">
-                    {error}
-                  </p>
-                )}
-                {notice && (
-                  <p
-                    className="v3-inline-notice"
-                    role="status"
-                    data-testid="v3-profile-save-notice"
-                  >
-                    {notice}
-                  </p>
-                )}
-
-                <div className="v3-profile-actions">
-                  <button
-                    type="submit"
-                    className="v3-btn-primary"
-                    disabled={busy || !isDirty}
-                    data-testid="v3-profile-save-name"
-                  >
-                    {busy ? "Saving…" : "Save display name"}
-                  </button>
-                </div>
-              </form>
+      {/* 1. Identity Hero & Editable Cuber Preferences */}
+      <article className="v3-surface-card v3-profile-hero-card">
+        <div className="v3-profile-hero-top">
+          <div className="v3-profile-avatar-block">
+            <div className="v3-profile-avatar-lg" data-testid="v3-profile-avatar">
+              {avatarDataUrl ? (
+                <img
+                  src={avatarDataUrl}
+                  alt="Profile photo"
+                  className="v3-profile-avatar-img"
+                  data-testid="v3-profile-avatar-img"
+                />
+              ) : initials ? (
+                <span aria-hidden="true">{initials}</span>
+              ) : (
+                <User size={28} strokeWidth={1.8} aria-hidden="true" />
+              )}
             </div>
 
-            <div className="v3-surface-card v3-profile-card">
-              <h3>Account &amp; Sync</h3>
-              <p className="v3-profile-hint">
-                Manage cloud sync, import guest data, export a backup, or sign
-                out safely.
+            <div className="v3-profile-avatar-controls">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="v3-sr-only"
+                onChange={(e) => void handleAvatarFileSelected(e)}
+                data-testid="v3-profile-avatar-input"
+              />
+              <button
+                type="button"
+                className="v3-pill-btn"
+                disabled={avatarBusy}
+                onClick={() => fileInputRef.current?.click()}
+                data-testid="v3-profile-avatar-upload-btn"
+              >
+                <Camera size={14} aria-hidden="true" />
+                <span>{avatarDataUrl ? "Change photo" : "Upload photo"}</span>
+              </button>
+              {avatarDataUrl && (
+                <button
+                  type="button"
+                  className="v3-pill-btn is-danger"
+                  disabled={avatarBusy}
+                  onClick={() => void handleRemoveAvatar()}
+                  data-testid="v3-profile-avatar-remove-btn"
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  <span>Remove</span>
+                </button>
+              )}
+            </div>
+            {avatarError && (
+              <p
+                className="v3-inline-error"
+                role="alert"
+                data-testid="v3-profile-avatar-error"
+              >
+                {avatarError}
               </p>
-              <div className="v3-profile-actions">
+            )}
+          </div>
+
+          <div className="v3-profile-hero-summary">
+            <div className="v3-profile-identity-text">
+              <div className="v3-profile-name-row">
+                <h2 data-testid="v3-profile-heading-name">
+                  {activeScope ? savedDisplayName || "Account" : "Guest"}
+                </h2>
+                <span className="v3-profile-private-badge">Private</span>
+              </div>
+              <p className="v3-profile-meta" data-testid="v3-profile-email">
+                {activeScope && account
+                  ? `${maskEmail(activeScope.email)} · ${account.syncStatus.label}`
+                  : "On this device · Local storage"}
+              </p>
+              {prefs.bio && <p className="v3-profile-bio-preview">{prefs.bio}</p>}
+            </div>
+
+            <div className="v3-profile-hero-badges">
+              <span className="v3-profile-chip">
+                Main: <strong>{getPuzzle(prefs.favoriteEvent).name}</strong>
+              </span>
+              {prefs.mainMethod && (
+                <span className="v3-profile-chip">
+                  Method: <strong>{prefs.mainMethod}</strong>
+                </span>
+              )}
+              {prefs.weeklyTarget > 0 && (
+                <span className="v3-profile-chip">
+                  Week:{" "}
+                  <strong className="v3-mono">
+                    {dashboard.solvesThisWeek}/{prefs.weeklyTarget}
+                  </strong>
+                </span>
+              )}
+            </div>
+
+            <div className="v3-profile-actions">
+              {activeScope && account ? (
                 <button
                   type="button"
                   className="v3-pill-btn"
@@ -204,50 +548,594 @@ export function ProfileView({
                   <Cloud size={14} aria-hidden="true" />
                   <span>Manage account &amp; sync</span>
                 </button>
-              </div>
+              ) : (
+                account?.configured && (
+                  <>
+                    <button
+                      type="button"
+                      className="v3-btn-primary"
+                      onClick={() => onOpenAuth("login")}
+                      data-testid="v3-profile-login-btn"
+                    >
+                      Log in
+                    </button>
+                    <button
+                      type="button"
+                      className="v3-pill-btn"
+                      onClick={() => onOpenAuth("signup")}
+                      data-testid="v3-profile-signup-btn"
+                    >
+                      Sign up
+                    </button>
+                  </>
+                )
+              )}
             </div>
-          </>
-        ) : (
-          <div className="v3-surface-card v3-profile-card">
-            <div className="v3-profile-identity">
-              <span className="v3-profile-avatar" aria-hidden="true">
-                <User size={20} strokeWidth={2} />
-              </span>
-              <div className="v3-profile-identity-text">
-                <h2 data-testid="v3-profile-heading-name">Guest</h2>
-                <p className="v3-profile-meta">On this device</p>
-              </div>
-            </div>
+          </div>
+        </div>
 
-            <p className="v3-profile-hint">
-              Your solves, sessions, and settings are saved locally on this
-              device. Sign in or create an account to back up and sync across
-              devices.
-            </p>
-
-            {account?.configured && (
-              <div className="v3-profile-actions">
-                <button
-                  type="button"
-                  className="v3-btn-primary"
-                  onClick={() => onOpenAuth("login")}
-                  data-testid="v3-profile-login-btn"
+        <form
+          className="v3-profile-edit-form"
+          onSubmit={(e) => void handleSaveProfile(e)}
+        >
+          <div className="v3-profile-form-grid">
+            {isSignedIn && (
+              <div className="v3-auth-field">
+                <label
+                  className="v3-auth-label"
+                  htmlFor="v3-profile-display-name"
                 >
-                  Log in
-                </button>
-                <button
-                  type="button"
-                  className="v3-pill-btn"
-                  onClick={() => onOpenAuth("signup")}
-                  data-testid="v3-profile-signup-btn"
-                >
-                  Sign up
-                </button>
+                  Display name
+                </label>
+                <input
+                  id="v3-profile-display-name"
+                  type="text"
+                  className="v3-input"
+                  value={draftName}
+                  onChange={(e) => {
+                    setDraftName(e.target.value);
+                    if (notice) setNotice("");
+                    if (error) setError("");
+                  }}
+                  placeholder="Add a display name"
+                  maxLength={60}
+                  autoComplete="name"
+                  disabled={busy}
+                  data-testid="v3-profile-display-name-input"
+                />
               </div>
             )}
+
+            <div className="v3-auth-field">
+              <label className="v3-auth-label" htmlFor="v3-profile-fav-event">
+                Favorite event
+              </label>
+              <select
+                id="v3-profile-fav-event"
+                className="v3-input"
+                value={draftFavEvent}
+                onChange={(e) => {
+                  setDraftFavEvent(e.target.value as EventId);
+                  if (notice) setNotice("");
+                }}
+                disabled={busy}
+                data-testid="v3-profile-fav-event-select"
+              >
+                {PUZZLES.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="v3-auth-field">
+              <label className="v3-auth-label" htmlFor="v3-profile-method">
+                Main method
+              </label>
+              <input
+                id="v3-profile-method"
+                type="text"
+                list="v3-method-presets"
+                className="v3-input"
+                value={draftMethod}
+                onChange={(e) => {
+                  setDraftMethod(e.target.value);
+                  if (notice) setNotice("");
+                }}
+                placeholder="e.g. CFOP, Roux"
+                maxLength={32}
+                disabled={busy}
+                data-testid="v3-profile-method-input"
+              />
+              <datalist id="v3-method-presets">
+                {METHOD_PRESETS.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className="v3-auth-field">
+              <label
+                className="v3-auth-label"
+                htmlFor="v3-profile-weekly-target"
+              >
+                Weekly solve goal
+              </label>
+              <input
+                id="v3-profile-weekly-target"
+                type="number"
+                min={0}
+                max={10000}
+                step={5}
+                className="v3-input"
+                value={draftWeeklyTarget}
+                onChange={(e) => {
+                  setDraftWeeklyTarget(e.target.value);
+                  if (notice) setNotice("");
+                }}
+                disabled={busy}
+                data-testid="v3-profile-weekly-target-input"
+              />
+            </div>
+
+            <div className="v3-auth-field v3-profile-bio-field">
+              <label className="v3-auth-label" htmlFor="v3-profile-bio">
+                Cubing note (optional)
+              </label>
+              <input
+                id="v3-profile-bio"
+                type="text"
+                className="v3-input"
+                value={draftBio}
+                onChange={(e) => {
+                  setDraftBio(e.target.value);
+                  if (notice) setNotice("");
+                }}
+                placeholder="Working on lookahead, sub-15 goal…"
+                maxLength={160}
+                disabled={busy}
+                data-testid="v3-profile-bio-input"
+              />
+            </div>
+          </div>
+
+          <div className="v3-profile-form-footer">
+            <p className="v3-profile-hint">
+              {publicDisplayName
+                ? `Private to your account. Separate from your public Race handle (${publicDisplayName}).`
+                : "Private to your account. Never shared to Race or Community."}
+            </p>
+            <div className="v3-profile-actions">
+              {error && (
+                <p className="v3-inline-error" role="alert">
+                  {error}
+                </p>
+              )}
+              {notice && (
+                <p
+                  className="v3-inline-notice"
+                  role="status"
+                  data-testid="v3-profile-save-notice"
+                >
+                  {notice}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="v3-btn-primary"
+                disabled={busy || !isDirty}
+                data-testid="v3-profile-save-name"
+              >
+                {busy ? "Saving…" : "Save profile"}
+              </button>
+            </div>
+          </div>
+        </form>
+      </article>
+
+      {/* 2. Quick-read Personal Records & Period/Event Navigation */}
+      <div className="v3-profile-controls-bar">
+        <div
+          className="v3-segmented"
+          role="tablist"
+          aria-label="Profile stats period"
+        >
+          {(
+            [
+              ["all", "All time"],
+              ["30d", "30 days"],
+              ["7d", "7 days"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={period === id}
+              className={`v3-seg-btn ${period === id ? "is-active" : ""}`}
+              onClick={() => setPeriod(id)}
+              data-testid={`v3-profile-period-${id}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {dashboard.eventRows.length > 0 && (
+          <div className="v3-profile-event-pills" aria-label="Select event">
+            {dashboard.eventRows.map((row) => (
+              <button
+                key={row.eventId}
+                type="button"
+                className={`v3-pill-btn ${selectedEvent === row.eventId ? "is-active" : ""}`}
+                onClick={() => setSelectedEvent(row.eventId)}
+                data-testid={`v3-profile-event-${row.eventId}`}
+              >
+                {row.eventName}
+              </button>
+            ))}
           </div>
         )}
       </div>
+
+      {allSolves.length === 0 ? (
+        <article
+          className="v3-surface-card v3-profile-empty-card"
+          data-testid="v3-profile-empty"
+        >
+          <h2>No solves recorded yet</h2>
+          <p className="v3-profile-hint">
+            Complete your first timed solve to populate your personal bests,
+            rolling Ao5/Ao12 averages, and 12-week practice activity.
+          </p>
+          <div className="v3-profile-actions">
+            {onGoToSolve && (
+              <button
+                type="button"
+                className="v3-btn-primary"
+                onClick={onGoToSolve}
+                data-testid="v3-profile-start-solve"
+              >
+                Start solving
+              </button>
+            )}
+            {onGoToLearn && (
+              <button
+                type="button"
+                className="v3-pill-btn"
+                onClick={onGoToLearn}
+              >
+                Explore Learn
+              </button>
+            )}
+          </div>
+        </article>
+      ) : (
+        <>
+          <div
+            className="v3-profile-kpi-grid"
+            data-testid="v3-profile-kpis"
+          >
+            <div className="v3-surface-card v3-profile-kpi">
+              <span className="v3-profile-kpi-label">
+                {getPuzzle(selectedEvent).name} Best Single
+              </span>
+              <strong
+                className="v3-profile-kpi-value v3-mono"
+                data-testid="v3-profile-kpi-single"
+              >
+                {formatStatistic(selectedEventRow?.bestSingle ?? null)}
+              </strong>
+            </div>
+
+            <div className="v3-surface-card v3-profile-kpi">
+              <span className="v3-profile-kpi-label">Best Ao5</span>
+              <strong
+                className="v3-profile-kpi-value v3-mono"
+                data-testid="v3-profile-kpi-ao5"
+              >
+                {formatStatistic(selectedEventRow?.bestAo5 ?? null)}
+              </strong>
+            </div>
+
+            <div className="v3-surface-card v3-profile-kpi">
+              <span className="v3-profile-kpi-label">Best Ao12</span>
+              <strong
+                className="v3-profile-kpi-value v3-mono"
+                data-testid="v3-profile-kpi-ao12"
+              >
+                {formatStatistic(selectedEventRow?.bestAo12 ?? null)}
+              </strong>
+            </div>
+
+            <div className="v3-surface-card v3-profile-kpi">
+              <span className="v3-profile-kpi-label">
+                {period === "all" ? "Total Solves" : "Period Solves"}
+              </span>
+              <strong
+                className="v3-profile-kpi-value v3-mono"
+                data-testid="v3-profile-kpi-count"
+              >
+                {dashboard.totalSolvesAllEvents}
+              </strong>
+              <span className="v3-profile-kpi-sub">
+                {dashboard.validSolvesAllEvents} valid ·{" "}
+                {dashboard.activeEventsCount}{" "}
+                {dashboard.activeEventsCount === 1 ? "event" : "events"}
+              </span>
+            </div>
+          </div>
+
+          {/* 3. Main Dashboard Grid: Activity & Trend (left) + Event PBs & Milestones (right) */}
+          <div className="v3-profile-dashboard-grid">
+            <div className="v3-profile-col">
+              <article className="v3-surface-card v3-profile-card">
+                <div className="v3-profile-card-head">
+                  <h3>Practice Activity (12 Weeks)</h3>
+                  <span className="v3-profile-streak">
+                    <Flame size={14} aria-hidden="true" />
+                    <span>
+                      {dashboard.currentStreakDays}d streak ·{" "}
+                      {dashboard.activeDaysLast84} active days
+                    </span>
+                  </span>
+                </div>
+
+                {prefs.weeklyTarget > 0 && (
+                  <div className="v3-profile-goal-wrap">
+                    <div className="v3-profile-goal-label">
+                      <span>Weekly goal</span>
+                      <span className="v3-mono">
+                        {dashboard.solvesThisWeek} / {prefs.weeklyTarget} (
+                        {weeklyGoalPct}%)
+                      </span>
+                    </div>
+                    <div
+                      className="v3-profile-goal-track"
+                      role="progressbar"
+                      aria-valuenow={weeklyGoalPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="v3-profile-goal-fill"
+                        style={{ width: `${weeklyGoalPct}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div
+                  className="v3-profile-heatmap"
+                  role="img"
+                  aria-label={`Practice activity over the last 12 weeks: ${dashboard.activeDaysLast84} active days`}
+                  data-testid="v3-profile-heatmap"
+                >
+                  {dashboard.activityGrid.map((cell) => (
+                    <span
+                      key={cell.dateKey}
+                      className={`v3-heatmap-cell is-lv-${cell.level}`}
+                      title={`${cell.dateKey}: ${cell.count} ${cell.count === 1 ? "solve" : "solves"}`}
+                    />
+                  ))}
+                </div>
+              </article>
+
+              <article className="v3-surface-card v3-profile-card">
+                <div className="v3-profile-card-head">
+                  <h3>{getPuzzle(selectedEvent).name} Trend</h3>
+                  {selectedEventInsights.trendDeltaMs !== null && (
+                    <span className="v3-profile-meta v3-mono">
+                      Last 10 vs prior 10:{" "}
+                      {formatSignedDelta(selectedEventInsights.trendDeltaMs).label}
+                    </span>
+                  )}
+                </div>
+
+                {selectedEventInsights.sparkline.length >= 2 ? (
+                  <ProfileSparkline points={selectedEventInsights.sparkline} />
+                ) : (
+                  <p className="v3-profile-hint">
+                    Complete at least 2 valid {getPuzzle(selectedEvent).name}{" "}
+                    solves to plot your recent trend.
+                  </p>
+                )}
+              </article>
+            </div>
+
+            <div className="v3-profile-col">
+              <article className="v3-surface-card v3-profile-card">
+                <div className="v3-profile-card-head">
+                  <h3>Personal Bests by Event</h3>
+                  <span className="v3-profile-meta">Local &amp; synced solves</span>
+                </div>
+
+                {dashboard.eventRows.length === 0 ? (
+                  <p className="v3-profile-hint">
+                    No solves in this period yet. Switch to All time to see all
+                    events.
+                  </p>
+                ) : (
+                  <div className="v3-profile-table-wrap">
+                    <table
+                      className="v3-profile-pb-table"
+                      data-testid="v3-profile-pb-table"
+                    >
+                      <thead>
+                        <tr>
+                          <th>Event</th>
+                          <th>Single</th>
+                          <th>Ao5</th>
+                          <th>Ao12</th>
+                          <th>Solves</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dashboard.eventRows.map((row) => (
+                          <tr
+                            key={row.eventId}
+                            className={
+                              row.eventId === selectedEvent ? "is-selected" : ""
+                            }
+                            onClick={() => setSelectedEvent(row.eventId)}
+                          >
+                            <td>
+                              <span className="v3-profile-ev-name">
+                                {row.eventName}
+                                {row.eventId === prefs.favoriteEvent && (
+                                  <span className="v3-profile-fav-tag">Main</span>
+                                )}
+                              </span>
+                            </td>
+                            <td className="v3-mono">
+                              {formatStatistic(row.bestSingle)}
+                            </td>
+                            <td className="v3-mono">
+                              {formatStatistic(row.bestAo5)}
+                            </td>
+                            <td className="v3-mono">
+                              {formatStatistic(row.bestAo12)}
+                            </td>
+                            <td className="v3-mono">{row.totalSolves}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </article>
+
+              {dashboard.recentMilestones.length > 0 && (
+                <article className="v3-surface-card v3-profile-card">
+                  <div className="v3-profile-card-head">
+                    <h3>Recent Milestones</h3>
+                    <Award size={15} aria-hidden="true" />
+                  </div>
+                  <ul
+                    className="v3-profile-milestones"
+                    data-testid="v3-profile-milestones"
+                  >
+                    {dashboard.recentMilestones.map((m) => (
+                      <li key={m.solveId} className="v3-profile-milestone-row">
+                        <div>
+                          <strong>{m.eventName} PB</strong>
+                          <span className="v3-profile-meta">
+                            {" "}
+                            · {new Date(m.completedAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <div className="v3-profile-milestone-right v3-mono">
+                          <strong>{formatTime(m.ms)}</strong>
+                          {m.improvementMs !== null && m.improvementMs > 0 && (
+                            <span className="v3-profile-delta">
+                              −{formatTime(m.improvementMs)}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              )}
+
+              {hasTrainingData && (
+                <article className="v3-surface-card v3-profile-card">
+                  <h3>Training &amp; Battle Snapshot</h3>
+                  <div className="v3-profile-training-stats">
+                    {selectedEventInsights.training.practiceAttempts > 0 && (
+                      <div>
+                        <span className="v3-profile-kpi-label">Recognition</span>
+                        <strong className="v3-mono">
+                          {selectedEventInsights.training.practiceAccuracyPercent ??
+                            0}
+                          % ({selectedEventInsights.training.practiceSessions}{" "}
+                          sessions)
+                        </strong>
+                      </div>
+                    )}
+                    {selectedEventInsights.training.executionAttempts > 0 && (
+                      <div>
+                        <span className="v3-profile-kpi-label">Execution</span>
+                        <strong className="v3-mono">
+                          {selectedEventInsights.training.executionAttempts} reps
+                        </strong>
+                      </div>
+                    )}
+                    {selectedEventInsights.battles.total > 0 && (
+                      <div>
+                        <span className="v3-profile-kpi-label">Battles</span>
+                        <strong className="v3-mono">
+                          {selectedEventInsights.battles.wins}W –{" "}
+                          {selectedEventInsights.battles.losses}L
+                        </strong>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      <AvatarCropModal
+        open={cropModalOpen}
+        image={cropImage}
+        onCancel={() => {
+          setCropModalOpen(false);
+          setCropImage(null);
+        }}
+        onSave={handleCropSave}
+      />
     </section>
+  );
+}
+
+function ProfileSparkline({
+  points,
+}: {
+  points: readonly { ms: number }[];
+}) {
+  const width = 360;
+  const height = 74;
+  const padX = 6;
+  const padY = 8;
+  const values = points.map((p) => p.ms);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = Math.max(max - min, 1);
+
+  const coords = points.map((p, idx) => {
+    const x =
+      padX + (idx / Math.max(points.length - 1, 1)) * (width - padX * 2);
+    const y = padY + (1 - (p.ms - min) / span) * (height - padY * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+  return (
+    <div className="v3-me-sparkline-wrap">
+      <svg
+        className="v3-me-sparkline"
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`Recent ${points.length} solves trend from ${formatTime(min)} to ${formatTime(max)}`}
+      >
+        <polyline
+          fill="none"
+          stroke="var(--v3-green)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          points={coords.join(" ")}
+        />
+      </svg>
+      <div className="v3-me-sparkline-bounds v3-mono">
+        <span>Last {points.length} solves</span>
+        <span>
+          Best {formatTime(min)} · High {formatTime(max)}
+        </span>
+      </div>
+    </div>
   );
 }

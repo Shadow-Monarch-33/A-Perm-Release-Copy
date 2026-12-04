@@ -23,6 +23,11 @@ import type { V3Mode } from "../../app/routePaths";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { APermLogo } from "../../components/APermLogo";
 import { getAccountInitials } from "../me/ProfileView";
+import {
+  profileScopeKey,
+  readCachedAvatarDataUrl,
+  subscribeProfileChanges,
+} from "../me/profileStorage";
 
 const V3_DESTINATIONS: readonly {
   id: V3Mode;
@@ -68,6 +73,17 @@ export function V3Shell({
   const activeScope = account?.scope.kind === "account" ? account.scope : null;
   const isSignedIn = Boolean(activeScope);
   const authConfigured = Boolean(account?.configured);
+  const scopeKey = profileScopeKey(account?.scope);
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(() =>
+    readCachedAvatarDataUrl(scopeKey),
+  );
+
+  useEffect(() => {
+    setAvatarDataUrl(readCachedAvatarDataUrl(scopeKey));
+    return subscribeProfileChanges(() => {
+      setAvatarDataUrl(readCachedAvatarDataUrl(scopeKey));
+    });
+  }, [scopeKey]);
   const signedInName = activeScope?.displayName?.trim() ?? "";
   const triggerLabel = isSignedIn ? signedInName || "Account" : "Account";
   const initials = isSignedIn && signedInName ? getAccountInitials(signedInName) : "";
@@ -261,7 +277,15 @@ export function V3Shell({
                   aria-hidden="true"
                 />
               )}
-              {initials ? (
+              {avatarDataUrl ? (
+                <span className="v3-topbar-avatar" aria-hidden="true">
+                  <img
+                    src={avatarDataUrl}
+                    alt=""
+                    className="v3-topbar-avatar-img"
+                  />
+                </span>
+              ) : initials ? (
                 <span className="v3-topbar-avatar" aria-hidden="true">
                   {initials}
                 </span>

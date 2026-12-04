@@ -488,12 +488,17 @@ export default function Aperm3App() {
         {onProfileRoute && (
           <ProfileView
             publicDisplayName={preferences.publicDisplayName}
+            allSolves={history.solves}
+            sessions={sessions.sessions}
+            currentEvent={currentEvent}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenAuth={(nextMode) => {
               setAuthModalMode(nextMode);
               setAuthModalOpen(true);
             }}
             onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
+            onGoToSolve={() => handleNavigateMode("solve")}
+            onGoToLearn={() => handleNavigateMode("learn")}
           />
         )}
 
