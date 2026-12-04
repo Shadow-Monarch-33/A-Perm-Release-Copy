@@ -271,6 +271,50 @@ function parseMoveSpec(rawToken: string): MoveSpec | null {
   return { axis, quarterTurns, sliceMatch };
 }
 
+type LayerIndex = -1 | 0 | 1;
+type FaceClip = readonly [top: number, right: number, bottom: number, left: number];
+
+export interface StageTurnLayout {
+  axis: Axis;
+  degrees: number;
+  layers: readonly {
+    index: LayerIndex;
+    moving: boolean;
+    clips: Partial<Record<CubeFaceId, FaceClip>>;
+  }[];
+}
+
+/** Map the projector's move to CSS 3D (CSS screen Y points down). */
+export function stageTurnLayout(token: string): StageTurnLayout | null {
+  const move = parseMoveSpec(token);
+  if (!move) return null;
+  const axisIndex = { x: 0, y: 1, z: 2 }[move.axis];
+  const turns = move.quarterTurns === 3 ? -1 : move.quarterTurns;
+  return {
+    axis: move.axis,
+    degrees: turns * (move.axis === "y" ? -90 : 90),
+    layers: ([-1, 0, 1] as const).map((index) => {
+      const point: [number, number, number] = [0, 0, 0];
+      point[axisIndex] = index;
+      const clips: Partial<Record<CubeFaceId, FaceClip>> = {};
+      for (const face of Object.keys(FACE_ORDER_INDEX) as CubeFaceId[]) {
+        let minRow = 3, minCol = 3, maxRow = -1, maxCol = -1;
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 3; col++) {
+            if (stickerCoords(face, row, col)[axisIndex] !== index) continue;
+            minRow = Math.min(minRow, row);
+            minCol = Math.min(minCol, col);
+            maxRow = Math.max(maxRow, row);
+            maxCol = Math.max(maxCol, col);
+          }
+        }
+        if (maxRow >= 0) clips[face] = [minRow, 2 - maxCol, 2 - maxRow, minCol];
+      }
+      return { index, moving: move.sliceMatch(...point), clips };
+    }),
+  };
+}
+
 /**
  * Synchronously projects all 54 cube stickers after applying an algorithm string,
  * tracking each sticker's home cubie orbit, piece index, and facelet orientation.
@@ -606,6 +650,10 @@ function applyMaskMode(
   return "N";
 }
 
+export function resolveStageSetup(preset: StagePresetId, setup?: string): string {
+  return setup ?? DEFAULT_STAGE_SETUPS[preset] ?? "";
+}
+
 /**
  * Generates authentic 54-sticker pedagogical masks (with Yellow U / White D / Green F)
  * using synchronous 3D piece projection so irrelevant cubies render matte black (`"N"`).
@@ -614,7 +662,7 @@ export function buildStagePresetStickers(
   preset: StagePresetId,
   options?: StageMaskOptions,
 ): CubeSticker[] {
-  const setupAlg = options?.setupAlg ?? DEFAULT_STAGE_SETUPS[preset] ?? "";
+  const setupAlg = resolveStageSetup(preset, options?.setupAlg);
   const projected = projectSyncCube(setupAlg);
   const rules = getOrbitRules(preset);
 

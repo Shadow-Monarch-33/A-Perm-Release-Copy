@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { methods } from "../../algorithms/data/methods";
 import { algorithmCases } from "../../algorithms/data/cases";
 import { CFOP_CROSS_GUIDE } from "../../algorithms/data/cfopCross";
@@ -17,23 +17,8 @@ import {
   ZZ_OCLL_CASES,
 } from "../../algorithms/data/zz";
 import { METHOD_WORKSHOPS, type MethodStageEntry } from "./methodWorkshops";
-import { TactileCube3D } from "../cube/TactileCube3D";
-import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
-import {
-  defaultLongitudeForPreset,
-  toTwistyStickeringMask,
-  type StagePresetId,
-} from "../cube/stagePresets";
-
-const CubeViewer = lazy(() =>
-  import("../../algorithms/components/CubeViewer").catch(() => ({
-    default: () => (
-      <p role="status" className="v3-viewer-fallback">
-        3D player could not load. The masked diagram and notation remain available.
-      </p>
-    ),
-  })),
-);
+import { StageCubePreview } from "./StageCubePreview";
+import type { StagePresetId } from "../cube/stagePresets";
 
 function lseSubstepPreset(substep: "4a-eo" | "4b-ulur" | "4c-m-slice"): StagePresetId {
   if (substep === "4a-eo") return "roux-lse-4a";
@@ -371,7 +356,6 @@ export function MethodOverview({
       : (stages[0]?.id ?? ""),
   );
   const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
-  const [play3dOpen, setPlay3dOpen] = useState(false);
 
   const activeStage = stages.find((s) => s.id === selectedStageId) ?? stages[0];
 
@@ -389,7 +373,6 @@ export function MethodOverview({
 
   useEffect(() => {
     setSelectedExampleId(activeStage?.defaultExampleId ?? null);
-    setPlay3dOpen(false);
   }, [activeStage?.id, activeStage?.defaultExampleId]);
 
   if (!method || stages.length === 0 || !activeStage) {
@@ -446,97 +429,15 @@ export function MethodOverview({
       </nav>
 
       <div className="v3-method-stage-layout">
-        <div className="v3-method-cube-panel">
-          <div className="v3-stage-view-toggle" role="group" aria-label="Cube preview format">
-            <button
-              type="button"
-              className={`v3-stage-view-btn ${viewMode === "3d" && !play3dOpen ? "is-active" : ""}`}
-              data-testid="v3-stage-view-3d"
-              aria-pressed={viewMode === "3d" && !play3dOpen}
-              onClick={() => {
-                setViewMode("3d");
-                setPlay3dOpen(false);
-              }}
-            >
-              3D Cube
-            </button>
-            <button
-              type="button"
-              className={`v3-stage-view-btn ${viewMode === "2d" && !play3dOpen ? "is-active" : ""}`}
-              data-testid="v3-stage-view-2d"
-              aria-pressed={viewMode === "2d" && !play3dOpen}
-              onClick={() => {
-                setViewMode("2d");
-                setPlay3dOpen(false);
-              }}
-            >
-              2D Net
-            </button>
-          </div>
-
-          {play3dOpen && activeExample?.alg ? (
-            <div className="v3-stage-player-wrap" data-testid="v3-stage-player">
-              <Suspense
-                fallback={
-                  <p role="status" className="v3-viewer-fallback">
-                    Loading interactive cube…
-                  </p>
-                }
-              >
-                <CubeViewer
-                  key={`${method.id}:${activeStage.id}:${activeExample.id}:${effectivePreset}`}
-                  variant={{
-                    id: activeExample.id,
-                    notation: activeExample.alg,
-                    setup: activeExample.setup ?? "",
-                    orientation: "",
-                    reference: { title: method.name, url: "" },
-                  }}
-                  visible={true}
-                  revealOnMount={isWorkshop}
-                  stickeringMask={toTwistyStickeringMask(effectivePreset)}
-                  maskBlack={true}
-                  cameraLongitude={defaultLongitudeForPreset(effectivePreset)}
-                  completionLabel={`${activeStage.label} · replay to watch again`}
-                />
-              </Suspense>
-            </div>
-          ) : viewMode === "2d" ? (
-            <MaskedCubeNet2D
-              stagePreset={effectivePreset}
-              setupAlg={effectiveSetup}
-              size={168}
-              ariaLabel={`${activeStage.title} 2D net stage mask`}
-            />
-          ) : (
-            <TactileCube3D
-              stagePreset={effectivePreset}
-              setupAlg={effectiveSetup}
-              size={168}
-              ariaLabel={`${activeStage.title} 3D cube stage`}
-            />
-          )}
-
-          {activeExample?.alg && (
-            <button
-              type="button"
-              className="v3-btn-secondary"
-              data-testid="v3-stage-play-3d"
-              onClick={() => setPlay3dOpen((v) => !v)}
-            >
-              {play3dOpen ? <X size={14} /> : <Play size={14} />}
-              <span>{play3dOpen ? "Back to stage mask" : "Play 3D Animation"}</span>
-            </button>
-          )}
-
-          <p className="v3-stage-cube-caption">
-            {play3dOpen
-              ? "Playback uses masked irrelevant cubies in black"
-              : viewMode === "2d"
-                ? "Flat 6-face net of masked stage stickers"
-                : "Drag cube to inspect active vs masked cubies"}
-          </p>
-        </div>
+        <StageCubePreview
+          key={`${activeStage.id}:${activeExample?.id ?? ""}`}
+          title={activeStage.title}
+          preset={effectivePreset}
+          setup={effectiveSetup}
+          alg={activeExample?.alg}
+          viewMode={viewMode}
+          onViewMode={setViewMode}
+        />
 
         <article className="v3-method-stage-body">
           <h2>{activeStage.title}</h2>
@@ -586,7 +487,6 @@ export function MethodOverview({
                       data-testid={`v3-stage-example-${ex.id}`}
                       aria-pressed={isSelected}
                       onClick={() => {
-                        setPlay3dOpen(false);
                         setSelectedExampleId((prev) =>
                           prev === ex.id && !activeStage.defaultExampleId ? null : ex.id,
                         );

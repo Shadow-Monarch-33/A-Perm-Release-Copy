@@ -9,6 +9,7 @@ import {
   defaultAnglesForPreset,
   defaultLongitudeForPreset,
   projectSyncCube,
+  stageTurnLayout,
   toTwistyStickeringMask,
   type CubeFaceId,
   type CubeSticker,
@@ -188,5 +189,35 @@ describe("V3 stage-aware cube projection and masks", () => {
     expect(ZZ_OCLL_CASES).toHaveLength(7);
     expect(algorithmCases).toHaveLength(78);
     expect(algorithmCases.every((c) => c.variants.length === 1)).toBe(true);
+  });
+});
+
+describe("inline cube turns", () => {
+  it.each([
+    ["R", "x", 90, [1]],
+    ["U'", "y", 90, [1]],
+    ["F", "z", 90, [1]],
+    ["L2", "x", 180, [-1]],
+    ["B'", "z", 90, [-1]],
+    ["M", "x", -90, [0]],
+    ["E", "y", 90, [0]],
+    ["S2", "z", 180, [0]],
+    ["Rw", "x", 90, [0, 1]],
+    ["d", "y", 90, [-1, 0]],
+    ["z", "z", 90, [-1, 0, 1]],
+  ] as const)("moves the expected slabs for %s", (token, axis, degrees, moving) => {
+    const layout = stageTurnLayout(token)!;
+    expect(layout.axis).toBe(axis);
+    expect(layout.degrees).toBe(degrees);
+    expect(layout.layers.filter((layer) => layer.moving).map((layer) => layer.index)).toEqual(moving);
+    for (const face of ["U", "R", "F", "D", "L", "B"] as const) {
+      for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
+        const drawn = layout.layers.filter(({ clips }) => {
+          const clip = clips[face];
+          return clip && row >= clip[0] && row <= 2 - clip[2] && col >= clip[3] && col <= 2 - clip[1];
+        });
+        expect(drawn).toHaveLength(1);
+      }
+    }
   });
 });

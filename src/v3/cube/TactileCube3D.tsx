@@ -4,6 +4,7 @@ import {
   buildStagePresetStickers,
   CUBE_STICKER_HEX,
   defaultAnglesForPreset,
+  stageTurnLayout,
   type CubeFaceId,
   type CubeSticker,
   type StagePresetId,
@@ -21,6 +22,8 @@ export function TactileCube3D({
   suspended = false,
   size = 152,
   interactive = true,
+  stagePlayback = false,
+  turn,
   ariaLabel,
 }: {
   scramble?: string;
@@ -31,6 +34,8 @@ export function TactileCube3D({
   suspended?: boolean;
   size?: number;
   interactive?: boolean;
+  stagePlayback?: boolean;
+  turn?: { move: string; progress: number };
   ariaLabel?: string;
 }) {
   const [rot, setRot] = useState(() => defaultAnglesForPreset(stagePreset));
@@ -98,10 +103,10 @@ export function TactileCube3D({
   }, [snapSolvedSerial, suspended]);
 
   useEffect(() => {
-    if (!scramble && !dragging) {
+    if (!scramble) {
       setRot(defaultAnglesForPreset(stagePreset));
     }
-  }, [stagePreset, scramble, dragging]);
+  }, [stagePreset, scramble]);
 
   useEffect(() => {
     if (suspended) {
@@ -134,12 +139,36 @@ export function TactileCube3D({
     return map;
   }, [displayedStickers]);
 
+  function cubeFace(face: CubeFaceId, clip?: readonly number[]) {
+    const clipPath = clip?.some(Boolean)
+      ? `inset(${clip.map((unit) => `${unit * (100 / 3)}%`).join(" ")})`
+      : undefined;
+    return (
+      <div key={face} className={`v3-cube-face v3-face-${face}`} style={{ clipPath }}>
+        {(byFace.get(face) ?? []).map((st) => (
+          <span
+            key={`${st.face}-${st.row}-${st.col}`}
+            className={`v3-sticker ${st.color === "N" ? "is-masked" : ""}`}
+            style={{
+              backgroundColor: st.color === "N"
+                ? "var(--cube-unoriented, #4b4f47)"
+                : CUBE_STICKER_HEX[st.color],
+            }}
+            data-color={st.color}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  const move = turn?.move;
+  const layout = useMemo(() => move ? stageTurnLayout(move) : null, [move]);
   const half = size / 2;
   const spinOffset = turnTick % 2 === 1 ? 6 : 0;
 
   return (
     <div
-      className={`v3-cube-scene ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
+      className={`v3-cube-scene ${stagePlayback ? "is-stage-playback" : ""} ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
       style={{
         width: Math.round(size * 1.68),
         height: Math.round(size * 1.68),
@@ -148,6 +177,7 @@ export function TactileCube3D({
       role="img"
       aria-label={ariaLabel ?? "Interactive 3x3 cube preview. Drag to inspect faces."}
       data-testid="v3-tactile-cube"
+      data-turn={layout ? move : undefined}
       onDoubleClick={() => {
         if (!interactive || suspended) return;
         setRot(defaultAnglesForPreset(stagePreset));
@@ -197,30 +227,30 @@ export function TactileCube3D({
           ["--v3-cube-half" as string]: `${half}px`,
         }}
       >
-        {FACES.map((face) => (
-          <div
-            key={`core-${face}`}
-            className={`v3-cube-core-face v3-core-${face}`}
-            aria-hidden="true"
-          />
-        ))}
-        {FACES.map((face) => (
-          <div key={face} className={`v3-cube-face v3-face-${face}`}>
-            {(byFace.get(face) ?? []).map((st) => (
-              <span
-                key={`${st.face}-${st.row}-${st.col}`}
-                className={`v3-sticker ${st.color === "N" ? "is-masked" : ""}`}
-                style={{
-                  backgroundColor:
-                    st.color === "N"
-                      ? "var(--cube-unoriented, #4b4f47)"
-                      : CUBE_STICKER_HEX[st.color],
-                }}
-                data-color={st.color}
-              />
-            ))}
-          </div>
-        ))}
+        {layout ? layout.layers.map(({ index, moving, clips }) => {
+          const angle = moving ? layout.degrees * (turn?.progress ?? 0) : 0;
+          // The box is split into three slabs only during the turn. Each slab
+          // receives the corresponding strips from the original six faces.
+          const facesForAxis = { x: ["rotateY(90deg)", "rotateY(-90deg)"], y: ["rotateX(90deg)", "rotateX(-90deg)"], z: ["rotateY(0deg)", "rotateY(180deg)"] };
+          const [positive, negative] = facesForAxis[layout.axis];
+          return (
+            <div
+              key={index}
+              className="v3-cube-turn-layer"
+              data-moving={moving ? "true" : undefined}
+              style={{ transform: `rotate${layout.axis.toUpperCase()}(${angle}deg)` }}
+            >
+              {index < 1 && <div className="v3-cube-turn-cap" style={{ transform: `${positive} translateZ(${(index + 0.5) * size / 3 - 0.25}px)` }} />}
+              {index > -1 && <div className="v3-cube-turn-cap" style={{ transform: `${negative} translateZ(${-(index - 0.5) * size / 3 - 0.25}px)` }} />}
+              {FACES.map((face) => clips[face] && cubeFace(face, clips[face]))}
+            </div>
+          );
+        }) : (
+          <>
+            {FACES.map((face) => <div key={`core-${face}`} className={`v3-cube-core-face v3-core-${face}`} aria-hidden="true" />)}
+            {FACES.map((face) => cubeFace(face))}
+          </>
+        )}
       </div>
     </div>
   );
