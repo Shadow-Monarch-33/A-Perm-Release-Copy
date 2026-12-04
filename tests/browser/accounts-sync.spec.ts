@@ -279,10 +279,40 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       "Log in",
     );
     await expect(guestPage.getByTestId("v3-auth-forgot-btn")).toBeVisible();
-    await guestPage.getByTestId("v3-auth-switch-signup").click();
+    const previewOAuthCount = await guestPage.getByTestId("v3-oauth-google-btn").count();
+    if (previewOAuthCount > 0) {
+      await expect(guestPage.getByTestId("v3-oauth-google-btn")).toBeVisible();
+      await expect(guestPage.getByTestId("v3-oauth-google-btn")).toBeDisabled();
+      await expect(guestPage.getByTestId("v3-oauth-github-btn")).toBeVisible();
+      await expect(guestPage.getByTestId("v3-oauth-github-btn")).toBeDisabled();
+    } else {
+      await expect(guestPage.getByTestId("v3-oauth-google-btn")).toHaveCount(0);
+      await expect(guestPage.getByTestId("v3-oauth-github-btn")).toHaveCount(0);
+      await expect(guestPage.locator(".v3-auth-divider")).toHaveCount(0);
+    }
+
+    // Forgot password hides OAuth and allows returning to Log in
+    await guestPage.getByTestId("v3-auth-forgot-btn").click();
+    await expect(guestPage.getByTestId("v3-account-reset-email-input")).toBeVisible();
+    await expect(guestPage.getByTestId("v3-account-reset-send")).toBeVisible();
     await expect(guestPage.getByTestId("v3-oauth-google-btn")).toHaveCount(0);
     await expect(guestPage.getByTestId("v3-oauth-github-btn")).toHaveCount(0);
-    await expect(guestPage.locator(".v3-auth-divider")).toHaveCount(0);
+    await guestPage.getByTestId("v3-auth-back-login").click();
+    await expect(guestPage.getByTestId("v3-account-dialog")).toContainText("Log in");
+
+    // Sign Up mirrors Log In OAuth visibility & disabled state
+    await guestPage.getByTestId("v3-auth-switch-signup").click();
+    if (previewOAuthCount > 0) {
+      await expect(guestPage.getByTestId("v3-oauth-google-btn")).toBeVisible();
+      await expect(guestPage.getByTestId("v3-oauth-google-btn")).toBeDisabled();
+      await expect(guestPage.getByTestId("v3-oauth-github-btn")).toBeVisible();
+      await expect(guestPage.getByTestId("v3-oauth-github-btn")).toBeDisabled();
+      await expect(guestPage.locator(".v3-auth-divider")).toBeVisible();
+    } else {
+      await expect(guestPage.getByTestId("v3-oauth-google-btn")).toHaveCount(0);
+      await expect(guestPage.getByTestId("v3-oauth-github-btn")).toHaveCount(0);
+      await expect(guestPage.locator(".v3-auth-divider")).toHaveCount(0);
+    }
     await expect(guestPage.getByTestId("v3-account-email-input")).toBeVisible();
     await expect(guestPage.getByText("Optional private backup")).toHaveCount(0);
     await expect(guestPage.getByTestId("v3-account-continue-guest")).toHaveText(
