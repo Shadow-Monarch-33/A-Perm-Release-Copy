@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { methods } from "../../algorithms/data/methods";
-import { TactileCube3D } from "../cube/TactileCube3D";
+import { LearnCubeThumbnail } from "./LearnCubeThumbnail";
 import type { StagePresetId } from "../cube/stagePresets";
 import type { QUICK_CASE_SETS } from "./quickCaseSets";
 import "./learnHome.css";
@@ -68,7 +68,7 @@ export function LearnHome({
                 <span id={`v3-ledger-summary-${method.id}`} className="v3-ledger-desc">{method.summary}</span>
               </span>
               <span className="v3-ledger-cube" aria-hidden="true">
-                <TactileCube3D stagePreset={method.preset} size={37} interactive={false} learnStyle />
+                <LearnCubeThumbnail preset={method.preset} size={37} />
               </span>
               <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
             </button>

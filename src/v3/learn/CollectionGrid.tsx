@@ -373,6 +373,7 @@ export function CollectionGrid({
                       entry={item.visual}
                       focus={item.focus}
                       size={92}
+                      thumbnail
                     />
                   </div>
                   <div className="v3-case-tile-info">

@@ -18,7 +18,20 @@ import {
 } from "../../algorithms/data/zz";
 import { METHOD_WORKSHOPS, type MethodStageEntry } from "./methodWorkshops";
 import { StageCubePreview } from "./StageCubePreview";
+import { LearnCubeThumbnail } from "./LearnCubeThumbnail";
 import type { StagePresetId } from "../cube/stagePresets";
+
+// Only construction steps. Do not add last-layer case art or fabricate setups for Coming Soon.
+const BUILD_STAGE_PREVIEWS: Readonly<Partial<Record<string, readonly string[]>>> = {
+  cfop: ["cross", "f2l"],
+  roux: ["fb", "sb"],
+  zz: ["eocross", "f2l"],
+  lbl: ["cross", "corners", "middle"],
+  "beginner-lbl": ["cross", "corners", "middle"],
+  petrus: ["222", "223", "eo", "f2l"],
+  belt: ["belt", "separate"],
+  lau: ["ib-1", "if2l", "f2l-proper"],
+};
 
 function lseSubstepPreset(substep: "4a-eo" | "4b-ulur" | "4c-m-slice"): StagePresetId {
   if (substep === "4a-eo") return "roux-lse-4a";
@@ -309,6 +322,7 @@ function buildMethodStages(methodId: string): readonly MethodStageEntry[] {
         title: sit.name,
         detail: `${sit.pattern} — ${sit.explanation}`,
         alg: sit.alg,
+        setup: stage.stageNumber <= 3 ? sit.setup : undefined,
       })),
       collectionLinks:
         stage.stageNumber === 4
@@ -478,12 +492,13 @@ export function MethodOverview({
               {activeStage.examples.map((ex) => {
                 const isSelectable = Boolean(ex.setup !== undefined || ex.preset);
                 const isSelected = ex.id === selectedExampleId;
+                const showCube = ex.setup !== undefined && BUILD_STAGE_PREVIEWS[methodId]?.includes(activeStage.id);
                 if (isSelectable) {
                   return (
                     <button
                       key={ex.id}
                       type="button"
-                      className={`v3-stage-example-row is-selectable ${isSelected ? "is-selected" : ""}`}
+                      className={`v3-stage-example-row is-selectable ${isSelected ? "is-selected" : ""}${showCube ? " has-cube-preview" : ""}`}
                       data-testid={`v3-stage-example-${ex.id}`}
                       aria-pressed={isSelected}
                       onClick={() => {
@@ -492,11 +507,14 @@ export function MethodOverview({
                         );
                       }}
                     >
-                      <div className="v3-stage-example-top">
-                        <strong>{ex.title}</strong>
-                        {ex.alg && <code className="v3-mono">{ex.alg}</code>}
+                      {showCube && <LearnCubeThumbnail preset={ex.preset ?? activeStage.preset} setup={ex.setup} size={33} />}
+                      <div className="v3-stage-example-copy">
+                        <div className="v3-stage-example-top">
+                          <strong>{ex.title}</strong>
+                          {ex.alg && <code className="v3-mono">{ex.alg}</code>}
+                        </div>
+                        <p>{ex.detail}</p>
                       </div>
-                      <p>{ex.detail}</p>
                     </button>
                   );
                 }

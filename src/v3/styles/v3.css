@@ -2229,6 +2229,12 @@
   height: 100px;
 }
 
+.v3-f2l-rounded-preview {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
 .v3-coll-preview .scramble-preview {
   max-width: 112px;
   height: auto;

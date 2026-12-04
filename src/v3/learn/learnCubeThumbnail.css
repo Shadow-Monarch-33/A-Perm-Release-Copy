@@ -1,0 +1,34 @@
+.v3-learn-cube-preview {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .v3-learn-cube-preview .v3-sticker:not(.is-masked) {
+  filter: saturate(1.13) brightness(1.15);
+}
+
+/* Front and right stickers that bound the FR target slot. */
+.v3-learn-cube-preview[data-slot="fr"] .v3-cube-scene .v3-face-F > .v3-sticker:is(:nth-child(6), :nth-child(9)),
+.v3-learn-cube-preview[data-slot="fr"] .v3-cube-scene .v3-face-R > .v3-sticker:is(:nth-child(4), :nth-child(7)) {
+  outline: 1px solid color-mix(in srgb, var(--v3-green) 76%, var(--v3-ink));
+  outline-offset: -1px;
+}
+
+.v3-shell .v3-stage-example-row.has-cube-preview {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.v3-stage-example-copy { min-width: 0; }
+.v3-stage-example-copy code { overflow-wrap: anywhere; }
+
+@media (max-width: 420px) {
+  .v3-shell .v3-stage-example-row.has-cube-preview {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 8px;
+    padding-inline: 9px;
+  }
+}

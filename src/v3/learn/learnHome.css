@@ -63,11 +63,6 @@
   pointer-events: none;
 }
 
-:root[data-theme="dark"] .v3-ledger-cube .v3-sticker {
-  /* Keep the same cube, with quieter previews than the full player. */
-  filter: saturate(.78) brightness(.83);
-}
-
 .v3-learn-ledger .v3-ledger-case {
   min-height: 44px;
   display: flex;

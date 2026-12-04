@@ -4,6 +4,7 @@ import { CMLLCaseDiagram } from "../../algorithms/components/CMLLCaseDiagram";
 import { ScramblePreview } from "../../components/ScramblePreview";
 import type { VisualCase } from "../../algorithms/types";
 import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
+import { LearnCubeThumbnail } from "./LearnCubeThumbnail";
 
 export type LearnCollectionId =
   | "oll"
@@ -50,13 +51,29 @@ export function CaseVisual({
   entry,
   focus,
   size = 112,
+  thumbnail = false,
 }: {
   collection: LearnCollectionId;
   entry: VisualCase;
   focus?: "eo" | "cp";
   size?: number;
+  thumbnail?: boolean;
 }) {
   if (collection === "f2l") {
+    const setup = entry.variants[0]?.setup;
+    if (thumbnail && setup !== undefined) {
+      return (
+        <div className="v3-f2l-rounded-preview">
+          <LearnCubeThumbnail
+            preset="cfop-f2l"
+            setup={setup}
+            size={Math.min(60, Math.round(size * .66))}
+            label={`${entry.name} recognition cube, front-right slot highlighted`}
+            frontRight
+          />
+        </div>
+      );
+    }
     return (
       <F2LCaseDiagram
         caseId={entry.id}

@@ -23,6 +23,7 @@ export function TactileCube3D({
   size = 152,
   interactive = true,
   learnStyle = false,
+  testId = "v3-tactile-cube",
   turn,
   ariaLabel,
 }: {
@@ -35,6 +36,7 @@ export function TactileCube3D({
   size?: number;
   interactive?: boolean;
   learnStyle?: boolean;
+  testId?: string;
   turn?: { move: string; progress: number };
   ariaLabel?: string;
 }) {
@@ -176,7 +178,7 @@ export function TactileCube3D({
       }}
       role="img"
       aria-label={ariaLabel ?? "Interactive 3x3 cube preview. Drag to inspect faces."}
-      data-testid="v3-tactile-cube"
+      data-testid={testId}
       data-turn={layout ? move : undefined}
       onDoubleClick={() => {
         if (!interactive || suspended) return;
