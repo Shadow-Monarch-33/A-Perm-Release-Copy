@@ -348,7 +348,28 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await page.reload();
     await expect(page.getByTestId("v3-open-history-btn")).toContainText("5", { timeout: 15000 });
     await page.getByTestId("v3-open-history-btn").click();
-    await expect(page.locator(".v3-drawer")).toBeVisible();
+    await page.locator(".v3-drawer").waitFor({ state: "visible" });
     await expect(page.locator(".v3-drawer")).toContainText("DNF");
+
+    // Verify Solve History label, scramble disclosure, per-solve delete, and guarded Clear history
+    await page.locator(".v3-drawer .solve-summary").first().click();
+    await expect(page.locator(".v3-drawer .solve-scramble-code").first()).toBeVisible();
+    await page.locator(".v3-drawer .icon-button.delete").first().click();
+    await expect(page.getByRole("heading", { name: "Delete solve?" })).toBeVisible();
+    await page.getByRole("button", { name: "Delete solve", exact: true }).click();
+    await expect(page.locator(".v3-drawer .solve-card")).toHaveCount(4);
+
+    await page.getByRole("button", { name: "Clear history" }).click();
+    await expect(page.getByRole("heading", { name: "Clear session solves?" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear solves" }).click();
+    await expect(page.locator(".v3-drawer .history-status")).toContainText("No solves yet");
+    await page.keyboard.press("Escape");
+
+    // Verify Solve History label remains visible and fits inside 320px
+    await page.setViewportSize({ width: 320, height: 640 });
+    const historyBtn = page.getByTestId("v3-open-history-btn");
+    await expect(historyBtn).toContainText("Solve History");
+    const historyBox = await historyBtn.boundingBox();
+    expect((historyBox?.x ?? 0) + (historyBox?.width ?? 0)).toBeLessThanOrEqual(320);
   });
 });

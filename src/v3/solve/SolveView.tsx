@@ -210,14 +210,17 @@ export function SolveView({
           </button>
           <button
             type="button"
-            className="v3-pill-btn"
+            className="v3-pill-btn v3-history-trigger-btn"
             disabled={locked}
-            aria-label={`Open solve history (${sessionSolves.length} solves)`}
+            aria-label={`Solve History (${sessionSolves.length} solves)`}
             data-testid="v3-open-history-btn"
             onClick={() => setDrawer(true)}
           >
-            <HistoryIcon size={14} />
-            <span className="v3-mono">{sessionSolves.length}</span>
+            <HistoryIcon size={15} aria-hidden="true" />
+            <span className="v3-history-trigger-label">Solve History</span>
+            <span className="v3-history-count-badge v3-mono">
+              {sessionSolves.length}
+            </span>
           </button>
         </div>
       </div>
