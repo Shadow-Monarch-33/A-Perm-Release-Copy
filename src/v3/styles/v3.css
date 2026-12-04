@@ -5759,3 +5759,13 @@
 @media (max-width: 600px) {
   .v3-profile-activity-dot { width: 12px; height: 12px; inset-inline-end: 2px; inset-block-end: 2px; }
 }
+
+.v3-stage-source-note {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--v3-line);
+  padding-top: 10px;
+  color: var(--v3-muted);
+  font-size: 12.5px;
+}
+.v3-stage-source-note p { margin: 0; }

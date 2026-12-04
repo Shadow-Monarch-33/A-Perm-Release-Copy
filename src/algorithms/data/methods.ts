@@ -1,3 +1,4 @@
+import { MEHTA_REFERENCES, WATERMAN_REFERENCES, ZB_REFERENCES } from "./workshopSources";
 import type { SolvingMethod, MethodStage } from "../types";
 const wiki = (page: string) => ({
   title: "Speedsolving Wiki · " + page.replaceAll("_", " "),
@@ -266,7 +267,7 @@ export const methods: SolvingMethod[] = [
     description:
       "Combine a small block and a partial belt with an algorithmic finish.",
     stages: [
-      stage("fb", "First block", "Build a 1×2×3 block on D."),
+      stage("fb", "First block", "Build a flat DL block on D: DF, DL, DB and the two connecting corners."),
       stage("3qb", "Three-quarter belt", "Solve three E-slice edges."),
       stage(
         "eole",
@@ -296,7 +297,7 @@ export const methods: SolvingMethod[] = [
       "Mehta-OS",
       "Mehta-TDR",
     ],
-    references: [wiki("Mehta")],
+    references: [...MEHTA_REFERENCES],
     availability: "documented",
     note: "The 6CP route is shown. Other Mehta routes have different final stages; this is not a complete Mehta algorithm collection.",
   },
@@ -339,8 +340,8 @@ export const methods: SolvingMethod[] = [
     stages: [
       stage(
         "layer",
-        "Side layer minus one edge",
-        "Solve the left layer with LU left open.",
+        "Left layer",
+        "Solve the entire left layer with every piece matching its side centers.",
         "mixed",
       ),
       stage(
@@ -351,8 +352,8 @@ export const methods: SolvingMethod[] = [
       ),
       stage(
         "lu-r",
-        "LU and two R edges",
-        "Solve LU together with two right-layer edges.",
+        "First right edges",
+        "Solve at least two right-layer edges, keeping the solved corners intact.",
         "mixed",
       ),
       stage(
@@ -370,12 +371,13 @@ export const methods: SolvingMethod[] = [
     ],
     variants: [
       "Simplified Waterman",
-      "Full first-layer start",
+      "Deferred LU edge",
       "WaterRoux",
       "WaterZZ",
     ],
-    references: [wiki("Waterman_Method")],
+    references: [...WATERMAN_REFERENCES],
     availability: "documented",
+    note: "The worked solve follows Marc Waterman’s full-left-layer route. The original notes also describe a variation that leaves LU open."
   },
   {
     id: "heise",
@@ -490,7 +492,7 @@ export const methods: SolvingMethod[] = [
       "VH as a reduced last-slot route",
       "Selected ZB subsets within CFOP",
     ],
-    references: [wiki("ZB")],
+    references: [...ZB_REFERENCES],
     availability: "documented",
   },
   {

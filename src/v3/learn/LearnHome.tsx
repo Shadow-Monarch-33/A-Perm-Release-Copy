@@ -17,6 +17,9 @@ const WORKSHOPS = [
   { id: "petrus", title: "Petrus", summary: "Build a corner block, extend it, then orient the remaining edges." },
   { id: "belt", title: "Belt", summary: "Solve the equator first, then finish the pieces above and below it." },
   { id: "lau", title: "Lau", summary: "Build around an offset cross, then align the block with a half-turn." },
+  { id: "mehta", title: "Mehta", summary: "Build a flat first block and a belt, then finish with the 6CP route." },
+  { id: "zb", title: "ZB", summary: "Orient the last-layer edges while inserting the final pair." },
+  { id: "waterman", title: "Waterman", summary: "Solve the left layer, the opposite corners, then the remaining edges." },
 ] as const;
 
 const CASE_DESCRIPTIONS = {

@@ -57,6 +57,11 @@ export type StagePresetId =
   | "lau-inverted-base"
   | "lau-inverted-pairs"
   | "corners-8"
+  | "mehta-fb"
+  | "mehta-belt"
+  | "mehta-eole"
+  | "mehta-6co"
+  | "waterman-corners"
   | "waterman-layer"
   | "abstract-centers";
 
@@ -412,7 +417,9 @@ export function defaultAnglesForPreset(preset: StagePresetId): {
     preset === "petrus-left-223" ||
     preset === "petrus-left-eo" ||
     preset === "lau-inverted-pairs" ||
-    preset === "waterman-layer"
+    preset === "waterman-layer" ||
+    preset === "waterman-corners" ||
+    preset === "mehta-fb"
   ) {
     return { x: -25, y: 36 };
   }
@@ -425,7 +432,9 @@ export function defaultLongitudeForPreset(preset: StagePresetId): number {
     preset === "petrus-left-223" ||
     preset === "petrus-left-eo" ||
     preset === "lau-inverted-pairs" ||
-    preset === "waterman-layer"
+    preset === "waterman-layer" ||
+    preset === "waterman-corners" ||
+    preset === "mehta-fb"
     ? -35
     : 35;
 }
@@ -620,6 +629,30 @@ function getOrbitRules(preset: StagePresetId): OrbitRules {
       return {
         CENTERS: makeModes(6, []),
         EDGES: makeModes(12, []),
+        CORNERS: allCorners,
+      };
+
+    case "mehta-fb":
+      // DL first block lies on D: DF, DL, DB and the DFL/DBL corners.
+      return {
+        CENTERS: makeModes(6, [1, 2, 4, 5]),
+        EDGES: makeModes(12, [4, 6, 7]),
+        CORNERS: makeModes(8, [5, 6]),
+      };
+
+    case "mehta-belt":
+    case "mehta-eole":
+    case "mehta-6co":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [4, 6, 7, 8, 9, 10, 11], "regular", preset === "mehta-belt" ? "ignored" : "oriented"),
+        CORNERS: makeModes(8, [5, 6], "regular", preset === "mehta-6co" ? "oriented" : "ignored"),
+      };
+
+    case "waterman-corners":
+      return {
+        CENTERS: allCenters,
+        EDGES: makeModes(12, [3, 7, 9, 11]),
         CORNERS: allCorners,
       };
 

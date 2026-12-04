@@ -1,5 +1,6 @@
 import { Alg } from "cubing/alg";
 import type { StagePresetId } from "../cube/stagePresets";
+import { MEHTA_WORKSHOP, WATERMAN_WORKSHOP, ZB_WORKSHOP } from "./advancedMethodWorkshops";
 
 export interface StageExample {
   id: string;
@@ -323,4 +324,7 @@ export const METHOD_WORKSHOPS: Readonly<Partial<Record<string, readonly MethodSt
   petrus: PETRUS_WORKSHOP,
   belt: BELT_WORKSHOP,
   lau: LAU_WORKSHOP,
+  mehta: MEHTA_WORKSHOP,
+  zb: ZB_WORKSHOP,
+  waterman: WATERMAN_WORKSHOP,
 };
