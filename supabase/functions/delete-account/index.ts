@@ -127,16 +127,60 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  // Remove private avatar objects before purging account and auth user.
-  const { data: avatarObjects, error: listAvatarError } = await supabaseAdmin.storage
-    .from("avatars")
-    .list(user.id, { limit: 100 });
-  if (!listAvatarError && Array.isArray(avatarObjects) && avatarObjects.length > 0) {
+  // Remove all private avatar objects (paginated) before purging account and auth user.
+  const isMissingBucketError = (msg: string | undefined) =>
+    Boolean(msg && /bucket.*not found|not found/i.test(msg));
+
+  const PAGE_SIZE = 100;
+  // Drain the first page: advancing an offset after deleting shifts rows and skips files.
+  while (true) {
+    const { data: avatarObjects, error: listAvatarError } = await supabaseAdmin.storage
+      .from("avatars")
+      .list(user.id, { limit: PAGE_SIZE, offset: 0 });
+
+    if (listAvatarError) {
+      if (isMissingBucketError(listAvatarError.message)) {
+        break;
+      }
+      return jsonResponse(
+        {
+          error: "Failed to list private profile photos before deletion. Retry deletion.",
+          code: "AVATAR_CLEANUP_FAILED",
+          detail: listAvatarError.message,
+        },
+        500,
+      );
+    }
+
+    if (!Array.isArray(avatarObjects) || avatarObjects.length === 0) {
+      break;
+    }
+
     const paths = avatarObjects
       .map((obj) => (obj?.name ? `${user.id}/${obj.name}` : null))
       .filter((p): p is string => Boolean(p));
+
     if (paths.length > 0) {
-      await supabaseAdmin.storage.from("avatars").remove(paths).catch(() => {});
+      const { error: removeAvatarError } = await supabaseAdmin.storage
+        .from("avatars")
+        .remove(paths);
+      if (removeAvatarError) {
+        return jsonResponse(
+          {
+            error: "Failed to delete private profile photos. Retry deletion.",
+            code: "AVATAR_CLEANUP_FAILED",
+            detail: removeAvatarError.message,
+          },
+          500,
+        );
+      }
+    }
+
+    if (paths.length === 0) {
+      return jsonResponse(
+        { error: "Could not identify private profile photos for deletion.", code: "AVATAR_CLEANUP_FAILED" },
+        500,
+      );
     }
   }
 

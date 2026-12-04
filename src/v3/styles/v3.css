@@ -3950,15 +3950,15 @@
 
 .v3-profile-hero-card {
   display: grid;
-  gap: 18px;
-  padding: 20px;
+  gap: 12px;
+  padding: 16px 18px;
 }
 
 .v3-profile-hero-top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+  gap: 16px;
+  align-items: center;
 }
 
 .v3-profile-avatar-block {
@@ -4444,18 +4444,46 @@
   }
 }
 
+.v3-profile-edit-section .v3-profile-edit-form {
+  padding-top: 0;
+  border-top: 0;
+}
+
 @media (max-width: 600px) {
+  .v3-profile-page {
+    gap: 12px;
+  }
+
+  .v3-profile-hero-card {
+    padding: 12px 14px;
+  }
+
   .v3-profile-hero-top {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
   }
 
-  .v3-profile-avatar-block {
-    justify-items: start;
+  .v3-profile-avatar-lg {
+    width: 62px;
+    height: 62px;
+    font-size: 1.15rem;
   }
 
-  .v3-profile-avatar-controls {
-    justify-content: flex-start;
+  .v3-profile-avatar-controls .v3-pill-btn {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 0.76rem;
+  }
+
+  .v3-profile-hero-summary {
+    gap: 6px;
+  }
+
+  .v3-profile-actions .v3-pill-btn {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 0.78rem;
   }
 }
 

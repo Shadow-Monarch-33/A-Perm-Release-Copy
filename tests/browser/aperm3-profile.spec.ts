@@ -42,6 +42,18 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
 
     await expect(page.getByTestId("v3-avatar-crop-dialog")).toBeVisible();
     const stage = page.getByTestId("v3-avatar-crop-stage");
+    const previewImg = stage.locator("img.v3-avatar-crop-img");
+    await expect(previewImg).toBeVisible();
+    const previewStateBefore = await previewImg.evaluate((el: HTMLImageElement) => ({
+      complete: el.complete,
+      naturalWidth: el.naturalWidth,
+      isDataUrl: el.src.startsWith("data:image/"),
+      transform: el.style.transform,
+    }));
+    expect(previewStateBefore.complete).toBe(true);
+    expect(previewStateBefore.naturalWidth).toBe(400);
+    expect(previewStateBefore.isDataUrl).toBe(true);
+
     const box = (await stage.boundingBox())!;
 
     // Drag image to the RIGHT (+140px) so the LEFT (red) half fills the circular crop
@@ -49,6 +61,11 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 140, box.y + box.height / 2, { steps: 6 });
     await page.mouse.up();
+
+    const transformAfterDrag = await previewImg.evaluate(
+      (el: HTMLImageElement) => el.style.transform,
+    );
+    expect(transformAfterDrag).not.toBe(previewStateBefore.transform);
 
     // Also test zoom slider adjustment
     await page.getByTestId("v3-avatar-zoom-in").click();
@@ -231,8 +248,46 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(pageB.getByTestId("v3-profile-method-input")).toHaveValue("");
     await ctxB.close();
 
-    // Cleanup Account A's avatar
-    await pageA.getByTestId("v3-profile-avatar-remove-btn").click();
+    // Delete Account A via genuine Edge Function while an avatar exists -> must remove avatar object & clear UI
+    await pageA.getByTestId("v3-profile-manage-account").click();
+    await pageA.getByTestId("v3-drawer-manage-toggle").click();
+    await pageA.getByTestId("v3-account-delete-open").click();
+    await pageA.getByTestId("v3-account-delete-send-otp").click();
+    await expect(pageA.getByTestId("v3-account-delete-otp-input")).toBeVisible({
+      timeout: 10000,
+    });
+    // Fetch newest OTP from Mailpit (last matching message for emailA)
+    let delOtp = "";
+    for (let i = 0; i < 40; i++) {
+      const res = await fetch(`${mailpitUrl}/api/v1/messages`);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          messages?: Array<{ ID: string; To?: Array<{ Address: string }> }>;
+        };
+        const matches = (data.messages ?? []).filter((m) =>
+          (m.To ?? []).some((t) => t.Address.toLowerCase() === emailA.toLowerCase()),
+        );
+        if (matches.length >= 2) {
+          const detail = await fetch(`${mailpitUrl}/api/v1/message/${matches[0].ID}`);
+          if (detail.ok) {
+            const payload = (await detail.json()) as { Text?: string; HTML?: string };
+            const m = `${payload.Text ?? ""} ${payload.HTML ?? ""}`.match(/\b(\d{6})\b/);
+            if (m) {
+              delOtp = m[1];
+              break;
+            }
+          }
+        }
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    expect(delOtp).toMatch(/^\d{6}$/);
+    await pageA.getByTestId("v3-account-delete-otp-input").fill(delOtp);
+    await pageA.getByTestId("v3-account-delete-input").fill("DELETE");
+    await pageA.getByTestId("v3-account-delete-confirm").click();
+    await expect(pageA.getByTestId("v3-profile-heading-name")).toHaveText("Guest", {
+      timeout: 15000,
+    });
     await expect(pageA.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
     await ctxA.close();
   });

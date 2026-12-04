@@ -12,6 +12,7 @@ import {
   Camera,
   Cloud,
   Flame,
+  Pencil,
   Settings as SettingsIcon,
   Trash2,
   User,
@@ -128,8 +129,20 @@ export function ProfileView({
 
   // Cropper state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const editSectionRef = useRef<HTMLElement | null>(null);
+  const firstEditInputRef = useRef<HTMLInputElement | null>(null);
+  const firstGuestSelectRef = useRef<HTMLSelectElement | null>(null);
   const [cropImage, setCropImage] = useState<HTMLImageElement | null>(null);
   const [cropModalOpen, setCropModalOpen] = useState(false);
+
+  function handleJumpToEdit() {
+    editSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (isSignedIn) {
+      firstEditInputRef.current?.focus({ preventScroll: true });
+    } else {
+      firstGuestSelectRef.current?.focus({ preventScroll: true });
+    }
+  }
 
   // Dashboard filters
   const [period, setPeriod] = useState<ProfilePeriod>("all");
@@ -159,19 +172,26 @@ export function ProfileView({
     setDraftBio(cachedPrefs.bio);
   }, [scopeKey]);
 
-  // Reset & sync profile when account scope changes
+  const scopeKeyRef = useRef(scopeKey);
+  scopeKeyRef.current = scopeKey;
+
+  useEffect(() => {
+    setDraftName(savedDisplayName);
+  }, [savedDisplayName]);
+
+  // Reset & sync profile only when active account scope changes
   useEffect(() => {
     setNotice("");
     setError("");
     setAvatarError("");
-    setDraftName(savedDisplayName);
     reloadLocalProfileCache();
 
-    let cancelled = false;
+    const expectedKey = scopeKey;
+    const isStillActive = () => scopeKeyRef.current === expectedKey;
     if (activeScope?.accountId) {
-      void syncPrivateProfileFromServer(activeScope.accountId)
+      void syncPrivateProfileFromServer(activeScope.accountId, isStillActive)
         .then((remote) => {
-          if (cancelled || !remote) return;
+          if (!isStillActive() || !remote) return;
           setPrefs(remote.prefs);
           setAvatarDataUrl(remote.avatarDataUrl);
           setDraftFavEvent(remote.prefs.favoriteEvent);
@@ -183,10 +203,7 @@ export function ProfileView({
           // Offline or unreachable: keep scoped local cache silently without bleeding across accounts.
         });
     }
-    return () => {
-      cancelled = true;
-    };
-  }, [activeScope?.accountId, savedDisplayName, reloadLocalProfileCache]);
+  }, [activeScope?.accountId, scopeKey, reloadLocalProfileCache]);
 
   useEffect(() => {
     return subscribeProfileChanges(() => {
@@ -307,13 +324,19 @@ export function ProfileView({
         savedNameValue = await account.updateDisplayName(trimmedDraftName);
         setDraftName(savedNameValue);
       }
-      const nextPrefs = await saveProfilePreferences(scope, {
-        ...prefs,
-        favoriteEvent: draftFavEvent,
-        mainMethod: trimmedMethod,
-        weeklyTarget: parsedWeeklyTarget,
-        bio: trimmedBio,
-      });
+      const expectedKey = scopeKey;
+      const isStillActive = () => scopeKeyRef.current === expectedKey;
+      const nextPrefs = await saveProfilePreferences(
+        scope,
+        {
+          favoriteEvent: draftFavEvent,
+          mainMethod: trimmedMethod,
+          weeklyTarget: parsedWeeklyTarget,
+          bio: trimmedBio,
+        },
+        isStillActive,
+      );
+      if (!isStillActive()) return;
       setPrefs(nextPrefs);
       setNotice(
         isNameDirty && !isPrefsDirty
@@ -366,19 +389,24 @@ export function ProfileView({
   }) {
     setAvatarBusy(true);
     setAvatarError("");
+    const expectedKey = scopeKey;
+    const isStillActive = () => scopeKeyRef.current === expectedKey;
     try {
       const updated = await saveCroppedAvatar({
         scope,
         blob,
         dataUrl,
         currentPrefs: prefs,
+        isScopeActive: isStillActive,
       });
+      if (!isStillActive()) return;
       setPrefs(updated);
       setAvatarDataUrl(dataUrl);
       setCropModalOpen(false);
       setCropImage(null);
       setNotice("Profile photo updated.");
     } catch (err) {
+      if (!isStillActive()) return;
       setAvatarError(
         err instanceof Error ? err.message : "Could not upload profile photo.",
       );
@@ -393,12 +421,20 @@ export function ProfileView({
     if (avatarBusy) return;
     setAvatarBusy(true);
     setAvatarError("");
+    const expectedKey = scopeKey;
+    const isStillActive = () => scopeKeyRef.current === expectedKey;
     try {
-      const updated = await removeSavedAvatar({ scope, currentPrefs: prefs });
+      const updated = await removeSavedAvatar({
+        scope,
+        currentPrefs: prefs,
+        isScopeActive: isStillActive,
+      });
+      if (!isStillActive()) return;
       setPrefs(updated);
-      setAvatarDataUrl(null);
-      setNotice("Profile photo removed.");
+      setAvatarDataUrl(updated.avatarPath ? readCachedAvatarDataUrl(scopeKey) : null);
+      setNotice(updated.avatarPath ? "Synced newer photo from another device." : "Profile photo removed.");
     } catch (err) {
+      if (!isStillActive()) return;
       setAvatarError(
         err instanceof Error ? err.message : "Could not remove profile photo.",
       );
@@ -440,7 +476,7 @@ export function ProfileView({
         </div>
       </header>
 
-      {/* 1. Identity Hero & Editable Cuber Preferences */}
+      {/* 1. Compact Identity Hero */}
       <article className="v3-surface-card v3-profile-hero-card">
         <div className="v3-profile-hero-top">
           <div className="v3-profile-avatar-block">
@@ -455,7 +491,7 @@ export function ProfileView({
               ) : initials ? (
                 <span aria-hidden="true">{initials}</span>
               ) : (
-                <User size={28} strokeWidth={1.8} aria-hidden="true" />
+                <User size={24} strokeWidth={1.8} aria-hidden="true" />
               )}
             </div>
 
@@ -475,8 +511,8 @@ export function ProfileView({
                 onClick={() => fileInputRef.current?.click()}
                 data-testid="v3-profile-avatar-upload-btn"
               >
-                <Camera size={14} aria-hidden="true" />
-                <span>{avatarDataUrl ? "Change photo" : "Upload photo"}</span>
+                <Camera size={13} aria-hidden="true" />
+                <span>{avatarDataUrl ? "Change" : "Upload"}</span>
               </button>
               {avatarDataUrl && (
                 <button
@@ -484,10 +520,10 @@ export function ProfileView({
                   className="v3-pill-btn is-danger"
                   disabled={avatarBusy}
                   onClick={() => void handleRemoveAvatar()}
+                  aria-label="Remove profile photo"
                   data-testid="v3-profile-avatar-remove-btn"
                 >
-                  <Trash2 size={14} aria-hidden="true" />
-                  <span>Remove</span>
+                  <Trash2 size={13} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -538,200 +574,38 @@ export function ProfileView({
             </div>
 
             <div className="v3-profile-actions">
-              {activeScope && account ? (
+              <button
+                type="button"
+                className="v3-pill-btn"
+                onClick={handleJumpToEdit}
+                data-testid="v3-profile-edit-jump"
+              >
+                <Pencil size={13} aria-hidden="true" />
+                <span>Edit profile</span>
+              </button>
+              {activeScope && account && (
                 <button
                   type="button"
                   className="v3-pill-btn"
                   onClick={onOpenAccountDrawer}
                   data-testid="v3-profile-manage-account"
                 >
-                  <Cloud size={14} aria-hidden="true" />
-                  <span>Manage account &amp; sync</span>
+                  <Cloud size={13} aria-hidden="true" />
+                  <span>Account &amp; sync</span>
                 </button>
-              ) : (
-                account?.configured && (
-                  <>
-                    <button
-                      type="button"
-                      className="v3-btn-primary"
-                      onClick={() => onOpenAuth("login")}
-                      data-testid="v3-profile-login-btn"
-                    >
-                      Log in
-                    </button>
-                    <button
-                      type="button"
-                      className="v3-pill-btn"
-                      onClick={() => onOpenAuth("signup")}
-                      data-testid="v3-profile-signup-btn"
-                    >
-                      Sign up
-                    </button>
-                  </>
-                )
               )}
             </div>
+            {notice && (
+              <p
+                className="v3-inline-notice"
+                role="status"
+                data-testid="v3-profile-save-notice"
+              >
+                {notice}
+              </p>
+            )}
           </div>
         </div>
-
-        <form
-          className="v3-profile-edit-form"
-          onSubmit={(e) => void handleSaveProfile(e)}
-        >
-          <div className="v3-profile-form-grid">
-            {isSignedIn && (
-              <div className="v3-auth-field">
-                <label
-                  className="v3-auth-label"
-                  htmlFor="v3-profile-display-name"
-                >
-                  Display name
-                </label>
-                <input
-                  id="v3-profile-display-name"
-                  type="text"
-                  className="v3-input"
-                  value={draftName}
-                  onChange={(e) => {
-                    setDraftName(e.target.value);
-                    if (notice) setNotice("");
-                    if (error) setError("");
-                  }}
-                  placeholder="Add a display name"
-                  maxLength={60}
-                  autoComplete="name"
-                  disabled={busy}
-                  data-testid="v3-profile-display-name-input"
-                />
-              </div>
-            )}
-
-            <div className="v3-auth-field">
-              <label className="v3-auth-label" htmlFor="v3-profile-fav-event">
-                Favorite event
-              </label>
-              <select
-                id="v3-profile-fav-event"
-                className="v3-input"
-                value={draftFavEvent}
-                onChange={(e) => {
-                  setDraftFavEvent(e.target.value as EventId);
-                  if (notice) setNotice("");
-                }}
-                disabled={busy}
-                data-testid="v3-profile-fav-event-select"
-              >
-                {PUZZLES.map((ev) => (
-                  <option key={ev.id} value={ev.id}>
-                    {ev.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="v3-auth-field">
-              <label className="v3-auth-label" htmlFor="v3-profile-method">
-                Main method
-              </label>
-              <input
-                id="v3-profile-method"
-                type="text"
-                list="v3-method-presets"
-                className="v3-input"
-                value={draftMethod}
-                onChange={(e) => {
-                  setDraftMethod(e.target.value);
-                  if (notice) setNotice("");
-                }}
-                placeholder="e.g. CFOP, Roux"
-                maxLength={32}
-                disabled={busy}
-                data-testid="v3-profile-method-input"
-              />
-              <datalist id="v3-method-presets">
-                {METHOD_PRESETS.map((m) => (
-                  <option key={m} value={m} />
-                ))}
-              </datalist>
-            </div>
-
-            <div className="v3-auth-field">
-              <label
-                className="v3-auth-label"
-                htmlFor="v3-profile-weekly-target"
-              >
-                Weekly solve goal
-              </label>
-              <input
-                id="v3-profile-weekly-target"
-                type="number"
-                min={0}
-                max={10000}
-                step={5}
-                className="v3-input"
-                value={draftWeeklyTarget}
-                onChange={(e) => {
-                  setDraftWeeklyTarget(e.target.value);
-                  if (notice) setNotice("");
-                }}
-                disabled={busy}
-                data-testid="v3-profile-weekly-target-input"
-              />
-            </div>
-
-            <div className="v3-auth-field v3-profile-bio-field">
-              <label className="v3-auth-label" htmlFor="v3-profile-bio">
-                Cubing note (optional)
-              </label>
-              <input
-                id="v3-profile-bio"
-                type="text"
-                className="v3-input"
-                value={draftBio}
-                onChange={(e) => {
-                  setDraftBio(e.target.value);
-                  if (notice) setNotice("");
-                }}
-                placeholder="Working on lookahead, sub-15 goal…"
-                maxLength={160}
-                disabled={busy}
-                data-testid="v3-profile-bio-input"
-              />
-            </div>
-          </div>
-
-          <div className="v3-profile-form-footer">
-            <p className="v3-profile-hint">
-              {publicDisplayName
-                ? `Private to your account. Separate from your public Race handle (${publicDisplayName}).`
-                : "Private to your account. Never shared to Race or Community."}
-            </p>
-            <div className="v3-profile-actions">
-              {error && (
-                <p className="v3-inline-error" role="alert">
-                  {error}
-                </p>
-              )}
-              {notice && (
-                <p
-                  className="v3-inline-notice"
-                  role="status"
-                  data-testid="v3-profile-save-notice"
-                >
-                  {notice}
-                </p>
-              )}
-              <button
-                type="submit"
-                className="v3-btn-primary"
-                disabled={busy || !isDirty}
-                data-testid="v3-profile-save-name"
-              >
-                {busy ? "Saving…" : "Save profile"}
-              </button>
-            </div>
-          </div>
-        </form>
       </article>
 
       {/* 2. Quick-read Personal Records & Period/Event Navigation */}
@@ -1078,6 +952,189 @@ export function ProfileView({
           </div>
         </>
       )}
+
+      {/* 4. Secondary Section: Editable Profile & Goals */}
+      <article
+        ref={editSectionRef}
+        className="v3-surface-card v3-profile-card v3-profile-edit-section"
+        aria-label="Edit profile and cubing goals"
+      >
+        <div className="v3-profile-card-head">
+          <h3>Profile details &amp; goals</h3>
+          {!isSignedIn && account?.configured && (
+            <div className="v3-profile-actions">
+              <button
+                type="button"
+                className="v3-pill-btn"
+                onClick={() => onOpenAuth("login")}
+                data-testid="v3-profile-login-btn"
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                className="v3-pill-btn"
+                onClick={() => onOpenAuth("signup")}
+                data-testid="v3-profile-signup-btn"
+              >
+                Sign up
+              </button>
+            </div>
+          )}
+        </div>
+
+        <form
+          className="v3-profile-edit-form"
+          onSubmit={(e) => void handleSaveProfile(e)}
+        >
+          <div className="v3-profile-form-grid">
+            {isSignedIn && (
+              <div className="v3-auth-field">
+                <label
+                  className="v3-auth-label"
+                  htmlFor="v3-profile-display-name"
+                >
+                  Display name
+                </label>
+                <input
+                  ref={firstEditInputRef}
+                  id="v3-profile-display-name"
+                  type="text"
+                  className="v3-input"
+                  value={draftName}
+                  onChange={(e) => {
+                    setDraftName(e.target.value);
+                    if (notice) setNotice("");
+                    if (error) setError("");
+                  }}
+                  placeholder="Add a display name"
+                  maxLength={60}
+                  autoComplete="name"
+                  disabled={busy}
+                  data-testid="v3-profile-display-name-input"
+                />
+              </div>
+            )}
+
+            <div className="v3-auth-field">
+              <label className="v3-auth-label" htmlFor="v3-profile-fav-event">
+                Favorite event
+              </label>
+              <select
+                ref={firstGuestSelectRef}
+                id="v3-profile-fav-event"
+                className="v3-input"
+                value={draftFavEvent}
+                onChange={(e) => {
+                  setDraftFavEvent(e.target.value as EventId);
+                  if (notice) setNotice("");
+                }}
+                disabled={busy}
+                data-testid="v3-profile-fav-event-select"
+              >
+                {PUZZLES.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="v3-auth-field">
+              <label className="v3-auth-label" htmlFor="v3-profile-method">
+                Main method
+              </label>
+              <input
+                id="v3-profile-method"
+                type="text"
+                list="v3-method-presets"
+                className="v3-input"
+                value={draftMethod}
+                onChange={(e) => {
+                  setDraftMethod(e.target.value);
+                  if (notice) setNotice("");
+                }}
+                placeholder="e.g. CFOP, Roux"
+                maxLength={32}
+                disabled={busy}
+                data-testid="v3-profile-method-input"
+              />
+              <datalist id="v3-method-presets">
+                {METHOD_PRESETS.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
+            </div>
+
+            <div className="v3-auth-field">
+              <label
+                className="v3-auth-label"
+                htmlFor="v3-profile-weekly-target"
+              >
+                Weekly solve goal
+              </label>
+              <input
+                id="v3-profile-weekly-target"
+                type="number"
+                min={0}
+                max={10000}
+                step={5}
+                className="v3-input"
+                value={draftWeeklyTarget}
+                onChange={(e) => {
+                  setDraftWeeklyTarget(e.target.value);
+                  if (notice) setNotice("");
+                }}
+                disabled={busy}
+                data-testid="v3-profile-weekly-target-input"
+              />
+            </div>
+
+            <div className="v3-auth-field v3-profile-bio-field">
+              <label className="v3-auth-label" htmlFor="v3-profile-bio">
+                Cubing note (optional)
+              </label>
+              <input
+                id="v3-profile-bio"
+                type="text"
+                className="v3-input"
+                value={draftBio}
+                onChange={(e) => {
+                  setDraftBio(e.target.value);
+                  if (notice) setNotice("");
+                }}
+                placeholder="Working on lookahead, sub-15 goal…"
+                maxLength={160}
+                disabled={busy}
+                data-testid="v3-profile-bio-input"
+              />
+            </div>
+          </div>
+
+          <div className="v3-profile-form-footer">
+            <p className="v3-profile-hint">
+              {publicDisplayName
+                ? `Private to your account. Separate from your public Race handle (${publicDisplayName}).`
+                : "Private to your account. Never shared to Race or Community."}
+            </p>
+            <div className="v3-profile-actions">
+              {error && (
+                <p className="v3-inline-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="v3-btn-primary"
+                disabled={busy || !isDirty}
+                data-testid="v3-profile-save-name"
+              >
+                {busy ? "Saving…" : "Save profile"}
+              </button>
+            </div>
+          </div>
+        </form>
+      </article>
 
       <AvatarCropModal
         open={cropModalOpen}

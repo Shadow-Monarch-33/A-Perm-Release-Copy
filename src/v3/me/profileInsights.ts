@@ -57,6 +57,12 @@ export function toLocalDateKey(timestampMs: number): string {
   return `${y}-${m}-${day}`;
 }
 
+function dateDaysBefore(base: Date, days: number): Date {
+  const date = new Date(base);
+  date.setDate(date.getDate() - days);
+  return date;
+}
+
 export function filterSolvesByPeriod(
   solves: readonly Solve[],
   period: ProfilePeriod,
@@ -189,14 +195,14 @@ export function computeProfileDashboard(
 
   // Start of current local week (Monday = 0 .. Sunday = 6)
   const dayOfWeek = (today.getDay() + 6) % 7;
-  const weekStartMs = today.getTime() - dayOfWeek * 86_400_000;
+  const weekStartKey = toLocalDateKey(dateDaysBefore(today, dayOfWeek).getTime());
 
   for (let i = 83; i >= 0; i--) {
-    const cellDate = new Date(today.getTime() - i * 86_400_000);
+    const cellDate = dateDaysBefore(today, i);
     const key = toLocalDateKey(cellDate.getTime());
     const count = countsByDay.get(key) ?? 0;
     if (count > 0) activeDaysLast84 += 1;
-    if (cellDate.getTime() >= weekStartMs) {
+    if (key >= weekStartKey) {
       solvesThisWeek += count;
     }
     const level: 0 | 1 | 2 | 3 | 4 =
@@ -217,7 +223,7 @@ export function computeProfileDashboard(
   const todayKey = toLocalDateKey(today.getTime());
   const startOffset = (countsByDay.get(todayKey) ?? 0) > 0 ? 0 : 1;
   for (let i = startOffset; i < 365; i++) {
-    const d = new Date(today.getTime() - i * 86_400_000);
+    const d = dateDaysBefore(today, i);
     const key = toLocalDateKey(d.getTime());
     if ((countsByDay.get(key) ?? 0) > 0) {
       currentStreakDays += 1;
@@ -226,27 +232,27 @@ export function computeProfileDashboard(
     }
   }
 
-  // Extract genuine PB milestones per event from periodSolves
+  // Evaluate PBs against the whole history; the selected period only controls
+  // which improvements are shown, not which older records must be beaten.
+  const visibleSolveIds = new Set(periodSolves.map((solve) => solve.id));
+  const runningBests = new Map<EventId, number>();
   const milestones: ProfileMilestone[] = [];
-  for (const [ev, list] of byEvent.entries()) {
-    const ordered = orderSolvesChronological(list);
-    let runningBest: number | null = null;
-    for (const s of ordered) {
-      const res = effectiveResult(s);
-      if (res.duration === null) continue;
-      if (runningBest === null || res.duration < runningBest) {
-        const improvementMs = runningBest !== null ? runningBest - res.duration : null;
-        runningBest = res.duration;
-        milestones.push({
-          solveId: s.id,
-          eventId: ev,
-          eventName: getPuzzle(ev).name,
-          ms: res.duration,
-          completedAt: s.completedAt,
-          improvementMs,
-        });
-      }
-    }
+  for (const s of orderSolvesChronological(allSolves)) {
+    const res = effectiveResult(s);
+    if (res.duration === null) continue;
+    const ev = s.eventId ?? "333";
+    const prior = runningBests.get(ev);
+    if (prior !== undefined && res.duration >= prior) continue;
+    runningBests.set(ev, res.duration);
+    if (!visibleSolveIds.has(s.id)) continue;
+    milestones.push({
+      solveId: s.id,
+      eventId: ev,
+      eventName: getPuzzle(ev).name,
+      ms: res.duration,
+      completedAt: s.completedAt,
+      improvementMs: prior === undefined ? null : prior - res.duration,
+    });
   }
   milestones.sort((a, b) => b.completedAt - a.completedAt);
 

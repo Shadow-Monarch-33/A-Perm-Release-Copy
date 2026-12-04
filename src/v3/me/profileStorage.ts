@@ -136,7 +136,10 @@ export function clearCachedProfileScope(scopeKey: string): void {
   notifyProfileChanges();
 }
 
-export async function syncPrivateProfileFromServer(accountId: string): Promise<{
+export async function syncPrivateProfileFromServer(
+  accountId: string,
+  isScopeActive?: () => boolean,
+): Promise<{
   prefs: ProfilePreferences;
   avatarDataUrl: string | null;
 } | null> {
@@ -157,6 +160,10 @@ export async function syncPrivateProfileFromServer(accountId: string): Promise<{
     throw new Error(error.message);
   }
 
+  if (isScopeActive && !isScopeActive()) {
+    return null;
+  }
+
   if (!data) {
     return null;
   }
@@ -171,60 +178,86 @@ export async function syncPrivateProfileFromServer(accountId: string): Promise<{
       ? Date.parse(data.avatar_updated_at)
       : null,
   });
-  writeCachedProfilePreferences(scopeKey, prefs);
 
   let avatarDataUrl = readCachedAvatarDataUrl(scopeKey);
   if (!prefs.avatarPath) {
-    writeCachedAvatarDataUrl(scopeKey, null);
     avatarDataUrl = null;
   } else {
     const { data: blob, error: dlError } = await client.storage
       .from("avatars")
       .download(prefs.avatarPath);
+    if (isScopeActive && !isScopeActive()) {
+      return null;
+    }
     if (!dlError && blob) {
       avatarDataUrl = await blobToDataUrl(blob);
-      writeCachedAvatarDataUrl(scopeKey, avatarDataUrl);
     }
   }
 
+  if (isScopeActive && !isScopeActive()) {
+    return null;
+  }
+
+  writeCachedProfilePreferences(scopeKey, prefs);
+  writeCachedAvatarDataUrl(scopeKey, avatarDataUrl);
   notifyProfileChanges();
   return { prefs, avatarDataUrl };
 }
 
 export async function saveProfilePreferences(
   scope: AccountScope | null | undefined,
-  next: ProfilePreferences,
+  next: Pick<
+    ProfilePreferences,
+    "favoriteEvent" | "mainMethod" | "weeklyTarget" | "bio"
+  >,
+  isScopeActive?: () => boolean,
 ): Promise<ProfilePreferences> {
-  const clean = sanitizeProfilePreferences(next);
   const scopeKey = profileScopeKey(scope);
-  writeCachedProfilePreferences(scopeKey, clean);
+  const existing = readCachedProfilePreferences(scopeKey);
+  const clean = sanitizeProfilePreferences({
+    ...existing,
+    favoriteEvent: next.favoriteEvent,
+    mainMethod: next.mainMethod,
+    weeklyTarget: next.weeklyTarget,
+    bio: next.bio,
+  });
 
   if (scope?.kind === "account" && isAccountSyncConfigured()) {
     const client = await getSupabaseClient();
-    if (client) {
-      const { error } = await client.from("user_profiles").upsert(
-        {
-          account_id: scope.accountId,
-          favorite_event: clean.favoriteEvent,
-          main_method: clean.mainMethod,
-          weekly_target: clean.weeklyTarget,
-          bio: clean.bio,
-          avatar_path: clean.avatarPath,
-          avatar_updated_at: clean.avatarUpdatedAt
-            ? new Date(clean.avatarUpdatedAt).toISOString()
-            : null,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "account_id" },
-      );
-      if (error) {
-        throw new Error(error.message);
-      }
+    if (!client) {
+      throw new Error("Account storage is unavailable offline.");
+    }
+    // Update only preference columns so another device's avatar_path/avatar_updated_at are never overwritten.
+    const { error } = await client.from("user_profiles").upsert(
+      {
+        account_id: scope.accountId,
+        favorite_event: clean.favoriteEvent,
+        main_method: clean.mainMethod,
+        weekly_target: clean.weeklyTarget,
+        bio: clean.bio,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "account_id" },
+    );
+    if (error) {
+      throw new Error(error.message);
     }
   }
 
+  if (isScopeActive && !isScopeActive()) {
+    return clean;
+  }
+
+  // Re-read latest cached avatar fields in case another operation updated them while awaiting server write.
+  const latestCached = readCachedProfilePreferences(scopeKey);
+  const merged = sanitizeProfilePreferences({
+    ...clean,
+    avatarPath: latestCached.avatarPath,
+    avatarUpdatedAt: latestCached.avatarUpdatedAt,
+  });
+  writeCachedProfilePreferences(scopeKey, merged);
   notifyProfileChanges();
-  return clean;
+  return merged;
 }
 
 export async function saveCroppedAvatar({
@@ -232,23 +265,25 @@ export async function saveCroppedAvatar({
   blob,
   dataUrl,
   currentPrefs,
+  isScopeActive,
 }: {
   scope: AccountScope | null | undefined;
   blob: Blob;
   dataUrl: string;
   currentPrefs: ProfilePreferences;
+  isScopeActive?: () => boolean;
 }): Promise<ProfilePreferences> {
   const scopeKey = profileScopeKey(scope);
   const now = Date.now();
   const ext = blob.type === "image/png" ? "png" : "webp";
 
   if (scope?.kind !== "account") {
-    writeCachedAvatarDataUrl(scopeKey, dataUrl);
     const updated = sanitizeProfilePreferences({
       ...currentPrefs,
       avatarPath: `guest/avatar-${now}.${ext}`,
       avatarUpdatedAt: now,
     });
+    writeCachedAvatarDataUrl(scopeKey, dataUrl);
     writeCachedProfilePreferences(scopeKey, updated);
     notifyProfileChanges();
     return updated;
@@ -262,11 +297,10 @@ export async function saveCroppedAvatar({
     throw new Error("Account storage is unavailable offline.");
   }
 
+  const previousAvatarPath = currentPrefs.avatarPath;
   const newPath = `${scope.accountId}/avatar-${now}.${ext}`;
-  const { data: existingList } = await client.storage
-    .from("avatars")
-    .list(scope.accountId, { limit: 20 });
 
+  // 1. Upload new cropped object first (never delete prior objects before commit).
   const { error: uploadError } = await client.storage
     .from("avatars")
     .upload(newPath, blob, {
@@ -277,18 +311,43 @@ export async function saveCroppedAvatar({
     throw new Error(uploadError.message);
   }
 
-  const oldPaths = (existingList ?? [])
-    .map((o) => (o.name ? `${scope.accountId}/${o.name}` : null))
-    .filter((p): p is string => Boolean(p) && p !== newPath);
-  if (oldPaths.length > 0) {
-    await client.storage.from("avatars").remove(oldPaths).catch(() => {});
+  // 2. Commit only avatar fields to user_profiles; roll back newly uploaded object if commit fails.
+  const nowIso = new Date(now).toISOString();
+  const { error: commitError } = await client.from("user_profiles").upsert(
+    {
+      account_id: scope.accountId,
+      avatar_path: newPath,
+      avatar_updated_at: nowIso,
+      updated_at: nowIso,
+    },
+    { onConflict: "account_id" },
+  );
+
+  if (commitError) {
+    await client.storage.from("avatars").remove([newPath]).catch(() => {});
+    throw new Error(commitError.message);
   }
 
-  const updated = await saveProfilePreferences(scope, {
-    ...currentPrefs,
+  // 3. Best-effort remove precisely the prior object (if any and distinct).
+  if (previousAvatarPath && previousAvatarPath !== newPath) {
+    await client.storage.from("avatars").remove([previousAvatarPath]).catch(() => {});
+  }
+
+  if (isScopeActive && !isScopeActive()) {
+    return sanitizeProfilePreferences({
+      ...currentPrefs,
+      avatarPath: newPath,
+      avatarUpdatedAt: now,
+    });
+  }
+
+  const latestCached = readCachedProfilePreferences(scopeKey);
+  const updated = sanitizeProfilePreferences({
+    ...latestCached,
     avatarPath: newPath,
     avatarUpdatedAt: now,
   });
+  writeCachedProfilePreferences(scopeKey, updated);
   writeCachedAvatarDataUrl(scopeKey, dataUrl);
   notifyProfileChanges();
   return updated;
@@ -297,36 +356,72 @@ export async function saveCroppedAvatar({
 export async function removeSavedAvatar({
   scope,
   currentPrefs,
+  isScopeActive,
 }: {
   scope: AccountScope | null | undefined;
   currentPrefs: ProfilePreferences;
+  isScopeActive?: () => boolean;
 }): Promise<ProfilePreferences> {
   const scopeKey = profileScopeKey(scope);
+  const expectedPath = currentPrefs.avatarPath;
 
-  if (scope?.kind === "account" && isAccountSyncConfigured()) {
+  if (scope?.kind === "account") {
+    if (!isAccountSyncConfigured()) {
+      throw new Error("Account storage is unavailable offline.");
+    }
     const client = await getSupabaseClient();
-    if (client) {
-      const { data: existingList } = await client.storage
-        .from("avatars")
-        .list(scope.accountId, { limit: 20 });
-      const paths = (existingList ?? [])
-        .map((o) => (o.name ? `${scope.accountId}/${o.name}` : null))
-        .filter((p): p is string => Boolean(p));
-      if (paths.length > 0) {
+    if (!client) {
+      throw new Error("Account storage is unavailable offline.");
+    }
+
+    if (expectedPath) {
+      // Conditional clear ensures we don't erase a newer avatar uploaded from another device.
+      const { data: clearedRows, error: clearError } = await client
+        .from("user_profiles")
+        .update({
+          avatar_path: null,
+          avatar_updated_at: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("account_id", scope.accountId)
+        .eq("avatar_path", expectedPath)
+        .select("account_id");
+
+      if (clearError) {
+        throw new Error(clearError.message);
+      }
+
+      if (!clearedRows || clearedRows.length === 0) {
+        // Another device changed or already removed the avatar; sync authoritative state instead.
+        const synced = await syncPrivateProfileFromServer(scope.accountId, isScopeActive);
+        if (synced) return synced.prefs;
+      } else {
         const { error: rmError } = await client.storage
           .from("avatars")
-          .remove(paths);
-        if (rmError) throw new Error(rmError.message);
+          .remove([expectedPath]);
+        if (rmError) {
+          throw new Error(rmError.message);
+        }
       }
     }
   }
 
+  if (isScopeActive && !isScopeActive()) {
+    return sanitizeProfilePreferences({
+      ...currentPrefs,
+      avatarPath: null,
+      avatarUpdatedAt: null,
+    });
+  }
+
   writeCachedAvatarDataUrl(scopeKey, null);
-  const updated = await saveProfilePreferences(scope, {
-    ...currentPrefs,
+  const latestCached = readCachedProfilePreferences(scopeKey);
+  const updated = sanitizeProfilePreferences({
+    ...latestCached,
     avatarPath: null,
     avatarUpdatedAt: null,
   });
+  writeCachedProfilePreferences(scopeKey, updated);
   notifyProfileChanges();
   return updated;
 }

@@ -196,18 +196,13 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-export function loadImageFromFile(file: File): Promise<HTMLImageElement> {
+export async function loadImageFromFile(file: File): Promise<HTMLImageElement> {
+  const dataUrl = await blobToDataUrl(file);
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(img);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
+    img.onload = () => resolve(img);
+    img.onerror = () =>
       reject(new Error("Could not decode this image. It may be malformed or unsupported."));
-    };
-    img.src = url;
+    img.src = dataUrl;
   });
 }

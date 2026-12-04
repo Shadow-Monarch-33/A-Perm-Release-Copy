@@ -101,6 +101,25 @@ describe("profileInsights aggregation", () => {
     expect(summary.activityGrid).toHaveLength(84);
   });
 
+  it("only shows real personal records in a date range", () => {
+    const now = Date.UTC(2026, 11, 4, 12);
+    const day = 86_400_000;
+    const solves = [
+      makeSolve("old-pb", "333", 10_000, now - 40 * day),
+      makeSolve("recent-slower", "333", 11_000, now - 3 * day),
+      makeSolve("recent-pb", "333", 9_000, now - 2 * day),
+      makeSolve("other-event", "222", 2_500, now - day),
+    ];
+    const week = computeProfileDashboard(solves, "7d", now);
+    expect(week.recentMilestones.map((milestone) => [
+      milestone.solveId,
+      milestone.improvementMs,
+    ])).toEqual([
+      ["other-event", null],
+      ["recent-pb", 1000],
+    ]);
+  });
+
   it("computes event-by-event PBs, penalties, and period filtering without mixing events", () => {
     const now = Date.UTC(2026, 11, 4, 12, 0);
     const day = 86_400_000;
