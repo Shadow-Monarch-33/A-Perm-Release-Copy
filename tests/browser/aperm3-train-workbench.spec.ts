@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+
+for (const [width, height] of [[1280, 720], [390, 844], [320, 720]]) {
+  test(`Train workbench fits its drill controls at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const [mode, selector] of [
+      ["recognition", ".v3-choice-grid"],
+      ["recall", '[data-testid="v3-recall-reveal-btn"]'],
+      ["execution", ".v3-exec-stats-block"],
+    ]) {
+      await page.goto(`/#/train/${mode}`);
+      await expect(page.getByTestId(`v3-train-tab-${mode}`)).toHaveAttribute("aria-selected", "true");
+      const control = page.locator(selector);
+      await expect(control).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const phoneNav = page.locator(".v3-mobile-nav");
+      const bottom = (await phoneNav.isVisible()) ? (await phoneNav.boundingBox())!.y : height;
+      const bounds = (await control.boundingBox())!;
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(bottom + 1);
+      expect(await page.locator(".v3-main").evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(2);
+    }
+  });
+}
+
+test("Review progress reflects a keyboard answer and execution saves a timed attempt", async ({ page }) => {
+  await page.goto("/#/train/recognition");
+  await page.getByTestId("v3-train-review-10q").click();
+  const track = page.locator(".v3-train-review-track");
+  await expect(track.locator("[data-state=current]")).toHaveCount(1);
+  await page.keyboard.press("1");
+  await expect(track.locator("[data-state=correct], [data-state=missed]")).toHaveCount(1);
+
+  await page.goto("/#/train/execution?family=oll&case=oll-27");
+  const timer = page.locator(".v3-exec-timer-wrap .timer-area");
+  await expect(timer).toHaveAttribute("data-timer-ready", "true");
+  await timer.focus();
+  await page.keyboard.down("Space");
+  await expect(timer).toHaveAttribute("data-phase", "ready");
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveAttribute("data-phase", "running");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".v3-baseline-metrics dd").last()).toHaveText("1");
+  await page.getByText("Recent attempts", { exact: true }).click();
+  await expect(page.getByRole("list", { name: "Recent execution attempts" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("Recall still reveals, grades, and keeps a completed answer", async ({ page }) => {
+  await page.goto("/#/train/recall");
+  await page.getByTestId("v3-recall-input").fill("R U R'");
+  await page.getByTestId("v3-recall-reveal-btn").click();
+  await expect(page.getByTestId("v3-recall-answer")).toBeVisible();
+  await page.getByTestId("v3-recall-got-btn").click();
+  await expect(page.getByTestId("v3-recall-reveal-btn")).toBeVisible();
+  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 solved");
+  await page.reload();
+  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 solved");
+});
+
+test("Train fills a large desktop without tinting the diagram before or after an answer", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/#/train/recognition");
+
+  const stage = page.locator(".v3-train-stage");
+  const frame = stage.locator(".v3-train-cube-mat");
+  const cube = frame.locator("svg");
+  await expect(cube).toBeVisible();
+  await expect(frame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(frame).toHaveCSS("border-top-color", "rgb(63, 81, 103)");
+  const stageBox = (await stage.boundingBox())!;
+  const frameBox = (await frame.boundingBox())!;
+  const cubeBox = (await cube.boundingBox())!;
+  expect(stageBox.width).toBeGreaterThan(1360);
+  expect(stageBox.y + stageBox.height).toBeGreaterThan(870);
+  expect(cubeBox.width).toBeLessThan(frameBox.width - 16);
+  expect(cubeBox.height).toBeLessThan(frameBox.height - 16);
+
+  const colors = () => cube.locator("[data-sticker]").evaluateAll((stickers) =>
+    stickers.map((sticker) => getComputedStyle(sticker).fill),
+  );
+  const before = await colors();
+  await page.keyboard.press("1");
+  await expect(stage.locator(".v3-train-verdict")).toBeVisible();
+  await expect(frame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(await colors()).toEqual(before);
+});

@@ -43,6 +43,7 @@ import {
 import { useExecutionHistory } from "../../execution/useExecutionHistory";
 import { ExecutionTimer } from "../../execution/ExecutionTimer";
 import { CaseVisual, type LearnCollectionId } from "../learn/CaseVisual";
+import "./trainWorkbench.css";
 
 function mapLearnCollectionToPractice(
   col: string | null,
@@ -123,6 +124,19 @@ function formatPracticePillLabel(id: string, fallback: string): string {
 
 function pathForTrainMode(mode: PracticeRouteMode, search = ""): string {
   return `/train/${mode}${search}`;
+}
+
+function ReviewTrack({ session }: { session: Session }) {
+  return (
+    <div className="v3-train-review-track" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, index) => {
+        const attempt = session.attempts[index];
+        const correct = attempt?.mode === "recognition" ? attempt.correct : attempt?.assessment === "got";
+        const state = attempt ? correct ? "correct" : "missed" : index + 1 === session.question?.ordinal ? "current" : "pending";
+        return <span key={index} data-state={state} />;
+      })}
+    </div>
+  );
 }
 
 export function TrainView({
@@ -530,161 +544,158 @@ export function TrainView({
       data-timer-shortcuts={routeMode === "execution" ? undefined : "off"}
     >
       <header className="v3-train-head">
-        <div>
-          <h1 data-v3-screen-heading>Train</h1>
-          <p className="v3-section-sub">
-            Practice recognition, recall, and timed execution.
-          </p>
+        <h1 data-v3-screen-heading>Train</h1>
+        <div className="v3-segmented" role="tablist" aria-label="Training modes">
+          {(["recognition", "recall", "execution"] as const).map((tab) => {
+            const active = routeMode === tab;
+            const label =
+              tab === "recognition"
+                ? "Recognition"
+                : tab === "recall"
+                  ? "Recall"
+                  : "Execution";
+            return (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`v3-seg-btn ${active ? "is-active" : ""}`}
+                data-testid={`v3-train-tab-${tab}`}
+                onClick={() => switchTrainTab(tab)}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </header>
 
-      {/* Coherent Setup Area */}
       <div className="v3-train-setup v3-surface-muted" data-testid="v3-train-setup">
-        <div className="v3-train-setup-top">
-          <span className="v3-group-label">Mode &amp; Case Set</span>
-          <div className="v3-segmented" role="tablist" aria-label="Training modes">
-            {(["recognition", "recall", "execution"] as const).map((tab) => {
-              const active = routeMode === tab;
-              const label =
-                tab === "recognition"
-                  ? "Recognition"
-                  : tab === "recall"
-                    ? "Recall"
-                    : "Execution";
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`v3-seg-btn ${active ? "is-active" : ""}`}
-                  data-testid={`v3-train-tab-${tab}`}
-                  onClick={() => switchTrainTab(tab)}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Inline filter / selector row */}
         <div className="v3-train-bar">
-        {routeMode === "execution" ? (
-          <>
-            <div className="v3-pill-row" role="group" aria-label="Execution family">
-              {executionFamilies.map((fam) => (
-                <button
-                  key={fam}
-                  type="button"
-                  className={`v3-filter-pill ${execFamily === fam ? "is-active" : ""}`}
-                  data-testid={`v3-exec-family-${fam}`}
-                  onClick={() => {
-                    setExecFamily(fam);
-                    setSelectedExecCaseId("");
-                  }}
-                >
-                  {fam.toUpperCase()}
-                </button>
-              ))}
-            </div>
+          {routeMode === "execution" ? (
+            <>
+              <div className="v3-train-filter-group">
+                <span className="v3-group-label">Family</span>
+                <div className="v3-pill-row" role="group" aria-label="Execution family">
+                  {executionFamilies.map((fam) => (
+                    <button
+                      key={fam}
+                      type="button"
+                      className={`v3-filter-pill ${execFamily === fam ? "is-active" : ""}`}
+                      data-testid={`v3-exec-family-${fam}`}
+                      onClick={() => {
+                        setExecFamily(fam);
+                        setSelectedExecCaseId("");
+                      }}
+                    >
+                      {fam.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            {execCasesList.length > 0 && (
-              <select
-                className="v3-train-select"
-                aria-label="Execution target case"
-                value={activeExecCase?.id ?? ""}
-                onChange={(e) => setSelectedExecCaseId(e.target.value)}
-                data-testid="v3-exec-case-select"
-              >
-                {execCasesList.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="v3-pill-row" role="group" aria-label="Practice case set">
-              {collections.map((col) => (
-                <button
-                  key={col.id}
-                  type="button"
-                  className={`v3-filter-pill ${selectedPracticeCol === col.id ? "is-active" : ""}`}
-                  data-testid={`v3-train-col-${col.id}`}
-                  aria-label={col.name}
-                  title={col.name}
-                  onClick={() => {
-                    setSelectedPracticeCol(col.id);
-                    autoStartKeyRef.current = "";
-                    void startPracticeSession(routeMode, col.id);
-                  }}
+              {execCasesList.length > 0 && (
+                <select
+                  className="v3-train-select"
+                  aria-label="Execution target case"
+                  value={activeExecCase?.id ?? ""}
+                  onChange={(e) => setSelectedExecCaseId(e.target.value)}
+                  data-testid="v3-exec-case-select"
                 >
-                  {formatPracticePillLabel(col.id, col.name)}
-                </button>
-              ))}
-              {reviewPlan && (
-                <button
-                  type="button"
-                  className={`v3-filter-pill ${activeSession?.config.length === 10 ? "is-active" : ""}`}
-                  data-testid="v3-train-review-10q"
-                  disabled={store.pending}
-                  onClick={() => {
-                    autoStartKeyRef.current = "";
-                    void startPracticeSession(
-                      routeMode,
-                      selectedPracticeCol,
-                      10,
-                      reviewPlan.eligibleIds,
-                    );
-                  }}
-                >
-                  {reviewPlan.kind === "missed"
-                    ? `Review ${reviewPlan.missedCount} missed · 10Q`
-                    : "10-question warm-up"}
-                </button>
+                  {execCasesList.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               )}
-            </div>
-
-            <div className="v3-train-meta-strip">
-              <span className="v3-mono">
-                {practiceStats?.answered ?? 0} solved
-              </span>
-              {practiceStats?.percent !== null && practiceStats?.percent !== undefined && (
-                <>
-                  <span className="v3-dot">·</span>
+            </>
+          ) : (
+            <>
+              <div className="v3-train-filter-group">
+                <span className="v3-group-label">Case set</span>
+                <div className="v3-pill-row" role="group" aria-label="Practice case set">
+                  {collections.map((col) => (
+                    <button
+                      key={col.id}
+                      type="button"
+                      className={`v3-filter-pill ${selectedPracticeCol === col.id ? "is-active" : ""}`}
+                      data-testid={`v3-train-col-${col.id}`}
+                      aria-label={col.name}
+                      title={col.name}
+                      onClick={() => {
+                        setSelectedPracticeCol(col.id);
+                        autoStartKeyRef.current = "";
+                        void startPracticeSession(routeMode, col.id);
+                      }}
+                    >
+                      {formatPracticePillLabel(col.id, col.name)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="v3-train-trailing">
+                {reviewPlan && (
+                  <button
+                    type="button"
+                    className={`v3-pill-btn v3-train-review-trigger ${activeSession?.config.length === 10 ? "is-active" : ""}`}
+                    data-testid="v3-train-review-10q"
+                    disabled={store.pending}
+                    onClick={() => {
+                      autoStartKeyRef.current = "";
+                      void startPracticeSession(
+                        routeMode,
+                        selectedPracticeCol,
+                        10,
+                        reviewPlan.eligibleIds,
+                      );
+                    }}
+                  >
+                    {reviewPlan.kind === "missed"
+                      ? `Review ${reviewPlan.missedCount} missed · 10Q`
+                      : "10-question warm-up"}
+                  </button>
+                )}
+                <div className="v3-train-meta-strip">
                   <span className="v3-mono">
-                    {Math.round(practiceStats.percent)}% accuracy
+                    {practiceStats?.answered ?? 0} solved
                   </span>
-                </>
-              )}
-              {currentStreak > 0 && (
-                <>
-                  <span className="v3-dot">·</span>
-                  <span className="v3-streak-badge v3-mono">
-                    {currentStreak} streak
-                  </span>
-                </>
-              )}
-              <button
-                type="button"
-                className="v3-icon-btn"
-                title="Reset practice session"
-                aria-label="Reset practice session"
-                disabled={store.pending}
-                onClick={() => {
-                  autoStartKeyRef.current = "";
-                  void startPracticeSession(routeMode, selectedPracticeCol);
-                }}
-              >
-                <RotateCcw size={14} />
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+                  {practiceStats?.percent !== null && practiceStats?.percent !== undefined && (
+                    <>
+                      <span className="v3-dot">·</span>
+                      <span className="v3-mono">
+                        {Math.round(practiceStats.percent)}% accuracy
+                      </span>
+                    </>
+                  )}
+                  {currentStreak > 0 && (
+                    <>
+                      <span className="v3-dot">·</span>
+                      <span className="v3-streak-badge v3-mono">
+                        {currentStreak} streak
+                      </span>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    className="v3-icon-btn"
+                    title="Reset practice session"
+                    aria-label="Reset practice session"
+                    disabled={store.pending}
+                    onClick={() => {
+                      autoStartKeyRef.current = "";
+                      void startPracticeSession(routeMode, selectedPracticeCol);
+                    }}
+                  >
+                    <RotateCcw size={14} />
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Shared Error Banners */}
@@ -733,6 +744,7 @@ export function TrainView({
                       ? "recognised"
                       : "recalled"}
                   </h2>
+                  <ReviewTrack session={completed} />
                   <p className="v3-train-summary-meta">
                     {s.percent !== null ? `${Math.round(s.percent)}%` : "—"}
                     {s.meanResponseMs !== null
@@ -808,34 +820,39 @@ export function TrainView({
           ) : (
             <div className="v3-train-stage">
               <div className="v3-train-cube-center">
-                <CaseDiagram
-                  entry={pres.entry}
-                  focus={
-                    activeSession.config.collectionId === "eo" ||
-                    activeSession.config.collectionId === "cp"
-                      ? activeSession.config.collectionId
-                      : undefined
-                  }
-                  label={
-                    routeMode === "recognition" &&
-                    !activeAttempt &&
-                    !currentQuestion.revealed
-                      ? describeRecognitionDiagram(
-                          pres.entry,
-                          activeSession.config.collectionId === "eo" ||
-                            activeSession.config.collectionId === "cp"
-                            ? activeSession.config.collectionId
-                            : undefined,
-                        )
-                      : undefined
-                  }
-                />
+                <div className="v3-train-cube-mat">
+                  <CaseDiagram
+                    entry={pres.entry}
+                    focus={
+                      activeSession.config.collectionId === "eo" ||
+                      activeSession.config.collectionId === "cp"
+                        ? activeSession.config.collectionId
+                        : undefined
+                    }
+                    label={
+                      routeMode === "recognition" &&
+                      !activeAttempt &&
+                      !currentQuestion.revealed
+                        ? describeRecognitionDiagram(
+                            pres.entry,
+                            activeSession.config.collectionId === "eo" ||
+                              activeSession.config.collectionId === "cp"
+                              ? activeSession.config.collectionId
+                              : undefined,
+                          )
+                        : undefined
+                    }
+                  />
+                </div>
                 {activeSession.config.length === 10 && (
-                  <p className="v3-train-review-status" data-testid="v3-train-review-status">
-                    {activeSession.config.eligibleIds.length === 1
-                      ? `Repeating 1 missed case · Question ${currentQuestion.ordinal} of 10`
-                      : `Question ${currentQuestion.ordinal} of 10`}
-                  </p>
+                  <>
+                    <ReviewTrack session={activeSession} />
+                    <p className="v3-train-review-status" data-testid="v3-train-review-status">
+                      {activeSession.config.eligibleIds.length === 1
+                        ? `Repeating 1 missed case · Question ${currentQuestion.ordinal} of 10`
+                        : `Question ${currentQuestion.ordinal} of 10`}
+                    </p>
+                  </>
                 )}
                 {pres.alignment && (activeAttempt || currentQuestion.revealed) && (
                   <span className="v3-auf-chip v3-mono">
@@ -846,7 +863,10 @@ export function TrainView({
 
               {routeMode === "recognition" ? (
                 <div className="v3-recognition-panel">
-                  <p className="v3-train-prompt">Identify the case (keys 1–4)</p>
+                  <div className="v3-train-prompt-row">
+                    <p className="v3-train-prompt">Identify the case</p>
+                    <span className="v3-train-key-hint">Keys 1–4</span>
+                  </div>
                   <div className="v3-choice-grid">
                     {currentQuestion.choices.map((choiceId, idx) => {
                       const entry = practiceColEntries.find((e) => e.id === choiceId);
@@ -907,14 +927,14 @@ export function TrainView({
               ) : (
                 <div className="v3-recall-panel">
                   <p className="v3-train-prompt">
-                    Type from memory or picture the execution before revealing
+                    Recall the moves before revealing
                   </p>
                   <input
                     type="text"
                     className="v3-recall-input v3-mono"
                     value={recallTyped}
                     onChange={(e) => setRecallTyped(e.target.value)}
-                    placeholder="Optional scratchpad: R U R' U R U2 R'"
+                    placeholder="Optional scratchpad…"
                     aria-label="Recall algorithm scratchpad"
                     data-testid="v3-recall-input"
                   />
