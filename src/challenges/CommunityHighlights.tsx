@@ -33,10 +33,10 @@ export default function CommunityHighlights({
             onOpenSettings ? (
               <button
                 type="button"
-                className="challenges-link-toggle"
+                className={`challenges-link-toggle community-sharing-btn ${preferences.sharePublicSolves ? "is-on" : ""}`}
                 onClick={onOpenSettings}
               >
-                <Settings2 size={15} />
+                <Settings2 size={15} aria-hidden="true" />
                 <span>
                   {preferences.sharePublicSolves
                     ? `Sharing as ${isValidCubingHandle(preferences.publicDisplayName) ? preferences.publicDisplayName : "Generated handle"}`

@@ -53,6 +53,7 @@ export function CommunityFeed({
     getOwnedPublicSolveIds(),
   );
   const [expandedSolveId, setExpandedSolveId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const requestSeqRef = useRef(0);
@@ -134,6 +135,7 @@ export function CommunityFeed({
     if (res.ok) {
       setCommunitySolves((prev) => prev.filter((s) => s.id !== id));
       setOwnedIds(getOwnedPublicSolveIds());
+      setConfirmDeleteId(null);
     } else {
       onError?.(res.message);
     }
@@ -141,55 +143,57 @@ export function CommunityFeed({
   }
 
   return (
-    <div className="ghost-panel" role="tabpanel" aria-label={ariaLabel}>
-      <div className="community-filter-pills" role="group" aria-label="Highlight filter">
-        {(
-          [
-            ["all", "All Highlights"],
-            ["pb", "Personal Bests"],
-            ["fast", "Fast Solves"],
-          ] as const
-        ).map(([id, label]) => (
+    <div className="ghost-panel community-panel" role="tabpanel" aria-label={ariaLabel}>
+      <div className="community-controls-bar">
+        <div className="community-filter-pills" role="group" aria-label="Highlight filter">
+          {(
+            [
+              ["all", "All Highlights"],
+              ["pb", "Personal Bests"],
+              ["fast", "Fast Solves"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={highlightFilter === id}
+              className={`community-filter-pill ${highlightFilter === id ? "is-active" : ""}`}
+              onClick={() => setHighlightFilter(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="ghost-toolbar">
+          <label className="ghost-filter-label">
+            <span>Event</span>
+            <select
+              aria-label="Community event filter"
+              value={communityEvent}
+              onChange={(e) =>
+                setCommunityEvent(e.target.value as EventId | "all")
+              }
+            >
+              <option value="all">All events</option>
+              {PUZZLES.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <button
-            key={id}
             type="button"
-            aria-pressed={highlightFilter === id}
-            className={`community-filter-pill ${highlightFilter === id ? "is-active" : ""}`}
-            onClick={() => setHighlightFilter(id)}
+            className="arena-secondary-btn"
+            disabled={communityLoading}
+            onClick={() => void loadCommunity(communityEvent, highlightFilter)}
           >
-            {label}
+            <RefreshCw size={15} className={communityLoading ? "spin" : ""} />
+            <span>Refresh</span>
           </button>
-        ))}
-      </div>
-
-      <div className="ghost-toolbar">
-        <label className="ghost-filter-label">
-          <span>Event</span>
-          <select
-            aria-label="Community event filter"
-            value={communityEvent}
-            onChange={(e) =>
-              setCommunityEvent(e.target.value as EventId | "all")
-            }
-          >
-            <option value="all">All events</option>
-            {PUZZLES.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <button
-          type="button"
-          className="arena-secondary-btn"
-          disabled={communityLoading}
-          onClick={() => void loadCommunity(communityEvent, highlightFilter)}
-        >
-          <RefreshCw size={15} className={communityLoading ? "spin" : ""} />
-          <span>Refresh</span>
-        </button>
+        </div>
       </div>
 
       <p className="community-honesty-note">
@@ -248,79 +252,103 @@ export function CommunityFeed({
               return (
                 <li key={s.id} className="community-card" data-testid="community-solve-card">
                   <div className="community-card-main">
-                    <div className="community-card-who">
-                      <span className="community-avatar" aria-hidden="true">
-                        <User size={14} />
-                      </span>
-                      <strong>{s.displayName}</strong>
-                      <span className="arena-pill">{puzzleLabel}</span>
-                      <span
-                        className={`highlight-badge highlight-${s.highlightType}`}
-                        data-testid="highlight-badge"
-                      >
-                        {badgeLabel}
-                      </span>
-                      <span className="community-time-ago">
-                        <Clock size={12} />
-                        {formatRelativeTime(s.publishedAt)}
-                      </span>
+                    <div className="community-card-lead">
+                      <div className="community-card-score">
+                        <strong className="community-solve-time">
+                          {timeLabel}
+                        </strong>
+                        {s.inspectionPenalty !== "none" && (
+                          <span className="ghost-penalty-tag">
+                            Insp {s.inspectionPenalty.toUpperCase()}
+                          </span>
+                        )}
+                        {s.manualPenalty !== "none" && (
+                          <span className="ghost-penalty-tag">
+                            {s.manualPenalty.toUpperCase()}
+                          </span>
+                        )}
+                        <span
+                          className={`highlight-badge highlight-${s.highlightType}`}
+                          data-testid="highlight-badge"
+                        >
+                          {badgeLabel}
+                        </span>
+                        <span className="arena-pill">{puzzleLabel}</span>
+                      </div>
+
+                      <div className="community-card-who">
+                        <span className="community-avatar" aria-hidden="true">
+                          <User size={13} />
+                        </span>
+                        <strong className="community-handle">{s.displayName}</strong>
+                        <span className="community-time-ago">
+                          <Clock size={12} aria-hidden="true" />
+                          {formatRelativeTime(s.publishedAt)}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="community-card-score">
-                      <strong className="community-solve-time">
-                        {timeLabel}
-                      </strong>
-                      {s.inspectionPenalty !== "none" && (
+                    <div className="community-card-actions">
+                      <button
+                        type="button"
+                        className="arena-secondary-btn"
+                        aria-expanded={isExpanded}
+                        onClick={() =>
+                          setExpandedSolveId(isExpanded ? null : s.id)
+                        }
+                      >
+                        {isExpanded ? "Hide details" : "Details"}
+                      </button>
+
+                      {isOwned &&
+                        (confirmDeleteId === s.id ? (
+                          <div className="community-delete-confirm">
+                            <button
+                              type="button"
+                              className="community-delete-btn"
+                              disabled={deletingId === s.id}
+                              data-testid="community-confirm-delete-btn"
+                              onClick={() => void handleDeletePublicSolve(s.id)}
+                            >
+                              {deletingId === s.id ? "Deleting…" : "Confirm delete"}
+                            </button>
+                            <button
+                              type="button"
+                              className="arena-secondary-btn"
+                              disabled={deletingId === s.id}
+                              onClick={() => setConfirmDeleteId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="community-delete-btn"
+                            disabled={deletingId === s.id}
+                            aria-label={`Delete published solve by ${s.displayName}`}
+                            onClick={() => setConfirmDeleteId(s.id)}
+                          >
+                            <Trash2 size={15} aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        ))}
+
+                      {supportedEvent ? (
+                        <button
+                          type="button"
+                          className="arena-primary-btn"
+                          disabled={busy}
+                          onClick={() => onRaceSolve(s)}
+                        >
+                          Race Ghost
+                        </button>
+                      ) : (
                         <span className="ghost-penalty-tag">
-                          Insp {s.inspectionPenalty.toUpperCase()}
-                        </span>
-                      )}
-                      {s.manualPenalty !== "none" && (
-                        <span className="ghost-penalty-tag">
-                          {s.manualPenalty.toUpperCase()}
+                          Unavailable for Ghost Race
                         </span>
                       )}
                     </div>
-                  </div>
-
-                  <div className="community-card-actions">
-                    <button
-                      type="button"
-                      className="arena-secondary-btn"
-                      onClick={() =>
-                        setExpandedSolveId(isExpanded ? null : s.id)
-                      }
-                    >
-                      {isExpanded ? "Hide details" : "Details"}
-                    </button>
-
-                    {isOwned && (
-                      <button
-                        type="button"
-                        className="community-delete-btn"
-                        disabled={deletingId === s.id}
-                        aria-label={`Delete published solve by ${s.displayName}`}
-                        onClick={() => void handleDeletePublicSolve(s.id)}
-                      >
-                        <Trash2 size={15} />
-                        <span>{deletingId === s.id ? "Deleting…" : "Delete"}</span>
-                      </button>
-                    )}
-
-                    {supportedEvent ? (
-                      <button
-                        type="button"
-                        className="arena-primary-btn"
-                        disabled={busy}
-                        onClick={() => onRaceSolve(s)}
-                      >
-                        Race Ghost
-                      </button>
-                    ) : (
-                      <span className="ghost-penalty-tag">
-                        Unavailable for Ghost Race
-                      </span>
-                    )}
                   </div>
 
                   {isExpanded && (
