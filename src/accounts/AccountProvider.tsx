@@ -559,9 +559,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         provider,
         options: {
           redirectTo,
-          queryParams: {
-            prompt: "select_account",
-          },
+          ...(provider === "google"
+            ? { queryParams: { prompt: "select_account" } }
+            : {}),
         },
       });
       if (error) throw error;

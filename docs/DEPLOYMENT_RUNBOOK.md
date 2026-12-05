@@ -79,8 +79,16 @@ Never store `ADMIN_MODERATION_TOKEN` in git, `.env.example`, or `wrangler.toml`.
 Before enabling accounts in production:
 1. Create a hosted Supabase project and apply `supabase/migrations/` (tables, RLS policies, and `delete-account` Edge Function).
 2. Configure custom SMTP (avoid Supabase built-in rate limits) and update confirmation + password-recovery OTP email templates to display `{{ .Token }}`.
-3. Configure Auth Site URL (`https://aperm.app`) and Redirect / OAuth callback URLs (`https://aperm.app/`), plus any enabled OAuth providers.
+3. Set the Auth Site URL and exact application redirect allowlist to the deployed A Perm origin (including its root path). Register the hosted Supabase callback (`https://<project-ref>.supabase.co/auth/v1/callback`) with each provider. Use OAuth clients separate from local development. Store provider secrets in Supabase Auth, never in Vite/Vercel frontend environment variables. Enable the relevant `VITE_SUPABASE_OAUTH_GOOGLE` / `VITE_SUPABASE_OAUTH_GITHUB` flag only once its provider is configured.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel and add the exact `https://<project-ref>.supabase.co` origin to `vercel.json` `connect-src`.
+
+#### Local Google and GitHub sign-in
+
+- Use `http://127.0.0.1:6122/` for the local A Perm preview and `http://127.0.0.1:55421/auth/v1/callback` as the exact redirect URI in Google and GitHub. The app returns to `/?aperm_auth_callback=1` after sign-in. Do not mix `localhost` with `127.0.0.1` for the app origin.
+- Register Google as a Web application in a test project and GitHub as an OAuth App without Device Flow. No repository or Google API access is required.
+- In the ignored root `.env`, set `APERM_GOOGLE_CLIENT_ID`, `APERM_GOOGLE_CLIENT_SECRET`, `APERM_GITHUB_CLIENT_ID`, and `APERM_GITHUB_CLIENT_SECRET` for the providers you want to enable. Never use a `VITE_` prefix for secrets.
+- Enable the corresponding provider in `supabase/config.toml` locally, restart local Supabase (stop/start, **not** db reset), and add `VITE_SUPABASE_OAUTH_GOOGLE=true` and/or `VITE_SUPABASE_OAUTH_GITHUB=true` to the preview environment. Restart Vite. Do not commit flips to the local provider defaults.
+- On the local preview, try both providers separately: confirm consent, land back in A Perm signed in, refresh and verify the session, sign out, then retry and cancel consent to verify the recovery path.
 
 ### Step 4 — Cloudflare-Native Edge Rate Limiting (Required Before Public Beta)
 A Perm intentionally **does not store hashed IPs or quota tables inside Community SQLite**, relying instead on ephemeral Worker RAM bounds plus Cloudflare-native WAF Rate Limiting rules at the edge:
