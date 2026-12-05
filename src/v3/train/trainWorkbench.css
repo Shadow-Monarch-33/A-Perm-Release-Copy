@@ -444,6 +444,15 @@
 }
 .v3-train-page .v3-recognition-panel .v3-train-verdict .v3-btn-primary:hover:not(:disabled) { background: #0e276c; }
 
+:root[data-theme="dark"] .v3-recognition-panel {
+  .v3-choice-card { color: var(--v3-ink); background: #192749; border-color: #627cae; }
+  .v3-choice-card:not(:disabled):hover { background: #283e69; }
+  .v3-choice-key { color: #dfe9ff; background: #2b416e; border-color: #7488b7; }
+  .v3-choice-card.is-correct, .v3-train-verdict.is-correct { color: #b4f1cd; background: #173b2e; border-color: #559978; }
+  .v3-choice-card.is-wrong, .v3-train-verdict.is-wrong { color: #ffc1c6; background: #48282e; border-color: #b7757d; }
+  .v3-choice-card:is(.is-correct, .is-wrong) .v3-choice-key { background: transparent; border-color: currentColor; }
+}
+
 /* Recall: scratchpad first, then a reference and an honest self-check. */
 .v3-train-page .v3-train-stage > .v3-recall-panel {
   background: var(--recall-paper);

@@ -33,6 +33,8 @@ _Screenshots are from a local preview with demo solve data._
 
 ![Recognition drill with a vibrant OLL orientation diagram and numbered case choices](docs/screenshots/train-recognition.png)
 
+[See Train in dark mode](docs/screenshots/train-dark.png).
+
 </details>
 
 <details>

@@ -77,3 +77,49 @@ test("V3 dark theme separates graphite surfaces and readable controls from selec
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(main).toHaveCSS("background-color", light);
 });
+
+function ratio(foreground: string, background: string) {
+  const a = luminance(foreground), b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+for (const [width, height] of [[1280, 800], [390, 844]]) {
+  test(`dark Train artwork and answers remain readable without changing light colors at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto("/#/train");
+    const art = page.locator(".train-launch-art");
+    await expect(art).toHaveCount(3);
+    const colors = () => art.evaluateAll((tiles) => tiles.map((tile) => {
+      const style = getComputedStyle(tile);
+      return [style.color, style.backgroundColor];
+    }));
+    const light = await colors();
+    expect(light.map(([, bg]) => bg)).toEqual(["rgb(36, 72, 204)", "rgb(255, 148, 127)", "rgb(163, 239, 192)"]);
+    await page.getByTestId("v3-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect.poll(colors).not.toEqual(light);
+    const dark = await colors();
+    for (const [ink, bg] of dark) {
+      expect(luminance(bg)).toBeLessThan(0.15);
+      expect(ratio(ink, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.goto("/#/train/recognition");
+    const answer = page.locator(".v3-choice-card").first();
+    await expect(answer).toBeVisible();
+    const read = (tile: Element) => [getComputedStyle(tile).color, getComputedStyle(tile).backgroundColor];
+    const [ink, bg] = await answer.evaluate(read);
+    expect(luminance(bg)).toBeLessThan(0.15);
+    expect(ratio(ink, bg)).toBeGreaterThanOrEqual(4.5);
+    await page.keyboard.press("1");
+    const selected = page.locator(".v3-choice-card:is(.is-correct, .is-wrong)").first();
+    await expect(selected).toBeVisible();
+    const [verdictInk, verdictBackground] = await selected.evaluate(read);
+    expect(ratio(verdictInk, verdictBackground)).toBeGreaterThanOrEqual(4.5);
+    await page.getByTestId("v3-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.goto("/#/train");
+    await expect.poll(colors).toEqual(light);
+  });
+}

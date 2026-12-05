@@ -41,6 +41,9 @@
 }
 .train-launch-card[data-mode="recall"] { --launch-paper: #ff947f; --launch-ink: #522419; }
 .train-launch-card[data-mode="execution"] { --launch-paper: #a3efc0; --launch-ink: #153627; }
+:root[data-theme="dark"] .train-launch-card[data-mode="recognition"] { --launch-paper: #223c79; --launch-ink: #dce6ff; }
+:root[data-theme="dark"] .train-launch-card[data-mode="recall"] { --launch-paper: #63362f; --launch-ink: #ffcfbf; }
+:root[data-theme="dark"] .train-launch-card[data-mode="execution"] { --launch-paper: #194a3a; --launch-ink: #a3efc0; }
 .train-launch-card:is(:hover, :focus-visible) {
   border-color: var(--v3-ink-2);
   color: var(--v3-ink);

@@ -8,8 +8,8 @@
 }
 
 :root[data-theme="dark"] .v3-learn-ledger {
-  --learn-title: color-mix(in srgb, var(--v3-ink) 76%, var(--v3-ink-2));
-  --learn-card-line: color-mix(in srgb, var(--v3-line-strong) 35%, var(--v3-line));
+  --learn-title: var(--v3-ink);
+  --learn-card-line: var(--v3-line-strong);
 }
 
 .v3-ledger-header h1 {
