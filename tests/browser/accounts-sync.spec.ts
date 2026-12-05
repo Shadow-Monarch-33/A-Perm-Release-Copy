@@ -540,7 +540,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageB.getByRole("menuitem", { name: "Log out" }).click();
     const safeLogout = pageB.getByRole("dialog", { name: "Log out?" });
     await expect(safeLogout.getByTestId("v3-account-signout-guard")).toBeVisible();
-    await expect(safeLogout.getByRole("button", { name: "Log out of this device" })).toHaveCount(0);
+    await expect(safeLogout.getByRole("button", { name: "Log out", exact: true })).toHaveCount(0);
     await safeLogout.getByTestId("v3-signout-sync-first").click();
     await expect(safeLogout.getByRole("alert")).toBeVisible();
     await safeLogout.getByRole("button", { name: "Cancel logout" }).click();

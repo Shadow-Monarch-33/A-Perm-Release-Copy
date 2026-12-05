@@ -390,6 +390,7 @@ export function V3Shell({
                       type="button"
                       role="menuitem"
                       className="v3-account-menu-item"
+                      data-intent="logout"
                       data-testid="v3-account-menu-logout"
                       onClick={() => {
                         closeAndRestoreTrigger();

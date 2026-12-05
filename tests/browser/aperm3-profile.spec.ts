@@ -686,7 +686,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     const logoutDialog = pageA2.getByRole("dialog", { name: "Log out?" });
     await expect(logoutDialog).toBeVisible();
     await expect(logoutDialog.getByRole("region", { name: "Profile and sync" })).toHaveCount(0);
-    const continueLogout = logoutDialog.getByRole("button", { name: "Log out of this device" });
+    const continueLogout = logoutDialog.getByRole("button", { name: "Log out", exact: true });
     const syncThenLogout = logoutDialog.getByTestId("v3-signout-sync-first");
     await expect(continueLogout.or(syncThenLogout)).toBeVisible();
     if (await continueLogout.isVisible()) await continueLogout.click();

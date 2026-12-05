@@ -338,7 +338,7 @@ p.v3-profile-note-bubble:focus {
   --epr-category-label-height: 25px;
   width: 100%;
   min-width: 0;
-  height: clamp(218px, 45dvh, 302px);
+  height: clamp(228px, 46dvh, 320px);
   padding: 0;
   border: 1px solid var(--v3-line-strong);
   border-radius: 13px;
@@ -446,31 +446,36 @@ p.v3-profile-note-bubble:focus {
 .v3-profile-note-copy .v3-cubing-sticker { width: 18px; height: 18px; vertical-align: top; }
 .v3-cubing-emoji-section {
   flex: none;
-  padding: 5px var(--epr-horizontal-padding) 6px;
+  padding: 7px var(--epr-horizontal-padding) 8px;
   border-bottom: 1px solid var(--v3-line);
+  background: var(--v3-well);
 }
 .v3-cubing-emoji-section h3 {
-  margin: 0;
-  padding: 2px 2px 3px;
+  margin: 0 0 5px;
+  padding-inline: 2px;
   color: var(--v3-ink-2);
   font: inherit;
   font-size: .73rem;
-  font-weight: 600;
+  font-weight: 650;
 }
 .v3-cubing-emoji-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 34px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 .v3-cubing-emoji-grid button {
   display: grid;
   place-items: center;
   min-width: 0;
-  height: 31px;
-  padding: 1px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--v3-line);
+  border-radius: 8px;
+  background: var(--v3-raised, var(--v3-surface));
   cursor: pointer;
 }
-.v3-cubing-emoji-grid button:is(:hover, :focus-visible) { background: var(--v3-blue-soft); }
-.v3-cubing-emoji-grid button:focus-visible { outline: 1px solid var(--v3-blue); outline-offset: -1px; }
+.v3-cubing-emoji-grid button:is(:hover, :focus-visible) {
+  border-color: var(--v3-blue);
+  background: var(--v3-blue-soft);
+}
+.v3-cubing-emoji-grid button:focus-visible { outline: 1px solid var(--v3-blue); outline-offset: 1px; }

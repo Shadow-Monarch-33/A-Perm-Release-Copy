@@ -4919,18 +4919,35 @@
 }
 
 .v3-account-drawer.is-logout {
-  width: min(360px, 100%);
+  width: min(304px, 100%);
   height: auto;
   max-height: calc(100dvh - 24px);
   overflow: auto;
-  border: 1px solid var(--v3-line);
+  border: 1px solid var(--v3-line-strong);
   border-radius: 14px;
+  background: var(--v3-raised, var(--v3-surface));
   animation: none;
 }
 
-.v3-account-drawer.is-logout .v3-account-drawer-foot {
-  border-top: 0;
+.v3-account-drawer.is-logout .v3-account-drawer-head {
+  border: 0;
+  padding: 16px 16px 0;
 }
+.v3-account-drawer.is-logout .v3-account-drawer-head h2 { font-size: .95rem; font-weight: 650; }
+.v3-account-drawer.is-logout .v3-account-drawer-foot { border-top: 0; padding: 10px 16px 16px; background: transparent; }
+.v3-logout-copy { margin: 0 0 12px; color: var(--v3-ink-2); font-size: .8rem; line-height: 1.45; }
+.v3-logout-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.v3-logout-actions > button { min-height: 36px; }
+.v3-logout-stack { display: grid; gap: 6px; }
+.v3-logout-stack > button { min-height: 36px; }
+.v3-account-drawer.is-logout .v3-account-signout-guard > p {
+  padding: 8px 10px;
+  border: 1px solid var(--v3-line);
+  border-radius: 8px;
+  background: var(--v3-well);
+}
+.v3-logout-choice-foot { display: flex; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px solid var(--v3-line); }
+.v3-logout-choice-foot .v3-link-btn.is-danger { color: var(--v3-red); }
 
 .v3-account-drawer-head {
   display: flex;

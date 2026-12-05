@@ -233,15 +233,15 @@ export function AccountDrawer({
       >
         <div className="v3-account-drawer-head">
           <h2 id="v3-account-drawer-title">{logoutOnly ? "Log out?" : "Account"}</h2>
-          <button
+          {!logoutOnly && <button
             type="button"
             className="v3-icon-btn"
             onClick={onClose}
             disabled={busy}
-            aria-label={logoutOnly ? "Cancel logout" : "Close account drawer"}
+            aria-label="Close account drawer"
           >
             <X size={16} />
-          </button>
+          </button>}
         </div>
 
         {error && (
@@ -558,22 +558,29 @@ export function AccountDrawer({
         {/* Sign out options are shared by account management and the quick entry. */}
         <footer className="v3-account-drawer-foot">
           {!(confirmSignOutPending || (logoutOnly && hasPending)) ? (
-            <button
-              type="button"
-              className="v3-pill-btn v3-drawer-full-btn"
-              data-testid="v3-account-signout-btn"
-              disabled={busy}
-              onClick={() => {
-                if (hasPending) {
-                  setConfirmSignOutPending(true);
-                } else {
-                  void handleSignOut("if_clean");
-                }
-              }}
-            >
-              <LogOut size={14} aria-hidden="true" />
-              <span>{logoutOnly ? "Log out of this device" : "Sign out from this device"}</span>
-            </button>
+            <>
+              {logoutOnly && <p className="v3-logout-copy">Your synced solves stay in your account.</p>}
+              <div className={logoutOnly ? "v3-logout-actions" : undefined}>
+                {logoutOnly && <button type="button" className="v3-pill-btn" onClick={onClose} disabled={busy}
+                  aria-label="Cancel logout">Cancel</button>}
+                <button
+                  type="button"
+                  className={logoutOnly ? "v3-btn-primary" : "v3-pill-btn v3-drawer-full-btn"}
+                  data-testid="v3-account-signout-btn"
+                  disabled={busy}
+                  onClick={() => {
+                    if (hasPending) {
+                      setConfirmSignOutPending(true);
+                    } else {
+                      void handleSignOut("if_clean");
+                    }
+                  }}
+                >
+                  {!logoutOnly && <LogOut size={14} aria-hidden="true" />}
+                  <span>{logoutOnly ? "Log out" : "Sign out from this device"}</span>
+                </button>
+              </div>
+            </>
           ) : (
             <div className="v3-account-signout-guard" data-testid="v3-account-signout-guard">
               <p className="v3-muted-note">
@@ -582,15 +589,15 @@ export function AccountDrawer({
                   conflictedOps.length > 0 && `${conflictedOps.length} sync ${conflictedOps.length === 1 ? "conflict" : "conflicts"}`,
                 ].filter(Boolean).join(" and ") || "unsynced changes"}.
               </p>
-              <div className="v3-account-actions-row">
+              <div className={logoutOnly ? "v3-logout-stack" : "v3-account-actions-row"}>
                 <button
                   type="button"
-                  className="v3-pill-btn"
+                  className={logoutOnly ? "v3-btn-primary" : "v3-pill-btn"}
                   data-testid="v3-signout-sync-first"
                   disabled={busy}
                   onClick={() => void handleSignOut("sync_first")}
                 >
-                  Sync then sign out
+                  {logoutOnly ? "Sync & log out" : "Sync then sign out"}
                 </button>
                 <button
                   type="button"
@@ -599,9 +606,14 @@ export function AccountDrawer({
                   disabled={busy}
                   onClick={() => void handleSignOut("export_then_remove")}
                 >
-                  Export &amp; remove
+                  {logoutOnly ? "Export backup & log out" : "Export & remove"}
                 </button>
-                <button
+                {logoutOnly ? <div className="v3-logout-choice-foot">
+                  <button type="button" className="v3-link-btn" onClick={onClose} disabled={busy}
+                    aria-label="Cancel logout">Cancel</button>
+                  <button type="button" className="v3-link-btn is-danger" data-testid="v3-signout-discard"
+                    disabled={busy} onClick={() => void handleSignOut("discard")}>Discard &amp; log out</button>
+                </div> : <button
                   type="button"
                   className="v3-pill-btn is-danger"
                   data-testid="v3-signout-discard"
@@ -609,7 +621,7 @@ export function AccountDrawer({
                   onClick={() => void handleSignOut("discard")}
                 >
                   Discard unsynced
-                </button>
+                </button>}
               </div>
             </div>
           )}
