@@ -173,11 +173,6 @@
   outline: 1px solid var(--train-selected);
   outline-offset: 1px;
 }
-.v3-train-page .v3-exec-timer-wrap .timer-area:is(.ready, .arming) {
-  box-shadow: inset 0 0 0 1px var(--v3-amber);
-}
-.v3-train-page .v3-exec-timer-wrap .timer-area.arming .timer-digits { color: var(--v3-amber); }
-.v3-train-page .v3-exec-timer-wrap .timer-area.ready .timer-digits { color: var(--train-selected); }
 .v3-train-page .v3-exec-timer-wrap .timer-digits { font-size: clamp(3rem, 7vw, 5.25rem); font-family: var(--v3-font-mono); letter-spacing: -.05em; }
 .v3-train-page .v3-exec-timer-wrap .timer-digits.minutes { font-size: clamp(2rem, 6vw, 4rem); }
 .v3-train-page .v3-exec-timer-wrap .timer-area.running .timer-hint { opacity: .4; }
@@ -222,4 +217,445 @@
 @media (max-width: 360px) {
   .v3-train-page .v3-exec-timer-wrap .timer-hint { font-size: 11px; }
   .v3-train-page .v3-exec-case-stage { padding-block: 9px; }
+}
+
+/* Drill-first layout: a compact control band, a quiet case, and a focused action panel. */
+.v3-train-page {
+  --train-workspace: var(--v3-surface);
+  --train-action-well: color-mix(in srgb, var(--v3-well) 74%, var(--v3-surface));
+}
+.v3-train-page .v3-train-head { justify-content: space-between; }
+.v3-train-page .v3-train-head .v3-seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.v3-train-page .v3-train-head .v3-seg-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.v3-train-page .v3-train-head .v3-seg-btn:not(.is-active) > svg { opacity: .67; }
+.v3-train-page .v3-train-setup { border-radius: 12px; }
+.v3-train-page .v3-train-stage {
+  background: var(--train-workspace);
+  align-items: center;
+}
+.v3-train-page .v3-train-stage:focus { outline: none; }
+.v3-train-page :is(.v3-recognition-panel, .v3-recall-panel) {
+  border: 1px solid var(--train-frame);
+  border-radius: 14px;
+  background: var(--train-action-well);
+  padding: clamp(8px, 1.8vw, 20px);
+}
+.v3-train-page .v3-train-prompt {
+  margin: 0;
+  color: var(--v3-ink);
+  font-family: var(--v3-font-display);
+  font-size: clamp(1.1rem, 2.6vw, 1.65rem);
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.v3-train-page .v3-choice-card {
+  border-color: var(--train-frame);
+  background: var(--v3-surface);
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+.v3-train-page .v3-choice-card:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--train-selected) 55%, var(--v3-line));
+}
+.v3-train-page .v3-choice-card.is-correct { background: var(--v3-green-soft); border-color: var(--train-selected); }
+.v3-train-page .v3-choice-card.is-wrong { background: var(--v3-red-soft); border-color: var(--v3-red); }
+.v3-train-page .v3-train-verdict { margin-top: 2px; }
+.v3-train-page .v3-train-leave-review { padding-inline: 4px; font-size: 11px; white-space: nowrap; }
+.v3-train-page .v3-exec-reference { display: grid; gap: 2px; min-width: 0; }
+.v3-train-page .v3-exec-reference > span { color: var(--v3-muted); font-size: .7rem; font-weight: 650; }
+.v3-train-page .v3-exec-reference .v3-exec-setup { color: var(--v3-ink); font-size: clamp(.74rem, 1.7vw, 1.02rem); }
+.v3-train-page .v3-exec-reference.is-secondary .v3-primary-alg { font-size: clamp(.75rem, 1.6vw, .9rem); }
+.v3-train-page .v3-exec-reference.is-secondary > code { color: var(--v3-ink-2); }
+.v3-train-page .v3-train-exec-error { margin-bottom: 8px; }
+.v3-train-page .v3-exec-case-figure svg { margin-inline: auto; }
+
+@media (min-width: 768px) {
+  .v3-train-page .v3-train-stage { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .v3-train-page .v3-train-cube-mat { width: min(100%, clamp(194px, min(35vw, 49dvh), 435px)); }
+  .v3-train-page .v3-choice-card { min-height: clamp(55px, 9dvh, 86px); }
+  .v3-train-page .v3-exec-alg-info { gap: 8px; }
+}
+
+@media (max-width: 767px) {
+  .v3-train-page .v3-train-head .v3-seg-btn { gap: 4px; }
+  .v3-train-page .v3-train-head .v3-seg-btn > svg { width: 13px; height: 13px; }
+  .v3-train-page .v3-train-stage > :is(.v3-recognition-panel, .v3-recall-panel) { width: 100%; }
+  .v3-train-page .v3-train-stage .v3-choice-card { min-height: 40px; }
+  .v3-train-page .v3-train-prompt { line-height: 1.2; }
+  .v3-train-page .v3-exec-alg-info { gap: 2px; }
+  .v3-train-page .v3-exec-alg-info h2 { margin: 0; font-size: 15px; }
+}
+
+@media (max-width: 360px) {
+  .v3-train-page .v3-exec-timer-wrap .timer-area { min-height: 122px; }
+  .v3-train-page .v3-exec-reference.is-secondary .v3-primary-alg { padding-block: 4px; }
+}
+@media (max-width: 480px) {
+  .v3-train-page .v3-train-workspace { padding: 0; }
+}
+@media (max-width: 360px) {
+  .v3-train-page .v3-exec-case-figure { flex-basis: 64px; width: 64px; }
+  .v3-train-page .v3-exec-timer-wrap .timer-area { padding-block: 5px; }
+}
+
+.v3-train-page .v3-train-heading { display: flex; align-items: center; gap: 9px; }
+.v3-train-page .v3-train-back { width: 34px; height: 34px; border-radius: 9px; }
+.v3-train-page .v3-train-back:hover:not(:disabled) { color: var(--train-selected); }
+.v3-train-page .v3-train-stage {
+  border-top-color: color-mix(in srgb, var(--train-selected) 38%, var(--train-frame));
+}
+
+/* Club equipment: a sight board, a notation notebook, and a time console.
+   Color lives in the controls and frames, never in a sticker overlay. */
+.v3-train-page[data-train-mode="recognition"] {
+  --train-selected: #224cbd;
+  --sight-blue: #2448cc;
+  --sight-deep: #122d86;
+  --sight-hint: #e2eaff;
+}
+.v3-train-page[data-train-mode="recall"] {
+  --train-selected: #a93437;
+  --recall-paper: #fff4ed;
+  --recall-line: #e7afa5;
+  --recall-ink: #472827;
+  --recall-caption: #903231;
+  --recall-field: #fffdf9;
+  --recall-action: #a93437;
+}
+.v3-train-page[data-train-mode="execution"] { --train-selected: #11684f; }
+
+:root[data-theme="dark"] .v3-train-page[data-train-mode="recognition"] {
+  --train-selected: #a2baff;
+  --sight-blue: #19388d;
+  --sight-deep: #14255b;
+}
+:root[data-theme="dark"] .v3-train-page[data-train-mode="recall"] {
+  --train-selected: #ffae9e;
+  --recall-paper: #342327;
+  --recall-line: #81534f;
+  --recall-ink: #ffede5;
+  --recall-caption: #ffae9e;
+  --recall-field: #261a1f;
+  --recall-action: #ffab98;
+}
+:root[data-theme="dark"] .v3-train-page[data-train-mode="execution"] {
+  --train-selected: #8bedbc;
+}
+
+.v3-train-page .v3-train-head .v3-seg-btn.is-active {
+  background: color-mix(in srgb, var(--train-selected) 10%, var(--v3-surface));
+  border-color: color-mix(in srgb, var(--train-selected) 38%, var(--v3-line));
+}
+.v3-train-page .v3-train-setup :is(.v3-filter-pill.is-active, .v3-train-review-trigger.is-active) {
+  background: color-mix(in srgb, var(--train-selected) 9%, var(--v3-surface));
+}
+
+.v3-train-page .v3-train-cube-mat {
+  position: relative;
+  border-radius: 6px;
+}
+.v3-train-page .v3-train-cube-mat::before,
+.v3-train-page .v3-train-cube-mat::after {
+  content: "";
+  position: absolute;
+  width: clamp(11px, 2vw, 25px);
+  aspect-ratio: 1;
+  border: 2px solid var(--train-selected);
+  opacity: .64;
+  pointer-events: none;
+}
+.v3-train-page .v3-train-cube-mat::before {
+  inset: -1px auto auto -1px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 6px;
+}
+.v3-train-page .v3-train-cube-mat::after {
+  inset: auto -1px -1px auto;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 6px;
+}
+
+/* Recognition: real key shapes and clear, contrasting answer states. */
+.v3-train-page .v3-train-stage > .v3-recognition-panel {
+  border: 1px solid var(--sight-deep);
+  border-radius: 13px;
+  background: var(--sight-blue);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--sight-deep);
+  gap: clamp(10px, 2vh, 20px);
+}
+.v3-train-page .v3-recognition-panel .v3-train-prompt {
+  color: #fff;
+  font-size: clamp(1.3rem, 3.3vw, 2.5rem);
+  font-weight: 750;
+  letter-spacing: -.05em;
+}
+.v3-train-page .v3-recognition-panel .v3-train-key-hint { color: var(--sight-hint); }
+.v3-train-page .v3-recognition-panel .v3-choice-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  gap: clamp(6px, 1vw, 12px);
+  border: 1px solid var(--sight-deep);
+  border-radius: 8px;
+  color: #141f42;
+  background: #f5f7ff;
+  box-shadow: 0 3px 0 var(--sight-deep);
+  transition: translate 130ms ease, box-shadow 130ms ease, background-color 130ms ease;
+}
+.v3-train-page .v3-recognition-panel .v3-choice-card:not(:disabled):hover {
+  translate: 0 -2px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--sight-deep);
+}
+.v3-train-page .v3-recognition-panel .v3-choice-card:not(:disabled):active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--sight-deep);
+}
+.v3-train-page .v3-recognition-panel .v3-choice-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.v3-train-page .v3-recognition-panel .v3-choice-key {
+  width: clamp(21px, 3vw, 34px);
+  height: clamp(21px, 3vw, 34px);
+  background: #dfe7ff;
+  border: 1px solid #9eb3ef;
+  color: #2648ac;
+  border-bottom-width: 2px;
+}
+.v3-train-page .v3-recognition-panel .v3-choice-label { font-weight: 750; }
+.v3-train-page .v3-recognition-panel .v3-choice-card:is(.is-correct, .is-wrong) :is(kbd, .v3-choice-result) {
+  color: inherit;
+}
+.v3-train-page .v3-recognition-panel .v3-choice-card.is-correct,
+.v3-train-page .v3-recognition-panel .v3-train-verdict.is-correct { color: #145232; background: #e1f7e8; border-color: #6dac89; }
+.v3-train-page .v3-recognition-panel .v3-choice-card.is-wrong,
+.v3-train-page .v3-recognition-panel .v3-train-verdict.is-wrong { color: #862e38; background: #fff0f1; border-color: #db9198; }
+.v3-train-page .v3-recognition-panel .v3-choice-result { display: grid; place-items: center; }
+.v3-train-page .v3-recognition-panel .v3-train-verdict .v3-verdict-main code { color: inherit; }
+.v3-train-page .v3-recognition-panel .v3-train-verdict .v3-btn-primary:not(:disabled) {
+  background: #173a95;
+  border-color: #10266b;
+  color: #fff;
+}
+.v3-train-page .v3-recognition-panel .v3-train-verdict .v3-btn-primary:hover:not(:disabled) { background: #0e276c; }
+
+/* Recall: scratchpad first, then a reference and an honest self-check. */
+.v3-train-page .v3-train-stage > .v3-recall-panel {
+  background: var(--recall-paper);
+  border-color: var(--recall-line);
+  border-inline-start: 4px solid var(--train-selected);
+  border-radius: 8px 13px 13px 8px;
+  color: var(--recall-ink);
+  gap: clamp(7px, 1.2vh, 12px);
+}
+.v3-train-page .v3-recall-panel .v3-train-prompt {
+  color: var(--recall-ink);
+  font-size: clamp(1.24rem, 3vw, 2.25rem);
+  font-weight: 725;
+  letter-spacing: -.05em;
+}
+.v3-train-page .v3-recall-panel :is(.v3-recall-scratch, .v3-recall-reference) {
+  color: var(--recall-caption);
+  font: 700 .68rem/1.2 var(--v3-font-mono);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.v3-train-page .v3-recall-panel .v3-recall-scratch {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v3-train-page .v3-recall-panel .v3-recall-scratch > span {
+  opacity: .9;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.v3-train-page .v3-recall-panel .v3-recall-input {
+  color: var(--recall-ink);
+  background: var(--recall-field);
+  border-color: var(--recall-line);
+  border-bottom: 2px solid var(--recall-line);
+  border-radius: 6px;
+  font-size: clamp(1rem, 2vw, 1.23rem);
+  caret-color: var(--train-selected);
+}
+.v3-train-page .v3-recall-panel .v3-recall-input::placeholder { color: var(--recall-caption); opacity: .8; }
+.v3-train-page .v3-recall-panel .v3-recall-input:focus-visible { outline: 2px solid var(--train-selected); outline-offset: 1px; }
+.v3-train-page .v3-recall-panel > .v3-btn-primary:not(:disabled) {
+  color: var(--recall-field);
+  border-color: var(--recall-action);
+  background: var(--recall-action);
+}
+.v3-train-page .v3-recall-panel > .v3-btn-primary:hover:not(:disabled) { filter: brightness(.9); }
+.v3-train-page .v3-recall-panel .v3-recall-revealed {
+  align-items: stretch;
+  text-align: left;
+  background: var(--recall-field);
+  border-color: var(--recall-line);
+  border-radius: 6px;
+}
+.v3-train-page .v3-recall-panel .v3-recall-revealed > .v3-primary-alg {
+  border: 0;
+  background: transparent;
+  color: var(--recall-ink);
+  padding: 0 0 2px;
+  font-size: clamp(1rem, 2.1vw, 1.45rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.v3-train-page .v3-recall-grade-row > .v3-btn-primary:not(:disabled) {
+  background: var(--v3-green-soft);
+  color: var(--v3-green);
+  border-color: var(--v3-green);
+}
+.v3-train-page .v3-recall-grade-row > .v3-btn-secondary:not(:disabled) {
+  color: var(--recall-caption);
+  border-color: var(--recall-line);
+}
+
+/* Execution: the clock is the instrument; setup remains readable at its side. */
+.v3-train-page .v3-exec-layout {
+  display: grid;
+  grid-template-areas: "case" "clock" "stats";
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+}
+.v3-train-page .v3-exec-case-stage { grid-area: case; }
+.v3-train-page .v3-exec-timer-wrap {
+  grid-area: clock;
+  display: flex;
+  min-width: 0;
+  padding: clamp(6px, 1vw, 12px);
+  background: #10372e;
+  border: 1px solid #326e59;
+  box-shadow: 0 3px 0 #0c2a23;
+}
+.v3-train-page .v3-exec-timer-wrap .execution-timer { display: flex; width: 100%; min-width: 0; }
+.v3-train-page .v3-exec-timer-wrap .timer-area {
+  --clock-ink: #a3efc0;
+  --clock-muted: #bbddce;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #4e8772;
+  border-radius: 7px;
+  background: #092820;
+  color: var(--clock-ink);
+  box-shadow: none;
+  user-select: none;
+}
+.v3-train-page .v3-exec-timer-wrap .timer-area:focus-visible { outline: 2px solid #a6f9ce; outline-offset: 2px; }
+.v3-train-page .v3-exec-timer-wrap .timer-area:is(.ready, .arming) {
+  box-shadow: inset 0 0 0 1px #a6f9ce;
+}
+.v3-train-page .v3-exec-timer-wrap .timer-area.arming .timer-digits { color: #d2e5dc; }
+.v3-train-page .v3-exec-timer-wrap .timer-area.ready .timer-digits { color: #d3ffe6; }
+.v3-train-page .v3-exec-timer-wrap .timer-area.running { border-color: #a6f9ce; }
+.v3-train-page .v3-exec-timer-wrap .timer-status {
+  color: var(--clock-muted);
+  font: 650 clamp(.65rem, 1.2vw, .78rem)/1.3 var(--v3-font-mono);
+}
+.v3-train-page .v3-exec-timer-wrap .timer-status .status-dot { background: var(--clock-ink); }
+.v3-train-page .v3-exec-timer-wrap .timer-digits {
+  color: var(--clock-ink);
+  font-size: clamp(3.25rem, 9vw, 9rem);
+  line-height: 1.02;
+  font-weight: 750;
+  letter-spacing: -.085em;
+}
+.v3-train-page .v3-exec-timer-wrap .timer-digits.minutes { font-size: clamp(2.6rem, 7.4vw, 7rem); }
+.v3-train-page .v3-exec-timer-wrap .timer-digits.hidden-time { font-size: clamp(1.75rem, 5vw, 4rem); letter-spacing: -.035em; }
+.v3-train-page .v3-exec-timer-wrap :is(.timer-hint, .interruption) { color: var(--clock-muted); }
+.v3-train-page .v3-exec-timer-wrap .timer-area.running .timer-hint { opacity: .85; }
+.v3-train-page .v3-exec-timer-wrap .timer-hint kbd { color: #d3ffe6; background: #1b4a3d; border-color: #539177; }
+
+.v3-train-page .v3-exec-stats-block {
+  grid-area: stats;
+  gap: 4px;
+}
+.v3-train-page .v3-exec-stats-block .v3-baseline-metrics > div + div {
+  border-inline-start: 1px solid var(--train-frame);
+  padding-inline-start: clamp(5px, 1.3vw, 16px);
+}
+.v3-train-page .v3-exec-stats-block .v3-baseline-metrics dd { color: var(--train-selected); }
+
+@media (min-width: 768px) {
+  .v3-train-page .v3-train-stage > :is(.v3-recognition-panel, .v3-recall-panel) {
+    padding: clamp(16px, 2.8vw, 35px);
+    max-width: 690px;
+  }
+  .v3-train-page[data-train-mode="recall"] .v3-train-stage {
+    grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  }
+  .v3-train-page[data-train-mode="recall"] .v3-train-cube-mat {
+    width: min(100%, clamp(170px, min(30vw, 39dvh), 375px));
+    border-radius: 12px;
+  }
+  .v3-train-page .v3-exec-layout {
+    grid-template-areas: "clock case" "stats case";
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    gap: 12px;
+  }
+  .v3-train-page .v3-exec-case-stage { padding: clamp(10px, 2vw, 23px); }
+}
+
+@media (max-width: 767px) {
+  .v3-train-page .v3-recognition-panel .v3-train-prompt-row { gap: 4px 8px; flex-wrap: wrap; }
+  .v3-train-page .v3-exec-timer-wrap .timer-digits { font-size: clamp(3.3rem, 15vw, 5.5rem); }
+  .v3-train-page .v3-exec-timer-wrap .timer-digits.minutes { font-size: clamp(2.7rem, 12vw, 4.5rem); }
+  .v3-train-page .v3-exec-case-stage { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-train-page .v3-recognition-panel .v3-choice-card { transition: none; }
+  .v3-train-page .v3-recognition-panel .v3-choice-card:is(:hover, :active) { translate: none; }
+}
+
+@media (max-width: 360px) {
+  .v3-train-page .v3-train-filter-group { min-width: 0; max-width: 100%; }
+  .v3-train-page .v3-train-filter-group .v3-pill-row {
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    gap: 2px;
+    overscroll-behavior-inline: contain;
+  }
+  .v3-train-page .v3-train-filter-group .v3-filter-pill { margin: 0; padding-inline: 3px; font-size: .65rem; }
+  .v3-train-page[data-train-mode="recall"] .v3-train-cube-center {
+    width: 100%;
+    position: relative;
+  }
+  .v3-train-page[data-train-mode="recall"] .v3-train-cube-center .v3-auf-chip {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(50% + 61px);
+    white-space: nowrap;
+  }
+  .v3-train-page[data-train-mode="recall"] .v3-train-cube-mat { width: 112px; }
+  .v3-train-page[data-train-mode="recall"] .v3-train-cube-center .case-diagram { width: 88px; }
+  .v3-train-page .v3-recall-panel { gap: 6px; }
+  .v3-train-page .v3-recall-panel .v3-recall-input { padding-block: 8px; }
+  .v3-train-page .v3-recall-panel .v3-recall-revealed { padding: 8px; gap: 6px; }
+}
+
+/* Put the task above session telemetry on the shortest phones. */
+@media (max-width: 360px) and (max-height: 780px) {
+  .v3-train-page[data-train-mode="recall"] .v3-train-stage { padding-block: 8px; }
+  .v3-train-page .v3-train-trailing { gap: 4px 7px; }
+  .v3-train-page .v3-train-meta-strip { white-space: nowrap; flex-wrap: nowrap; }
+  .v3-train-page .v3-train-meta-strip :is(.v3-dot, .v3-train-accuracy, .v3-streak-badge) {
+    /* Retain these for assistive tech without wrapping the toolbar. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .v3-train-page .v3-recall-panel .v3-recall-revealed > .v3-primary-alg { font-size: .9rem; line-height: 1.35; }
 }

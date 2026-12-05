@@ -4,13 +4,18 @@ import { useLocation, useNavigate } from "react-router";
 import type { KPuzzle } from "cubing/kpuzzle";
 import { puzzles } from "cubing/puzzles";
 import {
+  ArrowLeft,
+  Brain,
   Check,
   Eye,
+  ScanLine,
+  Timer as TimerIcon,
   RefreshCw,
   RotateCcw,
   Trash2,
   X as XIcon,
 } from "lucide-react";
+import { useSyncActivity } from "../../app/ActivityProvider";
 import { trainModeFromPathname, type PracticeRouteMode } from "../../app/routePaths";
 import type { Preferences } from "../../data/preferences";
 import { effectiveResult, type Penalty } from "../../core/penalties";
@@ -45,6 +50,7 @@ import { useExecutionHistory } from "../../execution/useExecutionHistory";
 import { ExecutionTimer } from "../../execution/ExecutionTimer";
 import { CaseVisual, type LearnCollectionId } from "../learn/CaseVisual";
 import "./trainWorkbench.css";
+import { TrainLanding } from "./TrainLanding";
 
 function mapLearnCollectionToPractice(
   col: string | null,
@@ -123,6 +129,14 @@ function formatPracticePillLabel(id: string, fallback: string): string {
   }
 }
 
+const EMPTY_EXEC_CASES: ExecutionCase[] = [];
+
+const TRAIN_TABS = [
+  { id: "recognition", label: "Recognition", Icon: ScanLine },
+  { id: "recall", label: "Recall", Icon: Brain },
+  { id: "execution", label: "Execution", Icon: TimerIcon },
+] as const;
+
 function pathForTrainMode(mode: PracticeRouteMode, search = ""): string {
   return `/train/${mode}${search}`;
 }
@@ -140,17 +154,21 @@ function ReviewTrack({ session }: { session: Session }) {
   );
 }
 
-export function TrainView({
-  visible,
-  settingsOpen,
-  preferences,
-  onExecutionTimerActive,
-}: {
+type TrainProps = {
   visible: boolean;
   settingsOpen: boolean;
   preferences: Preferences;
   onExecutionTimerActive: (active: boolean) => void;
-}) {
+};
+
+export function TrainView(props: TrainProps) {
+  const { pathname } = useLocation();
+  const path = pathname.replace(/\/+$/, "");
+  if (path === "/train" || path === "/practice") return <TrainLanding visible={props.visible} />;
+  return <TrainDrill {...props} />;
+}
+
+function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive }: TrainProps) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -163,66 +181,96 @@ export function TrainView({
   const requestedStage = queryParams.get("stage");
   const requestedExecFamily = queryParams.get("family");
   const requestedExecCase = queryParams.get("case");
+  const requestedResume = queryParams.get("resume");
+  const consumedResumeRef = useRef<string | null>(null);
 
   // Practice store (Recognition & Recall)
   const store = usePractice();
   const [allSessions, setAllSessions] = useState<Session[]>([]);
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
-  const [selectedPracticeCol, setSelectedPracticeCol] = useState<string>(() =>
-    requestedCollection || requestedStage
-      ? mapLearnCollectionToPractice(requestedCollection, requestedStage)
-      : "full-oll",
-  );
-
-  useEffect(() => {
-    if (requestedCollection || requestedStage) {
-      setSelectedPracticeCol(
-        mapLearnCollectionToPractice(requestedCollection, requestedStage),
-      );
-    }
-  }, [requestedCollection, requestedStage]);
+  const explicitPracticeSet = requestedCollection || requestedStage
+    ? mapLearnCollectionToPractice(requestedCollection, requestedStage)
+    : null;
+  const selectedPracticeCol =
+    explicitPracticeSet ??
+    (store.session?.config.mode === routeMode ? store.session.config.collectionId : null) ??
+    allSessions.filter((session) => session.config.mode === routeMode)
+      .reduce<Session | null>((latest, session) => !latest || session.updatedAt > latest.updatedAt ? session : latest, null)?.config.collectionId ??
+    "full-oll";
   const [kpuzzle, setKpuzzle] = useState<KPuzzle | null>(null);
   const [kpuzzleError, setKpuzzleError] = useState(false);
+  const [puzzleRetry, setPuzzleRetry] = useState(0);
   const [recallTyped, setRecallTyped] = useState("");
-  const questionStartRef = useRef<number>(performance.now());
+  const questionStartRef = useRef(0);
+  const questionInterruptedRef = useRef(false);
+  const restoredQuestionRef = useRef<string | undefined>(undefined);
   const autoStartKeyRef = useRef<string>("");
+  const focusNextRef = useRef(false);
+  const responsePendingRef = useRef(false);
+  const activeQuestionRef = useRef<HTMLDivElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
 
   // Execution state
   const execHistory = useExecutionHistory();
+  const [executionActive, setExecutionActive] = useState(false);
+  const executionActiveRef = useRef(false);
+  const executionPickerRef = useRef<HTMLButtonElement>(null);
+  const executionPickerFocusRef = useRef(false);
+  const handleExecutionActive = useCallback((active: boolean) => {
+    executionActiveRef.current = active;
+    setExecutionActive(active);
+    onExecutionTimerActive(active);
+  }, [onExecutionTimerActive]);
+  const executionLocked = executionActive || execHistory.pending || !!execHistory.unsaved;
+  const practiceLocked = store.pending || !!store.retry;
+  const hasUnsavedTrainWork = visible && !!(execHistory.unsaved || store.retry);
+  // Use the existing confirmable leave dialog only while Train has a failed save.
+  useSyncActivity("v3-train-unsaved", hasUnsavedTrainWork, "room", "A Train attempt awaiting save");
+  useEffect(() => {
+    if (!hasUnsavedTrainWork) return;
+    const preventDiscard = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", preventDiscard);
+    return () => window.removeEventListener("beforeunload", preventDiscard);
+  }, [hasUnsavedTrainWork]);
   const [execFamily, setExecFamily] = useState<string>(() =>
     executionFamilies.some((f) => f === requestedExecFamily)
       ? requestedExecFamily!
       : "oll",
   );
-  const [execCasesList, setExecCasesList] = useState<ExecutionCase[]>([]);
+  const [loadedExecCases, setExecCasesList] = useState<ExecutionCase[]>([]);
+  const execCasesList = loadedExecCases[0]?.family === execFamily ? loadedExecCases : EMPTY_EXEC_CASES;
   const [execLoading, setExecLoading] = useState(false);
   const [execError, setExecError] = useState(false);
   const [execReloadTick, setExecReloadTick] = useState(0);
   const [selectedExecCaseId, setSelectedExecCaseId] = useState<string>(
     () => requestedExecCase ?? "",
   );
-  const [exercise, setExercise] = useState<Exercise | null>(null);
+  const [preparedExercise, setExercise] = useState<Exercise | null>(null);
   const [exerciseError, setExerciseError] = useState(false);
 
   useEffect(() => {
     if (requestedExecFamily && executionFamilies.some((f) => f === requestedExecFamily)) {
       setExecFamily(requestedExecFamily);
     }
-    if (requestedExecCase) {
-      setSelectedExecCaseId(requestedExecCase);
+    if (requestedExecFamily || requestedExecCase) {
+      setSelectedExecCaseId(requestedExecCase ?? "");
     }
   }, [requestedExecFamily, requestedExecCase]);
 
   // Clear execution timer activity flag whenever leaving Execution mode
   useEffect(() => {
-    if (routeMode !== "execution") {
-      onExecutionTimerActive(false);
+    if (routeMode !== "execution" || !visible) {
+      handleExecutionActive(false);
     }
-  }, [routeMode, onExecutionTimerActive]);
+  }, [routeMode, visible, handleExecutionActive]);
 
-  // Load 3x3 KPuzzle once for accurate AUF presentation
   useEffect(() => {
+    if (!visible || routeMode === "execution" || kpuzzle) return;
     let stale = false;
+    setKpuzzleError(false);
     void puzzles["3x3x3"]
       .kpuzzle()
       .then((kp) => {
@@ -237,7 +285,7 @@ export function TrainView({
     return () => {
       stale = true;
     };
-  }, []);
+  }, [visible, routeMode, kpuzzle, puzzleRetry]);
 
   const { listAll: listPracticeSessions } = store;
   useEffect(() => {
@@ -277,7 +325,7 @@ export function TrainView({
       length: 10 | 20 | null = null,
       eligibleIds?: string[],
     ) => {
-      if (store.pending) return;
+      if (store.pending || store.retry || responsePendingRef.current) return;
       const col = collection(colId);
       const created = newSession({
         mode,
@@ -299,39 +347,35 @@ export function TrainView({
     if (store.loading || store.pending || store.retry || !sessionsLoaded) return;
 
     const current = store.session;
-    if (
-      current &&
-      current.config.length === 10 &&
-      (current.status === "active" || current.status === "completed") &&
-      current.config.mode === routeMode
-    ) {
-      return;
+    const matchesTarget = (session: Session | null) =>
+      session?.config.mode === routeMode &&
+      session.config.collectionId === selectedPracticeCol &&
+      (session.status === "active" || (session.status === "completed" && session.config.length === 10));
+
+    if (!requestedResume) consumedResumeRef.current = null;
+    if (requestedResume && consumedResumeRef.current !== requestedResume) {
+      consumedResumeRef.current = requestedResume;
+      const chosen = allSessions.find((session) => session.id === requestedResume &&
+        session.status === "active" && matchesTarget(session));
+      if (chosen && current?.id !== chosen.id) {
+        restoredQuestionRef.current = chosen.question?.id;
+        void store.commit(chosen);
+        return;
+      }
     }
-
-    const matchesTarget =
-      current &&
-      current.status === "active" &&
-      current.config.mode === routeMode &&
-      current.config.collectionId === selectedPracticeCol;
-
-    if (matchesTarget) return;
+    if (matchesTarget(current)) return;
 
     const key = `${routeMode}:${selectedPracticeCol}:${current?.id ?? "none"}:${current?.status ?? "none"}`;
     if (autoStartKeyRef.current === key) return;
     autoStartKeyRef.current = key;
 
-    const resumable10Q = allSessions
-      .filter(
-        (s) =>
-          s.status === "active" &&
-          s.config.length === 10 &&
-          s.config.mode === routeMode &&
-          s.config.collectionId === selectedPracticeCol,
-      )
+    const resumable = allSessions
+      .filter((session) => session.id !== current?.id && matchesTarget(session))
       .sort((a, b) => b.updatedAt - a.updatedAt)[0];
 
-    if (resumable10Q) {
-      void store.commit(resumable10Q);
+    if (resumable) {
+      restoredQuestionRef.current = resumable.question?.id;
+      void store.commit(resumable);
       return;
     }
 
@@ -340,24 +384,33 @@ export function TrainView({
     visible,
     routeMode,
     selectedPracticeCol,
+    requestedResume,
     sessionsLoaded,
     allSessions,
     store,
     startPracticeSession,
   ]);
 
-  // Reset typed recall and timing when question advances
-  const currentQuestion = store.session?.question ?? null;
+  // The mounted store can momentarily hold another mode or set while we restore the target.
+  const activeSession =
+    store.session?.config.mode === routeMode && store.session.config.collectionId === selectedPracticeCol
+      ? store.session : null;
+  const currentQuestion = activeSession?.question ?? null;
+  const activeAttempt = activeSession && currentQuestion
+    ? activeSession.attempts.find((attempt) => attempt.id === currentQuestion.id)
+    : undefined;
   useEffect(() => {
     setRecallTyped("");
-    questionStartRef.current = performance.now();
+    questionStartRef.current = 0;
+    questionInterruptedRef.current = false;
+    if (focusNextRef.current && currentQuestion?.id) {
+      focusNextRef.current = false;
+      activeQuestionRef.current?.focus({ preventScroll: true });
+    }
   }, [currentQuestion?.id]);
-
-  // Keyboard shortcuts 1-4 / Enter in Recognition when not typing in inputs
-  const activeSession: Session | null = store.session;
-  const activeAttempt = activeSession && currentQuestion
-    ? activeSession.attempts.find((a) => a.id === currentQuestion.id)
-    : undefined;
+  useEffect(() => {
+    if (visible && !settingsOpen && activeAttempt?.mode === "recognition") nextButtonRef.current?.focus({ preventScroll: true });
+  }, [activeAttempt, visible, settingsOpen]);
 
   const pres = useMemo(() => {
     if (!kpuzzle || !activeSession || !currentQuestion) return null;
@@ -373,23 +426,47 @@ export function TrainView({
     }
   }, [kpuzzle, activeSession, currentQuestion]);
 
+  useEffect(() => {
+    if (routeMode !== "recognition" || !currentQuestion || activeAttempt) return;
+    const interrupt = () => { if (questionStartRef.current) questionInterruptedRef.current = true; };
+    if (!visible || settingsOpen) {
+      interrupt();
+      return;
+    }
+    if (pres && !questionStartRef.current && !document.hidden) questionStartRef.current = performance.now();
+    const onVisibility = () => { if (document.hidden) interrupt(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", interrupt);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", interrupt);
+    };
+  }, [routeMode, visible, settingsOpen, pres, currentQuestion, activeAttempt]);
+
   const handleRecognizeAnswer = useCallback(
     async (choiceId: string) => {
-      if (!activeSession || !currentQuestion || activeAttempt || store.pending) {
-        return;
+      if (!activeSession || !currentQuestion || !pres || activeAttempt || store.pending || store.retry || responsePendingRef.current) return;
+      responsePendingRef.current = true;
+      try {
+        const interrupted = store.restoredId === currentQuestion.id || restoredQuestionRef.current === currentQuestion.id ||
+          questionInterruptedRef.current || document.hidden;
+        const ms = interrupted || !questionStartRef.current
+          ? null
+          : Math.max(0, Math.round(performance.now() - questionStartRef.current));
+        await store.commit(answer(activeSession, choiceId, ms, interrupted));
+      } finally {
+        responsePendingRef.current = false;
       }
-      const restored = store.restoredId === currentQuestion.id;
-      const ms = restored
-        ? null
-        : Math.max(0, Math.round(performance.now() - questionStartRef.current));
-      await store.commit(answer(activeSession, choiceId, ms, restored));
     },
-    [activeSession, currentQuestion, activeAttempt, store],
+    [activeSession, currentQuestion, pres, activeAttempt, store],
   );
 
   const handleNextPracticeQuestion = useCallback(async () => {
-    if (!activeSession || store.pending) return;
-    await store.commit(nextQuestion(activeSession));
+    if (!activeSession || store.pending || store.retry || responsePendingRef.current) return;
+    responsePendingRef.current = true;
+    focusNextRef.current = true;
+    try { await store.commit(nextQuestion(activeSession)); }
+    finally { responsePendingRef.current = false; }
   }, [activeSession, store]);
 
   useEffect(() => {
@@ -398,27 +475,14 @@ export function TrainView({
     if (settingsOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "SELECT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "BUTTON" ||
-          target.tagName === "A" ||
-          target.tagName === "SUMMARY" ||
-          target.isContentEditable ||
-          Boolean(
-            target.closest(
-              'button, a, input, select, textarea, [role="button"], [role="dialog"], [aria-modal="true"]',
-            ),
-          ))
-      ) {
-        return;
-      }
-      if (!activeAttempt && ["1", "2", "3", "4"].includes(e.key)) {
+      if (e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.hidden) return;
+      if (document.querySelector('[role="dialog"], [aria-modal="true"], dialog[open], .aperm-choice-list')) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (target?.isContentEditable ||
+          target?.closest('input, select, textarea, [role="combobox"], [contenteditable], [role="option"]')) return;
+      if (!["1", "2", "3", "4"].includes(e.key) &&
+          target?.closest('button, a, summary, [role="button"], [role="tab"]')) return;
+      if (!activeAttempt && pres && ["1", "2", "3", "4"].includes(e.key)) {
         const idx = Number(e.key) - 1;
         const choice = currentQuestion.choices[idx];
         if (choice) {
@@ -440,6 +504,7 @@ export function TrainView({
     activeSession,
     currentQuestion,
     activeAttempt,
+    pres,
     handleRecognizeAnswer,
     handleNextPracticeQuestion,
   ]);
@@ -478,6 +543,9 @@ export function TrainView({
     [execCasesList, selectedExecCaseId],
   );
 
+  const exercise = preparedExercise?.caseId === activeExecCase?.id && preparedExercise?.family === execFamily
+    ? preparedExercise : null;
+
   // Execution: prepare verified exercise cleanly
   useEffect(() => {
     if (routeMode !== "execution" || !activeExecCase) {
@@ -500,6 +568,15 @@ export function TrainView({
       stale = true;
     };
   }, [routeMode, activeExecCase]);
+
+  useEffect(() => {
+    if (!visible || !exercise || !executionPickerFocusRef.current) return;
+    const frame = requestAnimationFrame(() => {
+      executionPickerFocusRef.current = false;
+      executionPickerRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [visible, exercise]);
 
   const execStats = useMemo(
     () =>
@@ -530,41 +607,95 @@ export function TrainView({
   );
 
   function switchTrainTab(nextMode: PracticeRouteMode) {
-    if (execHistory.pending) return;
-    if (nextMode === "execution") {
-      onExecutionTimerActive(false);
+    if (nextMode === routeMode || executionActiveRef.current || executionLocked || practiceLocked) return;
+    const params = new URLSearchParams(location.search);
+    params.delete("resume");
+    const query = params.toString();
+    navigate(pathForTrainMode(nextMode, query ? `?${query}` : ""));
+  }
+
+  function choosePracticeSet(colId: string) {
+    if (routeMode === "execution" || practiceLocked || colId === selectedPracticeCol) return;
+    autoStartKeyRef.current = "";
+    const params = new URLSearchParams(location.search);
+    params.set("collection", colId);
+    params.delete("stage");
+    params.delete("resume");
+    navigate(pathForTrainMode(routeMode, `?${params}`));
+  }
+
+  function chooseExecution(family: string, caseId = "") {
+    if (executionActiveRef.current || executionLocked || (family === execFamily && !caseId)) return;
+    executionPickerFocusRef.current = !!caseId && document.activeElement === executionPickerRef.current;
+    setExecFamily(family);
+    setSelectedExecCaseId(caseId);
+    const params = new URLSearchParams(location.search);
+    params.set("family", family);
+    if (caseId) params.set("case", caseId); else params.delete("case");
+    navigate(pathForTrainMode("execution", `?${params}`), { replace: true });
+  }
+
+  const activeReview = activeSession?.config.length === 10 && activeSession.status === "active";
+
+  async function leaveReview() {
+    if (!activeSession || !activeReview || practiceLocked || responsePendingRef.current) return;
+    responsePendingRef.current = true;
+    autoStartKeyRef.current = "";
+    try {
+      await store.commit({
+        ...activeSession, status: "ended", question: null,
+        abandonedQuestion: activeSession.question ?? undefined,
+      });
+    } finally {
+      responsePendingRef.current = false;
     }
-    navigate(pathForTrainMode(nextMode, location.search));
   }
 
   return (
     <section
       className="v3-stage-container v3-train-page"
+      data-train-mode={routeMode}
       hidden={!visible}
       data-testid="v3-screen-train"
       data-timer-shortcuts={routeMode === "execution" ? undefined : "off"}
     >
       <header className="v3-train-head">
-        <h1 data-v3-screen-heading>Train</h1>
+        <div className="v3-train-heading">
+          <button type="button" className="v3-icon-btn v3-train-back" aria-label="Back to Train home"
+            title="Back to Train home" disabled={executionActive || execHistory.pending || store.pending}
+            onClick={() => { if (!executionActiveRef.current) navigate("/train"); }}>
+            <ArrowLeft size={16} aria-hidden="true" />
+          </button>
+          <h1 data-v3-screen-heading>Train</h1>
+        </div>
         <div className="v3-segmented" role="tablist" aria-label="Training modes">
-          {(["recognition", "recall", "execution"] as const).map((tab) => {
+          {TRAIN_TABS.map(({ id: tab, label, Icon }, index) => {
             const active = routeMode === tab;
-            const label =
-              tab === "recognition"
-                ? "Recognition"
-                : tab === "recall"
-                  ? "Recall"
-                  : "Execution";
             return (
               <button
                 key={tab}
+                id={`v3-train-mode-${tab}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls={`v3-train-panel-${tab}`}
+                aria-disabled={!active && (executionLocked || practiceLocked) || undefined}
+                tabIndex={active ? 0 : -1}
                 className={`v3-seg-btn ${active ? "is-active" : ""}`}
                 data-testid={`v3-train-tab-${tab}`}
                 onClick={() => switchTrainTab(tab)}
+                onKeyDown={(event) => {
+                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                  event.preventDefault();
+                  if (executionActiveRef.current || executionLocked || practiceLocked) return;
+                  const next = event.key === "Home" ? 0 : event.key === "End" ? TRAIN_TABS.length - 1 :
+                    (index + (event.key === "ArrowLeft" ? -1 : 1) + TRAIN_TABS.length) % TRAIN_TABS.length;
+                  const destination = TRAIN_TABS[next].id;
+                  switchTrainTab(destination);
+                  requestAnimationFrame(() => document.getElementById(`v3-train-mode-${destination}`)?.focus());
+                }}
               >
+                <Icon size={15} aria-hidden="true" />
                 {label}
               </button>
             );
@@ -586,10 +717,9 @@ export function TrainView({
                       type="button"
                       className={`v3-filter-pill ${execFamily === fam ? "is-active" : ""}`}
                       data-testid={`v3-exec-family-${fam}`}
-                      onClick={() => {
-                        setExecFamily(fam);
-                        setSelectedExecCaseId("");
-                      }}
+                      aria-pressed={execFamily === fam}
+                      disabled={executionLocked}
+                      onClick={() => chooseExecution(fam)}
                     >
                       {fam.toUpperCase()}
                     </button>
@@ -599,10 +729,12 @@ export function TrainView({
 
               {execCasesList.length > 0 && (
                 <ChoiceSelect
+                  ref={executionPickerRef}
                   className="v3-train-select"
                   aria-label="Execution target case"
                   value={activeExecCase?.id ?? ""}
-                  onValueChange={(value) => setSelectedExecCaseId(value)}
+                  disabled={executionLocked || execLoading}
+                  onValueChange={(value) => chooseExecution(execFamily, value)}
                   data-testid="v3-exec-case-select"
                 >
                   {execCasesList.map((c) => (
@@ -626,11 +758,9 @@ export function TrainView({
                       data-testid={`v3-train-col-${col.id}`}
                       aria-label={col.name}
                       title={col.name}
-                      onClick={() => {
-                        setSelectedPracticeCol(col.id);
-                        autoStartKeyRef.current = "";
-                        void startPracticeSession(routeMode, col.id);
-                      }}
+                      aria-pressed={selectedPracticeCol === col.id}
+                      disabled={practiceLocked}
+                      onClick={() => choosePracticeSet(col.id)}
                     >
                       {formatPracticePillLabel(col.id, col.name)}
                     </button>
@@ -643,7 +773,7 @@ export function TrainView({
                     type="button"
                     className={`v3-pill-btn v3-train-review-trigger ${activeSession?.config.length === 10 ? "is-active" : ""}`}
                     data-testid="v3-train-review-10q"
-                    disabled={store.pending}
+                    disabled={practiceLocked || (activeSession?.config.length === 10 && activeSession.status === "active")}
                     onClick={() => {
                       autoStartKeyRef.current = "";
                       void startPracticeSession(
@@ -654,9 +784,11 @@ export function TrainView({
                       );
                     }}
                   >
-                    {reviewPlan.kind === "missed"
-                      ? `Review ${reviewPlan.missedCount} missed · 10Q`
-                      : "10-question warm-up"}
+                    {activeSession?.config.length === 10 && activeSession.status === "active"
+                      ? "10Q round in progress"
+                      : reviewPlan.kind === "missed"
+                        ? `Review ${reviewPlan.missedCount} missed · 10Q`
+                        : "10-question warm-up"}
                   </button>
                 )}
                 <div className="v3-train-meta-strip">
@@ -666,8 +798,8 @@ export function TrainView({
                   {practiceStats?.percent !== null && practiceStats?.percent !== undefined && (
                     <>
                       <span className="v3-dot">·</span>
-                      <span className="v3-mono">
-                        {Math.round(practiceStats.percent)}% accuracy
+                      <span className="v3-train-accuracy v3-mono">
+                        {Math.round(practiceStats.percent)}% {routeMode === "recall" ? "got it" : "accuracy"}
                       </span>
                     </>
                   )}
@@ -679,19 +811,19 @@ export function TrainView({
                       </span>
                     </>
                   )}
-                  <button
-                    type="button"
-                    className="v3-icon-btn"
-                    title="Reset practice session"
-                    aria-label="Reset practice session"
-                    disabled={store.pending}
-                    onClick={() => {
-                      autoStartKeyRef.current = "";
-                      void startPracticeSession(routeMode, selectedPracticeCol);
-                    }}
-                  >
-                    <RotateCcw size={14} />
-                  </button>
+                  {activeReview ? (
+                    <button type="button" className="v3-link-btn v3-train-leave-review"
+                      disabled={practiceLocked} onClick={() => void leaveReview()}>End round</button>
+                  ) : (
+                    <button type="button" className="v3-icon-btn" title="Reset practice session"
+                      aria-label="Reset practice session" disabled={practiceLocked}
+                      onClick={() => {
+                        autoStartKeyRef.current = "";
+                        void startPracticeSession(routeMode, selectedPracticeCol);
+                      }}>
+                      <RotateCcw size={14} />
+                    </button>
+                  )}
                 </div>
               </div>
             </>
@@ -718,18 +850,19 @@ export function TrainView({
 
       {kpuzzleError && routeMode !== "execution" && (
         <div role="alert" className="v3-collection-alert">
-          <p>3×3 puzzle model failed to load for live AUF diagrams.</p>
+          <p>Could not load the case diagram.</p>
+          <button type="button" className="v3-btn-secondary" onClick={() => setPuzzleRetry((tick) => tick + 1)}>Retry</button>
         </div>
       )}
 
       {/* RECOGNITION & RECALL SHARED CENTRAL STAGE */}
       {routeMode !== "execution" && (
-        <div className="v3-train-room v3-train-workspace" data-testid={`v3-train-room-${routeMode}`}>
-          {store.session?.config.length === 10 &&
-          store.session.status === "completed" &&
-          store.session.config.mode === routeMode ? (
+        <div className="v3-train-room v3-train-workspace" data-testid={`v3-train-room-${routeMode}`}
+          id={`v3-train-panel-${routeMode}`} role="tabpanel" aria-labelledby={`v3-train-mode-${routeMode}`}>
+          {activeSession?.config.length === 10 &&
+          activeSession.status === "completed" ? (
             (() => {
-              const completed = store.session;
+              const completed = activeSession;
               const s = summary(completed);
               const col = collection(completed.config.collectionId);
               const isPartialTwoLook =
@@ -813,13 +946,17 @@ export function TrainView({
                 </div>
               );
             })()
+          ) : kpuzzleError ? null : kpuzzle && currentQuestion && !pres ? (
+            <div className="v3-collection-alert" role="alert">
+              <p>This case could not be displayed. Try another case set or start a new drill.</p>
+            </div>
           ) : !activeSession || !currentQuestion || !pres ? (
             <div className="v3-train-skeleton" role="status" aria-label="Preparing training question">
               <div className="v3-skel-diagram" />
               <div className="v3-skel-line" />
             </div>
           ) : (
-            <div className="v3-train-stage">
+            <div className="v3-train-stage" ref={activeQuestionRef} tabIndex={-1}>
               <div className="v3-train-cube-center">
                 <div className="v3-train-cube-mat">
                   <CaseDiagram
@@ -831,7 +968,6 @@ export function TrainView({
                         : undefined
                     }
                     label={
-                      routeMode === "recognition" &&
                       !activeAttempt &&
                       !currentQuestion.revealed
                         ? describeRecognitionDiagram(
@@ -865,7 +1001,7 @@ export function TrainView({
               {routeMode === "recognition" ? (
                 <div className="v3-recognition-panel">
                   <div className="v3-train-prompt-row">
-                    <p className="v3-train-prompt">Identify the case</p>
+                    <h2 className="v3-train-prompt">Identify the case</h2>
                     <span className="v3-train-key-hint">Keys 1–4</span>
                   </div>
                   <div className="v3-choice-grid">
@@ -888,12 +1024,17 @@ export function TrainView({
                           key={choiceId}
                           type="button"
                           className={`v3-choice-card ${stateClass}`}
-                          disabled={Boolean(activeAttempt) || store.pending}
+                          disabled={Boolean(activeAttempt) || practiceLocked}
                           data-testid={`v3-train-choice-${choiceId}`}
                           onClick={() => void handleRecognizeAnswer(choiceId)}
                         >
-                          <span className="v3-choice-key v3-mono">{idx + 1}</span>
+                          <kbd className="v3-choice-key v3-mono">{idx + 1}</kbd>
                           <span className="v3-choice-label">{displayName}</span>
+                          {stateClass && (
+                            <span className="v3-choice-result" aria-hidden="true">
+                              {isCorrectChoice ? <Check size={17} /> : <XIcon size={17} />}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -917,7 +1058,8 @@ export function TrainView({
                         type="button"
                         className="v3-btn-primary"
                         data-testid="v3-train-next-btn"
-                        disabled={store.pending}
+                        ref={nextButtonRef}
+                        disabled={practiceLocked}
                         onClick={() => void handleNextPracticeQuestion()}
                       >
                         Next Case
@@ -927,15 +1069,24 @@ export function TrainView({
                 </div>
               ) : (
                 <div className="v3-recall-panel">
-                  <p className="v3-train-prompt">
-                    Recall the moves before revealing
-                  </p>
+                  <h2 className="v3-train-prompt">Recall the algorithm</h2>
+                  <label className="v3-recall-scratch" htmlFor="v3-recall-scratchpad">Scratchpad <span>Optional</span></label>
                   <input
                     type="text"
                     className="v3-recall-input v3-mono"
+                    id="v3-recall-scratchpad"
                     value={recallTyped}
                     onChange={(e) => setRecallTyped(e.target.value)}
-                    placeholder="Optional scratchpad…"
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.repeat && !event.nativeEvent.isComposing && !practiceLocked && !currentQuestion.revealed) {
+                        event.preventDefault();
+                        void store.commit({ ...activeSession, question: { ...currentQuestion, revealed: true } });
+                      }
+                    }}
+                    placeholder="Your moves…"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
                     aria-label="Recall algorithm scratchpad"
                     data-testid="v3-recall-input"
                   />
@@ -958,6 +1109,7 @@ export function TrainView({
                     </button>
                   ) : (
                     <div className="v3-recall-revealed" data-testid="v3-recall-answer">
+                      <span className="v3-recall-reference">Reference algorithm</span>
                       <code className="v3-primary-alg v3-mono">
                         {pres.variant.notation}
                       </code>
@@ -966,10 +1118,13 @@ export function TrainView({
                           type="button"
                           className="v3-btn-primary"
                           data-testid="v3-recall-got-btn"
-                          disabled={store.pending}
+                          disabled={practiceLocked}
                           onClick={async () => {
-                            const updated = answer(activeSession, "got", null, false);
-                            await store.commit(nextQuestion(updated));
+                            if (responsePendingRef.current) return;
+                            responsePendingRef.current = true;
+                            focusNextRef.current = true;
+                            try { await store.commit(nextQuestion(answer(activeSession, "got", null, false))); }
+                            finally { responsePendingRef.current = false; }
                           }}
                         >
                           <Check size={15} />
@@ -979,10 +1134,13 @@ export function TrainView({
                           type="button"
                           className="v3-btn-secondary"
                           data-testid="v3-recall-missed-btn"
-                          disabled={store.pending}
+                          disabled={practiceLocked}
                           onClick={async () => {
-                            const updated = answer(activeSession, "missed", null, false);
-                            await store.commit(nextQuestion(updated));
+                            if (responsePendingRef.current) return;
+                            responsePendingRef.current = true;
+                            focusNextRef.current = true;
+                            try { await store.commit(nextQuestion(answer(activeSession, "missed", null, false))); }
+                            finally { responsePendingRef.current = false; }
                           }}
                         >
                           <XIcon size={15} />
@@ -1000,7 +1158,18 @@ export function TrainView({
 
       {/* EXECUTION MODE */}
       {routeMode === "execution" && (
-        <div className="v3-train-room v3-train-workspace" data-testid="v3-train-room-execution">
+        <div className="v3-train-room v3-train-workspace" data-testid="v3-train-room-execution"
+          id="v3-train-panel-execution" role="tabpanel" aria-labelledby="v3-train-mode-execution">
+          {(execHistory.error || execHistory.unsaved) && (
+            <div className="v3-collection-alert v3-train-exec-error" role="alert">
+              <p>{execHistory.error || "This attempt hasn’t saved yet."}</p>
+              {execHistory.unsaved && <button type="button" className="v3-btn-secondary"
+                data-testid="v3-exec-retry-save" disabled={execHistory.pending}
+                onClick={() => { if (execHistory.unsaved) void execHistory.save(execHistory.unsaved); }}>
+                Retry save
+              </button>}
+            </div>
+          )}
           {execLoading ? (
             <div className="v3-train-skeleton" role="status" aria-label="Loading execution cases">
               <div className="v3-skel-diagram" />
@@ -1056,12 +1225,14 @@ export function TrainView({
                 </div>
                 <div className="v3-exec-alg-info">
                   <h2>{exercise.caseName}</h2>
-                  <code className="v3-primary-alg v3-mono" data-testid="v3-exec-alg">
-                    {exercise.notation}
-                  </code>
-                  <p className="v3-exec-setup v3-mono">
-                    Setup: {exercise.setup}
-                  </p>
+                  <div className="v3-exec-reference">
+                    <span>Setup scramble</span>
+                    <code className="v3-exec-setup v3-mono">{exercise.setup}</code>
+                  </div>
+                  <div className="v3-exec-reference is-secondary">
+                    <span>Algorithm</span>
+                    <code className="v3-primary-alg v3-mono" data-testid="v3-exec-alg">{exercise.notation}</code>
+                  </div>
                 </div>
               </div>
 
@@ -1072,12 +1243,14 @@ export function TrainView({
                     visible &&
                     routeMode === "execution" &&
                     !settingsOpen &&
+                    !execHistory.loading &&
+                    !execHistory.loadFailed &&
                     !execHistory.pending &&
                     !execHistory.unsaved
                   }
                   visible={visible && routeMode === "execution"}
                   preferences={preferences}
-                  onActive={onExecutionTimerActive}
+                  onActive={handleExecutionActive}
                   save={(attempt) => void execHistory.save(attempt)}
                   last={execStats?.rows[0]}
                 />
@@ -1124,14 +1297,16 @@ export function TrainView({
                                 <button
                                   type="button"
                                   className={`v3-mini-btn ${row.manualPenalty === "+2" ? "is-active" : ""}`}
-                                  onClick={() => setPen("+2")}
+                                  disabled={executionLocked}
+                                  onClick={() => { if (!executionActiveRef.current) setPen("+2"); }}
                                 >
                                   +2
                                 </button>
                                 <button
                                   type="button"
                                   className={`v3-mini-btn ${row.manualPenalty === "dnf" ? "is-active" : ""}`}
-                                  onClick={() => setPen("dnf")}
+                                  disabled={executionLocked}
+                                  onClick={() => { if (!executionActiveRef.current) setPen("dnf"); }}
                                 >
                                   DNF
                                 </button>
@@ -1139,7 +1314,8 @@ export function TrainView({
                                   type="button"
                                   className="v3-mini-btn"
                                   aria-label="Delete execution attempt"
-                                  onClick={() => void execHistory.remove(row.id)}
+                                  disabled={executionLocked}
+                                  onClick={() => { if (!executionActiveRef.current) void execHistory.remove(row.id); }}
                                 >
                                   <Trash2 size={12} />
                                 </button>

@@ -222,7 +222,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     for (const [route, expectedTestId] of [
       ["/#/solve", "v3-solve-workspace"],
       ["/#/learn", "v3-learn-home"],
-      ["/#/train", "v3-train-setup"],
+      ["/#/train", "v3-train-home"],
       ["/#/race", "v3-race-hub"],
       ["/#/me", "v3-screen-profile"],
     ] as const) {
@@ -433,6 +433,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     // Start 10Q practice round, answer Q1, reload -> Q2 resumes locally
     await pageA.goto("/#/train");
+    await pageA.getByTestId("v3-train-start-recognition").click();
     await pageA.getByTestId("v3-train-col-full-oll").click();
     await pageA.getByTestId("v3-train-review-10q").click();
     await expect(pageA.getByTestId("v3-train-review-status")).toContainText(

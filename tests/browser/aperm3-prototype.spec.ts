@@ -191,11 +191,12 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await expect(page.getByTestId("v3-collection-f2l")).toBeVisible({ timeout: 10000 });
   });
 
-  test("TRAIN: lands in Full OLL Recognition, answers card, switches to Recall (Space safe)", async ({
+  test("TRAIN: choose Recognition from the landing, answer, then switch to Recall (Space safe)", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto("/#/train");
+    await page.getByTestId("v3-train-start-recognition").click();
 
     await expect(page.getByTestId("v3-train-room-recognition")).toBeVisible({ timeout: 15000 });
     const firstChoice = page.locator(".v3-choice-card").first();
