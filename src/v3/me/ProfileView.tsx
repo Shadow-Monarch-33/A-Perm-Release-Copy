@@ -1019,7 +1019,6 @@ export function ProfileView({
         >
           <div className="v3-profile-form-intro">
             <h3>Profile details &amp; goals</h3>
-            <p className="v3-profile-hint">Set your main event and weekly solve goal.</p>
             {!isSignedIn && account?.configured && (
               <div className="v3-profile-actions">
                 <button
@@ -1041,9 +1040,9 @@ export function ProfileView({
               </div>
             )}
           </div>
-          <div className={`v3-profile-form-grid${isSignedIn ? " is-signed-in" : ""}`}>
+          <div className="v3-profile-form-grid">
             {isSignedIn && (
-              <div className="v3-auth-field">
+              <div className="v3-auth-field v3-profile-name-field">
                 <label
                   className="v3-auth-label"
                   htmlFor="v3-profile-display-name"
@@ -1170,12 +1169,12 @@ export function ProfileView({
             </div>
           </div>
 
-          <p className="v3-profile-hint v3-profile-form-privacy">
-            {publicDisplayName
-              ? `Private. Your public Race handle is ${publicDisplayName}.`
-              : isSignedIn ? "Private to your account. Not shared to Race or Community." : "Saved only on this device."}
-          </p>
           <div className="v3-profile-form-footer">
+            <p className="v3-profile-hint v3-profile-form-privacy">
+              {publicDisplayName
+                ? `Race handle: ${publicDisplayName}. Your goals stay private.`
+                : isSignedIn ? "Your training goals stay private." : "Saved only on this device."}
+            </p>
             <div className="v3-profile-actions">
               {error && (
                 <p className="v3-inline-error" role="alert">

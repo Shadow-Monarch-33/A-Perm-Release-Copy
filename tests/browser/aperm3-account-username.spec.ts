@@ -56,6 +56,21 @@ test("registration claims the username, case-only changes work, and either login
     await expect(page.getByTestId("v3-profile-heading-name")).toHaveText(displayName);
     const username = page.getByRole("textbox", { name: "Username", exact: true });
     const save = page.getByRole("button", { name: "Save username", exact: true });
+    // Identity fields should share a baseline, not stretch the display name to match help text.
+    await page.setViewportSize({width: 1280, height: 800});
+    const displayField = await page.getByTestId("v3-profile-display-name-input").boundingBox();
+    const usernameField = await username.boundingBox();
+    expect(displayField && usernameField).toBeTruthy();
+    expect(Math.abs(displayField!.y - usernameField!.y)).toBeLessThanOrEqual(2);
+    expect(Math.abs(displayField!.height - usernameField!.height)).toBeLessThanOrEqual(4);
+    const practiceRow = await Promise.all(["v3-profile-fav-event-select", "v3-profile-method-input", "v3-profile-weekly-target-input"]
+      .map(id => page.getByTestId(id).boundingBox()));
+    expect(Math.max(...practiceRow.map(box => box!.y)) - Math.min(...practiceRow.map(box => box!.y))).toBeLessThanOrEqual(3);
+    await page.setViewportSize({width: 320, height: 720});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const form = page.getByRole("article", {name: "Edit profile and cubing goals"});
+    expect(await form.evaluate(el => Array.from(el.querySelectorAll("*")).filter(x => x.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).map(x => x.className))).toEqual([]);
+    await page.setViewportSize({width: 390, height: 844});
     await username.fill("Different_" + token);
     await expect(save).toBeDisabled();
     await expect(page.getByText(/next username change:/i)).toBeVisible();

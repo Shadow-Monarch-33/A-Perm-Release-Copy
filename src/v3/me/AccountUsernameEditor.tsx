@@ -10,7 +10,7 @@ export function AccountUsernameEditor({ identity, onSave, onRetry }: {
 }) {
   const id = useId();
   if (identity === undefined) return null;
-  if (!identity) return <div className="v3-auth-field"><p className="v3-profile-hint">Username is temporarily unavailable.</p><button className="v3-pill-btn" type="button" onClick={onRetry}>Retry username</button></div>;
+  if (!identity) return <div className="v3-auth-field v3-account-username-editor"><p className="v3-profile-hint">Username is temporarily unavailable.</p><button className="v3-pill-btn" type="button" onClick={onRetry}>Retry username</button></div>;
   return <UsernameInput key={identity.username ?? "new"} id={id} identity={identity} onSave={onSave} />;
 }
 
@@ -58,7 +58,7 @@ function UsernameInput({ id, identity, onSave }: { id: string; identity: Account
     <p className="v3-profile-hint" id={id + "-hint"}>
       {deadline
         ? `Next username change: ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(deadline)}. Capitalization can change anytime.`
-        : "3–24 letters, numbers, or underscores. You can rename once every seven days, or change capitalization anytime."}
+        : "3–24 letters, numbers, or underscores. Rename weekly; edit capitalization anytime."}
     </p>
     {error && <p className="v3-inline-error" role="alert">{error}</p>}
   </div>;

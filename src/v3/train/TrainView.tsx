@@ -23,7 +23,6 @@ import { formatStatistic } from "../../core/statistics";
 import { formatTime } from "../../core/timer";
 import { CaseDiagram } from "../../algorithms/components/CaseDiagram";
 import { caseStickers } from "../../algorithms/cube";
-import { algorithmCases } from "../../algorithms/data/cases";
 import type { VisualCase } from "../../algorithms/types";
 import { collection, collections } from "../../practice/collections";
 import { gradeRecall } from "../../practice/recallGrade";
@@ -49,9 +48,9 @@ import {
 } from "../../execution/records";
 import { useExecutionHistory } from "../../execution/useExecutionHistory";
 import { ExecutionTimer } from "../../execution/ExecutionTimer";
-import { CaseVisual, type LearnCollectionId } from "../learn/CaseVisual";
 import "./trainWorkbench.css";
 import "./executionWorkbench.css";
+import { ExecutionCasePreview } from "./ExecutionCasePreview";
 import { TrainLanding } from "./TrainLanding";
 
 function mapLearnCollectionToPractice(
@@ -224,6 +223,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     setExecutionActive(active);
     onExecutionTimerActive(active);
   }, [onExecutionTimerActive]);
+  const [execPreviewMode, setExecPreviewMode] = useState<"2d" | "3d">("2d");
   const executionLocked = executionActive || execHistory.pending || !!execHistory.unsaved;
   const practiceLocked = store.pending || !!store.retry;
   const hasUnsavedTrainWork = visible && !!(execHistory.unsaved || store.retry);
@@ -1234,36 +1234,14 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
             </div>
           ) : (
             <div className="v3-exec-layout">
-              <div className="v3-exec-case-stage">
-                <h2 className="v3-exec-case-title">{exercise.caseName}</h2>
-                <div className="v3-exec-case-figure">
-                  <CaseVisual
-                    collection={
-                      (execFamily === "oll" ||
-                      execFamily === "pll" ||
-                      execFamily === "f2l" ||
-                      execFamily === "cmll" ||
-                      execFamily === "coll"
-                        ? execFamily
-                        : "oll") as LearnCollectionId
-                    }
-                    entry={
-                      algorithmCases.find((c) => c.id === activeExecCase.id) ?? {
-                        id: activeExecCase.id,
-                        name: activeExecCase.name,
-                        familyId: execFamily,
-                        classification: activeExecCase.family.toUpperCase(),
-                        corners: [],
-                        edges: [],
-                        variants: activeExecCase.variants,
-                        references: [],
-                        contentVersion: 1,
-                        subgroup: activeExecCase.family.toUpperCase(),
-                      }
-                    }
-                    size={112}
-                  />
-                </div>
+              <div className="v3-exec-case-stage" data-family={exercise.family}>
+                <ExecutionCasePreview
+                  exercise={exercise}
+                  activeCase={activeExecCase}
+                  locked={executionLocked}
+                  view={execPreviewMode}
+                  onView={setExecPreviewMode}
+                />
                 <div className="v3-exec-alg-info">
                   <div className="v3-exec-reference">
                     <span>Setup scramble</span>

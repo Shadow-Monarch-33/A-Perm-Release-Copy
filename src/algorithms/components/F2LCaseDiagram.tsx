@@ -7,6 +7,7 @@ interface F2LCaseDiagramProps {
   name?: string;
   label?: string;
   size?: number;
+  compact?: boolean;
 }
 
 // Isometric projection math:
@@ -75,6 +76,7 @@ export const F2LCaseDiagram = memo(function F2LCaseDiagram({
   name,
   label,
   size = 140,
+  compact = false,
 }: F2LCaseDiagramProps) {
   const data: F2LCaseDiagramData | undefined =
     F2L_DIAGRAM_DATA[caseId] || F2L_DIAGRAM_DATA["import-logiqx-f2l-1"];
@@ -131,7 +133,7 @@ export const F2LCaseDiagram = memo(function F2LCaseDiagram({
   return (
     <svg
       className="case-diagram f2l-case-diagram"
-      viewBox="0 0 200 195"
+      viewBox={compact ? "41 52 118 128" : "0 0 200 195"}
       width={size}
       height={size}
       role="img"
