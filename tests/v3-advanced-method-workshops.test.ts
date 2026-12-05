@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cube3x3x3 } from "cubing/puzzles";
 import { CFCE_WORKSHOP, HEISE_WORKSHOP, MEHTA_WORKSHOP, WATERMAN_WORKSHOP, YRURU_WORKSHOP, ZB_WORKSHOP } from "../src/v3/learn/advancedMethodWorkshops";
+import { COLUMNS_WORKSHOP, CORNERS_WORKSHOP } from "../src/v3/learn/familyMethodWorkshops";
 import { Alg } from "cubing/alg";
 import { projectCube } from "../src/core/cubePreview";
 import { projectSyncCube } from "../src/v3/cube/stagePresets";
@@ -44,6 +45,50 @@ function checkpoints(workshop: readonly MethodStageEntry[]) {
 }
 
 describe("advanced worked solve checkpoints", () => {
+  it("Gottlieb: four free pairs before cross, orientation before permutation, and a real PLL", () => {
+    const { starts, ends: [pairs, corners, f2l] } = checkpoints(COLUMNS_WORKSHOP);
+    const assembled = [[9, 5], [11, 6], [10, 7], [8, 4]];
+    const step = COLUMNS_WORKSHOP[0].examples![0];
+    const moves = step.alg!.split(" ");
+    for (let n = 0; n <= 4; n++) {
+      const state = cube.applyAlg(step.setup!).applyAlg(moves.slice(0, 3 * n).join(" ")).patternData;
+      expect(assembled.filter(([e, c]) => solved(state.EDGES, [e]) && solved(state.CORNERS, [c]))).toEqual(assembled.slice(0, n));
+      expect(solved(state.EDGES, down)).toBe(false);
+    }
+    expect(starts[0]).not.toEqual(pairs);
+    expect(oriented(pairs.CORNERS, top)).toBe(1);
+    expect(oriented(corners.CORNERS, top)).toBe(4);
+    expect(solved(corners.CORNERS, [...top, ...down])).toBe(false);
+    expect(solved(corners.EDGES, equator) && solved(corners.CORNERS, down)).toBe(true);
+    expect(solved(corners.EDGES, down)).toBe(false);
+    expect(oriented(corners.EDGES, top)).toBeLessThan(4);
+    expect(solved(f2l.CORNERS, down) && solved(f2l.EDGES, [...down, ...equator])).toBe(true);
+    expect(oriented(f2l.EDGES, top) + oriented(f2l.CORNERS, top)).toBe(8);
+    expect(top.filter(i => f2l.CORNERS.pieces[i] !== i)).toHaveLength(2);
+    expect(top.filter(i => f2l.EDGES.pieces[i] !== i)).toHaveLength(2);
+  });
+
+  it("Storer: corners, cap positions, cap flips, equator positions, then two flipped equator edges", () => {
+    const { starts, ends } = checkpoints(CORNERS_WORKSHOP);
+    const caps = [...top, ...down];
+    const [first, corners, capPositions, capFlips, equatorPositions] = ends;
+    expect(solved(starts[0].CORNERS, down)).toBe(false);
+    expect(solved(first.CORNERS, down)).toBe(true);
+    expect(solved(first.CORNERS, top)).toBe(false);
+    for (const state of ends.slice(1)) {
+      expect(solved(state.CORNERS, caps)).toBe(true);
+      expect(state.CENTERS).toEqual(cube.patternData.CENTERS);
+    }
+    expect(solved(corners.EDGES, caps, false)).toBe(false);
+    expect(solved(capPositions.EDGES, caps, false)).toBe(true);
+    expect(caps.filter(i => capPositions.EDGES.orientation[i])).toEqual([0]);
+    expect(solved(capFlips.EDGES, caps)).toBe(true);
+    expect(equator.filter(i => capFlips.EDGES.pieces[i] !== i)).toEqual(equator);
+    expect(solved(equatorPositions.EDGES, caps)).toBe(true);
+    expect(solved(equatorPositions.EDGES, equator, false)).toBe(true);
+    expect(equator.filter(i => equatorPositions.EDGES.orientation[i])).toEqual([8, 10]);
+  });
+
   it("CFCE builds all four pairs, solves corners, then both orients and permutes edges", () => {
     const { starts, ends } = checkpoints(CFCE_WORKSHOP);
     const [cross, f2l, cll] = ends;

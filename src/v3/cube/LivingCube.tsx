@@ -18,6 +18,7 @@ export function LivingCube({
   suspended = false,
   compact = false,
   showModeToggle = false,
+  mobilePreviewOpen = true,
   ariaLabel,
 }: {
   eventId?: EventId;
@@ -27,6 +28,7 @@ export function LivingCube({
   suspended?: boolean;
   compact?: boolean;
   showModeToggle?: boolean;
+  mobilePreviewOpen?: boolean;
   ariaLabel?: string;
 }) {
   const supportsTactile3D = eventId === "333" || eventId === "333oh";
@@ -35,9 +37,8 @@ export function LivingCube({
       ? window.matchMedia("(max-width: 767px)").matches
       : false,
   );
-  const [prefer2D, setPrefer2D] = useState(false);
-  const [selected3D, setSelected3D] = useState<EventId | null>(null);
-  const [unavailable3D, setUnavailable3D] = useState<EventId | null>(null);
+  const [choices, setChoices] = useState<Partial<Record<EventId, boolean>>>({});
+  const [unavailable3D, setUnavailable3D] = useState<Partial<Record<EventId, boolean>>>({});
   const other3DPuzzle = previewPuzzle3D[eventId as keyof typeof previewPuzzle3D];
 
   useEffect(() => {
@@ -49,16 +50,17 @@ export function LivingCube({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  if (suspended) {
-    return null;
-  }
+  // A closed mobile preview has no layout box for a WebGL canvas.
+  if (suspended || (isMobileViewport && !mobilePreviewOpen)) return null;
 
-  const renderTactile = supportsTactile3D && !prefer2D && (!isMobileViewport || !scramble);
-  const renderOther3D = other3DPuzzle && selected3D === eventId && unavailable3D !== eventId;
   const isClock = eventId === "clock";
-  const renderClock3D = isClock && selected3D === eventId;
-  const render3D = Boolean(renderTactile || renderOther3D || renderClock3D);
-  const canToggle = supportsTactile3D ? !isMobileViewport : Boolean(other3DPuzzle || isClock);
+  const canToggle = supportsTactile3D || Boolean(other3DPuzzle) || isClock;
+  const failed3D = Boolean(unavailable3D[eventId]);
+  const wants3D = choices[eventId] ?? !isClock;
+  const render3D = canToggle && wants3D && !failed3D;
+  const renderTactile = supportsTactile3D && render3D;
+  const renderOther3D = other3DPuzzle && render3D;
+  const renderClock3D = isClock && render3D;
 
   return (
     <div
@@ -85,7 +87,7 @@ export function LivingCube({
           puzzle={other3DPuzzle}
           name={getPuzzle(eventId).name}
           scramble={scramble}
-          onUnavailable={() => setUnavailable3D(eventId)}
+          onUnavailable={() => setUnavailable3D((prev) => ({ ...prev, [eventId]: true }))}
         />
       ) : (
         <div className="v3-living-cube-2d" data-large-net={largeNetEvents.has(eventId) || undefined}>
@@ -98,17 +100,14 @@ export function LivingCube({
         </div>
       )}
 
-      {Boolean(scramble) && unavailable3D === eventId && <span className="v3-puzzle-scramble-status" role="status">3D unavailable. Showing 2D.</span>}
+      {Boolean(scramble) && failed3D && <span className="v3-puzzle-scramble-status" role="status">3D unavailable. Showing 2D.</span>}
       {showModeToggle && canToggle && Boolean(scramble) && (
         <button
           type="button"
           className="v3-cube-toggle"
           onClick={() => {
-            if (supportsTactile3D) setPrefer2D((v) => !v);
-            else {
-              setUnavailable3D(null);
-              setSelected3D(render3D ? null : eventId);
-            }
+            setChoices((prev) => ({ ...prev, [eventId]: !render3D }));
+            if (failed3D) setUnavailable3D((prev) => ({ ...prev, [eventId]: false }));
           }}
           aria-label={render3D ? (isClock ? "Switch to Clock 2D preview" : "Switch to flat 2D net") : supportsTactile3D ? "Switch to interactive 3D cube" : "Switch to interactive 3D puzzle"}
         >

@@ -961,6 +961,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                 <div className="v3-train-cube-mat">
                   <CaseDiagram
                     entry={pres.entry}
+                    vivid={routeMode === "recognition"}
                     focus={
                       activeSession.config.collectionId === "eo" ||
                       activeSession.config.collectionId === "cp"

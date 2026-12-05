@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const [method, stage, moves] of [["mehta", "3qb", 3], ["zb", "zbls", 4], ["waterman", "layer", 4], ["cfce", "cross", 5], ["yruru", "cp-line", 3], ["heise", "match-eo", 1]] as const) {
+for (const [method, stage, moves] of [["mehta", "3qb", 3], ["zb", "zbls", 4], ["waterman", "layer", 4], ["cfce", "cross", 5], ["yruru", "cp-line", 3], ["heise", "match-eo", 1], ["columns", "centers-edges", 4], ["corners", "equator-permutation", 4]] as const) {
   test(`${method} plays its checked lesson on the rounded cube and links its sources`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(`/#/learn/method/${method}/${stage}`);
@@ -20,6 +20,8 @@ for (const [method, stage, moves] of [["mehta", "3qb", 3], ["zb", "zbls", 4], ["
 }
 
 for (const [method, stages] of [
+  ["columns", ["columns", "corners", "centers-edges", "ep"]],
+  ["corners", ["first-corners", "remaining-corners", "edges", "cap-orientation", "equator-permutation", "equator-orientation"]],
   ["heise", ["squares", "match-eo", "edges-corners", "3corners"]],
   ["cfce", ["cross", "f2l", "cll", "ell"]],
   ["yruru", ["cp-line", "peo", "eobf", "f2l", "ll"]],

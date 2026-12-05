@@ -84,6 +84,12 @@ test.describe("Social V1 against the isolated Auth and database", () => {
 
       await login(ap, a.email, a.password);
       await login(bp, b.email, b.password);
+      await ap.goto("/#/race");
+      const friendShortcuts = ap.locator(".race-exchange-people");
+      await expect(friendShortcuts.getByRole("link", { name: "Friends", exact: true })).toBeVisible();
+      await friendShortcuts.getByRole("link", { name: "Invitations", exact: true }).click();
+      await expect(ap.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
+      await ap.goto("/#/profile");
       await ap.getByRole("button", { name: "Find cubers", exact: true }).click();
       await expect(ap).toHaveURL(/profile\/social/);
       await ap.getByRole("searchbox", { name: "Search cubers" }).fill(b.handle);

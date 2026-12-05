@@ -10,10 +10,10 @@ _Screenshots are from a local preview with demo solve data._
 
 | Workspace | What it does |
 | --- | --- |
-| **Solve** | Time multiple puzzles, generate event scrambles, and check the result in a 2D or rotatable 3D preview. Square-1 uses a readable two-layer diagram. Use optional inspection, apply +2 or DNF, and keep solves organized in sessions. Scramble Options shows the starting hold for each puzzle before the first move. |
+| **Solve** | Time multiple puzzles, generate event scrambles, and check the result in a 2D or rotatable 3D preview. The preview opens in 3D when available; Clock opens in 2D with an optional 3D view, and Square-1 uses a readable two-layer diagram. Use optional inspection, apply +2 or DNF, and keep solves organized in sessions. Scramble Options shows the starting hold for each puzzle before the first move. |
 | **Learn** | Browse solving methods and verified case collections, including full and 2-look OLL and PLL. Use static diagrams, step through a 3D example, and save favorites. |
 | **Train** | Choose a drill before a case loads. Identify cases with the **1–4** keys in **Recognition**, use the optional scratchpad before revealing and grading an algorithm in **Recall**, or time repetitions on a real cube in **Execution**. Warm up or revisit missed cases in a 10-question round. Pick up a drill when you switch modes, and retry an execution save without recording a second attempt. |
-| **Race** | Start the Daily from Race, build a custom challenge on desktop, join a 1v1 by room code, or race a past solve. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
+| **Race** | Start the Daily from Race, build a custom challenge on desktop, join a 1v1 by room code, or race a past solve. On roomy screens, preview a shared ghost or challenge link without leaving the app. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
 | **Profile** | Track personal bests, recent solve trends, practice activity, and goals. With an account, sync progress, choose whether to share a cubing profile, and manage friends, follows, requests, and visibility. |
 
 | Learn | Train |
@@ -30,14 +30,14 @@ _Screenshots are from a local preview with demo solve data._
 <details>
 <summary>See a Recognition drill</summary>
 
-![Recognition drill with a PLL diagram and four numbered case choices](docs/screenshots/train-recognition.png)
+![Recognition drill with a vibrant OLL orientation diagram and numbered case choices](docs/screenshots/train-recognition.png)
 
 </details>
 
 <details>
 <summary>See the Race hub</summary>
 
-![Race workspace with Daily and custom challenge controls beside Live Battle and mode shortcuts](docs/screenshots/race.png)
+![Race workspace with Daily and custom challenges, Live Battle, and shared race links](docs/screenshots/race.png)
 
 </details>
 
@@ -58,6 +58,8 @@ _Screenshots are from a local preview with demo solve data._
 See [the Social V1 notes](docs/social-v1.md) for privacy defaults, the isolated friend-invite setup, and release boundaries.
 
 </details>
+
+**New worked solves:** [Columns First (Gottlieb’s PCMS variant)](https://mzrg.com/rubik/methods/col3/) and [Corners First (Storer’s route)](https://www.cs.brandeis.edu/~storer/JimPuzzles/RUBIK/Rubik3x3x3/Rubik3x3x3.pdf#page=7). Each has a complete example with verified intermediate states, static diagrams, and 3D replay.
 
 ## Run locally
 

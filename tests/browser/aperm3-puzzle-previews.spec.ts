@@ -19,7 +19,6 @@ for (const name of puzzleNames) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#/solve");
     await selectPuzzle(page, name);
-    await page.getByRole("button", { name: "Switch to interactive 3D puzzle" }).click();
     const preview = page.getByTestId("v3-puzzle-scramble-3d");
     await expect(preview).toHaveAttribute("data-ready", "true", { timeout: 12000 });
     const player = preview.locator("twisty-player");
@@ -87,7 +86,6 @@ test("Square-1 stays in 2D and the 6×6 falls back if WebGL is unavailable", asy
   await expect(page.getByRole("img", { name: "Square-1 scramble preview" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Switch to interactive 3D puzzle" })).toHaveCount(0);
   await selectPuzzle(page, "6×6×6");
-  await page.getByRole("button", { name: "Switch to interactive 3D puzzle" }).click();
   await expect(page.getByText("3D unavailable. Showing 2D.")).toBeVisible();
   await expect(page.getByRole("img", { name: "6×6×6 scramble preview" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -112,4 +110,25 @@ test("Scramble Options explains the starting hold, including draft FTO guidance"
     if (name === "FTO") await expect(guide.getByRole("link")).toHaveText("January WCA draft");
     await page.getByRole("button", { name: "Close modal" }).click();
   }
+});
+
+
+test("mobile opens 3×3 in 3D, and manual choices stay with their puzzle", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/solve");
+  const card = page.getByTestId("v3-living-cube");
+  await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: "Show cube preview" }).click();
+  for (const name of ["3×3×3", "3×3 OH"]) {
+    await selectPuzzle(page, name);
+    await expect(card.getByTestId("v3-tactile-cube")).toBeVisible();
+  }
+  await selectPuzzle(page, "3×3×3");
+  await page.getByRole("button", { name: "Switch to flat 2D net" }).click();
+  await expect(card.getByRole("img", { name: /Scramble cube net/ })).toBeVisible();
+  await selectPuzzle(page, "2×2×2");
+  await expect(card.getByTestId("v3-puzzle-scramble-3d")).toHaveAttribute("data-ready", "true");
+  await selectPuzzle(page, "3×3×3");
+  await expect(card.getByRole("img", { name: /Scramble cube net/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

@@ -84,3 +84,25 @@ test("Train fills a large desktop without tinting the diagram before or after an
   await expect(frame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   expect(await colors()).toEqual(before);
 });
+
+test("Recognition colors use the actual OLL facelets, preserving two-look focus masks", async ({ page }) => {
+  await page.goto("/#/train/recognition?collection=full-oll");
+  const diagram = page.locator(".v3-train-cube-mat .case-diagram");
+  const tiles = diagram.locator("[data-sticker]");
+  await expect(tiles).toHaveCount(21);
+  const check = () => tiles.evaluateAll(nodes => nodes.map(n => ({
+    face: n.getAttribute("data-sticker"), paint: n.getAttribute("fill")
+  })));
+  const full = await check();
+  expect(new Set(full.map(n => n.face)).size).toBeGreaterThan(3);
+  for (const n of full) expect(n.paint).toContain("--train-sticker-" + n.face);
+  await page.goto("/#/train/recognition?collection=eo");
+  await expect(tiles).toHaveCount(21);
+  await expect(diagram.locator('[fill="var(--cube-unoriented)"]')).toHaveCount(12);
+  await page.goto("/#/train/recognition?collection=cp");
+  await expect(tiles).toHaveCount(21);
+  await expect(diagram.locator('[fill="var(--cube-unoriented)"]')).toHaveCount(4);
+  await page.goto("/#/train/recall?collection=full-oll");
+  await expect(tiles).toHaveCount(21);
+  await expect(diagram.locator('[fill*="--train-sticker"]')).toHaveCount(0);
+});

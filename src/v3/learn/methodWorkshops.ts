@@ -320,6 +320,8 @@ export const LAU_WORKSHOP: readonly MethodStageEntry[] = [
   }),
 ];
 
+import { COLUMNS_WORKSHOP, CORNERS_WORKSHOP } from "./familyMethodWorkshops";
+
 export const METHOD_WORKSHOPS: Readonly<Partial<Record<string, readonly MethodStageEntry[]>>> = {
   petrus: PETRUS_WORKSHOP,
   belt: BELT_WORKSHOP,
@@ -330,4 +332,6 @@ export const METHOD_WORKSHOPS: Readonly<Partial<Record<string, readonly MethodSt
   cfce: CFCE_WORKSHOP,
   heise: HEISE_WORKSHOP,
   yruru: YRURU_WORKSHOP,
+  columns: COLUMNS_WORKSHOP,
+  corners: CORNERS_WORKSHOP,
 };

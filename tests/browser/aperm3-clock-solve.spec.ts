@@ -27,9 +27,6 @@ for (const width of [1440, 390]) {
     if (width < 500) await page.getByRole("button", { name: "Show cube preview" }).click();
 
     const preview = page.getByTestId("v3-clock-preview");
-    if (await preview.getAttribute("data-mode") === "3d") {
-      await page.getByRole("button", { name: "Switch to Clock 2D preview" }).click();
-    }
     await expect(preview).toHaveAttribute("data-mode", "2d");
     await expect.poll(() => faceAngles(preview)).toEqual(expectedAngles);
     await expect(preview.locator('[data-side="front"]')).toHaveAttribute("data-shell", "light");

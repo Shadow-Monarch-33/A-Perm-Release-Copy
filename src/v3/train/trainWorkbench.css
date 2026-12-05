@@ -659,3 +659,16 @@
   }
   .v3-train-page .v3-recall-panel .v3-recall-revealed > .v3-primary-alg { font-size: .9rem; line-height: 1.35; }
 }
+
+/* Recognition shows the verified colors of this example, not invented accents.
+   Yellow stays the brightest sticker; the two-look focus masks remain neutral. */
+.v3-train-page[data-train-mode="recognition"] .case-diagram {
+  --train-sticker-U: #ffed47;
+  --train-sticker-F: #16ab70;
+  --train-sticker-R: #e75057;
+  --train-sticker-B: #327fe0;
+  --train-sticker-L: #f28c3b;
+  --train-sticker-D: #f6f8ff;
+  --cube-outline: #293441;
+  --cube-unoriented: #637181;
+}

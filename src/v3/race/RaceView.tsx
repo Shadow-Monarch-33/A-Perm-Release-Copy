@@ -8,6 +8,7 @@ import type { SolvingSession } from "../../data/sessions";
 import type { Solve } from "../../data/solves";
 import type { PublicSolve } from "../../challenges/communityApi";
 import { ChallengesLoader } from "../../challenges/ChallengesLoader";
+import { RaceExchange } from "./RaceExchange";
 import "./raceWorkbench.css";
 
 const Multiplayer = lazy(() =>
@@ -298,6 +299,8 @@ export function RaceView({
           </section>
         </div>
       )}
+
+      {view === "hub" && <RaceExchange />}
 
       {liveVisited && (
         <div hidden={view !== "battle"} className="v3-race-arena-wrap">

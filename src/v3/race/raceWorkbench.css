@@ -507,3 +507,34 @@
 
   .v3-race-page .battle-race-timer .timer-area:not(.immersive-timer) .timer-digits { font-size: clamp(3.1rem, 14vw, 4.3rem); }
 }
+
+/* A portable race can be opened without visiting its sender's URL. On short
+   screens the existing Ghost and Challenges views keep their link controls. */
+.v3-race-exchange { display: none; }
+@media (min-width: 880px) and (min-height: 740px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) {
+    grid-template-areas: "title title" "play ways" "exchange exchange";
+  }
+  .v3-race-exchange {
+    grid-area: exchange; display: flex; align-items: stretch; min-width: 0;
+    border-top: 2px solid var(--race-rule); padding-top: clamp(14px, 2vh, 23px);
+    gap: clamp(16px, 3vw, 40px);
+  }
+  .race-exchange-import { flex: 1.48 1 0; min-width: 0; }
+  .race-exchange-people { flex: 1 1 0; min-width: 0; }
+  .v3-race-exchange h2 { display: flex; align-items: center; gap: 9px; color: var(--v3-ink);
+    font: 700 clamp(1.12rem,1.7vw,1.45rem)/1.2 var(--v3-font-display); margin: 0 0 12px; }
+  .v3-race-exchange h2 svg { color: var(--race-ink); }
+  .race-exchange-import form { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; max-width: 64rem; }
+  .race-exchange-import label { color: var(--v3-ink-2); font-size: .83rem; font-weight: 650; }
+  .race-exchange-input,.race-exchange-people > div { display: flex; align-items: center; gap: 8px; }
+  .race-exchange-input { flex: 1 1 220px; }
+  .race-exchange-input input { min-width: 0; width: 100%; height: 39px; border: 1px solid var(--race-rule);
+    background: var(--v3-well); color: var(--v3-ink); border-radius: 7px; padding-inline: 12px; font: inherit; }
+  .race-exchange-input button,.race-exchange-people a { display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; min-height: 39px; border: 1px solid var(--race-rule); border-radius: 7px; padding-inline: 12px;
+    color: var(--race-ink); text-decoration: none; font-size: .86rem; font-weight: 650; background: var(--v3-surface); }
+  .race-exchange-import form p { width: 100%; margin: 0; color: var(--v3-ink-2); }
+  .race-exchange-input button:disabled { opacity: .55; }
+  .race-exchange-people a:hover { background: var(--race-wash); }
+}

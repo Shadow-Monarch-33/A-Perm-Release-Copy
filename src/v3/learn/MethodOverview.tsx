@@ -36,6 +36,8 @@ const BUILD_STAGE_PREVIEWS: Readonly<Partial<Record<string, readonly string[]>>>
   waterman: ["layer"],
   cfce: ["cross", "f2l"],
   heise: ["squares", "match-eo"],
+  columns: ["columns", "centers-edges"],
+  corners: ["first-corners"],
   yruru: ["cp-line", "peo", "eobf", "f2l"],
 };
 
@@ -539,7 +541,7 @@ export function MethodOverview({
             </div>
           )}
 
-          {["mehta", "zb", "waterman", "cfce", "heise", "yruru"].includes(method.id) && isWorkshop && (
+          {["mehta", "zb", "waterman", "cfce", "heise", "yruru", "columns", "corners"].includes(method.id) && isWorkshop && (
             <footer className="v3-stage-source-note">
               <p>One verified worked solve, not a complete algorithm library.</p>
               <div className="v3-stage-refs" aria-label="Method sources">

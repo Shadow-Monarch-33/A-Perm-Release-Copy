@@ -210,7 +210,8 @@ export function SolveStage({
             eventId={eventId}
             scramble={previewPending ? "" : scramble}
             snapSolvedSerial={snapSolvedSerial}
-            suspended={suspendedCube}
+            suspended={suspendedCube || !visible}
+            mobilePreviewOpen={mobilePreviewOpen}
             compact
             showModeToggle
           />

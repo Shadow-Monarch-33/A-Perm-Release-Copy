@@ -24,6 +24,8 @@ const WORKSHOPS = [
   { id: "cfce", title: "CFCE", summary: "Build a cross and F2L pairs, then solve last-layer corners before edges." },
   { id: "heise", title: "Heise", summary: "Fit four squares together, orient the edges, and finish with a corner commutator." },
   { id: "yruru", title: "YruRU", summary: "Start with corner permutation and reduce the finish to R and U turns." },
+  { id: "columns", title: "Columns First", summary: "Build four free pairs in Michael Gottlieb’s PCMS variant, then finish with PLL." },
+  { id: "corners", title: "Corners First", summary: "Solve the corners, then the cap edges and equator in J. A. Storer’s route." },
 ].filter(({ id }) => Boolean(METHOD_WORKSHOPS[id]));
 
 const CASE_DESCRIPTIONS = {
@@ -117,7 +119,7 @@ export function LearnHome({
         </div>
       </section>
 
-      <section className="v3-ledger-more" aria-label="Additional documented methods">
+      {otherMethods.length > 0 && <section className="v3-ledger-more" aria-label="Additional documented methods">
         <button
           type="button"
           className="v3-ledger-card v3-ledger-more-trigger"
@@ -140,7 +142,7 @@ export function LearnHome({
             </button>
           ))}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }
