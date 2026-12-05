@@ -1,25 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Alg, Move } from "cubing/alg";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
 import { TactileCube3D } from "../cube/TactileCube3D";
-import { resolveStageSetup, stageTurnLayout, type StagePresetId } from "../cube/stagePresets";
+import { resolveStageSetup, type StagePresetId } from "../cube/stagePresets";
 
+import { playableMoves } from "./stageReplay";
 import "./stageCubePreview.css";
 
 const MOVE_MS = 1000;
-
-function playableMoves(alg: string | undefined): string[] {
-  if (!alg) return [];
-  try {
-    const moves = [...new Alg(alg).expand().childAlgNodes()]
-      .filter((node) => node instanceof Move)
-      .map((move) => move.toString());
-    return moves.every((move) => stageTurnLayout(move) !== null) ? moves : [];
-  } catch {
-    return [];
-  }
-}
 
 export function StageCubePreview({
   title,

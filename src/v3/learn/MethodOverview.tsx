@@ -1,3 +1,4 @@
+import { compactCubeNotation } from "../../algorithms/compactNotation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { methods } from "../../algorithms/data/methods";
@@ -95,7 +96,7 @@ function genericStagePreset(
   return "abstract-centers";
 }
 
-function buildMethodStages(methodId: string): readonly MethodStageEntry[] {
+export function buildMethodStages(methodId: string): readonly MethodStageEntry[] {
   const workshop = METHOD_WORKSHOPS[methodId];
   if (workshop) return workshop;
 
@@ -322,15 +323,15 @@ function buildMethodStages(methodId: string): readonly MethodStageEntry[] {
       preset:
         stage.stageNumber === 1
           ? "lbl-cross"
-          : stage.stageNumber === 4
-            ? "cfop-oll"
-            : "lbl-layers",
-      examples: stage.situations.slice(0, 3).map((sit) => ({
+          : stage.stageNumber <= 3
+            ? "lbl-layers"
+            : stage.stageNumber <= 5 ? "cfop-oll" : "cfop-pll",
+      examples: stage.situations.map((sit) => ({
         id: sit.id,
         title: sit.name,
         detail: `${sit.pattern} — ${sit.explanation}`,
         alg: sit.alg,
-        setup: stage.stageNumber <= 3 ? sit.setup : undefined,
+        setup: sit.setup,
       })),
       collectionLinks:
         stage.stageNumber === 4
@@ -416,7 +417,7 @@ export function MethodOverview({
     activeStage.examples?.find((e) => e.id === activeStage.defaultExampleId) ??
     null;
   const effectivePreset = activeExample?.preset ?? activeStage.preset;
-  const effectiveSetup = activeExample?.setup;
+  const effectiveSetup = activeExample?.setup === undefined ? undefined : compactCubeNotation(activeExample.setup);
 
   return (
     <div className="v3-method-overview" data-testid={`v3-method-overview-${method.id}`}>
@@ -458,7 +459,7 @@ export function MethodOverview({
           title={activeStage.title}
           preset={effectivePreset}
           setup={effectiveSetup}
-          alg={activeExample?.alg}
+          alg={activeExample?.alg === undefined ? undefined : compactCubeNotation(activeExample.alg)}
           viewMode={viewMode}
           onViewMode={setViewMode}
         />
@@ -521,7 +522,7 @@ export function MethodOverview({
                       <div className="v3-stage-example-copy">
                         <div className="v3-stage-example-top">
                           <strong>{ex.title}</strong>
-                          {ex.alg && <code className="v3-mono">{ex.alg}</code>}
+                          {ex.alg && <code className="v3-mono">{compactCubeNotation(ex.alg)}</code>}
                         </div>
                         <p>{ex.detail}</p>
                       </div>
@@ -532,7 +533,7 @@ export function MethodOverview({
                   <div key={ex.id} className="v3-stage-example-row">
                     <div className="v3-stage-example-top">
                       <strong>{ex.title}</strong>
-                      {ex.alg && <code className="v3-mono">{ex.alg}</code>}
+                      {ex.alg && <code className="v3-mono">{compactCubeNotation(ex.alg)}</code>}
                     </div>
                     <p>{ex.detail}</p>
                   </div>
@@ -544,11 +545,6 @@ export function MethodOverview({
           {["mehta", "zb", "waterman", "cfce", "heise", "yruru", "columns", "corners"].includes(method.id) && isWorkshop && (
             <footer className="v3-stage-source-note">
               <p>One verified worked solve, not a complete algorithm library.</p>
-              <div className="v3-stage-refs" aria-label="Method sources">
-                {method.references.map((reference) => (
-                  <a key={reference.url} className="v3-ref-link" href={reference.url} target="_blank" rel="noreferrer">{reference.title}</a>
-                ))}
-              </div>
             </footer>
           )}
         </article>

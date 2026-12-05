@@ -25,7 +25,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -72,7 +72,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -102,14 +102,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       }
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -119,7 +119,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "L",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -188,7 +188,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -205,7 +205,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "B",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -215,7 +215,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -252,7 +252,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -282,7 +282,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -301,7 +301,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-3": {
     "U": [
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -358,7 +358,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -388,14 +388,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       }
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -444,7 +444,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-4": {
     "U": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -501,7 +501,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -538,7 +538,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -568,7 +568,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -587,7 +587,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-5": {
     "U": [
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -597,7 +597,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -644,7 +644,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -681,7 +681,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -691,7 +691,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -711,7 +711,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -730,7 +730,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-6": {
     "U": [
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -760,7 +760,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -777,7 +777,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -787,7 +787,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -817,14 +817,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       }
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -873,7 +873,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-7": {
     "U": [
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -883,7 +883,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -903,7 +903,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -920,7 +920,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -930,7 +930,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -960,14 +960,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       }
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -977,7 +977,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -997,7 +997,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -1016,7 +1016,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-8": {
     "U": [
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -1026,7 +1026,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -1046,7 +1046,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -1063,7 +1063,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -1073,7 +1073,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -1103,14 +1103,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       }
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -1120,7 +1120,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -1140,7 +1140,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -1159,7 +1159,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-9": {
     "U": [
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -1189,7 +1189,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -1206,7 +1206,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "B",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -1216,7 +1216,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -1246,14 +1246,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       }
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -1312,7 +1312,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -1332,7 +1332,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -1349,7 +1349,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -1359,7 +1359,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -1389,14 +1389,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       }
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -1406,7 +1406,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -1445,7 +1445,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-11": {
     "U": [
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -1455,7 +1455,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -1475,7 +1475,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -1492,7 +1492,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -1502,7 +1502,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -1539,7 +1539,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -1549,7 +1549,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "U",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -1569,7 +1569,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -1598,7 +1598,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -1618,7 +1618,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -1635,7 +1635,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -1645,7 +1645,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -1682,7 +1682,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -1692,7 +1692,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -1712,7 +1712,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -1741,7 +1741,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -1761,7 +1761,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -1778,7 +1778,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -1788,7 +1788,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -1825,7 +1825,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -1835,7 +1835,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -1855,7 +1855,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -1884,7 +1884,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -1904,7 +1904,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -1921,7 +1921,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -1931,7 +1931,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -1961,14 +1961,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       }
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -1978,7 +1978,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -2017,7 +2017,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-15": {
     "U": [
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -2074,7 +2074,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -2104,14 +2104,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       }
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -2217,7 +2217,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -2247,14 +2247,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       }
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -2313,7 +2313,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -2333,7 +2333,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -2350,7 +2350,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 1
       },
@@ -2360,7 +2360,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -2397,7 +2397,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -2407,7 +2407,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -2427,7 +2427,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -2456,7 +2456,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -2476,7 +2476,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -2493,7 +2493,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -2503,7 +2503,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -2533,14 +2533,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       }
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -2550,7 +2550,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -2589,7 +2589,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-19": {
     "U": [
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -2599,7 +2599,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -2619,7 +2619,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -2636,7 +2636,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -2646,7 +2646,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -2683,7 +2683,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -2693,7 +2693,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -2713,7 +2713,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -2732,7 +2732,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-20": {
     "U": [
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -2742,7 +2742,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -2762,7 +2762,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -2779,7 +2779,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 1
       },
@@ -2789,7 +2789,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -2819,14 +2819,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       }
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -2836,7 +2836,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -2905,7 +2905,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -2922,7 +2922,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -2932,7 +2932,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -2969,7 +2969,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -2999,7 +2999,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -3028,7 +3028,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -3075,7 +3075,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -3105,14 +3105,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       }
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -3122,7 +3122,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -3171,7 +3171,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -3218,7 +3218,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -3255,7 +3255,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -3265,7 +3265,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -3285,7 +3285,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -3314,7 +3314,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -3334,7 +3334,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -3351,7 +3351,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -3361,7 +3361,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -3391,14 +3391,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       }
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -3408,7 +3408,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -3457,7 +3457,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -3487,7 +3487,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       }
@@ -3504,7 +3504,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "L",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -3541,7 +3541,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "U",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -3551,7 +3551,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -3590,7 +3590,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-26": {
     "U": [
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -3600,7 +3600,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -3620,7 +3620,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -3637,7 +3637,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -3694,7 +3694,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "L",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -3743,7 +3743,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -3763,7 +3763,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -3773,14 +3773,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       }
     ],
     "F": [
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -3790,7 +3790,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "B",
+        "color": "U",
         "isTarget": false,
         "piece": 1
       },
@@ -3827,7 +3827,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -3837,7 +3837,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "L",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -3906,7 +3906,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -3916,14 +3916,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       }
     ],
     "F": [
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -3933,7 +3933,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -3970,7 +3970,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -4029,7 +4029,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -4059,7 +4059,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       }
@@ -4076,7 +4076,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -4113,7 +4113,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -4123,7 +4123,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -4162,7 +4162,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-30": {
     "U": [
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -4172,7 +4172,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -4202,7 +4202,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       }
@@ -4219,7 +4219,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -4256,7 +4256,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -4266,7 +4266,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 8
       },
       {
-        "color": "U",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -4305,7 +4305,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-31": {
     "U": [
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -4335,7 +4335,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -4352,7 +4352,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -4362,7 +4362,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -4399,7 +4399,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -4429,7 +4429,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -4448,7 +4448,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-32": {
     "U": [
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -4458,7 +4458,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -4505,7 +4505,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -4535,14 +4535,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       }
     ],
     "R": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -4552,7 +4552,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -4572,7 +4572,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -4591,7 +4591,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-33": {
     "U": [
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -4621,7 +4621,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -4638,7 +4638,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "B",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -4648,7 +4648,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -4678,14 +4678,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       }
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -4744,7 +4744,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -4764,7 +4764,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -4781,7 +4781,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -4791,7 +4791,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -4828,7 +4828,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -4838,7 +4838,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -4858,7 +4858,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -4877,7 +4877,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-35": {
     "U": [
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -4907,7 +4907,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -4924,7 +4924,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -4934,7 +4934,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -4964,14 +4964,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       }
     ],
     "R": [
       {
-        "color": "D",
+        "color": "R",
         "isTarget": true,
         "piece": 4
       },
@@ -5001,7 +5001,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -5030,7 +5030,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -5050,7 +5050,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -5067,7 +5067,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 1
       },
@@ -5077,7 +5077,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "D",
+        "color": "F",
         "isTarget": true,
         "piece": 4
       },
@@ -5107,14 +5107,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 4
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       }
     ],
     "R": [
       {
-        "color": "F",
+        "color": "D",
         "isTarget": true,
         "piece": 4
       },
@@ -5124,7 +5124,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -5144,7 +5144,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 10
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -5173,7 +5173,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -5193,7 +5193,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       },
@@ -5203,14 +5203,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       }
     ],
     "F": [
       {
-        "color": "U",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -5220,7 +5220,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -5257,17 +5257,17 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
+        "color": "F",
+        "isTarget": false,
+        "piece": 0
+      },
+      {
+        "color": "F",
+        "isTarget": false,
+        "piece": 0
+      },
+      {
         "color": "U",
-        "isTarget": false,
-        "piece": 0
-      },
-      {
-        "color": "F",
-        "isTarget": false,
-        "piece": 0
-      },
-      {
-        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -5306,7 +5306,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-38": {
     "U": [
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -5336,7 +5336,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "B",
+        "color": "R",
         "isTarget": false,
         "piece": 1
       },
@@ -5346,14 +5346,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "B",
+        "color": "L",
         "isTarget": false,
         "piece": 2
       }
     ],
     "F": [
       {
-        "color": "R",
+        "color": "U",
         "isTarget": false,
         "piece": 1
       },
@@ -5363,7 +5363,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "L",
+        "color": "U",
         "isTarget": false,
         "piece": 2
       },
@@ -5400,7 +5400,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "U",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -5449,7 +5449,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
   "import-logiqx-f2l-39": {
     "U": [
       {
-        "color": "L",
+        "color": "B",
         "isTarget": false,
         "piece": 2
       },
@@ -5459,7 +5459,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 2
       },
       {
-        "color": "R",
+        "color": "B",
         "isTarget": false,
         "piece": 1
       },
@@ -5479,7 +5479,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },
@@ -5496,7 +5496,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "F": [
       {
-        "color": "L",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -5553,7 +5553,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 0
       },
       {
-        "color": "B",
+        "color": "U",
         "isTarget": false,
         "piece": 1
       },
@@ -5622,7 +5622,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "R",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -5632,14 +5632,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "F",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       }
     ],
     "F": [
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 0
       },
@@ -5649,7 +5649,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       },
@@ -5686,7 +5686,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "L",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -5765,7 +5765,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 1
       },
       {
-        "color": "F",
+        "color": "R",
         "isTarget": false,
         "piece": 0
       },
@@ -5775,14 +5775,14 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "L",
+        "color": "F",
         "isTarget": false,
         "piece": 3
       }
     ],
     "F": [
       {
-        "color": "U",
+        "color": "F",
         "isTarget": false,
         "piece": 0
       },
@@ -5792,7 +5792,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
         "piece": 3
       },
       {
-        "color": "F",
+        "color": "U",
         "isTarget": false,
         "piece": 3
       },
@@ -5829,7 +5829,7 @@ export const F2L_DIAGRAM_DATA: Record<string, F2LCaseDiagramData> = {
     ],
     "R": [
       {
-        "color": "U",
+        "color": "L",
         "isTarget": false,
         "piece": 3
       },

@@ -1,3 +1,4 @@
+import { compactCubeNotation } from "../../algorithms/compactNotation";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -1079,7 +1080,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                             ? "Correct"
                             : `Answer: ${pres.entry.name}`}
                         </strong>
-                        <code className="v3-mono">{pres.reference.notation}</code>
+                        <code className="v3-mono">{compactCubeNotation(pres.reference.notation)}</code>
                       </div>
                       <button
                         type="button"
@@ -1124,7 +1125,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                     <div className="v3-recall-revealed" data-testid="v3-recall-verdict">
                       <strong role="status">Not solved for this stage</strong>
                       <span className="v3-recall-reference">Reference algorithm</span>
-                      <code className="v3-primary-alg v3-mono">{pres.variant.notation}</code>
+                      <code className="v3-primary-alg v3-mono">{compactCubeNotation(pres.variant.notation)}</code>
                       <button type="button" className="v3-btn-primary" disabled={practiceLocked} onClick={() => void handleNextPracticeQuestion()}>Next Case</button>
                     </div>
                   ) : !currentQuestion.revealed ? (
@@ -1151,7 +1152,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                     <div className="v3-recall-revealed" data-testid="v3-recall-answer">
                       <span className="v3-recall-reference">Reference algorithm</span>
                       <code className="v3-primary-alg v3-mono">
-                        {pres.variant.notation}
+                        {compactCubeNotation(pres.variant.notation)}
                       </code>
                       <div className="v3-recall-grade-row">
                         <button
@@ -1245,11 +1246,11 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                 <div className="v3-exec-alg-info">
                   <div className="v3-exec-reference">
                     <span>Setup scramble</span>
-                    <code className="v3-exec-setup v3-mono">{exercise.setup}</code>
+                    <code className="v3-exec-setup v3-mono">{compactCubeNotation(exercise.setup)}</code>
                   </div>
                   <div className="v3-exec-reference is-secondary">
                     <span>Algorithm</span>
-                    <code className="v3-primary-alg v3-mono" data-testid="v3-exec-alg">{exercise.notation}</code>
+                    <code className="v3-primary-alg v3-mono" data-testid="v3-exec-alg">{compactCubeNotation(exercise.notation)}</code>
                   </div>
                 </div>
               </div>

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.skip(process.env.RUN_WORKSHOP_PREVIEW_E2E !== "1", "Run against an opt-in workshop development preview.");
 
 for (const [method, stage, moves] of [["mehta", "3qb", 3], ["zb", "zbls", 4], ["waterman", "layer", 4], ["cfce", "cross", 5], ["yruru", "cp-line", 3], ["heise", "match-eo", 1], ["columns", "centers-edges", 4], ["corners", "equator-permutation", 4]] as const) {
-  test(`${method} plays its checked lesson on the rounded cube and links its sources`, async ({ page }) => {
+  test(`${method} plays its checked lesson on the rounded cube without exposing external sources`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(`/#/learn/method/${method}/${stage}`);
     const methodPage = page.getByTestId(`v3-method-overview-${method}`);
@@ -16,7 +16,7 @@ for (const [method, stage, moves] of [["mehta", "3qb", 3], ["zb", "zbls", 4], ["
     await expect(player.getByTestId("v3-stage-move-progress")).toHaveAttribute("data-completed", String(moves));
     const after = await cube.locator("[data-color]").evaluateAll((nodes) => nodes.map((el) => el.getAttribute("data-color")).join(""));
     expect(after).not.toBe(before);
-    await expect(methodPage.locator(".v3-stage-refs a").first()).toHaveAttribute("href", /^https:\/\//);
+    await expect(methodPage.locator('a[href^="http"]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 }

@@ -135,4 +135,4 @@ For development, start Vite with `VITE_PREVIEW_UNRELEASED_WORKSHOPS=1 npm run de
 
 A Perm uses React, TypeScript, Vite, and cubing.js. The guest frontend builds to a static app in `dist/`. For hosted accounts, multiplayer, security headers, and launch checks, follow the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md). This README describes the source and local setup; it does not assume a live deployment.
 
-See [algorithm sources and validation](docs/ALGORITHM_CONTENT.md) and [licensing and third-party notices](docs/LICENSING.md). When a feature changes a workflow shown here, update the relevant section and recapture its screenshot with demo data as part of that work.
+See the [Learn cube verification audit](docs/LEARN_VERIFICATION.md), [algorithm sources and validation](docs/ALGORITHM_CONTENT.md) and [licensing and third-party notices](docs/LICENSING.md). When a feature changes a workflow shown here, update the relevant section and recapture its screenshot with demo data as part of that work.
