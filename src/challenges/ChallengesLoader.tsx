@@ -8,6 +8,8 @@ export interface ChallengesProps {
   visible: boolean;
   onActive: (active: boolean) => void;
   onOpenSettings?: () => void;
+  embeddedInRace?: boolean;
+  onOpenWorkspace?: () => void;
   incomingShareHash?: string | null;
   onConsumeShareHash?: () => void;
 }

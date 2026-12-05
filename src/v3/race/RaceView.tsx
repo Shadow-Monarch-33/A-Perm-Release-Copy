@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ArrowRight, Flag, Ghost, Users } from "lucide-react";
 import { normalizePathname, v3RoomCodeFromPathname } from "../../app/routePaths";
@@ -123,6 +123,10 @@ export function RaceView({
     [location.pathname, location.search, incomingShareHash],
   );
 
+  const hubVisible = visible && view === "hub";
+  const stillOnHub = useRef(hubVisible);
+  stillOnHub.current = hubVisible;
+
   const [joinCode, setJoinCode] = useState("");
   const [liveVisited, setLiveVisited] = useState(view === "battle");
   const [ghostVisited, setGhostVisited] = useState(view === "ghost");
@@ -171,10 +175,68 @@ export function RaceView({
       data-race-view={view}
     >
       {view === "hub" && (
+        <header className="v3-section-head v3-race-hub-heading">
+          <h1 data-v3-screen-heading>Race</h1>
+        </header>
+      )}
+
+      {view !== "hub" && !roomJoined && !raceActive && (
+        <div className="v3-race-subnav">
+          <button
+            type="button"
+            className="v3-link-btn"
+            aria-label="Race Hub"
+            data-testid="v3-race-back-hub"
+            onClick={() => navigate("/race")}
+          >
+            <ArrowLeft size={15} />
+            <span>Race Hub</span>
+          </button>
+
+          <div className="v3-pill-row" role="navigation" aria-label="Switch race mode">
+            {(
+              [
+                ["battle", "Battle", "/race/battle"],
+                ["ghost", "Ghost Race", "/race/ghost"],
+                ["challenges", "Challenges", "/race/challenges"],
+                ["community", "Community", "/race/community"],
+              ] as const
+            ).map(([id, label, dest]) => (
+              <button
+                key={id}
+                type="button"
+                className={`v3-filter-pill ${view === id ? "is-active" : ""}`}
+                aria-current={view === id ? "page" : undefined}
+                data-race-destination={id}
+                onClick={() => navigate(dest)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(challengesVisited || hubVisible || view === "challenges") && (
+        <div hidden={view !== "challenges" && !hubVisible} className="v3-race-pane v3-race-daily-workspace">
+          <ChallengesLoader
+            preferences={preferences}
+            solves={solves}
+            visible={visible && (view === "challenges" || hubVisible)}
+            embeddedInRace={view === "hub"}
+            onOpenWorkspace={() => {
+              if (stillOnHub.current) navigate("/race/challenges");
+            }}
+            onActive={onRaceTimerActive}
+            onOpenSettings={onOpenSettings}
+            incomingShareHash={incomingShareHash}
+            onConsumeShareHash={onConsumeShareHash}
+          />
+        </div>
+      )}
+
+      {view === "hub" && (
         <div className="v3-race-hub" data-testid="v3-race-hub">
-          <header className="v3-section-head">
-            <h1 data-v3-screen-heading>Race</h1>
-          </header>
 
           <section className="v3-race-live-section" aria-labelledby="race-live-title">
             <div className="v3-race-hero v3-surface-card">
@@ -237,43 +299,6 @@ export function RaceView({
         </div>
       )}
 
-      {view !== "hub" && !roomJoined && !raceActive && (
-        <div className="v3-race-subnav">
-          <button
-            type="button"
-            className="v3-link-btn"
-            aria-label="Race Hub"
-            data-testid="v3-race-back-hub"
-            onClick={() => navigate("/race")}
-          >
-            <ArrowLeft size={15} />
-            <span>Race Hub</span>
-          </button>
-
-          <div className="v3-pill-row" role="navigation" aria-label="Switch race mode">
-            {(
-              [
-                ["battle", "Battle", "/race/battle"],
-                ["ghost", "Ghost Race", "/race/ghost"],
-                ["challenges", "Challenges", "/race/challenges"],
-                ["community", "Community", "/race/community"],
-              ] as const
-            ).map(([id, label, dest]) => (
-              <button
-                key={id}
-                type="button"
-                className={`v3-filter-pill ${view === id ? "is-active" : ""}`}
-                aria-current={view === id ? "page" : undefined}
-                data-race-destination={id}
-                onClick={() => navigate(dest)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {liveVisited && (
         <div hidden={view !== "battle"} className="v3-race-arena-wrap">
           <Suspense fallback={<p role="status">Loading Live Battle…</p>}>
@@ -305,20 +330,6 @@ export function RaceView({
               routeSection={view === "ghost" ? "ghost" : null}
             />
           </Suspense>
-        </div>
-      )}
-
-      {challengesVisited && (
-        <div hidden={view !== "challenges"} className="v3-race-pane">
-          <ChallengesLoader
-            preferences={preferences}
-            solves={solves}
-            visible={visible && view === "challenges"}
-            onActive={onRaceTimerActive}
-            onOpenSettings={onOpenSettings}
-            incomingShareHash={incomingShareHash}
-            onConsumeShareHash={onConsumeShareHash}
-          />
         </div>
       )}
 

@@ -22,7 +22,14 @@ for (const { width, height, scheme } of [
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await page.goto("/#/race");
     const hub = page.getByTestId("v3-race-hub");
-    await expect(hub.getByRole("heading", { name: "Race", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Race", exact: true })).toBeVisible();
+    const daily = page.getByRole("region", { name: "Daily Challenge" });
+    await expect(daily.getByRole("button", { name: "Start Daily" })).toBeVisible();
+    await expect(page.getByTestId("arena-state-pill")).toHaveCount(0);
+    await expect.poll(() => fitsBeforeDock(daily)).toBe(true);
+    const composer = page.getByRole("region", { name: "Create a challenge" });
+    if (width === 320) await expect(composer).toBeHidden();
+    else await expect(composer.getByRole("button", { name: "Start Challenge", exact: true })).toBeVisible();
     await expect(hub.getByTestId("v3-race-enter-battle")).toBeVisible();
     const community = hub.getByTestId("v3-race-card-community");
     await expect(community).toBeVisible();
@@ -79,4 +86,52 @@ test("wide Race subviews put the mode rail beside the workspace", async ({ page 
   expect(heading).not.toBeNull();
   expect(rail!.x + rail!.width).toBeLessThan(heading!.x);
   await expect.poll(() => fitsBeforeDock(page.getByTestId("mp-join-btn"), true)).toBe(true);
+});
+
+
+test("the Race desk opens and resumes the Daily without reserving a second attempt", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/#/race");
+  const daily = page.getByRole("region", { name: "Daily Challenge" });
+  await daily.getByRole("button", { name: "Start Daily" }).click();
+  await expect(page).toHaveURL(/#\/race\/challenges$/);
+  await expect(page.getByTestId("arena-state-pill")).toHaveText("Reserved");
+  await expect(page.getByText(/Attempt 1 of 5/)).toBeVisible();
+
+  await page.getByRole("button", { name: "All challenges" }).click();
+  await page.getByTestId("v3-race-back-hub").click();
+  const resume = daily.getByRole("button", { name: "Continue", exact: true });
+  await expect(resume).toBeEnabled();
+  await page.reload();
+  await expect(resume).toBeEnabled();
+  const attempts = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("aperm-challenges", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const entries = await new Promise<Array<{ attempts: Array<{ status: string }> }>>((resolve, reject) => {
+        const request = db.transaction("entries").objectStore("entries").getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      return entries.map((entry) => entry.attempts.map((attempt) => attempt.status));
+    } finally { db.close(); }
+  });
+  expect(attempts).toEqual([["reserved"]]);
+  await resume.click();
+  await expect(page.getByTestId("arena-state-pill")).toHaveText("Pending confirmation");
+  await expect(page.getByText(/Attempt 1 of 5/)).toBeVisible();
+});
+
+test("a custom challenge selected on the desktop Race desk opens in the existing arena", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/race");
+  const composer = page.getByRole("region", { name: "Create a challenge" });
+  await composer.getByRole("radio", { name: "Ao5 Duel" }).click();
+  await composer.getByRole("button", { name: "Start Challenge", exact: true }).click();
+  await expect(page).toHaveURL(/#\/race\/challenges$/);
+  await expect(page.getByTestId("arena-state-pill")).toHaveText("Reserved");
+  await expect(page.getByText(/Attempt 1 of 5/)).toBeVisible();
 });

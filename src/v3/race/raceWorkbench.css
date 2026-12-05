@@ -17,23 +17,53 @@
   --race-work-surface: #11231b;
 }
 
-/* A live entry desk and the other destinations, with one real task per row. */
-.v3-race-page .v3-race-hub {
-  width: 100%;
-  min-width: 0;
-  margin-inline: auto;
+/* Put real challenge controls in the workspace, with Battle and navigation alongside. */
+.v3-race-page[data-race-view="hub"]:not([hidden]) {
   display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(288px, 1fr);
+  grid-template-areas: "title title" "play ways";
   align-content: start;
-  grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
-  gap: clamp(12px, 1.8vw, 23px);
+  align-items: start;
+  gap: clamp(12px, 2.3vw, 30px);
 }
 
-.v3-race-page .v3-race-hub .v3-section-head { grid-column: 1 / -1; margin: 0; }
+.v3-race-page .v3-race-hub-heading {
+  grid-area: title;
+  margin: 0;
+}
 
-.v3-race-page .v3-race-hub .v3-section-head h1 {
+.v3-race-page .v3-race-hub-heading h1 {
   font: 750 clamp(2.15rem, 5vw, 3.5rem)/.97 var(--v3-font-display);
   letter-spacing: -.059em;
   margin: 0;
+}
+
+.v3-race-page .v3-race-hub {
+  grid-area: ways;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.v3-race-page[data-race-view="hub"] .v3-race-daily-workspace { grid-area: play; }
+
+.v3-race-page[data-race-view="hub"] .v3-race-daily-workspace .challenges-page {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: clamp(11px, 1.5vw, 19px);
+}
+
+.v3-race-page[data-race-view="hub"] .daily-hero {
+  background: var(--race-work-surface);
+  border-color: var(--race-rule);
+}
+
+.v3-race-page[data-race-view="hub"] .challenges-grid { grid-template-columns: minmax(0, 1fr); }
+
+.v3-race-page[data-race-view="hub"] .challenge-composer .mode-selector {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .v3-race-page .v3-race-hub :is(.v3-race-live-section, .v3-race-solo-section) { min-width: 0; }
@@ -242,8 +272,7 @@
 .v3-race-page .battle-race-timer .timer-area.inspection.dnf .timer-digits { color: #ffa3ab; }
 
 @media (min-width: 768px) {
-  .v3-race-page[data-race-view="hub"]:not([hidden]) { display: flex; flex: 1 0 auto; align-items: center; }
-  .v3-race-page .v3-race-hub { max-width: 1420px; padding-block: 18px clamp(32px, 8dvh, 70px); }
+  .v3-race-page[data-race-view="hub"]:not([hidden]) { padding-block-start: clamp(29px, 5dvh, 52px); }
 }
 
 /* Keep the wayfinding next to the work instead of using a second top bar. */
@@ -305,7 +334,19 @@
 }
 
 @media (max-width: 767px) {
-  .v3-race-page .v3-race-hub { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .v3-race-page[data-race-view="hub"]:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "play" "ways";
+    gap: 9px;
+  }
+  .v3-race-page[data-race-view="hub"] .challenges-grid { display: none; }
+  .v3-race-page[data-race-view="hub"] .daily-hero { padding: 8px 10px; gap: 6px; }
+  .v3-race-page[data-race-view="hub"] .daily-title-row { gap: 5px 7px; }
+  .v3-race-page[data-race-view="hub"] .daily-hero-controls { gap: 6px; }
+  .v3-race-page[data-race-view="hub"] .daily-hero-controls :is(.choice-trigger, .arena-primary-btn, .arena-secondary-btn) {
+    min-height: 34px;
+  }
+  .v3-race-page .v3-race-hub { gap: 9px; }
   .v3-race-page :is(.v3-race-entry-row, .v3-race-join-form) { min-height: 59px; padding: 8px 10px; }
   .v3-race-page .v3-race-grid .v3-race-tile { padding: 8px 10px; min-height: 48px; gap: 9px; }
   .v3-race-page .v3-race-tile .v3-tile-arrow { width: 14px; }

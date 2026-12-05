@@ -13,7 +13,7 @@ _Screenshots are from a local preview with demo solve data._
 | **Solve** | Time multiple puzzles, generate event scrambles, and check the result in a 2D or rotatable 3D preview. Square-1 uses a readable two-layer diagram. Use optional inspection, apply +2 or DNF, and keep solves organized in sessions. Scramble Options shows the starting hold for each puzzle before the first move. |
 | **Learn** | Browse solving methods and verified case collections, including full and 2-look OLL and PLL. Use static diagrams, step through a 3D example, and save favorites. |
 | **Train** | Choose a drill before a case loads. Identify cases with the **1–4** keys in **Recognition**, use the optional scratchpad before revealing and grading an algorithm in **Recall**, or time repetitions on a real cube in **Execution**. Warm up or revisit missed cases in a 10-question round. Pick up a drill when you switch modes, and retry an execution save without recording a second attempt. |
-| **Race** | Join a 1v1 by room code, race a past solve, or try a daily challenge. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
+| **Race** | Start the Daily from Race, build a custom challenge on desktop, join a 1v1 by room code, or race a past solve. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
 | **Profile** | Track personal bests, recent solve trends, practice activity, and goals. An account enables sync and lets you choose whether to share a public profile link. |
 
 | Learn | Train |
@@ -37,7 +37,7 @@ _Screenshots are from a local preview with demo solve data._
 <details>
 <summary>See the Race hub</summary>
 
-![Race hub with Live Battle and room codes, Ghost Race, Challenges, and Community Highlights](docs/screenshots/race.png)
+![Race workspace with Daily and custom challenge controls beside Live Battle and mode shortcuts](docs/screenshots/race.png)
 
 </details>
 
