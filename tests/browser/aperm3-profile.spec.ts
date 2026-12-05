@@ -366,7 +366,20 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       expect(await tabIcons.evaluateAll((icons) =>
         icons.every((icon) => icon.getBoundingClientRect().width >= 14),
       )).toBe(true);
+      const cubingGroup = picker.getByRole("region", { name: "Cubing" });
+      await expect(cubingGroup.getByRole("heading", { name: "Cubing" })).toBeVisible();
+      await expect(cubingGroup.getByRole("button")).toHaveCount(3);
+      await expect(cubingGroup.getByRole("button", { name: "3×3 Cube" })).toBeVisible();
+      await expect(cubingGroup.getByRole("button", { name: "2×2 Cube" })).toBeVisible();
+      await expect(cubingGroup.getByRole("button", { name: "Pyraminx" })).toBeVisible();
+      const cubingBox = (await cubingGroup.boundingBox())!;
+      expect(cubingBox.y + cubingBox.height).toBeLessThanOrEqual(pickerGrid.y + 1);
+      expect(cubingBox.x + cubingBox.width).toBeLessThanOrEqual(320);
+      await search.fill("3x3");
+      await expect(cubingGroup.getByRole("button")).toHaveCount(1);
+      await expect(cubingGroup.getByRole("button", { name: "3×3 Cube" })).toBeVisible();
       await search.fill("rocket");
+      await expect(cubingGroup).toHaveCount(0);
       await picker.locator('[data-epr-part="emoji"][data-epr-unified="1f680"]:visible').first().click();
       await expect(picker).toHaveCount(0);
       await expect(chooseEmoji).toHaveText(sticker);
@@ -532,6 +545,19 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await expect(chooseEmoji).not.toHaveText(sticker);
       await expect(chooseEmoji).toBeFocused();
       await ownerPage.keyboard.press("Escape");
+
+      await ownerNote.click();
+      await chooseEmoji.click();
+      await search.fill("pyra");
+      await cubingGroup.getByRole("button", { name: "Pyraminx" }).click();
+      await expect(chooseEmoji.getByRole("img", { name: "Pyraminx" })).toBeVisible();
+      await expect(draft).toHaveValue(noteText);
+      await ownerPage.getByRole("button", { name: "Save status" }).click();
+      await expect(ownerNote.locator('.v3-profile-note-sticker [data-cubing-emoji="pyraminx"]')).toBeVisible();
+      await ownerPage.reload();
+      await expect(ownerNote.locator('.v3-profile-note-sticker [data-cubing-emoji="pyraminx"]')).toBeVisible();
+      await visitorPage.reload();
+      await expect(visitorPage.getByTestId("v3-public-status-note").getByRole("img", { name: "Pyraminx" })).toBeVisible();
 
       for (const [mode, ownerLabel, visitorLabel, activity] of [
         ["Idle", "Idle", "Idle", "idle"],

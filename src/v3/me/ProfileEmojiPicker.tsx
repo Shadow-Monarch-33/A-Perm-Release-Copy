@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { CarFront, Clock3, Flag, Heart, Lightbulb, PawPrint, Pizza, Smile, Trophy, X } from "lucide-react";
 import * as Picker from "emoji-picker-react/primitives";
+import { CubingStatusSticker } from "./CubingStatusSticker";
+import { searchCubingStatusEmojis } from "./cubingStatusEmoji";
 
 const categoryIcons = {
   [Picker.Categories.SUGGESTED]: <Clock3 size={15} aria-hidden="true" />,
@@ -17,6 +20,8 @@ export default function ProfileEmojiPicker({ onSelect, onClose }: {
   onSelect: (emoji: string) => void;
   onClose: () => void;
 }) {
+  const [query, setQuery] = useState("");
+  const cubing = searchCubingStatusEmojis(query);
   return (
     <Picker.Root
       appearance="default"
@@ -30,6 +35,7 @@ export default function ProfileEmojiPicker({ onSelect, onClose }: {
       keepSearchFocus
       searchPlaceholder="Search emoji"
       searchLabel="Search emoji"
+      onSearchChange={setQuery}
       onEmojiClick={(choice) => onSelect(choice.emoji)}
     >
       <div className="v3-mac-emoji-top">
@@ -38,9 +44,18 @@ export default function ProfileEmojiPicker({ onSelect, onClose }: {
           <X size={15} aria-hidden="true" />
         </button>
       </div>
+      {cubing.length > 0 && <section className="v3-cubing-emoji-section" aria-label="Cubing">
+        <h3>Cubing</h3>
+        <div className="v3-cubing-emoji-grid">
+          {cubing.map(({ value, label }) => <button type="button" key={value}
+            title={label} aria-label={label} onClick={() => onSelect(value)}>
+            <CubingStatusSticker value={value} decorative />
+          </button>)}
+        </div>
+      </section>}
       <Picker.Viewport className="v3-mac-emoji-viewport">
         <Picker.List />
-        <Picker.Empty />
+        {!cubing.length && <Picker.Empty />}
         <Picker.Loading />
         <Picker.LoadError />
       </Picker.Viewport>

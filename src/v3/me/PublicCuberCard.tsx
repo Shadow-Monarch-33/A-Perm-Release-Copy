@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, typ
 import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, SmilePlus, Trash2, User, X } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { getAccountInitials } from "./profileIdentity";
+import { CubingStatusSticker } from "./CubingStatusSticker";
+import { getCubingStatusEmoji } from "./cubingStatusEmoji";
 import { splitStatusNote } from "./profileStatusEmoji";
 import {
   ACTIVITY_LABEL,
@@ -51,12 +53,13 @@ export function ProfileActivityAvatar({
     {showActivityDot && <span className="v3-profile-activity-dot" data-activity={activity} aria-hidden="true" />}
   </>;
   const { emoji, message } = splitStatusNote(note ?? "");
-  const text = message || emoji;
+  const cubing = getCubingStatusEmoji(emoji);
+  const content = message || (cubing ? <CubingStatusSticker value={emoji} /> : emoji);
   const noteCopy = note && <>
-    {emoji && message && <span className="v3-profile-note-sticker">{emoji}</span>}
+    {emoji && message && <span className="v3-profile-note-sticker"><CubingStatusSticker value={emoji} /></span>}
     <span className="v3-profile-note-copy">
-      <span className="v3-profile-note-text" aria-hidden="true">{text}</span>
-      <span className="v3-profile-note-full">{text}</span>
+      <span className="v3-profile-note-text" aria-hidden="true">{content}</span>
+      <span className="v3-profile-note-full">{content}</span>
     </span>
   </>;
   return (
@@ -65,7 +68,7 @@ export function ProfileActivityAvatar({
         <div className="v3-profile-note-slot">
           {note ? onStatus ? (
             <button type="button" className="v3-profile-note-bubble v3-profile-note-action" data-testid={noteTestId}
-              aria-label={`Edit status: ${note}`} onClick={onStatus}>{noteCopy}</button>
+              aria-label={`Edit status: ${cubing ? [cubing.label, message].filter(Boolean).join(", ") : note}`} onClick={onStatus}>{noteCopy}</button>
           ) : (
             <p className="v3-profile-note-bubble" data-testid={noteTestId} tabIndex={0}>
               {noteCopy}
@@ -213,7 +216,7 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
         <div className="v3-profile-note-compose">
           <button ref={pickerToggle} className="v3-pill-btn" type="button" aria-label="Choose emoji" aria-expanded={showEmoji}
             aria-controls={showEmoji ? pickerId : undefined} disabled={!ready}
-            onClick={() => setShowEmoji(!showEmoji)}>{emoji || <SmilePlus size={17} aria-hidden="true" />}</button>
+            onClick={() => setShowEmoji(!showEmoji)}>{emoji ? <CubingStatusSticker value={emoji} /> : <SmilePlus size={17} aria-hidden="true" />}</button>
           <label><span className="sr-only">Status text</span>
             <input ref={messageInput} className="v3-input" autoFocus disabled={!ready} value={message}
               onChange={(event) => setMessage(limit(event.target.value))} placeholder="What are you up to?" />
