@@ -84,7 +84,7 @@ test("Train tabs have a keyboard path and Recall reveals without auto-grading", 
   await expect(recall).toHaveAttribute("aria-selected", "true");
   const scratchpad = page.getByTestId("v3-recall-input");
   await scratchpad.fill("R U R'");
-  await scratchpad.press("Enter");
+  await page.getByTestId("v3-recall-reveal-btn").click();
   await expect(page.getByTestId("v3-recall-answer")).toBeVisible();
   await expect(scratchpad).toHaveValue("R U R'");
   await expect(page.locator(".v3-train-meta-strip")).toContainText("0 solved");

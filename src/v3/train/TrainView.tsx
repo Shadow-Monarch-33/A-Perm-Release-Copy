@@ -26,6 +26,7 @@ import { caseStickers } from "../../algorithms/cube";
 import { algorithmCases } from "../../algorithms/data/cases";
 import type { VisualCase } from "../../algorithms/types";
 import { collection, collections } from "../../practice/collections";
+import { gradeRecall } from "../../practice/recallGrade";
 import { presentation } from "../../practice/presentation";
 import { selectReviewPool } from "../../practice/review";
 import {
@@ -50,6 +51,7 @@ import { useExecutionHistory } from "../../execution/useExecutionHistory";
 import { ExecutionTimer } from "../../execution/ExecutionTimer";
 import { CaseVisual, type LearnCollectionId } from "../learn/CaseVisual";
 import "./trainWorkbench.css";
+import "./executionWorkbench.css";
 import { TrainLanding } from "./TrainLanding";
 
 function mapLearnCollectionToPractice(
@@ -201,6 +203,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
   const [kpuzzleError, setKpuzzleError] = useState(false);
   const [puzzleRetry, setPuzzleRetry] = useState(0);
   const [recallTyped, setRecallTyped] = useState("");
+  const [recallError, setRecallError] = useState("");
   const questionStartRef = useRef(0);
   const questionInterruptedRef = useRef(false);
   const restoredQuestionRef = useRef<string | undefined>(undefined);
@@ -399,8 +402,11 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
   const activeAttempt = activeSession && currentQuestion
     ? activeSession.attempts.find((attempt) => attempt.id === currentQuestion.id)
     : undefined;
+  const previousAttempt = activeSession?.attempts.at(-1);
+  const lastRecallCorrect = previousAttempt?.mode === "recall" && previousAttempt.gradedBy === "cube" && previousAttempt.assessment === "got";
   useEffect(() => {
     setRecallTyped("");
+    setRecallError("");
     questionStartRef.current = 0;
     questionInterruptedRef.current = false;
     if (focusNextRef.current && currentQuestion?.id) {
@@ -460,6 +466,26 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     },
     [activeSession, currentQuestion, pres, activeAttempt, store],
   );
+
+  async function checkRecall() {
+    if (!pres || !activeSession || !currentQuestion || activeAttempt || currentQuestion.revealed ||
+        practiceLocked || responsePendingRef.current || !recallTyped.trim()) return;
+    const verdict = gradeRecall(pres.start, activeSession.config.collectionId, recallTyped);
+    if (verdict === "invalid") {
+      setRecallError("Check your move notation. Nothing was scored.");
+      return;
+    }
+    responsePendingRef.current = true;
+    try {
+      const graded = answer(activeSession, verdict === "correct" ? "got" : "missed", null, false, "cube");
+      if (verdict === "correct") {
+        focusNextRef.current = true;
+        await store.commit(nextQuestion(graded));
+      } else {
+        await store.commit(graded);
+      }
+    } finally { responsePendingRef.current = false; }
+  }
 
   const handleNextPracticeQuestion = useCallback(async () => {
     if (!activeSession || store.pending || store.retry || responsePendingRef.current) return;
@@ -1071,33 +1097,45 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
               ) : (
                 <div className="v3-recall-panel">
                   <h2 className="v3-train-prompt">Recall the algorithm</h2>
-                  <label className="v3-recall-scratch" htmlFor="v3-recall-scratchpad">Scratchpad <span>Optional</span></label>
+                  <label className="v3-recall-scratch" htmlFor="v3-recall-scratchpad">Your algorithm <span role="status">{lastRecallCorrect && !recallTyped && !currentQuestion.revealed ? "Previous case: correct ✓" : "Optional"}</span></label>
                   <input
                     type="text"
                     className="v3-recall-input v3-mono"
                     id="v3-recall-scratchpad"
                     value={recallTyped}
-                    onChange={(e) => setRecallTyped(e.target.value)}
+                    onChange={(e) => { setRecallTyped(e.target.value); setRecallError(""); }}
+                    readOnly={!!activeAttempt || currentQuestion.revealed}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && !event.repeat && !event.nativeEvent.isComposing && !practiceLocked && !currentQuestion.revealed) {
                         event.preventDefault();
-                        void store.commit({ ...activeSession, question: { ...currentQuestion, revealed: true } });
+                        void checkRecall();
                       }
                     }}
                     placeholder="Your moves…"
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
-                    aria-label="Recall algorithm scratchpad"
+                    aria-label="Your algorithm"
                     data-testid="v3-recall-input"
                   />
 
-                  {!currentQuestion.revealed ? (
+                  {recallError && <span role="alert">{recallError}</span>}
+                  {activeAttempt?.mode === "recall" && activeAttempt.gradedBy === "cube" ? (
+                    <div className="v3-recall-revealed" data-testid="v3-recall-verdict">
+                      <strong role="status">Not solved for this stage</strong>
+                      <span className="v3-recall-reference">Reference algorithm</span>
+                      <code className="v3-primary-alg v3-mono">{pres.variant.notation}</code>
+                      <button type="button" className="v3-btn-primary" disabled={practiceLocked} onClick={() => void handleNextPracticeQuestion()}>Next Case</button>
+                    </div>
+                  ) : !currentQuestion.revealed ? (
+                    <div className="v3-recall-grade-row">
+                      <button type="button" className="v3-btn-primary" data-testid="v3-recall-check-btn"
+                        disabled={practiceLocked || !recallTyped.trim()} onClick={() => void checkRecall()}>Check moves</button>
                     <button
                       type="button"
-                      className="v3-btn-primary"
+                      className="v3-btn-secondary"
                       data-testid="v3-recall-reveal-btn"
-                      disabled={store.pending}
+                      disabled={practiceLocked}
                       onClick={() =>
                         void store.commit({
                           ...activeSession,
@@ -1108,6 +1146,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                       <Eye size={15} />
                       <span>Reveal Algorithm</span>
                     </button>
+                    </div>
                   ) : (
                     <div className="v3-recall-revealed" data-testid="v3-recall-answer">
                       <span className="v3-recall-reference">Reference algorithm</span>
@@ -1196,6 +1235,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
           ) : (
             <div className="v3-exec-layout">
               <div className="v3-exec-case-stage">
+                <h2 className="v3-exec-case-title">{exercise.caseName}</h2>
                 <div className="v3-exec-case-figure">
                   <CaseVisual
                     collection={
@@ -1225,7 +1265,6 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                   />
                 </div>
                 <div className="v3-exec-alg-info">
-                  <h2>{exercise.caseName}</h2>
                   <div className="v3-exec-reference">
                     <span>Setup scramble</span>
                     <code className="v3-exec-setup v3-mono">{exercise.setup}</code>

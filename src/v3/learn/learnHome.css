@@ -42,7 +42,7 @@
   cursor: pointer;
 }
 
-.v3-learn-ledger .v3-ledger-card:active { background: var(--v3-well); }
+.v3-learn-ledger button.v3-ledger-card:active { background: var(--v3-well); }
 .v3-ledger-card:focus-visible { position: relative; z-index: 1; }
 
 .v3-ledger-method, .v3-ledger-workshop {
@@ -77,27 +77,23 @@
 
 .v3-ledger-workshop .v3-ledger-title { font-size: 17px; }
 
-.v3-ledger-more-trigger {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  min-height: 44px;
-  font-size: 13px;
+.v3-ledger-coming-soon {
+  margin: 0;
+  color: var(--v3-muted);
+  font-size: 12px;
+  font-weight: 600;
 }
-.v3-ledger-more-trigger > svg { margin-left: auto; color: var(--v3-muted); }
-.v3-ledger-more-trigger[aria-expanded="true"] > svg { transform: rotate(180deg); }
-.v3-ledger-other { margin-top: 8px; }
-.v3-ledger-other[hidden] { display: none; }
+
+.v3-learn-ledger .v3-ledger-card[data-coming-soon] { cursor: default; }
 
 @media (hover: hover) {
-  .v3-learn-ledger .v3-ledger-card:hover {
+  .v3-learn-ledger button.v3-ledger-card:hover {
     border-color: var(--v3-muted);
     background: color-mix(in srgb, var(--v3-surface) 94%, var(--v3-ink));
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .v3-ledger-card, .v3-ledger-arrow, .v3-ledger-more-trigger > svg { transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease; }
+  .v3-ledger-card, .v3-ledger-arrow { transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease; }
   .v3-ledger-card:is(:hover, :focus-visible) .v3-ledger-arrow { transform: translateX(2px); }
 }
 @media (min-width: 600px) {

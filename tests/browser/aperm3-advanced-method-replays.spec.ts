@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.skip(process.env.RUN_WORKSHOP_PREVIEW_E2E !== "1", "Run against an opt-in workshop development preview.");
+
 for (const [method, stage, moves] of [["mehta", "3qb", 3], ["zb", "zbls", 4], ["waterman", "layer", 4], ["cfce", "cross", 5], ["yruru", "cp-line", 3], ["heise", "match-eo", 1], ["columns", "centers-edges", 4], ["corners", "equator-permutation", 4]] as const) {
   test(`${method} plays its checked lesson on the rounded cube and links its sources`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
