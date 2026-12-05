@@ -557,7 +557,6 @@ export default function Aperm3App() {
               setAuthModalMode(nextMode);
               setAuthModalOpen(true);
             }}
-            onOpenAccountDrawer={() => setAccountDrawerMode("manage")}
             onGoToSolve={() => handleNavigateMode("solve")}
             onGoToLearn={() => handleNavigateMode("learn")}
             socialActions={

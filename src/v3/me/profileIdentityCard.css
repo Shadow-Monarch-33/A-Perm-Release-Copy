@@ -33,15 +33,15 @@
   min-width: 0;
 }
 .v3-owner-actions .v3-profile-actions {
-  max-width: 17rem;
   justify-content: end;
+  gap: 8px;
 }
 .v3-owner-identity-card .v3-inline-notice { margin: 0; }
 
 @media (max-width: 799px) {
   .v3-owner-identity-card .v3-profile-hero-top { grid-template-columns: auto minmax(0, 1fr); }
   .v3-owner-actions { grid-column: 1 / -1; justify-items: start; }
-  .v3-owner-actions .v3-profile-actions { max-width: none; justify-content: start; }
+  .v3-owner-actions .v3-profile-actions { justify-content: start; }
 }
 
 @media (max-width: 699px) {
@@ -278,7 +278,11 @@ p.v3-profile-note-bubble:focus {
 .v3-presence-mark[data-mode="invisible"] { background: transparent; border: 2px solid var(--v3-muted); }
 
 .v3-profile-share-button { justify-content: start; }
-.v3-profile-share-button small { color: var(--v3-ink-2); font-weight: 500; margin-inline-start: 3px; }
+.v3-owner-actions .v3-profile-edit-action {
+  color: var(--v3-green);
+  background: var(--v3-green-soft);
+  border-color: color-mix(in srgb, var(--v3-green) 35%, var(--v3-line));
+}
 
 .v3-profile-dialog {
   width: min(440px, calc(100vw - 24px));

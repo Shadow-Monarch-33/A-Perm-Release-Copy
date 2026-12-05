@@ -11,7 +11,6 @@ import {
 } from "react";
 import {
   Award,
-  Cloud,
   Flame,
   Pencil,
   Settings as SettingsIcon,
@@ -39,6 +38,7 @@ import type { AuthModalMode } from "./AccountDialog";
 import { AvatarCropModal } from "./AvatarCropModal";
 import { PracticeActivityCalendar } from "./PracticeActivityCalendar";
 import {
+  loadImageFromDataUrl,
   loadImageFromFile,
   validateAvatarDimensions,
   validateAvatarFile,
@@ -76,7 +76,6 @@ export function ProfileView({
   currentEvent = "333",
   onOpenSettings,
   onOpenAuth,
-  onOpenAccountDrawer,
   onGoToSolve,
   onGoToLearn,
   socialActions,
@@ -90,7 +89,6 @@ export function ProfileView({
   currentEvent?: EventId;
   onOpenSettings: () => void;
   onOpenAuth: (mode: AuthModalMode) => void;
-  onOpenAccountDrawer: () => void;
   onGoToSolve?: () => void;
   onGoToLearn?: () => void;
   socialActions?: ReactNode;
@@ -140,6 +138,8 @@ export function ProfileView({
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [photoPickerScope, setPhotoPickerScope] = useState<string | null>(null);
   const photoPickerOpen = photoPickerScope === scopeKey;
+  const openPhotoScopeRef = useRef(photoPickerScope);
+  openPhotoScopeRef.current = photoPickerScope;
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [avatarError, setAvatarError] = useState("");
@@ -150,7 +150,8 @@ export function ProfileView({
   const firstEditInputRef = useRef<HTMLInputElement | null>(null);
   const firstGuestSelectRef = useRef<HTMLButtonElement | null>(null);
   const [cropImage, setCropImage] = useState<HTMLImageElement | null>(null);
-  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropScope, setCropScope] = useState<string | null>(null);
+  const cropModalOpen = cropScope === scopeKey;
 
   function handleJumpToEdit() {
     editSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -202,6 +203,9 @@ export function ProfileView({
     setNotice("");
     setError("");
     setAvatarError("");
+    setPhotoPickerScope(null);
+    setCropScope(null);
+    setCropImage(null);
     reloadLocalProfileCache();
 
     return subscribeProfileChanges((refresh) => {
@@ -395,7 +399,7 @@ export function ProfileView({
     }
     try {
       const img = await loadImageFromFile(file);
-      if (scopeKeyRef.current !== expectedKey) return;
+      if (scopeKeyRef.current !== expectedKey || openPhotoScopeRef.current !== expectedKey) return;
       const dimErr = validateAvatarDimensions(img.naturalWidth, img.naturalHeight);
       if (dimErr) {
         setAvatarError(dimErr);
@@ -403,11 +407,31 @@ export function ProfileView({
       }
       setPhotoPickerScope(null);
       setCropImage(img);
-      setCropModalOpen(true);
+      setCropScope(expectedKey);
     } catch (err) {
+      if (scopeKeyRef.current !== expectedKey || openPhotoScopeRef.current !== expectedKey) return;
       setAvatarError(
         err instanceof Error ? err.message : "Could not open image file.",
       );
+    }
+  }
+
+  async function handleAdjustAvatar() {
+    if (avatarBusy || !avatarDataUrl || !photoPickerOpen) return;
+    const expectedKey = scopeKey;
+    const stillInPicker = () => scopeKeyRef.current === expectedKey && openPhotoScopeRef.current === expectedKey;
+    setAvatarBusy(true);
+    setAvatarError("");
+    try {
+      const image = await loadImageFromDataUrl(avatarDataUrl);
+      if (!stillInPicker()) return;
+      setPhotoPickerScope(null);
+      setCropImage(image);
+      setCropScope(expectedKey);
+    } catch {
+      if (stillInPicker()) setAvatarError("Could not open your saved photo. Choose the original image to try again.");
+    } finally {
+      setAvatarBusy(false);
     }
   }
 
@@ -418,6 +442,7 @@ export function ProfileView({
     blob: Blob;
     dataUrl: string;
   }) {
+    if (!cropModalOpen || avatarBusy) return;
     setAvatarBusy(true);
     setAvatarError("");
     const expectedKey = scopeKey;
@@ -433,7 +458,7 @@ export function ProfileView({
       if (!isStillActive()) return;
       setPrefs(updated);
       setAvatarDataUrl(dataUrl);
-      setCropModalOpen(false);
+      setCropScope(null);
       setCropImage(null);
       setNotice("Profile photo updated.");
     } catch (err) {
@@ -441,7 +466,7 @@ export function ProfileView({
       setAvatarError(
         err instanceof Error ? err.message : "Could not upload profile photo.",
       );
-      setCropModalOpen(false);
+      setCropScope(null);
       setCropImage(null);
     } finally {
       setAvatarBusy(false);
@@ -564,29 +589,18 @@ export function ProfileView({
           </div>
 
           <div className="v3-owner-actions">
-            <div className="v3-profile-actions">
-              {activeScope && hasSyncedProfile &&
-                <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} note={statusNote} activity={profileActivity} />}
+            <div className="v3-profile-actions" role="group" aria-label="Profile actions">
               <button
                 type="button"
-                className="v3-pill-btn"
+                className="v3-pill-btn v3-profile-edit-action"
                 onClick={handleJumpToEdit}
                 data-testid="v3-profile-edit-jump"
               >
                 <Pencil size={13} aria-hidden="true" />
                 <span>Edit profile</span>
               </button>
-              {activeScope && account && (
-                <button
-                  type="button"
-                  className="v3-pill-btn"
-                  onClick={onOpenAccountDrawer}
-                  data-testid="v3-profile-manage-account"
-                >
-                  <Cloud size={13} aria-hidden="true" />
-                  <span>Account &amp; sync</span>
-                </button>
-              )}
+              {activeScope && hasSyncedProfile &&
+                <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} note={statusNote} activity={profileActivity} />}
             </div>
             {activityPreference.error && <p role="alert" className="v3-inline-error">Could not load or save your activity. Try again.</p>}
           </div>
@@ -596,6 +610,12 @@ export function ProfileView({
             <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp"
               hidden data-testid="v3-profile-avatar-input" onChange={(event) => void handleAvatarFileSelected(event)} />
             <div className="v3-profile-photo-picker-actions">
+              {avatarDataUrl && (
+                <button type="button" className="v3-btn-primary" disabled={avatarBusy}
+                  onClick={() => void handleAdjustAvatar()}>
+                  <Pencil size={14} aria-hidden="true" /> Adjust photo
+                </button>
+              )}
               <button type="button" className="v3-pill-btn" disabled={avatarBusy}
                 onClick={() => fileInputRef.current?.click()}>
                 Choose image
@@ -607,6 +627,9 @@ export function ProfileView({
                 </button>
               )}
             </div>
+            {avatarDataUrl && (
+              <p className="v3-profile-dialog-hint">Adjust your saved crop, or choose the original image to reframe it.</p>
+            )}
             {avatarError && <p className="v3-inline-error" role="alert">{avatarError}</p>}
           </ProfileDialog>
         )}
@@ -1169,9 +1192,9 @@ export function ProfileView({
 
       <AvatarCropModal
         open={cropModalOpen}
-        image={cropImage}
+        image={cropModalOpen ? cropImage : null}
         onCancel={() => {
-          setCropModalOpen(false);
+          setCropScope(null);
           setCropImage(null);
         }}
         onSave={handleCropSave}

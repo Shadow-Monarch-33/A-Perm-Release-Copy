@@ -15,7 +15,7 @@ _Screenshots are from a local preview with demo solve data._
 | **Train** | Choose a drill before a case loads. Identify cases with the **1–4** keys in **Recognition**, use the optional scratchpad before revealing and grading an algorithm in **Recall**, or time repetitions on a real cube in **Execution**. Warm up or revisit missed cases in a 10-question round. Pick up a drill when you switch modes, and retry an execution save without recording a second attempt. |
 | **Race** | Start the Daily from Race, build a custom challenge on desktop, join a 1v1 by room code, or race a past solve. On roomy screens, preview a shared ghost or challenge link without leaving the app. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
 | **Social** | Find cubers by handle, manage friends and follows, and act on requests and Battle invites. Getting started takes just a handle; search visibility and sharing are optional. |
-| **Profile** (account menu) | Track personal bests, trends, practice activity, and goals. Manage your photo, profile details, account, and sync. |
+| **Profile** (account menu) | Track personal bests, trends, practice activity, and goals. Crop or adjust your photo and edit profile details. Sync, backup, and account management stay in Account & sync in the account menu. |
 
 | Learn | Train |
 | :---: | :---: |

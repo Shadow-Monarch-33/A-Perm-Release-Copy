@@ -485,7 +485,10 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await ownerPage.setViewportSize({ width: 320, height: 800 });
 
 
-      const share = ownerPage.getByRole("button", { name: /Public profile.*Not shared/ });
+      const actions = ownerPage.getByRole("group", { name: "Profile actions" });
+      await expect(actions.getByRole("button")).toHaveText(["Edit profile", "Profile link"]);
+      await expect(ownerPage.getByRole("button", { name: "Account & sync", exact: true })).toHaveCount(0);
+      const share = actions.getByRole("button", { name: "Profile link", exact: true });
       await expect(share).toBeVisible();
       const loadedLink = ownerPage.waitForResponse((r) => r.url().includes("/rest/v1/public_cuber_cards?") && r.ok());
       await share.click();
@@ -584,7 +587,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
         await expect(visitorActivity).toContainText(visitorLabel);
       }
 
-      await ownerPage.getByRole("button", { name: /Public profile.*Anyone with link/ }).click();
+      await ownerPage.getByRole("button", { name: "Profile link", exact: true }).click();
       shareDialog = ownerPage.getByRole("dialog", { name: "Public profile" });
       await shareDialog.getByRole("button", { name: "Unpublish", exact: true }).click();
       await shareDialog.getByRole("button", { name: "Turn off link", exact: true }).click();
@@ -700,6 +703,17 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(pageA2.getByTestId("v3-profile-email")).toContainText(emailA);
     expect(await pageA2.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
+    // Open and re-crop the already saved image, with no file picker.
+    await pageA.getByRole("button", { name: "Edit profile photo" }).click();
+    await pageA.getByRole("dialog", { name: "Profile photo" }).getByRole("button", { name: "Adjust photo", exact: true }).click();
+    const crop = pageA.getByRole("dialog", { name: "Adjust profile photo" });
+    await expect(crop).toBeVisible();
+    await crop.getByRole("button", { name: "Zoom in" }).click();
+    await expect(crop.getByRole("slider", { name: "Zoom" })).not.toHaveValue("1");
+    await pageA.getByTestId("v3-avatar-crop-save").click();
+    await expect(crop).toHaveCount(0);
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible();
+
     // The signed-in photo dialog still supports removal, sync, and replacement.
     await pageA.getByRole("button", { name: "Edit profile photo" }).click();
     await pageA.getByRole("dialog", { name: "Profile photo" }).getByRole("button", { name: "Remove photo" }).click();
@@ -756,7 +770,8 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await ctxB.close();
 
     // Delete Account A via genuine Edge Function while an avatar exists -> must remove avatar object & clear UI
-    await pageA.getByTestId("v3-profile-manage-account").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-account-menu-manage").click();
     await pageA.getByTestId("v3-drawer-manage-toggle").click();
     await pageA.getByTestId("v3-account-delete-open").click();
     await pageA.getByTestId("v3-account-delete-send-otp").click();

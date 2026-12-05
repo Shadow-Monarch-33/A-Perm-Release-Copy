@@ -529,7 +529,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     await ctxB.setOffline(false);
     await pageB.goto("/#/me");
-    await pageB.getByTestId("v3-profile-manage-account").click();
+    await pageB.getByTestId("v3-topbar-account-btn").click();
+    await pageB.getByTestId("v3-account-menu-manage").click();
     await pageB.getByTestId("v3-account-sync-now").click();
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",
@@ -545,7 +546,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await safeLogout.getByTestId("v3-signout-sync-first").click();
     await expect(safeLogout.getByRole("alert")).toBeVisible();
     await safeLogout.getByRole("button", { name: "Cancel logout" }).click();
-    await pageB.getByTestId("v3-profile-manage-account").click();
+    await pageB.getByTestId("v3-topbar-account-btn").click();
+    await pageB.getByTestId("v3-account-menu-manage").click();
     await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
 
     // Test sign-out guards: sync_first with conflict keeps drawer open; failed export_then_remove keeps drawer open
@@ -588,7 +590,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       "Synced",
       { timeout: 10000 },
     );
-    await pageA.getByTestId("v3-profile-manage-account").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-account-menu-manage").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
@@ -609,7 +612,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await recordSolve(pageA);
     await pageA.goto("/#/me");
     await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("1");
-    await pageA.getByTestId("v3-profile-manage-account").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-account-menu-manage").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
@@ -727,7 +731,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     // Stale client B still holding emailA session is rejected on sync
     await pageB.goto("/#/me");
-    await pageB.getByTestId("v3-profile-manage-account").click();
+    await pageB.getByTestId("v3-topbar-account-btn").click();
+    await pageB.getByTestId("v3-account-menu-manage").click();
     await pageB.getByTestId("v3-account-sync-now").click();
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",

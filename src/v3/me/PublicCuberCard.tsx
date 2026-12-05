@@ -410,13 +410,13 @@ export function PublicCuberCardEditor({ accountId, note, activity }: { accountId
 
   return (
     <>
-      <button type="button" className="v3-pill-btn v3-profile-share-button"
+      <button type="button" className="v3-pill-btn v3-profile-share-button" aria-haspopup="dialog"
         onClick={() => { setMessage(""); setPreview(false); setConfirmUnpublish(false); setOpen(true); }}>
         {card ? <Globe2 size={14} aria-hidden="true" /> : <LockKeyhole size={14} aria-hidden="true" />}
-        <span>Public profile</span><small>{!ready ? "Link sharing" : card ? "Anyone with link" : "Not shared"}</small>
+        <span>Profile link</span>
       </button>
       {open && <ProfileDialog title="Public profile" onClose={() => setOpen(false)}>
-        <p className="v3-profile-dialog-hint">A separate card for anyone with the link. It shows only your public name, activity, and current status. Your photo, email, and solves stay private.</p>
+        <p className="v3-profile-dialog-hint">Share a card with your public name, activity, and current status. Your Social privacy settings still apply. This link never includes your photo, email, or solves.</p>
         <form className="v3-profile-dialog-form" onSubmit={save}>
           <label>Public name
             <input className="v3-input" value={name} disabled={!ready || pending} required

@@ -146,3 +146,22 @@
   margin: 0;
   accent-color: var(--v3-green);
 }
+@media (max-width: 350px) and (max-height: 680px) {
+  .soc-shell.social-workspace:has(.soc-handle-setup) {
+    gap: 9px;
+    padding-top: 8px;
+  }
+  .soc-handle-setup {
+    margin-block: 4px;
+  }
+  .soc-handle-banner {
+    min-height: 44px;
+  }
+  .soc-handle-content {
+    gap: 10px;
+    padding-block: 13px;
+  }
+  .soc-handle-private {
+    padding-block: 8px;
+  }
+}
