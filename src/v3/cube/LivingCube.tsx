@@ -17,6 +17,7 @@ export function LivingCube({
   snapSolvedSerial = 0,
   suspended = false,
   compact = false,
+  onModeToggle,
   showModeToggle = false,
   mobilePreviewOpen = true,
   ariaLabel,
@@ -28,6 +29,7 @@ export function LivingCube({
   suspended?: boolean;
   compact?: boolean;
   showModeToggle?: boolean;
+  onModeToggle?: (event: { detail: number }) => void;
   mobilePreviewOpen?: boolean;
   ariaLabel?: string;
 }) {
@@ -105,9 +107,10 @@ export function LivingCube({
         <button
           type="button"
           className="v3-cube-toggle"
-          onClick={() => {
+          onClick={(event) => {
             setChoices((prev) => ({ ...prev, [eventId]: !render3D }));
             if (failed3D) setUnavailable3D((prev) => ({ ...prev, [eventId]: false }));
+            onModeToggle?.(event);
           }}
           aria-label={render3D ? (isClock ? "Switch to Clock 2D preview" : "Switch to flat 2D net") : supportsTactile3D ? "Switch to interactive 3D cube" : "Switch to interactive 3D puzzle"}
         >

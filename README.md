@@ -24,9 +24,11 @@ Learn puts adaptive Quick Case Sets first. The four Core Methods are available; 
 | ![Learn workspace with a case diagram and algorithm](docs/screenshots/learn.png) | ![Train landing with Recognition, Recall, and Execution choices](docs/screenshots/train.png) |
 
 <details>
-<summary>See the 6×6 scramble preview</summary>
+<summary>See the 6×6 and Square-1 scramble previews</summary>
 
 ![Solve with a full-width 6×6 scramble strip and its rotatable preview](docs/screenshots/solve-6x6.png)
+
+[See the Square-1 scramble diagram](docs/screenshots/solve-square1.png).
 
 </details>
 

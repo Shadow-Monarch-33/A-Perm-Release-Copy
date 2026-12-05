@@ -135,3 +135,19 @@ test("a custom challenge selected on the desktop Race desk opens in the existing
   await expect(page.getByTestId("arena-state-pill")).toHaveText("Reserved");
   await expect(page.getByText(/Attempt 1 of 5/)).toBeVisible();
 });
+
+test("Race setup can select Square-1 for a new attempt", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [route, selector] of [
+    ["/race/battle", "Battle puzzle"],
+    ["/race/challenges", "Challenge puzzle"],
+    ["/race/ghost", "PB puzzle"],
+  ]) {
+    await page.goto(`/#${route}`);
+    if (route === "/race/ghost") await page.getByRole("tab", { name: "My PB" }).click();
+    const picker = page.getByLabel(selector, { exact: true });
+    await picker.click();
+    await page.getByRole("option", { name: "Square-1", exact: true }).click();
+    await expect(picker).toHaveText("Square-1");
+  }
+});

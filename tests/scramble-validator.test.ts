@@ -44,7 +44,8 @@ describe("Event-specific scramble validator", () => {
     expect(validateEventScramble("minx", "R U R' U'")).toMatchObject({ ok: false });
     expect(validateEventScramble("sq1", "R U R' U'")).toMatchObject({ ok: false });
     expect(validateEventScramble("sq1", "(99, 0) / (0, 0)")).toMatchObject({ ok: false });
-    expect(validateEventScramble("sq1", "(1,2) / (-3,4) /")).toMatchObject({ ok: true });
+    expect(validateEventScramble("sq1", "(1,2) / (-3,4) /")).toMatchObject({ ok: false });
+    expect(validateEventScramble("sq1", "(0,2) / (-3,0) /")).toMatchObject({ ok: true });
     expect(validateEventScramble("fto", "U R F L BL' BR' D'")).toMatchObject({ ok: true });
   });
 });

@@ -10,6 +10,7 @@ import {
   type PendingEventDefinition,
   type PuzzleDefinition,
 } from "../core/events";
+import { isPointerActivation } from "../input/focus";
 import { Popover } from "./ui/Popover";
 
 const PUZZLE_BY_ID = new Map<EventId, PuzzleDefinition>(
@@ -49,11 +50,13 @@ export function PuzzleSelector({
   onSelect,
   disabled = false,
   compact = false,
+  onPointerSelect,
 }: {
   currentEvent: EventId;
   onSelect: (eventId: EventId) => void;
   disabled?: boolean;
   compact?: boolean;
+  onPointerSelect?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -80,7 +83,13 @@ export function PuzzleSelector({
           key={p.id}
           type="button"
           className={`puzzle-option ${isSelected ? "selected" : ""}`}
-          onClick={() => choose(p.id)}
+          onClick={(event) => {
+            choose(p.id);
+            // Run after the popover restores its trigger's focus on close.
+            if (onPointerSelect && isPointerActivation(event)) {
+              requestAnimationFrame(onPointerSelect);
+            }
+          }}
           aria-selected={isSelected}
           aria-label={compact ? `${p.name}${p.officialWca || p.wcaDebut ? "" : ", unofficial"}` : undefined}
           title={compact ? p.description : undefined}

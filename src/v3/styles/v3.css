@@ -706,7 +706,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: clamp(10px, 1.8vh, 18px);
+  gap: clamp(6px, 1vh, 10px);
   overflow-x: clip;
   overflow-y: auto;
 }
@@ -771,78 +771,41 @@
 
 .v3-scramble-hero {
   width: 100%;
-  max-width: min(960px, 100%);
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: minmax(80px, 1fr) minmax(0, auto) minmax(80px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: 8px;
+  padding: 8px 12px;
   border-radius: 14px;
   background: var(--v3-surface);
   border: 1px solid var(--v3-line);
 }
 
 .v3-scramble-text {
-  grid-column: 2;
-  justify-self: center;
+  min-width: 0;
   margin: 0;
   font-family: var(--v3-font-mono);
-  font-size: clamp(1.12rem, 1.8vw, 1.54rem);
+  font-size: clamp(1.12rem, 1.7vw, 1.44rem);
   font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: 0.025em;
+  line-height: 1.4;
   color: var(--v3-ink);
   text-align: center;
-  word-spacing: 0.22em;
+  word-spacing: 0.17em;
   word-break: keep-all;
   overflow-wrap: break-word;
-  text-wrap: balance;
 }
 
 .v3-scramble-text.long-scramble {
-  font-size: clamp(0.92rem, 1.25vw, 1.12rem);
-  line-height: 1.4;
-  max-height: 13vh;
-  overflow-y: auto;
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  white-space: pre-wrap;
 }
 
 .v3-scramble-actions {
-  grid-column: 3;
-  justify-self: start;
   display: inline-flex;
   align-items: center;
+  justify-content: end;
   gap: 4px;
-  flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  /* Long scrambles use the actual strip width, not the short 3×3 text measure. */
-  .v3-solve-page .v3-scramble-hero:is(:has(> .long-scramble), .is-square1) {
-    max-width: min(1200px, 100%);
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 16px;
-  }
-
-  .v3-solve-page .v3-scramble-hero:is(:has(> .long-scramble), .is-square1) > .v3-scramble-text {
-    grid-column: 1;
-    justify-self: stretch;
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    padding-inline-end: 0;
-    text-wrap: wrap;
-  }
-
-  .v3-solve-page .v3-scramble-hero > .v3-scramble-text.long-scramble {
-    max-height: none;
-    overflow-y: visible;
-  }
-
-  .v3-solve-page .v3-scramble-hero:is(:has(> .long-scramble), .is-square1) > .v3-scramble-actions {
-    grid-column: 2;
-    justify-self: end;
-  }
 }
 
 .v3-solve-stage {
@@ -864,9 +827,19 @@
   gap: clamp(14px, 2vw, 24px);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
   .v3-solve-center {
-    grid-template-columns: minmax(222px, 1fr) minmax(436px, 760px) minmax(222px, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .v3-cube-companion {
+    justify-self: end;
+  }
+}
+
+@media (min-width: 1080px) {
+  .v3-solve-center {
+    grid-template-columns: minmax(224px, 1fr) minmax(0, 760px) minmax(224px, 1fr);
   }
 
   .v3-timer-column {
@@ -1523,6 +1496,28 @@
     gap: 6px;
   }
 
+  .v3-solve-context-left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+    gap: 6px;
+  }
+
+  .v3-solve-context-left :is(.puzzle-selector-trigger, .session-selector-trigger) {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .v3-solve-context-left .puzzle-trigger-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .v3-solve-context-left .session-scope-badge {
+    display: none;
+  }
+
   .v3-solve-context .v3-pill-btn {
     min-height: 32px;
     padding: 0 10px;
@@ -1531,21 +1526,27 @@
 
   .v3-scramble-hero {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 8px 10px;
+    gap: 6px;
+    padding: 6px 8px;
     border-radius: 12px;
   }
 
   .v3-scramble-text {
-    grid-column: 1;
-    justify-self: center;
-    font-size: clamp(0.95rem, 3.6vw, 1.06rem);
+    font-size: clamp(1rem, 3.6vw, 1.06rem);
     line-height: 1.4;
     word-spacing: 0.16em;
   }
 
   .v3-scramble-actions {
-    grid-column: 2;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .v3-scramble-actions .v3-icon-btn {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
   }
 
   .v3-hide-narrow {
@@ -5208,14 +5209,12 @@
 }
 
 .v3-solve-workspace {
-  flex: 0 0 auto;
-  margin-block: auto;
+  flex: 1 0 auto;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(12px, 2vh, 18px);
+  gap: clamp(8px, 1.25vh, 12px);
 }
 
 /* Learn: three distinct scan-order tiers */

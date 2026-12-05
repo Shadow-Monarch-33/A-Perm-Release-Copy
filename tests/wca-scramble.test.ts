@@ -66,7 +66,8 @@ describe("Official Scramble Importer", () => {
     expect(validateScrambleForEvent("R U' F2", "222")).toBe(true);
     expect(validateScrambleForEvent("Rw2 Fw' U2", "444")).toBe(true);
     expect(validateScrambleForEvent("R++ D-- R-- D++ U'", "minx")).toBe(true);
-    expect(validateScrambleForEvent("/ (1, 0) / (-3, 0) /", "sq1")).toBe(true);
+    expect(validateScrambleForEvent("/ (3, 0) / (-3, 0) /", "sq1")).toBe(true);
+    expect(validateScrambleForEvent("/ (1, 0) / (-3, 0) /", "sq1")).toBe(false);
     expect(validateScrambleForEvent("UR1+ DR2- DL3+ UL4- U1+ ALL2- y2", "clock")).toBe(true);
   });
 

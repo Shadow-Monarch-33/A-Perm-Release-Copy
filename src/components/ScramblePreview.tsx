@@ -68,7 +68,7 @@ function ScramblePreviewContent({
           if (!stale) setError(true);
         });
     } else {
-      void renderPuzzleSvgElement(eventId, scramble, { compactSquare1 })
+      void renderPuzzleSvgElement(eventId, scramble)
         .then((svg) => {
           if (!stale) {
             setVectorSvg(svg);
@@ -83,7 +83,7 @@ function ScramblePreviewContent({
     return () => {
       stale = true;
     };
-  }, [scramble, whiteTop, eventId, compactSquare1]);
+  }, [scramble, whiteTop, eventId]);
 
   useEffect(() => {
     const host = svgHostRef.current;
@@ -96,7 +96,9 @@ function ScramblePreviewContent({
   }, [vectorSvg]);
 
   if (error) {
-    return <p role="status">Preview unavailable for this puzzle. The scramble notation remains valid.</p>;
+    return <p role="status">{eventId === "sq1"
+      ? "Square-1 preview unavailable. Check the turns and slice positions."
+      : "Preview unavailable for this puzzle. The scramble notation remains valid."}</p>;
   }
 
   if (eventId === "333" || eventId === "333oh") {

@@ -232,6 +232,16 @@ export function routeKeyDown(
 
   const target = describeTarget(eligible.root);
 
+  // A second activation key cannot replace the key that started this hold.
+  // Otherwise releasing Enter while Space is still held can start the timer.
+  const activationKey = e.code === "Space" || e.code === "Enter";
+  if (activationKey && !isStoppableKeyEvent({ ...e, repeat: false })) {
+    return {
+      outcome: { type: "none", consumed: false },
+      nextHeldKeyOwner: heldKeyOwner,
+    };
+  }
+
   // Running timer: permitted any-key-to-stop excluding modifiers, composition, Tab/Escape, and protected controls.
   if (eligible.phase === "running") {
     if (isStoppableKeyEvent(e) && !isProtectedControlTarget(target)) {
@@ -265,7 +275,7 @@ export function routeKeyDown(
         nextHeldKeyOwner: heldKeyOwner,
       };
     }
-    if (e.repeat) {
+    if (e.repeat || heldKeyOwner) {
       return {
         outcome: {
           type: "press-start-or-stop",
@@ -295,7 +305,7 @@ export function routeKeyDown(
         nextHeldKeyOwner: heldKeyOwner,
       };
     }
-    if (e.repeat) {
+    if (e.repeat || heldKeyOwner) {
       return {
         outcome: {
           type: "press-start-or-stop",

@@ -148,6 +148,16 @@ export function SolveView({
     onOptionsOpenChange(next);
   }
 
+  function focusSolveTimer() {
+    focusTimerSurface(coordinator, "solo-timer");
+  }
+
+  function focusAfterPointerClick(event: { detail: number }) {
+    if (isPointerActivation(event)) {
+      queueMicrotask(focusSolveTimer);
+    }
+  }
+
   async function copyScramble() {
     try {
       await navigator.clipboard.writeText(scramble);
@@ -171,6 +181,7 @@ export function SolveView({
             compact
             currentEvent={currentEvent}
             onSelect={onEventChange}
+            onPointerSelect={focusSolveTimer}
             disabled={locked}
           />
           <SessionSelector
@@ -209,7 +220,10 @@ export function SolveView({
             disabled={locked}
             aria-expanded={mobilePreviewOpen}
             aria-label={mobilePreviewOpen ? "Hide cube preview" : "Show cube preview"}
-            onClick={() => setMobilePreviewOpen((v) => !v)}
+            onClick={(event) => {
+              setMobilePreviewOpen((v) => !v);
+              focusAfterPointerClick(event);
+            }}
           >
             {mobilePreviewOpen ? <EyeOff size={14} /> : <Eye size={14} />}
             <span>Cube</span>
@@ -235,7 +249,7 @@ export function SolveView({
       <div className="v3-solve-workspace" data-testid="v3-solve-workspace">
         <section className={`v3-scramble-hero${isSquare1 ? " is-square1" : ""}`} aria-label="Current scramble">
           <div
-            className={`v3-scramble-text v3-mono scramble-text ${isLongScramble ? "long-scramble" : ""}`}
+            className={`v3-scramble-text v3-mono${isLongScramble ? " long-scramble" : ""}`}
             data-testid="v3-scramble-text"
           >
             {error
@@ -252,9 +266,12 @@ export function SolveView({
             <button
               type="button"
               className="v3-icon-btn"
-              disabled={!scramble || loading || error}
+              disabled={!scramble || loading || error || locked}
               aria-label={copied ? "Scramble copied" : "Copy scramble"}
-              onClick={() => void copyScramble()}
+              onClick={(event) => {
+                void copyScramble();
+                focusAfterPointerClick(event);
+              }}
             >
               {copied ? <Check size={15} /> : <Copy size={15} />}
             </button>
@@ -265,9 +282,7 @@ export function SolveView({
               aria-label="New scramble"
               onClick={(e) => {
                 onRefreshScramble();
-                if (isPointerActivation(e)) {
-                  queueMicrotask(() => focusTimerSurface(coordinator, "solo-timer"));
-                }
+                focusAfterPointerClick(e);
               }}
             >
               <RefreshCw size={15} />
@@ -296,6 +311,7 @@ export function SolveView({
           onRetryPublication={onRetryPublication}
           onDismissPublication={onDismissPublication}
           mobilePreviewOpen={mobilePreviewOpen}
+          onPreviewControlClick={focusAfterPointerClick}
           footerSlot={
             <button
               type="button"
@@ -366,7 +382,7 @@ export function SolveView({
         isOpen={optionsOpen}
         onClose={() => {
           setOptions(false);
-          queueMicrotask(() => focusTimerSurface(coordinator, "solo-timer"));
+          queueMicrotask(focusSolveTimer);
         }}
         onQueueUpdated={onRefreshScramble}
       />

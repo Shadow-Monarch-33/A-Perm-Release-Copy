@@ -1,4 +1,5 @@
 import { isCommunityEligibleEvent } from "./communityThresholds";
+import { readSquare1 } from "./square1State";
 import type { EventId } from "./events";
 
 /**
@@ -82,24 +83,10 @@ function validateSquare1Scramble(cleaned: string): ScrambleValidationResult {
       message: "Square-1 scramble must contain 2 to 80 twist or slash tokens.",
     };
   }
-  for (const m of matches) {
-    if (m[1] !== undefined && m[2] !== undefined) {
-      const top = Number(m[1]);
-      const bottom = Number(m[2]);
-      if (
-        !Number.isInteger(top) ||
-        !Number.isInteger(bottom) ||
-        top < -5 ||
-        top > 6 ||
-        bottom < -5 ||
-        bottom > 6
-      ) {
-        return {
-          ok: false,
-          message: "Square-1 twist amounts must be between -5 and 6.",
-        };
-      }
-    }
+  try {
+    readSquare1(cleaned);
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "Invalid Square-1 scramble." };
   }
   return { ok: true, scramble: cleaned };
 }
