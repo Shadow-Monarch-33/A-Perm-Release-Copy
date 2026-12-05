@@ -316,9 +316,14 @@ p.v3-profile-note-bubble:focus {
 .v3-profile-note-compose { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 7px; }
 .v3-profile-note-compose .v3-pill-btn { padding: 0; border-radius: 8px; }
 .v3-profile-emoji-picker {
+  position: fixed;
+  z-index: 4;
   display: grid;
   min-width: 0;
   gap: 7px;
+  border-radius: 13px;
+  background: var(--v3-surface);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 32%), 0 0 0 1px var(--v3-line);
 }
 .v3-mac-emoji[data-epr-part="root"] {
   --epr-bg-color: var(--v3-raised, var(--v3-surface));
@@ -342,7 +347,7 @@ p.v3-profile-note-bubble:focus {
   --epr-category-label-height: 25px;
   width: 100%;
   min-width: 0;
-  height: clamp(228px, 46dvh, 320px);
+  height: var(--status-picker-height, clamp(228px, 46dvh, 320px));
   padding: 0;
   border: 1px solid var(--v3-line-strong);
   border-radius: 13px;

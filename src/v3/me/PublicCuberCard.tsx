@@ -1,5 +1,5 @@
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
-import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, SmilePlus, Trash2, User, X } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { getAccountInitials } from "./profileIdentity";
@@ -190,6 +190,60 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
     }
   }
 
+  // Stay in the modal's top layer, but float relative to the visual viewport
+  // rather than increasing the height (and moving the position) of the form.
+  useLayoutEffect(() => {
+    const panel = pickerPanel.current;
+    const toggle = pickerToggle.current;
+    if (!showEmoji || !panel || !toggle) return;
+    const viewport = window.visualViewport;
+    const padding = 8;
+    const offset = 7;
+    const place = () => {
+      const compose = toggle.parentElement?.getBoundingClientRect() ?? toggle.getBoundingClientRect();
+      const viewportX = viewport?.offsetLeft ?? 0;
+      const viewportY = viewport?.offsetTop ?? 0;
+      const viewportWidth = viewport?.width ?? window.innerWidth;
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      const width = Math.min(Math.max(compose.width, 246), 384, viewportWidth - padding * 2);
+      const removeRow = panel.querySelector(".v3-profile-emoji-remove");
+      const removeHeight = removeRow ? removeRow.getBoundingClientRect().height + 7 : 0;
+      const desired = Math.min(320, Math.max(228, viewportHeight * .46));
+      const above = compose.top - offset - (viewportY + padding) - removeHeight;
+      const height = Math.min(desired, Math.max(192, above), viewportHeight - padding * 2 - removeHeight);
+      const maxLeft = viewportX + viewportWidth - padding - width;
+      const top = Math.min(
+        Math.max(viewportY + padding, compose.top - height - removeHeight - offset),
+        viewportY + viewportHeight - padding - height - removeHeight,
+      );
+      panel.style.left = `${Math.max(viewportX + padding, Math.min(compose.left, maxLeft))}px`;
+      panel.style.top = `${top}px`;
+      panel.style.width = `${width}px`;
+      panel.style.setProperty("--status-picker-height", `${height}px`);
+    };
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !panel.contains(event.target) && !toggle.contains(event.target)) {
+        setShowEmoji(false);
+      }
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    if (toggle.parentElement) observer.observe(toggle.parentElement);
+    viewport?.addEventListener("resize", place);
+    viewport?.addEventListener("scroll", place);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    document.addEventListener("pointerdown", outside, true);
+    return () => {
+      observer.disconnect();
+      viewport?.removeEventListener("resize", place);
+      viewport?.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      document.removeEventListener("pointerdown", outside, true);
+    };
+  }, [showEmoji, emoji]);
+
   function dismissEmojiPicker() {
     setShowEmoji(false);
     pickerToggle.current?.focus();
@@ -203,12 +257,6 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
           event.preventDefault();
           event.stopPropagation();
           dismissEmojiPicker();
-        }}
-        onClick={(event) => {
-          const target = event.target as Node;
-          if (showEmoji && !pickerPanel.current?.contains(target) && !pickerToggle.current?.contains(target)) {
-            setShowEmoji(false);
-          }
         }}
         onSubmit={(event) => {
           event.preventDefault();

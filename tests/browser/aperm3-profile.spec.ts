@@ -365,10 +365,21 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       const ownerNote = ownerPage.getByTestId("v3-profile-status-note");
       await ownerPage.getByRole("button", { name: "Add status" }).click();
       const chooseEmoji = ownerPage.getByRole("button", { name: "Choose emoji" });
+      const editor = ownerPage.getByRole("dialog", { name: "Set a custom status" });
+      await expect(chooseEmoji).toBeEnabled();
+      const beforePopup = (await editor.boundingBox())!;
       await chooseEmoji.click();
       const picker = ownerPage.getByRole("group", { name: "Status emoji" });
       const search = picker.getByPlaceholder("Search emoji");
       await expect(search).toBeFocused();
+      const afterPopup = (await editor.boundingBox())!;
+      expect(Math.abs(afterPopup.width - beforePopup.width)).toBeLessThan(1);
+      expect(Math.abs(afterPopup.height - beforePopup.height)).toBeLessThan(1);
+      const controlBox = (await chooseEmoji.boundingBox())!;
+      const popup = (await picker.boundingBox())!;
+      expect(popup.y).toBeGreaterThanOrEqual(0);
+      expect(popup.y + popup.height).toBeLessThan(controlBox.y);
+      expect(popup.x + popup.width).toBeLessThanOrEqual(320);
       const pickerTop = (await search.boundingBox())!;
       const pickerGrid = (await picker.locator('[data-epr-part="viewport"]').boundingBox())!;
       const categoryBar = (await picker.locator('[data-epr-part="category-nav"]').boundingBox())!;
@@ -382,10 +393,15 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       )).toBe(true);
       const cubingGroup = picker.getByRole("region", { name: "Cubing" });
       await expect(cubingGroup.getByRole("heading", { name: "Cubing" })).toBeVisible();
-      await expect(cubingGroup.getByRole("button")).toHaveCount(3);
+      await expect(cubingGroup.getByRole("button")).toHaveCount(6);
       await expect(cubingGroup.getByRole("button", { name: "3×3 Cube" })).toBeVisible();
       await expect(cubingGroup.getByRole("button", { name: "2×2 Cube" })).toBeVisible();
       await expect(cubingGroup.getByRole("button", { name: "Pyraminx" })).toBeVisible();
+      for (const [label, color] of [["+2", "#ffda49"], ["DNF", "#cf2944"], ["OK", "#285fcf"]]) {
+        const button = cubingGroup.getByRole("button", { name: label, exact: true });
+        await expect(button).toBeVisible();
+        await expect(button.locator("[data-result-sticker]")).toHaveAttribute("fill", color);
+      }
       const cubingBox = (await cubingGroup.boundingBox())!;
       expect(cubingBox.y + cubingBox.height).toBeLessThanOrEqual(pickerGrid.y + 1);
       expect(cubingBox.x + cubingBox.width).toBeLessThanOrEqual(320);
@@ -575,6 +591,15 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await expect(ownerNote.locator('.v3-profile-note-sticker [data-cubing-emoji="pyraminx"]')).toBeVisible();
       await visitorPage.reload();
       await expect(visitorPage.getByTestId("v3-public-status-note").getByRole("img", { name: "Pyraminx" })).toBeVisible();
+
+      await ownerNote.click();
+      await chooseEmoji.click();
+      await search.fill("DNF");
+      await cubingGroup.getByRole("button", { name: "DNF", exact: true }).click();
+      await ownerPage.getByRole("button", { name: "Save status" }).click();
+      await expect(ownerNote.getByRole("img", { name: "DNF" })).toBeVisible();
+      await visitorPage.reload();
+      await expect(visitorPage.getByTestId("v3-public-status-note").getByRole("img", { name: "DNF" })).toBeVisible();
 
       for (const [mode, ownerLabel, visitorLabel, activity] of [
         ["Idle", "Idle", "Idle", "idle"],

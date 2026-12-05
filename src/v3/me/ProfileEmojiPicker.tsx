@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CarFront, Clock3, Flag, Heart, Lightbulb, PawPrint, Pizza, Smile, Trophy, X } from "lucide-react";
 import * as Picker from "emoji-picker-react/primitives";
 import { CubingStatusSticker } from "./CubingStatusSticker";
@@ -21,9 +21,14 @@ export default function ProfileEmojiPicker({ onSelect, onClose }: {
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const root = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    root.current?.querySelector<HTMLInputElement>('[data-epr-part="search-input"]')?.focus({ preventScroll: true });
+  }, []);
   const cubing = searchCubingStatusEmojis(query);
   return (
     <Picker.Root
+      ref={root}
       appearance="default"
       className="v3-mac-emoji"
       colorScheme={document.documentElement.dataset.theme === "dark" ? "dark" : "light"}
@@ -31,7 +36,7 @@ export default function ProfileEmojiPicker({ onSelect, onClose }: {
       suggestedEmojisMode="recent"
       categoryIcons={categoryIcons}
       columns={7}
-      autoFocusSearch
+      autoFocusSearch={false}
       keepSearchFocus
       searchPlaceholder="Search emoji"
       searchLabel="Search emoji"
