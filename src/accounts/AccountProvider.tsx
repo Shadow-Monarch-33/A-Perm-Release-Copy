@@ -45,7 +45,8 @@ import type {
   OutboxOperation,
 } from "./types";
 
-export type SignOutMode = "sync_first" | "export_then_remove" | "discard";
+export type SignOutMode = "if_clean" | "sync_first" | "export_then_remove" | "discard";
+type SignOutResult = { ok: boolean; error?: string; hasUnsyncedChanges?: boolean };
 
 export function extractPrivateDisplayName(
   meta: Record<string, unknown> | null | undefined,
@@ -91,7 +92,7 @@ export interface AccountContextValue {
   signOut: (
     mode: SignOutMode,
     lockState?: ActivityLockState,
-  ) => Promise<{ ok: boolean; error?: string }>;
+  ) => Promise<SignOutResult>;
   exportAccountBackup: () => Promise<{
     json: string;
     filename: string;
@@ -664,7 +665,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     async (
       mode: SignOutMode,
       lockState?: ActivityLockState,
-    ): Promise<{ ok: boolean; error?: string }> => {
+    ): Promise<SignOutResult> => {
       if (lockState) {
         const blocked = isIdentityChangeBlocked(lockState);
         if (blocked) return { ok: false, error: blocked };
@@ -694,6 +695,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         }
       }
 
+      if (mode === "if_clean") {
+        const current = controller.getScope();
+        if (current.kind === "account") {
+          const db = new AccountDatabase(current.accountId);
+          if ((await db.listOutbox()).length > 0) {
+            await refreshStatus(current);
+            return { ok: false, hasUnsyncedChanges: true };
+          }
+        }
+      }
       const activeBeforeTeardown = controller.getScope();
       if (activeBeforeTeardown.kind === "account") {
         clearCachedProfileScope(`account:${activeBeforeTeardown.accountId}`);
@@ -707,7 +718,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       });
       return { ok: true };
     },
-    [controller, syncNow],
+    [controller, refreshStatus, syncNow],
   );
 
   const sendDeleteOtp = useCallback(async () => {

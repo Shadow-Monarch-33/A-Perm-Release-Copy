@@ -9,7 +9,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { useOptionalAccount } from "../../accounts/AccountProvider";
+import { useOptionalAccount, type SignOutMode } from "../../accounts/AccountProvider";
 import { maskEmail } from "../../accounts/syncEngine";
 import type {
   ImportCategory,
@@ -21,12 +21,14 @@ import { useDialogFocus } from "../components/useDialogFocus";
 
 export function AccountDrawer({
   open,
+  logoutOnly = false,
   theme,
   onToggleTheme,
   onOpenSettings,
   onClose,
 }: {
   open: boolean;
+  logoutOnly?: boolean;
   theme: "light" | "dark";
   onToggleTheme: () => void;
   onOpenSettings: () => void;
@@ -73,14 +75,14 @@ export function AccountDrawer({
   }, [open]);
 
   useEffect(() => {
-    if (!open || !account || account.scope.kind !== "account") {
+    if (!open || logoutOnly || !account || account.scope.kind !== "account") {
       setImportPreview(null);
       return;
     }
     void account.previewImport().then((preview) => {
       setImportPreview(preview);
     });
-  }, [open, account, account?.scope.kind, account?.dataVersion]);
+  }, [open, logoutOnly, account, account?.scope.kind, account?.dataVersion]);
 
   if (!open || !account || account.scope.kind !== "account") return null;
 
@@ -93,9 +95,8 @@ export function AccountDrawer({
   const conflictedOps = account.outboxOps.filter(
     (o) => o.status === "paused_conflict",
   );
-  const hasPending =
-    account.syncStatus.pendingCount > 0 ||
-    account.syncStatus.conflictedCount > 0;
+  const unsyncedCount = account.outboxOps.length - conflictedOps.length;
+  const hasPending = account.outboxOps.length > 0;
 
   async function handleRunImport() {
     if (!account || selectedCategories.size === 0) return;
@@ -143,7 +144,7 @@ export function AccountDrawer({
   }
 
   async function handleSignOut(
-    modeArg: "sync_first" | "export_then_remove" | "discard",
+    modeArg: SignOutMode,
   ) {
     if (!account) return;
     setBusy(true);
@@ -154,12 +155,16 @@ export function AccountDrawer({
         if (!exported) return;
       }
       const res = await account.signOut(modeArg, lockState);
-      if (!res.ok) {
+      if (res.hasUnsyncedChanges) {
+        setConfirmSignOutPending(true);
+      } else if (!res.ok) {
         setError(res.error ?? "Could not sign out.");
       } else {
         setConfirmSignOutPending(false);
         onClose();
       }
+    } catch {
+      setError("Could not sign out. Try again.");
     } finally {
       setBusy(false);
     }
@@ -211,7 +216,7 @@ export function AccountDrawer({
 
   return (
     <div
-      className="v3-drawer-backdrop"
+      className={`v3-drawer-backdrop${logoutOnly ? " is-logout" : ""}`}
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
@@ -219,7 +224,7 @@ export function AccountDrawer({
     >
       <div
         ref={drawerRef}
-        className="v3-account-drawer"
+        className={`v3-account-drawer${logoutOnly ? " is-logout" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="v3-account-drawer-title"
@@ -227,13 +232,13 @@ export function AccountDrawer({
         data-testid="v3-account-drawer"
       >
         <div className="v3-account-drawer-head">
-          <h2 id="v3-account-drawer-title">Account</h2>
+          <h2 id="v3-account-drawer-title">{logoutOnly ? "Log out?" : "Account"}</h2>
           <button
             type="button"
             className="v3-icon-btn"
             onClick={onClose}
             disabled={busy}
-            aria-label="Close account drawer"
+            aria-label={logoutOnly ? "Cancel logout" : "Close account drawer"}
           >
             <X size={16} />
           </button>
@@ -250,7 +255,7 @@ export function AccountDrawer({
           </p>
         )}
 
-        <div className="v3-account-drawer-body">
+        {!logoutOnly && <div className="v3-account-drawer-body">
           {/* 1. Profile & Sync */}
           <section className="v3-drawer-section" aria-label="Profile and sync">
             <h3 className="v3-drawer-label">Profile &amp; Sync</h3>
@@ -548,11 +553,11 @@ export function AccountDrawer({
               )}
             </div>
           </section>
-        </div>
+        </div>}
 
-        {/* 4. Sign out at bottom */}
+        {/* Sign out options are shared by account management and the quick entry. */}
         <footer className="v3-account-drawer-foot">
-          {!confirmSignOutPending ? (
+          {!(confirmSignOutPending || (logoutOnly && hasPending)) ? (
             <button
               type="button"
               className="v3-pill-btn v3-drawer-full-btn"
@@ -562,21 +567,20 @@ export function AccountDrawer({
                 if (hasPending) {
                   setConfirmSignOutPending(true);
                 } else {
-                  void handleSignOut("discard");
+                  void handleSignOut("if_clean");
                 }
               }}
             >
               <LogOut size={14} aria-hidden="true" />
-              <span>Sign out from this device</span>
+              <span>{logoutOnly ? "Log out of this device" : "Sign out from this device"}</span>
             </button>
           ) : (
             <div className="v3-account-signout-guard" data-testid="v3-account-signout-guard">
               <p className="v3-muted-note">
-                You have {account.syncStatus.pendingCount} unsynced changes
-                {account.syncStatus.conflictedCount > 0
-                  ? ` and ${account.syncStatus.conflictedCount} conflicts`
-                  : ""}
-                .
+                You have {[
+                  unsyncedCount > 0 && `${unsyncedCount} unsynced ${unsyncedCount === 1 ? "change" : "changes"}`,
+                  conflictedOps.length > 0 && `${conflictedOps.length} sync ${conflictedOps.length === 1 ? "conflict" : "conflicts"}`,
+                ].filter(Boolean).join(" and ") || "unsynced changes"}.
               </p>
               <div className="v3-account-actions-row">
                 <button

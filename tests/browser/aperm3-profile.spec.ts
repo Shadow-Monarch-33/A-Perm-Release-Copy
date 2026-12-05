@@ -678,8 +678,21 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     expect(await pageA2.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
     // Sign out on Context A2 -> avatar & private name clear immediately (no stale bleed)
-    await pageA2.getByTestId("v3-profile-manage-account").click();
-    await pageA2.getByTestId("v3-account-signout-btn").click();
+    await topbarA2.focus();
+    await pageA2.keyboard.press("ArrowUp");
+    const logout = pageA2.getByRole("menuitem", { name: "Log out" });
+    await expect(logout).toBeFocused();
+    await pageA2.keyboard.press("Enter");
+    const logoutDialog = pageA2.getByRole("dialog", { name: "Log out?" });
+    await expect(logoutDialog).toBeVisible();
+    await expect(logoutDialog.getByRole("region", { name: "Profile and sync" })).toHaveCount(0);
+    const continueLogout = logoutDialog.getByRole("button", { name: "Log out of this device" });
+    const syncThenLogout = logoutDialog.getByTestId("v3-signout-sync-first");
+    await expect(continueLogout.or(syncThenLogout)).toBeVisible();
+    if (await continueLogout.isVisible()) await continueLogout.click();
+    const guestHeading = pageA2.getByRole("heading", { name: "Guest", exact: true });
+    await expect(guestHeading.or(syncThenLogout)).toBeVisible({ timeout: 10000 });
+    if (await syncThenLogout.isVisible()) await syncThenLogout.click();
     await expect(pageA2.getByTestId("v3-profile-heading-name")).toHaveText("Guest", {
       timeout: 10000,
     });
@@ -687,6 +700,10 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(photoA2).toHaveCount(0);
     await expect(topbarA2).toHaveAttribute("title", "Account");
     await expect(pageA2.getByTestId("v3-profile-email")).toHaveText("On this device · Local storage");
+    await topbarA2.click();
+    await expect(pageA2.getByRole("menuitem", { name: "Log out" })).toHaveCount(0);
+    await pageA2.reload();
+    await expect(pageA2.getByTestId("v3-profile-heading-name")).toHaveText("Guest");
     await ctxA2.close();
 
     // Context B signs up as Account B -> must NOT see Account A's profile or storage objects

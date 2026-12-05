@@ -4912,6 +4912,26 @@
   overscroll-behavior: contain;
 }
 
+.v3-drawer-backdrop.is-logout {
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.v3-account-drawer.is-logout {
+  width: min(360px, 100%);
+  height: auto;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid var(--v3-line);
+  border-radius: 14px;
+  animation: none;
+}
+
+.v3-account-drawer.is-logout .v3-account-drawer-foot {
+  border-top: 0;
+}
+
 .v3-account-drawer-head {
   display: flex;
   align-items: center;

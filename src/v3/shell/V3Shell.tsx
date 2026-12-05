@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Cloud,
   Compass,
+  LogOut,
   Moon,
   Settings,
   Sun,
@@ -57,6 +58,7 @@ export function V3Shell({
   onOpenSettings,
   onOpenAuth,
   onOpenAccountDrawer,
+  onOpenLogout,
   children,
 }: {
   mode: V3Mode;
@@ -71,6 +73,7 @@ export function V3Shell({
   onOpenSettings: () => void;
   onOpenAuth: (mode: "signup" | "login") => void;
   onOpenAccountDrawer: () => void;
+  onOpenLogout: () => void;
   children: ReactNode;
 }) {
   const account = useOptionalAccount();
@@ -379,6 +382,24 @@ export function V3Shell({
                     <Cloud size={15} aria-hidden="true" />
                     <span>Account &amp; sync</span>
                   </button>
+                )}
+                {isSignedIn && (
+                  <>
+                    <div className="v3-account-menu-separator" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="v3-account-menu-item"
+                      data-testid="v3-account-menu-logout"
+                      onClick={() => {
+                        closeAndRestoreTrigger();
+                        onOpenLogout();
+                      }}
+                    >
+                      <LogOut size={15} aria-hidden="true" />
+                      <span>Log out</span>
+                    </button>
+                  </>
                 )}
               </div>
             )}

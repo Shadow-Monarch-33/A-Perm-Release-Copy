@@ -113,7 +113,8 @@ export default function Aperm3App() {
   const [nestedHistoryDialog, setNestedHistoryDialog] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>("login");
-  const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
+  const [accountDrawerMode, setAccountDrawerMode] = useState<"manage" | "logout" | null>(null);
+  const accountDrawerOpen = accountDrawerMode !== null;
 
   const account = useOptionalAccount();
   const presenceAccountId = account?.scope.kind === "account" ? account.scope.accountId : undefined;
@@ -390,7 +391,8 @@ export default function Aperm3App() {
           setAuthModalMode(nextMode);
           setAuthModalOpen(true);
         }}
-        onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
+        onOpenAccountDrawer={() => setAccountDrawerMode("manage")}
+        onOpenLogout={() => setAccountDrawerMode("logout")}
       >
         <NavigationGuard />
         <UpdateNotice />
@@ -521,7 +523,7 @@ export default function Aperm3App() {
               setAuthModalMode(nextMode);
               setAuthModalOpen(true);
             }}
-            onOpenAccountDrawer={() => setAccountDrawerOpen(true)}
+            onOpenAccountDrawer={() => setAccountDrawerMode("manage")}
             onGoToSolve={() => handleNavigateMode("solve")}
             onGoToLearn={() => handleNavigateMode("learn")}
           >
@@ -627,12 +629,13 @@ export default function Aperm3App() {
 
         <AccountDrawer
           open={accountDrawerOpen}
+          logoutOnly={accountDrawerMode === "logout"}
           theme={theme}
           onToggleTheme={() =>
             update({ theme: theme === "light" ? "dark" : "light" })
           }
           onOpenSettings={() => setSettingsOpen(true)}
-          onClose={() => setAccountDrawerOpen(false)}
+          onClose={() => setAccountDrawerMode(null)}
         />
       </V3Shell>
     </LivingCubeProvider>

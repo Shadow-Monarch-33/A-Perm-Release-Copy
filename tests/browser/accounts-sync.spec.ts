@@ -535,6 +535,17 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       { timeout: 15000 },
     );
     await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
+    await pageB.keyboard.press("Escape");
+    await pageB.getByTestId("v3-topbar-account-btn").click();
+    await pageB.getByRole("menuitem", { name: "Log out" }).click();
+    const safeLogout = pageB.getByRole("dialog", { name: "Log out?" });
+    await expect(safeLogout.getByTestId("v3-account-signout-guard")).toBeVisible();
+    await expect(safeLogout.getByRole("button", { name: "Log out of this device" })).toHaveCount(0);
+    await safeLogout.getByTestId("v3-signout-sync-first").click();
+    await expect(safeLogout.getByRole("alert")).toBeVisible();
+    await safeLogout.getByRole("button", { name: "Cancel logout" }).click();
+    await pageB.getByTestId("v3-profile-manage-account").click();
+    await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
 
     // Test sign-out guards: sync_first with conflict keeps drawer open; failed export_then_remove keeps drawer open
     await pageB.getByTestId("v3-account-signout-btn").click();
@@ -652,7 +663,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageA.getByTestId("v3-topbar-account-btn").click();
     const signedInMenu = pageA.getByTestId("v3-account-menu");
     await expect(signedInMenu).toBeVisible();
-    await expect(signedInMenu.getByRole("menuitem")).toHaveCount(3);
+    await expect(signedInMenu.getByRole("menuitem")).toHaveCount(4);
+    await expect(signedInMenu.getByRole("menuitem", { name: "Log out" })).toBeVisible();
     const signedInMenuBox = await signedInMenu.boundingBox();
     expect(signedInMenuBox?.width ?? 0).toBeGreaterThanOrEqual(170);
     expect(signedInMenuBox?.width ?? 0).toBeLessThanOrEqual(195);
