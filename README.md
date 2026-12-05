@@ -14,7 +14,7 @@ _Screenshots are from a local preview with demo solve data._
 | **Learn** | Browse solving methods and verified case collections, including full and 2-look OLL and PLL. Use static diagrams, step through a 3D example, and save favorites. |
 | **Train** | Choose a drill before a case loads. Identify cases with the **1–4** keys in **Recognition**, use the optional scratchpad before revealing and grading an algorithm in **Recall**, or time repetitions on a real cube in **Execution**. Warm up or revisit missed cases in a 10-question round. Pick up a drill when you switch modes, and retry an execution save without recording a second attempt. |
 | **Race** | Start the Daily from Race, build a custom challenge on desktop, join a 1v1 by room code, or race a past solve. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
-| **Profile** | Track personal bests, recent solve trends, practice activity, and goals. An account enables sync and lets you choose whether to share a public profile link. |
+| **Profile** | Track personal bests, recent solve trends, practice activity, and goals. With an account, sync progress, choose whether to share a cubing profile, and manage friends, follows, requests, and visibility. |
 
 | Learn | Train |
 | :---: | :---: |
@@ -45,6 +45,17 @@ _Screenshots are from a local preview with demo solve data._
 <summary>See the Profile dashboard</summary>
 
 ![Profile dashboard with solve statistics, practice activity, and a solve trend chart](docs/screenshots/profile.png)
+
+</details>
+
+<details>
+<summary>See Social V1</summary>
+
+| Shared profile | Friends |
+| :---: | :---: |
+| ![Social profile with sample solve stats and activity](docs/screenshots/social-profile-desktop-dark.png) | ![Friends on a phone](docs/screenshots/social-friends-mobile-light.png) |
+
+See [the Social V1 notes](docs/social-v1.md) for privacy defaults, the isolated friend-invite setup, and release boundaries.
 
 </details>
 

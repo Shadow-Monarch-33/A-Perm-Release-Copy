@@ -5811,3 +5811,8 @@
   font-size: .81rem;
 }
 .scramble-starting-position a { margin-inline-start: auto; font-size: .75rem; }
+
+/* Social sits below the original profile and activity sections. */
+.v3-profile-social-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; margin-block: 1.25rem; }
+.v3-profile-social-links h2 { font-size: 1rem; margin: 0; }
+.v3-profile-social-links > div { display: flex; flex-wrap: wrap; gap: .5rem; }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bell } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { NavigationGuard } from "../app/NavigationGuard";
 import { UpdateNotice } from "../pwa/UpdateNotice";
@@ -50,6 +51,11 @@ import {
   subscribePendingShare,
 } from "../app/legacyLinks";
 
+const SocialHub = lazy(() => import("./social").then(({ SocialHub }) => ({ default: SocialHub })));
+const SocialPublicProfile = lazy(() => import("./social").then(({ SocialPublicProfile }) => ({ default: SocialPublicProfile })));
+const legacyCardIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const peopleTabs = ["friends", "following", "followers", "requests", "discover", "notifications", "privacy", "blocked"] as const;
+
 const LegalPage = lazy(() =>
   import("../legal/LegalPage").catch(() => ({
     default: () => (
@@ -70,7 +76,10 @@ export default function Aperm3App() {
   const onLegalRoute = isLegalPath(location.pathname);
   const onProfileRoute = isProfilePath(location.pathname);
   const publicCardId = /^\/u\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+  const onSocialRoute = /^\/profile\/social\/?$/.test(location.pathname);
   const isSecondaryRoute = onLegalRoute || Boolean(publicCardId);
+  const requestedPeopleTab = new URLSearchParams(location.search).get("tab");
+  const peopleTab = peopleTabs.find((tab) => tab === requestedPeopleTab) ?? "discover";
   const analyticsSubview = profileAnalyticsSubviewFromPath(location.pathname);
   useEffect(() => {
     if (!isLegacyV3ProfilePath(location.pathname)) return;
@@ -339,6 +348,8 @@ export default function Aperm3App() {
   }, [
     mode,
     isSecondaryRoute,
+    onSocialRoute,
+    peopleTab,
     activity.hasActiveTimer,
     settingsOpen,
     sessionOpen,
@@ -368,6 +379,16 @@ export default function Aperm3App() {
     Boolean(scramble);
 
   const errorBanner = history.error || sessions.storageError;
+
+  const openSocial = (tab: typeof peopleTabs[number] = "discover") => {
+    if (activity.isLocked) return;
+    publication.flushPending();
+    void routerNavigate(`/profile/social?tab=${tab}`);
+  };
+  const openSocialSignIn = () => {
+    setAuthModalMode("login");
+    setAuthModalOpen(true);
+  };
 
   return (
     <LivingCubeProvider>
@@ -508,9 +529,21 @@ export default function Aperm3App() {
           </div>
         )}
 
-        {publicCardId && <PublicCuberCardView key={publicCardId} shareId={publicCardId} />}
+        {publicCardId && (legacyCardIdPattern.test(publicCardId) ? (
+          <PublicCuberCardView key={publicCardId} shareId={publicCardId} />
+        ) : (
+          <Suspense fallback={<p role="status">Loading cuber profile…</p>}>
+            <SocialPublicProfile key={publicCardId} handle={publicCardId} onSignIn={openSocialSignIn} />
+          </Suspense>
+        ))}
 
-        {onProfileRoute && (
+        {onSocialRoute && (
+          <Suspense fallback={<p role="status">Loading people…</p>}>
+            <SocialHub key={peopleTab} initialTab={peopleTab} onSignIn={openSocialSignIn} />
+          </Suspense>
+        )}
+
+        {onProfileRoute && !onSocialRoute && (
           <ProfileView
             publicDisplayName={preferences.publicDisplayName}
             profileActivity={profileActivity}
@@ -527,6 +560,19 @@ export default function Aperm3App() {
             onGoToSolve={() => handleNavigateMode("solve")}
             onGoToLearn={() => handleNavigateMode("learn")}
           >
+            <section className="v3-profile-social-links" aria-label="Social">
+              <h2>Social</h2>
+              <div>
+                <button type="button" className="btn-secondary" onClick={() => openSocial("discover")}>Find cubers</button>
+                {presenceAccountId && (
+                  <>
+                    <button type="button" className="btn-secondary" onClick={() => openSocial("friends")}>Friends</button>
+                    <button type="button" className="btn-secondary" onClick={() => openSocial("privacy")}>Social privacy</button>
+                    <button type="button" className="btn-secondary" onClick={() => openSocial("notifications")}><Bell size={15} aria-hidden /> Notifications</button>
+                  </>
+                )}
+              </div>
+            </section>
             <ProfileAnalytics
               currentEvent={currentEvent}
               onEventChange={changeEvent}
