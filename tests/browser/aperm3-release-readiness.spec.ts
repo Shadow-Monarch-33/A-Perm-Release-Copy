@@ -111,23 +111,26 @@ test.describe("V3 Release-Readiness: Real Local Battle & Community", () => {
     expect(publishRes.ok()).toBe(true);
 
     await page.goto("/#/race/community");
-    await expect(page.getByTestId("community-solve-card")).toHaveCount(1, { timeout: 15000 });
-    await expect(page.getByTestId("highlight-badge").first()).toHaveText("New PB");
+    // Other tests use the same real local feed. Scope actions to this browser's publication.
+    const remove = page.getByRole("button", { name: /Delete published solve by/ });
+    const ownCard = page.getByTestId("community-solve-card").filter({ has: remove });
+    await expect(ownCard).toHaveCount(1, { timeout: 15000 });
+    await expect(ownCard.getByTestId("highlight-badge")).toHaveText("New PB");
 
     // Filter Personal Bests
     await page.getByRole("button", { name: "Personal Bests" }).click();
-    await expect(page.getByTestId("community-solve-card")).toHaveCount(1);
+    await expect(ownCard).toHaveCount(1);
 
     // Launch Ghost Race from real published solve
-    await page.getByRole("button", { name: "Race Ghost" }).first().click();
+    await ownCard.getByRole("button", { name: "Race Ghost" }).click();
     await expect(page).toHaveURL(/#\/race\/ghost/);
 
     // Return to Community and delete own solve via guarded 2-step confirmation
     await page.goto("/#/race/community");
-    await expect(page.getByTestId("community-solve-card")).toHaveCount(1);
-    await page.getByRole("button", { name: /Delete published solve by/ }).click();
+    await expect(ownCard).toHaveCount(1);
+    await ownCard.getByRole("button", { name: /Delete published solve by/ }).click();
     await page.getByTestId("community-confirm-delete-btn").click();
-    await expect(page.getByTestId("community-empty")).toBeVisible({ timeout: 10000 });
+    await expect(ownCard).toHaveCount(0, { timeout: 10000 });
 
     await ctx.close();
   });

@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { expect, test, type Page } from "@playwright/test";
 
 async function readySoloTimer(page: Page) {
@@ -146,10 +147,9 @@ test.describe("A Perm 2.0 — Core Persistence, Multi-Puzzle & Resilience Invari
   }) => {
     await readySoloTimer(page);
     await page.getByRole("button", { name: "Practice", exact: true }).first().click();
-    await page
+    await chooseOption(page
       .getByLabel("Practice mode", { exact: true })
-      .filter({ visible: true })
-      .selectOption("execution");
+      .filter({ visible: true }), "execution");
     await expect(page.locator("#execution-timer")).toHaveAttribute(
       "aria-disabled",
       "false",

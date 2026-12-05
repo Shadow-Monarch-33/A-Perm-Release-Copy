@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, RefreshCw, Trash2, User, WifiOff } from "lucide-react";
 import { ScramblePreview } from "../components/ScramblePreview";
@@ -168,20 +169,18 @@ export function CommunityFeed({
         <div className="ghost-toolbar">
           <label className="ghost-filter-label">
             <span>Event</span>
-            <select
+            <ChoiceSelect
               aria-label="Community event filter"
               value={communityEvent}
-              onChange={(e) =>
-                setCommunityEvent(e.target.value as EventId | "all")
-              }
+              onValueChange={(value) => setCommunityEvent(value as EventId | "all")}
             >
-              <option value="all">All events</option>
+              <ChoiceOption value="all">All events</ChoiceOption>
               {PUZZLES.map((p) => (
-                <option key={p.id} value={p.id}>
+                <ChoiceOption key={p.id} value={p.id}>
                   {p.name}
-                </option>
+                </ChoiceOption>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
 
           <button

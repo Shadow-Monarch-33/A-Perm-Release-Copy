@@ -164,7 +164,6 @@
 }
 
 .v3-shell button,
-.v3-shell select,
 .v3-shell input {
   font-family: inherit;
 }
@@ -3272,26 +3271,6 @@
   color: var(--v3-muted);
 }
 
-.v3-me-sparkline-wrap {
-  padding-top: 12px;
-  border-top: 1px solid var(--v3-line);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.v3-me-sparkline {
-  width: 100%;
-  height: 74px;
-  display: block;
-}
-
-.v3-me-sparkline-bounds {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--v3-muted);
-}
 
 .v3-me-empty-cta {
   display: flex;
@@ -4153,27 +4132,25 @@
 
 .v3-profile-kpi {
   display: grid;
+  align-content: center;
+  justify-items: center;
   gap: 4px;
-  padding: 14px 16px;
-  align-content: start;
+  min-height: clamp(96px, 12vw, 124px);
+  padding: 10px clamp(8px, 1.4vw, 16px);
+  text-align: center;
 }
 
 .v3-profile-kpi-label {
-  font-size: 0.78rem;
+  font-size: clamp(.78rem, 1.4vw, .94rem);
   font-weight: 600;
   color: var(--v3-muted);
 }
 
 .v3-profile-kpi-value {
-  font-size: 1.45rem;
+  font-size: clamp(1.55rem, 3.1vw, 2.55rem);
   font-weight: 700;
   color: var(--v3-ink);
-  line-height: 1.15;
-}
-
-.v3-profile-kpi-sub {
-  font-size: 0.76rem;
-  color: var(--v3-muted);
+  line-height: 1.08;
 }
 
 .v3-profile-dashboard-grid {

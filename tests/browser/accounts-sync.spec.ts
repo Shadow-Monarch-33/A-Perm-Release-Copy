@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { expect, test, type Page } from "@playwright/test";
 
 const MAILPIT_URL = process.env.SUPABASE_MAILPIT_URL ?? "http://127.0.0.1:55424";
@@ -501,10 +502,9 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageB.goto("/#/solve");
     await pageB.getByTestId("v3-open-history-btn").click();
     await pageB.locator(".solve-summary").first().click();
-    await pageB
+    await chooseOption(pageB
       .getByLabel(/Manual penalty for solve/i)
-      .first()
-      .selectOption("+2");
+      .first(), "+2");
     await pageB.keyboard.press("Escape");
 
     await pageA.goto("/#/solve");

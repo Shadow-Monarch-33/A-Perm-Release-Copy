@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { expect, test } from "@playwright/test";
 
 test.describe("Unified Practice frame, mode tabs, and isolated persistence", () => {
@@ -28,7 +29,7 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
     await expect(recallTab).toBeFocused();
     await expect(recallTab).toHaveAttribute("aria-selected", "true");
     await expect(page).toHaveURL(/#\/v2\/practice\/recall$/);
-    await expect(page.getByLabel("Practice mode", { exact: true }).filter({ visible: true })).toHaveValue("recall");
+    await expect(page.getByLabel("Practice mode", { exact: true }).filter({ visible: true })).toHaveAttribute("data-value", "recall");
 
     await page.keyboard.press("ArrowRight");
     await expect(execTab).toBeFocused();
@@ -50,7 +51,7 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
     });
 
     // Mode select inside Execution switches tab + route back cleanly
-    await page.getByLabel("Practice mode", { exact: true }).filter({ visible: true }).selectOption("recognition");
+    await chooseOption(page.getByLabel("Practice mode", { exact: true }).filter({ visible: true }), "recognition");
     await expect(page).toHaveURL(/#\/v2\/practice\/recognition$/);
     await expect(
       page.getByRole("tablist", { name: "Practice workspace tabs" }).getByRole("tab", { name: "Recognition" }),
@@ -80,7 +81,7 @@ test.describe("Unified Practice frame, mode tabs, and isolated persistence", () 
       .getByRole("tab", { name: "Algorithm Recall" })
       .click();
     await expect(page).toHaveURL(/#\/v2\/practice\/recall$/);
-    await page.getByLabel("Practice collection", { exact: true }).selectOption("eo");
+    await chooseOption(page.getByLabel("Practice collection", { exact: true }), "eo");
     await page.getByRole("button", { name: "Start practice", exact: true }).click();
     await page.getByRole("button", { name: "Reveal algorithm", exact: true }).click();
     await page.getByRole("button", { name: "Got it", exact: true }).click();

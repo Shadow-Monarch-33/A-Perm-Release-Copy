@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { expect, test, type Page } from "@playwright/test";
 
 async function seedTwoSessions(page: Page) {
@@ -104,7 +105,7 @@ test.describe("Progress workspace: independent Analysis scope, subviews, and dat
     await expect(page.getByTestId("progress-recording-badge")).toContainText("Main Session");
 
     // Switch Analysis scope to Alpha Drill -> Recording session stays Main Session!
-    await page.getByLabel("Analysis scope").selectOption("custom-alpha");
+    await chooseOption(page.getByLabel("Analysis scope"), "custom-alpha");
     await expect(page.locator(".analytics-scope-banner")).toContainText("Alpha Drill");
     await expect(page.locator(".analytics-scope-banner")).toContainText("6 solves");
     await expect(page.getByTestId("progress-recording-badge")).toContainText("Main Session");
@@ -121,7 +122,7 @@ test.describe("Progress workspace: independent Analysis scope, subviews, and dat
       .locator(".sidebar-nav")
       .getByRole("button", { name: "Progress", exact: true })
       .click();
-    await expect(page.getByLabel("Analysis scope")).toHaveValue("custom-alpha");
+    await expect(page.getByLabel("Analysis scope")).toHaveAttribute("data-value", "custom-alpha");
 
     // Navigate Progress subview tabs with keyboard arrows + verify Charts tables & Compare
     const tablist = page.getByRole("tablist", { name: "Progress views" });

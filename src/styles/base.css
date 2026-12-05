@@ -5,8 +5,7 @@
 }
 
 input,
-textarea,
-select {
+textarea {
   caret-color: var(--accent-primary);
 }
 
@@ -186,7 +185,7 @@ h3 {
 }
 
 .ui-field-control > input,
-.ui-field-control > select,
+.ui-field-control > .aperm-choice-trigger,
 .ui-field-control > textarea {
   width: 100%;
   min-height: 40px;

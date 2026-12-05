@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { startLocalMultiplayerServer } from "../../worker/src/localDevServer";
@@ -136,8 +137,8 @@ test.describe("A Perm - Phase 9.1 Battle, History, Scramble & Settings Polish", 
       await expect(pageB.getByTestId("mp-start-match-btn")).toHaveCount(0);
 
       // Host Alice switches puzzle to 2x2x2 and Bob sees it update live
-      await pageA.getByTestId("mp-lobby-event").selectOption("222");
-      await expect(pageB.getByTestId("mp-lobby-event")).toHaveValue("222");
+      await chooseOption(pageA.getByTestId("mp-lobby-event"), "222");
+      await expect(pageB.getByTestId("mp-lobby-event")).toHaveAttribute("data-value", "222");
 
       // Host clicks Start Battle -> goes DIRECTLY to solving with NO ready barrier / countdown
       await pageA.getByTestId("mp-start-match-btn").click();

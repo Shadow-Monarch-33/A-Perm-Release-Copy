@@ -717,7 +717,6 @@ dialog p {
 }
 /* Shared Phase 2 controls reuse the existing spacing, ink and accent tokens. */
 input,
-select,
 textarea {
   font: inherit;
   font-size: 16px;
@@ -730,10 +729,6 @@ textarea {
   max-width: 100%;
   accent-color: var(--accent);
   caret-color: var(--accent);
-}
-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
 }
 .timer-stack {
   display: flex;
@@ -813,7 +808,7 @@ select:focus-visible {
   margin-top: 10px;
   font-size: 13px;
 }
-.penalty-control select {
+.penalty-control .aperm-choice-trigger {
   min-width: 76px;
   font-size: 14px;
   padding: 0 8px;
@@ -997,7 +992,7 @@ select:focus-visible {
   color: var(--muted);
   margin: 2px 0 0;
 }
-.setting-row select,
+.setting-row .aperm-choice-trigger,
 .setting-row input[type="text"] {
   min-width: 110px;
   max-width: 190px;
@@ -1012,7 +1007,7 @@ select:focus-visible {
   flex-shrink: 0;
   box-sizing: border-box;
 }
-.setting-row select {
+.setting-row .aperm-choice-trigger {
   cursor: pointer;
 }
 .setting-row .ui-switch {
@@ -1574,8 +1569,8 @@ dialog.aperm-dialog.modal-card.demo-3d-modal {
   font-weight: 550;
   color: var(--muted);
 }
-.case-toolbar select,
-.playback-speed select {
+.case-toolbar .aperm-choice-trigger,
+.playback-speed .aperm-choice-trigger {
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -1923,7 +1918,7 @@ dialog.aperm-dialog.modal-card.demo-3d-modal {
   color: var(--muted);
   margin-left: auto;
 }
-.playback-speed select {
+.playback-speed .aperm-choice-trigger {
   height: 32px;
   padding: 0 8px;
   border-radius: 6px;
@@ -2024,7 +2019,7 @@ dialog.aperm-dialog.modal-card.demo-3d-modal {
     flex: 1;
     min-width: 0;
   }
-  .case-toolbar select {
+  .case-toolbar .aperm-choice-trigger {
     width: 100%;
     font-size: 16px;
   }
@@ -2075,7 +2070,7 @@ dialog.aperm-dialog.modal-card.demo-3d-modal {
 }
 @media (pointer: coarse) {
   .library-search input,
-  .playback-speed select {
+  .playback-speed .aperm-choice-trigger {
     font-size: 16px;
   }
 }
@@ -2135,7 +2130,7 @@ dialog.aperm-dialog.modal-card.demo-3d-modal {
 }
 
 @media (max-width: 480px) {
-  .case-toolbar .sort-control select {
+  .case-toolbar .sort-control .aperm-choice-trigger {
     padding-right: 16px;
     padding-left: 10px;
   }
@@ -2690,14 +2685,12 @@ dialog.aperm-dialog.modal-card.demo-3d-modal {
 .execution-history strong.penalty-dnf {
   color: var(--penalty-dnf) !important;
 }
-.penalty-select.penalty-\+2,
-select.penalty-\+2 {
+.penalty-select.penalty-\+2 {
   color: var(--penalty-plus2) !important;
   font-weight: 600;
   border-color: var(--penalty-plus2-border);
 }
-.penalty-select.penalty-dnf,
-select.penalty-dnf {
+.penalty-select.penalty-dnf {
   color: var(--penalty-dnf) !important;
   font-weight: 600;
   border-color: var(--penalty-dnf-border);
@@ -3212,7 +3205,7 @@ select.penalty-dnf {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.practice-config select {
+.practice-config .aperm-choice-trigger {
   width: 100%;
   height: 40px;
   padding: 0 12px;
@@ -3637,7 +3630,7 @@ select.penalty-dnf {
   gap: 6px;
   max-width: 100%;
 }
-.case-information select {
+.case-information .aperm-choice-trigger {
   width: 100%;
   min-width: 0;
   font-size: 1rem;
@@ -3787,7 +3780,7 @@ select.penalty-dnf {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.execution-workspace select {
+.execution-workspace .aperm-choice-trigger {
   max-width: 100%;
   min-width: 0;
   font-size: 1rem;
@@ -5464,7 +5457,7 @@ select.penalty-dnf {
   gap: 8px;
 }
 
-.analytics-select-wrap select {
+.analytics-select-wrap .aperm-choice-trigger {
   height: 36px;
   padding: 0 10px;
   border-radius: 8px;
@@ -5797,7 +5790,7 @@ select.penalty-dnf {
   color: var(--muted);
 }
 
-.comparison-select-label select {
+.comparison-select-label .aperm-choice-trigger {
   height: 36px;
   padding: 0 10px;
   border-radius: 8px;
@@ -5871,7 +5864,7 @@ select.penalty-dnf {
     flex: 1;
     min-width: 140px;
   }
-  .analytics-select-wrap select {
+  .analytics-select-wrap .aperm-choice-trigger {
     width: 100%;
     max-width: none;
   }

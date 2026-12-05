@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "./ui/ChoiceSelect";
 import { type Penalty } from "../core/penalties";
 import type { Solve } from "../data/solves";
 export function PenaltyControl({ solve, locked, change }: {
@@ -8,18 +9,18 @@ export function PenaltyControl({ solve, locked, change }: {
   return (
     <div className="penalty-control">
       <label htmlFor={`penalty-${solve.id}`}>Manual penalty</label>
-      <select
+      <ChoiceSelect
         id={`penalty-${solve.id}`}
         className={`penalty-select penalty-${solve.manualPenalty ?? "none"}`}
         aria-label={`Manual penalty for solve ${new Date(solve.completedAt).toLocaleTimeString()}`}
         disabled={locked}
         value={solve.manualPenalty ?? "none"}
-        onChange={(e) => void change(solve.id, e.target.value as Penalty)}
+        onValueChange={(value) => void change(solve.id, value as Penalty)}
       >
-        <option value="none">OK</option>
-        <option value="+2">+2</option>
-        <option value="dnf">DNF</option>
-      </select>
+        <ChoiceOption value="none">OK</ChoiceOption>
+        <ChoiceOption value="+2">+2</ChoiceOption>
+        <ChoiceOption value="dnf">DNF</ChoiceOption>
+      </ChoiceSelect>
       {solve.inspectionPenalty && solve.inspectionPenalty !== "none" && (
         <span className="penalty-note">
           Inspection {solve.inspectionPenalty === "dnf" ? "DNF" : "+2"} retained. Manual +2 is additional.

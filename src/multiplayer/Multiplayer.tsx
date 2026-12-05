@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./battle.css";
 import {
@@ -939,18 +940,19 @@ export default function Multiplayer({
                 </div>
                 <label className="battle-field">
                   <span className="battle-field-label">Puzzle</span>
-                  <select
+                  <ChoiceSelect
+                    aria-label="Battle puzzle"
                     className="battle-select"
                     value={selectedEvent}
-                    onChange={(e) => setSelectedEvent(e.target.value as EventId)}
+                    onValueChange={(value) => setSelectedEvent(value as EventId)}
                     data-testid="mp-create-event"
                   >
                     {PUZZLES.filter((p) => BATTLE_EVENT_IDS.includes(p.id)).map((p) => (
-                      <option key={p.id} value={p.id}>
+                      <ChoiceOption key={p.id} value={p.id}>
                         {p.name}
-                      </option>
+                      </ChoiceOption>
                     ))}
-                  </select>
+                  </ChoiceSelect>
                 </label>
                 <button
                   type="submit"

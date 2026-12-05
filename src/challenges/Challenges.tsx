@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
@@ -422,17 +423,17 @@ export default function Challenges({
         <div className="daily-hero-controls">
           <label className="daily-event-picker">
             <span className="sr-only">Daily puzzle</span>
-            <select
+            <ChoiceSelect
               aria-label="Daily puzzle"
               value={dailyEvent}
-              onChange={(e) => setDailyEvent(e.target.value as EventId)}
+              onValueChange={(value) => setDailyEvent(value as EventId)}
             >
               {PUZZLES.filter((p) => dailyEvents.includes(p.id)).map((p) => (
-                <option key={p.id} value={p.id}>
+                <ChoiceOption key={p.id} value={p.id}>
                   {p.name}
-                </option>
+                </ChoiceOption>
               ))}
-            </select>
+            </ChoiceSelect>
           </label>
 
           {dailyDone ? (
@@ -497,17 +498,17 @@ export default function Challenges({
           <div className="composer-fields">
             <label>
               <span>Puzzle</span>
-              <select
+              <ChoiceSelect
                 aria-label="Challenge puzzle"
                 value={eventId}
-                onChange={(e) => setEventId(e.target.value as EventId)}
+                onValueChange={(value) => setEventId(value as EventId)}
               >
                 {PUZZLES.map((p) => (
-                  <option key={p.id} value={p.id}>
+                  <ChoiceOption key={p.id} value={p.id}>
                     {p.name}
-                  </option>
+                  </ChoiceOption>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
 
             <label>

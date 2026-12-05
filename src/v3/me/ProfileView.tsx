@@ -1,3 +1,4 @@
+import { ChoiceAutocomplete, ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import {
   useCallback,
   useEffect,
@@ -63,7 +64,8 @@ import { accountProfileName, getAccountInitials } from "./profileIdentity";
 import { CuberPresenceMenu, CuberStatusEditor, ProfileActivityAvatar, ProfileDialog, PublicCuberCardEditor } from "./PublicCuberCard";
 import { ACTIVITY_LABEL, useOwnedStatusNote, type CuberActivity, type CuberActivityPreference } from "./publicCuberCards";
 
-const METHOD_PRESETS = ["CFOP", "Roux", "ZZ", "Petrus", "Beginner"];
+import { methodsForPuzzle } from "./profileMethodPresets";
+import { ProfileTrendChart } from "./ProfileTrendChart";
 
 export function ProfileView({
   publicDisplayName,
@@ -126,6 +128,7 @@ export function ProfileView({
   const [draftName, setDraftName] = useState(savedDisplayName);
   const [draftFavEvent, setDraftFavEvent] = useState<EventId>(prefs.favoriteEvent);
   const [draftMethod, setDraftMethod] = useState(prefs.mainMethod);
+  const methodDrafts = useRef<Partial<Record<EventId, string>>>({});
   const [draftWeeklyTarget, setDraftWeeklyTarget] = useState(
     String(prefs.weeklyTarget),
   );
@@ -143,7 +146,7 @@ export function ProfileView({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const editSectionRef = useRef<HTMLElement | null>(null);
   const firstEditInputRef = useRef<HTMLInputElement | null>(null);
-  const firstGuestSelectRef = useRef<HTMLSelectElement | null>(null);
+  const firstGuestSelectRef = useRef<HTMLButtonElement | null>(null);
   const [cropImage, setCropImage] = useState<HTMLImageElement | null>(null);
   const [cropModalOpen, setCropModalOpen] = useState(false);
 
@@ -179,6 +182,7 @@ export function ProfileView({
     const cachedAvatar = readCachedAvatarDataUrl(scopeKey);
     setPrefs(cachedPrefs);
     setAvatarDataUrl(cachedAvatar);
+    methodDrafts.current = {};
     setDraftFavEvent(cachedPrefs.favoriteEvent);
     setDraftMethod(cachedPrefs.mainMethod);
     setDraftWeeklyTarget(String(cachedPrefs.weeklyTarget));
@@ -203,6 +207,7 @@ export function ProfileView({
       if (refresh?.scopeKey === scopeKey) {
         setPrefs(refresh.prefs);
         setAvatarDataUrl(refresh.avatarDataUrl);
+        methodDrafts.current = {};
         setDraftFavEvent(refresh.prefs.favoriteEvent);
         setDraftMethod(refresh.prefs.mainMethod);
         setDraftWeeklyTarget(String(refresh.prefs.weeklyTarget));
@@ -738,11 +743,6 @@ export function ProfileView({
             >
               {dashboard.totalSolvesAllEvents}
             </strong>
-            <span className="v3-profile-kpi-sub">
-              {dashboard.validSolvesAllEvents} valid ·{" "}
-              {dashboard.activeEventsCount}{" "}
-              {dashboard.activeEventsCount === 1 ? "event" : "events"}
-            </span>
           </div>
         </div>
       )}
@@ -892,7 +892,7 @@ export function ProfileView({
               </div>
 
               {selectedEventInsights.sparkline.length >= 2 ? (
-                <ProfileSparkline points={selectedEventInsights.sparkline} />
+                <ProfileTrendChart key={selectedEvent} points={selectedEventInsights.sparkline} />
               ) : (
                 <p className="v3-profile-trend-empty">
                   Log 2 valid {getPuzzle(selectedEvent).name}{" "}
@@ -1042,52 +1042,54 @@ export function ProfileView({
 
             <div className="v3-auth-field">
               <label className="v3-auth-label" htmlFor="v3-profile-fav-event">
-                Favorite event
+                Main puzzle
               </label>
-              <select
+              <ChoiceSelect
                 ref={firstGuestSelectRef}
                 id="v3-profile-fav-event"
                 className="v3-input"
                 value={draftFavEvent}
-                onChange={(e) => {
-                  setDraftFavEvent(e.target.value as EventId);
+                onValueChange={(value) => {
+                  const next = value as EventId;
+                  methodDrafts.current[draftFavEvent] = draftMethod;
+                  const supported = methodsForPuzzle(next).find((method) => method === draftMethod);
+                  setDraftFavEvent(next);
+                  setDraftMethod(methodDrafts.current[next] ?? supported ?? "");
                   if (notice) setNotice("");
                 }}
                 disabled={busy}
                 data-testid="v3-profile-fav-event-select"
               >
                 {PUZZLES.map((ev) => (
-                  <option key={ev.id} value={ev.id}>
+                  <ChoiceOption key={ev.id} value={ev.id}>
                     {ev.name}
-                  </option>
+                  </ChoiceOption>
                 ))}
-              </select>
+              </ChoiceSelect>
             </div>
 
             <div className="v3-auth-field">
               <label className="v3-auth-label" htmlFor="v3-profile-method">
                 Main method
               </label>
-              <input
+              <ChoiceAutocomplete
                 id="v3-profile-method"
-                type="text"
-                list="v3-method-presets"
+                aria-label="Main method"
                 className="v3-input"
                 value={draftMethod}
-                onChange={(e) => {
-                  setDraftMethod(e.target.value);
+                onValueChange={(value) => {
+                  setDraftMethod(value);
                   if (notice) setNotice("");
                 }}
-                placeholder="e.g. CFOP, Roux"
+                placeholder="Choose or type a method"
                 maxLength={32}
                 disabled={busy}
                 data-testid="v3-profile-method-input"
-              />
-              <datalist id="v3-method-presets">
-                {METHOD_PRESETS.map((m) => (
-                  <option key={m} value={m} />
+              >
+                {methodsForPuzzle(draftFavEvent).map((method) => (
+                  <ChoiceOption key={method} value={method}>{method}</ChoiceOption>
                 ))}
-              </datalist>
+              </ChoiceAutocomplete>
             </div>
 
             <div className="v3-auth-field">
@@ -1172,53 +1174,5 @@ export function ProfileView({
         onSave={handleCropSave}
       />
     </section>
-  );
-}
-
-function ProfileSparkline({
-  points,
-}: {
-  points: readonly { ms: number }[];
-}) {
-  const width = 360;
-  const height = 74;
-  const padX = 6;
-  const padY = 8;
-  const values = points.map((p) => p.ms);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = Math.max(max - min, 1);
-
-  const coords = points.map((p, idx) => {
-    const x =
-      padX + (idx / Math.max(points.length - 1, 1)) * (width - padX * 2);
-    const y = padY + (1 - (p.ms - min) / span) * (height - padY * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-
-  return (
-    <div className="v3-me-sparkline-wrap">
-      <svg
-        className="v3-me-sparkline"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label={`Recent ${points.length} solves trend from ${formatTime(min)} to ${formatTime(max)}`}
-      >
-        <polyline
-          fill="none"
-          stroke="var(--v3-green)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          points={coords.join(" ")}
-        />
-      </svg>
-      <div className="v3-me-sparkline-bounds v3-mono">
-        <span>Last {points.length} solves</span>
-        <span>
-          Best {formatTime(min)} · High {formatTime(max)}
-        </span>
-      </div>
-    </div>
   );
 }

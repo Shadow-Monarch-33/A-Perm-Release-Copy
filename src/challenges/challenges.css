@@ -178,7 +178,7 @@
   gap: 10px;
 }
 
-.daily-event-picker select {
+.daily-event-picker .aperm-choice-trigger {
   min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
@@ -305,9 +305,9 @@
   color: var(--muted);
 }
 
-.composer-fields select,
+.composer-fields .aperm-choice-trigger,
 .composer-fields input,
-.ghost-filter-label select {
+.ghost-filter-label .aperm-choice-trigger {
   width: 100%;
   min-width: 0;
   min-height: 44px;

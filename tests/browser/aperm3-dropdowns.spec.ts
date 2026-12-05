@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { expect, test } from "@playwright/test";
 
 test("V3 compact event picker groups all events and supports arrow selection and Escape", async ({ page }) => {
@@ -71,23 +72,55 @@ test("V3 pickers and Account menu stay inside a narrow phone", async ({ page }) 
   )).toBe(2);
 });
 
-test("V3 form dropdowns retain native selection and receive shared styling", async ({ page }) => {
+test("Train uses an in-app listbox with keyboard selection and no native popup", async ({ page }) => {
   await page.goto("/#/train/execution");
-  const picker = page.getByTestId("v3-exec-case-select");
+  const picker = page.getByRole("combobox", { name: "Execution target case" });
   await expect(picker).toBeVisible();
-  await expect(picker).toHaveCSS("border-radius", "8px");
-  const option = await picker.locator("option").nth(1).getAttribute("value");
-  expect(option).toBeTruthy();
-  await picker.selectOption(option!);
-  await expect(picker).toHaveValue(option!);
-  const canStylePicker = await page.evaluate(() =>
-    CSS.supports("appearance", "base-select") && CSS.supports("selector(::picker(select))"),
-  );
-  if (canStylePicker) {
-    await expect(picker).toHaveCSS("appearance", "base-select");
-    await picker.click();
-    await expect.poll(() => picker.evaluate((el) => el.matches(":open"))).toBe(true);
-    await page.keyboard.press("Escape");
-    await expect.poll(() => picker.evaluate((el) => el.matches(":open"))).toBe(false);
-  }
+  const prior = await picker.getAttribute("data-value");
+  await picker.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("listbox", { name: "Execution target case" })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(picker).not.toHaveAttribute("data-value", prior!);
+  await expect(picker).toBeFocused();
+  await picker.click();
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("select, datalist")).toHaveCount(0);
+});
+
+test("Profile offers methods for its current puzzle and saves custom methods", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 660 });
+  await page.goto("/#/profile");
+  const puzzle = page.getByRole("combobox", { name: "Main puzzle" });
+  const method = page.getByRole("combobox", { name: "Main method" });
+  await method.click();
+  await expect(page.getByRole("option", { name: "CFOP", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(method).toBeFocused();
+  await chooseOption(puzzle, "222");
+  await method.click();
+  await expect(page.getByRole("option", { name: "Ortega", exact: true })).toBeVisible();
+  await expect(page.getByRole("option", { name: "CFOP", exact: true })).toHaveCount(0);
+  const list = page.getByRole("listbox", { name: "Main method" });
+  const bounds = (await list.boundingBox())!;
+  expect(bounds.x).toBeGreaterThanOrEqual(8);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(312);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(660);
+  await page.getByRole("option", { name: "Ortega", exact: true }).click();
+  await expect(method).toHaveValue("Ortega");
+  await chooseOption(puzzle, "pyram");
+  await expect(method).toHaveValue("");
+  await method.click();
+  await expect(page.getByRole("option", { name: "V-First (L4E)", exact: true })).toBeVisible();
+  await method.fill("My own Pyra method");
+  await expect(list).toContainText("No preset matches");
+  await page.keyboard.press("Escape");
+  await expect(method).toHaveValue("My own Pyra method");
+  await page.getByTestId("v3-profile-save-name").click();
+  await page.reload();
+  await expect(puzzle).toHaveAttribute("data-value", "pyram");
+  await expect(method).toHaveValue("My own Pyra method");
+  await expect(page.locator("select, datalist")).toHaveCount(0);
 });

@@ -57,7 +57,7 @@
   font-weight: 500;
 }
 
-.analytics-select-wrap select {
+.analytics-select-wrap .aperm-choice-trigger {
   min-height: 2.25rem;
   padding: 0.35rem 0.65rem;
   border-radius: var(--radius-sm, 0.5rem);

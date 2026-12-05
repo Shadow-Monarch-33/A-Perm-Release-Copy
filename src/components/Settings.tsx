@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "./ui/ChoiceSelect";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import type { Preferences } from "../data/preferences";
@@ -131,19 +132,17 @@ export function Settings({
             <label htmlFor="hold-duration">
               Hold to start<span>Time needed to get ready.</span>
             </label>
-            <select
+            <ChoiceSelect
               id="hold-duration"
               value={p.holdMs}
-              onChange={(e) =>
-                update({
-                  holdMs: Number(e.target.value) as Preferences["holdMs"],
-                })
-              }
+              onValueChange={(value) => update({
+                  holdMs: Number(value) as Preferences["holdMs"],
+                })}
             >
-              <option value={200}>200 ms</option>
-              <option value={300}>300 ms</option>
-              <option value={500}>500 ms</option>
-            </select>
+              <ChoiceOption value={200}>200 ms</ChoiceOption>
+              <ChoiceOption value={300}>300 ms</ChoiceOption>
+              <ChoiceOption value={500}>500 ms</ChoiceOption>
+            </ChoiceSelect>
           </div>
           <div className="setting-row">
             <div>
@@ -318,18 +317,16 @@ export function Settings({
             <label htmlFor="appearance">
               Theme<span>System follows your device.</span>
             </label>
-            <select
+            <ChoiceSelect
               aria-label="Theme"
               id="appearance"
               value={p.theme}
-              onChange={(e) =>
-                update({ theme: e.target.value as Preferences["theme"] })
-              }
+              onValueChange={(value) => update({ theme: value as Preferences["theme"] })}
             >
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
+              <ChoiceOption value="system">System</ChoiceOption>
+              <ChoiceOption value="light">Light</ChoiceOption>
+              <ChoiceOption value="dark">Dark</ChoiceOption>
+            </ChoiceSelect>
           </div>
         </section>
         <section aria-labelledby="data-settings">

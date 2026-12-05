@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   executionCases,
@@ -176,57 +177,53 @@ export default function Execution({
       <fieldset className="practice-config execution-config" disabled={locked || !!target}>
         <label>
           Mode
-          <select
+          <ChoiceSelect
             aria-label="Practice mode"
             value="execution"
-            onChange={(e) => {
-              if (e.target.value === "execution") return;
-              changeMode(e.target.value as "recognition" | "recall");
+            onValueChange={(value) => {
+              if (value === "execution") return;
+              changeMode(value as "recognition" | "recall");
             }}
           >
-            <option value="recognition">Recognition</option>
-            <option value="recall">Algorithm Recall</option>
-            <option value="execution">Execution</option>
-          </select>
+            <ChoiceOption value="recognition">Recognition</ChoiceOption>
+            <ChoiceOption value="recall">Algorithm Recall</ChoiceOption>
+            <ChoiceOption value="execution">Execution</ChoiceOption>
+          </ChoiceSelect>
         </label>
         <label>
           Family
-          <select
+          <ChoiceSelect
             aria-label="Execution family"
             value={selection.family}
-            onChange={(e) =>
-              choose({ family: e.target.value, caseId: "", variantId: "" })
-            }
+            onValueChange={(value) => choose({ family: value, caseId: "", variantId: "" })}
           >
             {executionFamilies.map((f) => (
-              <option key={f} value={f}>
+              <ChoiceOption key={f} value={f}>
                 {f === "f2l"
                   ? "F2L · FR subset"
                   : f === "cmll"
                     ? "CMLL · subset"
                     : f.toUpperCase()}
-              </option>
+              </ChoiceOption>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
         <label>
           Case
-          <select
+          <ChoiceSelect
             aria-label="Execution case"
             value={chosen?.id ?? ""}
-            onChange={(e) =>
-              choose({ ...selection, caseId: e.target.value, variantId: "" })
-            }
+            onValueChange={(value) => choose({ ...selection, caseId: value, variantId: "" })}
           >
-            <option value="" disabled>
+            <ChoiceOption value="" disabled>
               Select a case
-            </option>
+            </ChoiceOption>
             {cases.map((c) => (
-              <option key={c.id} value={c.id}>
+              <ChoiceOption key={c.id} value={c.id}>
                 {c.name}
-              </option>
+              </ChoiceOption>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       </fieldset>
 
@@ -428,19 +425,17 @@ export default function Execution({
                       </p>
                       <label>
                         Penalty
-                        <select
+                        <ChoiceSelect
                           aria-label={`Execution penalty ${a.id}`}
                           className={`penalty-select penalty-${a.manualPenalty}`}
                           disabled={locked}
                           value={a.manualPenalty}
-                          onChange={(e) =>
-                            void penalty(a.id, e.target.value as Penalty)
-                          }
+                          onValueChange={(value) => void penalty(a.id, value as Penalty)}
                         >
-                          <option value="none">OK</option>
-                          <option value="+2">+2</option>
-                          <option value="dnf">DNF</option>
-                        </select>
+                          <ChoiceOption value="none">OK</ChoiceOption>
+                          <ChoiceOption value="+2">+2</ChoiceOption>
+                          <ChoiceOption value="dnf">DNF</ChoiceOption>
+                        </ChoiceSelect>
                       </label>
                       <button
                         className="text-button"
@@ -461,24 +456,22 @@ export default function Execution({
       {histories.length > 0 && (
         <label className="execution-archives">
           Saved variant histories
-          <select
+          <ChoiceSelect
             aria-label="Saved variant histories"
             disabled={locked}
             value={archive?.variantKey ?? ""}
-            onChange={(e) =>
-              setArchive(
-                histories.find((a) => a.variantKey === e.target.value) ?? null,
-              )
-            }
+            onValueChange={(value) => setArchive(
+                histories.find((a) => a.variantKey === value) ?? null,
+              )}
           >
-            <option value="">Current variant</option>
+            <ChoiceOption value="">Current variant</ChoiceOption>
             {histories.map((a) => (
-              <option key={a.variantKey} value={a.variantKey}>
+              <ChoiceOption key={a.variantKey} value={a.variantKey}>
                 {a.caseName} · {a.variantName} · {a.variantId} ·{" "}
                 {a.variantKey.slice(-8)}
-              </option>
+              </ChoiceOption>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
       )}
 

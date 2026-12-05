@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useEffect, useMemo, useState } from "react";
 import { getPuzzle, type EventId } from "../core/events";
 import {
@@ -157,33 +158,33 @@ export function SessionComparison({
           <div className="comparison-selectors">
             <label className="comparison-select-label">
               <span>Session A</span>
-              <select
+              <ChoiceSelect
                 aria-label="Compare Session A"
                 value={sessionAId}
-                onChange={(e) => setSessionAId(e.target.value)}
+                onValueChange={(value) => setSessionAId(value)}
               >
                 {sessions.map((s) => (
-                  <option key={s.id} value={s.id}>
+                  <ChoiceOption key={s.id} value={s.id}>
                     {s.name}
                     {s.archived ? " (Archived)" : ""}
-                  </option>
+                  </ChoiceOption>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
             <label className="comparison-select-label">
               <span>Session B</span>
-              <select
+              <ChoiceSelect
                 aria-label="Compare Session B"
                 value={sessionBId}
-                onChange={(e) => setSessionBId(e.target.value)}
+                onValueChange={(value) => setSessionBId(value)}
               >
                 {sessions.map((s) => (
-                  <option key={s.id} value={s.id}>
+                  <ChoiceOption key={s.id} value={s.id}>
                     {s.name}
                     {s.archived ? " (Archived)" : ""}
-                  </option>
+                  </ChoiceOption>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           </div>
 

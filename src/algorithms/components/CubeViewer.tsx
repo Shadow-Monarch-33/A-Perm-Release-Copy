@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { useEffect, useRef, useState } from "react";
 import type { TwistyPlayer, TwistyPlayerConfig } from "cubing/twisty";
 import { cfopPalette } from "../colors";
@@ -163,19 +164,19 @@ export default function CubeViewer({
         </button>
         <label className="playback-speed">
           Speed
-          <select
+          <ChoiceSelect
             aria-label="Playback speed"
             value={speed}
-            onChange={(e) => {
-              setSpeed(e.target.value);
+            onValueChange={(value) => {
+              setSpeed(value);
               if (player.current)
-                player.current.tempoScale = Number(e.target.value);
+                player.current.tempoScale = Number(value);
             }}
           >
-            <option value="0.5">0.5×</option>
-            <option value="1">1×</option>
-            <option value="2">2×</option>
-          </select>
+            <ChoiceOption value="0.5">0.5×</ChoiceOption>
+            <ChoiceOption value="1">1×</ChoiceOption>
+            <ChoiceOption value="2">2×</ChoiceOption>
+          </ChoiceSelect>
         </label>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { Users } from "lucide-react";
 import { BATTLE_EVENT_IDS, PUZZLES, type EventId } from "../../core/events";
 import type { PublicRoomState } from "../types";
@@ -36,19 +37,20 @@ export function BattleLobby({
       <div className="battle-lobby-controls">
         <label className="battle-field">
           <span className="battle-field-label">Puzzle</span>
-          <select
+          <ChoiceSelect
+            aria-label="Lobby puzzle"
             className="battle-select"
             value={roomState.eventId}
             disabled={!isHost}
-            onChange={(e) => onSetEvent(e.target.value as EventId)}
+            onValueChange={(value) => onSetEvent(value as EventId)}
             data-testid="mp-lobby-event"
           >
             {PUZZLES.filter((p) => BATTLE_EVENT_IDS.includes(p.id)).map((p) => (
-              <option key={p.id} value={p.id}>
+              <ChoiceOption key={p.id} value={p.id}>
                 {p.name}
-              </option>
+              </ChoiceOption>
             ))}
-          </select>
+          </ChoiceSelect>
         </label>
 
         {isHost && (

@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { mkdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
@@ -141,7 +142,7 @@ test.describe("A Perm 2.0 — N15 Timer V3 Workspace", () => {
     await expect(
       page.getByRole("dialog", { name: "Solve #25" }),
     ).toBeVisible();
-    await page.locator(".solve-detail-dialog .penalty-select").selectOption("+2");
+    await chooseOption(page.locator(".solve-detail-dialog .penalty-select"), "+2");
     await expect(page.getByTestId("stat-current-time")).toHaveText("10.42");
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect(

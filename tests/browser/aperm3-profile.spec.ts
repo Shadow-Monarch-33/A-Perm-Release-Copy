@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { expect, test } from "@playwright/test";
 
 test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
@@ -24,7 +25,7 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     await expect(about).toHaveValue("");
 
     // Check guest preferences save & reload persistence
-    await page.getByTestId("v3-profile-fav-event-select").selectOption("222");
+    await chooseOption(page.getByTestId("v3-profile-fav-event-select"), "222");
     await page.getByTestId("v3-profile-method-input").fill("Ortega");
     await page.getByTestId("v3-profile-weekly-target-input").fill("75");
     await page.getByTestId("v3-profile-bio-input").fill("Working on 1-look");
@@ -121,7 +122,7 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     // Reload and confirm guest photo + prefs persist locally
     await page.reload();
     await expect(page.getByTestId("v3-profile-avatar-img")).toBeVisible();
-    await expect(page.getByTestId("v3-profile-fav-event-select")).toHaveValue("222");
+    await expect(page.getByTestId("v3-profile-fav-event-select")).toHaveAttribute("data-value", "222");
     await expect(page.getByTestId("v3-profile-method-input")).toHaveValue("Ortega");
 
     // Record a solve so KPIs, heatmap, PB table, and milestones populate
@@ -139,6 +140,19 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
 
     await page.goto("/#/profile");
     await expect(page.getByTestId("v3-profile-kpis")).toBeVisible();
+    const metrics = page.getByTestId("v3-profile-kpis");
+    await expect(metrics).not.toContainText(/valid ·/);
+    const centers = await metrics.locator(".v3-profile-kpi").evaluateAll((cards) => cards.map((card) => {
+      const value = card.querySelector(".v3-profile-kpi-value")!;
+      const outer = card.getBoundingClientRect();
+      const inner = value.getBoundingClientRect();
+      const label = card.querySelector(".v3-profile-kpi-label")!.getBoundingClientRect();
+      return { x: Math.abs((outer.left + outer.right - inner.left - inner.right) / 2),
+        y: Math.abs((outer.top + outer.bottom - label.top - inner.bottom) / 2),
+        font: Number.parseFloat(getComputedStyle(value).fontSize) };
+    }));
+    expect(centers).toHaveLength(4);
+    expect(centers.every(({ x, y, font }) => x <= 2 && y <= 4 && font > 23)).toBe(true);
     const heatmap = page.getByTestId("v3-profile-heatmap");
     await expect(heatmap).toBeVisible();
     await expect(heatmap.locator("[data-day]")).toHaveCount(365);
@@ -385,7 +399,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await expect(chooseEmoji).toHaveText(sticker);
       await ownerPage.getByRole("textbox", { name: "Status text" }).fill(noteText);
       const duration = ownerPage.getByRole("combobox", { name: "Clear after" });
-      await duration.selectOption("180");
+      await chooseOption(duration, "180");
       const saveStatus = ownerPage.waitForResponse((r) => r.url().includes("/rpc/set_cuber_status_note") && r.ok());
       await ownerPage.getByRole("button", { name: "Save status" }).click();
       expect((await saveStatus).request().postDataJSON()).toMatchObject({ p_duration_minutes: 180, p_note: fullNote });
@@ -509,15 +523,15 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await checkNoteLayout(visitorPage, "v3-public-status-note", visitorPage.getByRole("heading", { name: "Public Cuber" }));
 
       await ownerNote.click();
-      await duration.selectOption("custom");
+      await chooseOption(duration, "custom");
       await ownerPage.getByRole("spinbutton", { name: "Amount" }).fill("90");
-      await ownerPage.getByRole("combobox", { name: "Unit" }).selectOption("minutes");
+      await chooseOption(ownerPage.getByRole("combobox", { name: "Unit" }), "minutes");
       const resave = ownerPage.waitForResponse((r) => r.url().includes("/rpc/set_cuber_status_note") && r.ok());
       await ownerPage.getByRole("button", { name: "Save status" }).click();
       expect((await resave).request().postDataJSON()).toMatchObject({ p_duration_minutes: 90 });
       await expect(ownerPage.getByRole("dialog")).toHaveCount(0);
       await ownerNote.click();
-      await expect(duration).toHaveValue("custom");
+      await expect(duration).toHaveAttribute("data-value", "custom");
       await expect(ownerPage.getByRole("spinbutton", { name: "Amount" })).toHaveValue("90");
       await expect(chooseEmoji).toHaveText(sticker);
       const draft = ownerPage.getByRole("textbox", { name: "Status text" });
@@ -617,7 +631,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     // Save private profile prefs + cropped 256px avatar on Context A.
     const longName = "An Extremely Long Cubing Display Name For This Local Test";
     await pageA.getByTestId("v3-profile-display-name-input").fill(longName);
-    await pageA.getByTestId("v3-profile-fav-event-select").selectOption("333oh");
+    await chooseOption(pageA.getByTestId("v3-profile-fav-event-select"), "333oh");
     await pageA.getByTestId("v3-profile-method-input").fill("Roux");
     await pageA.getByTestId("v3-profile-weekly-target-input").fill("120");
     await pageA.getByTestId("v3-profile-save-name").click();
@@ -671,7 +685,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     expect(labelFit).toEqual({ truncated: true, viewportFits: true });
     await pageA2.goto("/#/profile");
     await expect(pageA2.getByTestId("v3-profile-avatar-img")).toBeVisible({ timeout: 15000 });
-    await expect(pageA2.getByTestId("v3-profile-fav-event-select")).toHaveValue("333oh");
+    await expect(pageA2.getByTestId("v3-profile-fav-event-select")).toHaveAttribute("data-value", "333oh");
     await expect(pageA2.getByTestId("v3-profile-method-input")).toHaveValue("Roux");
 
     await expect(pageA2.getByTestId("v3-profile-email")).toContainText(emailA);

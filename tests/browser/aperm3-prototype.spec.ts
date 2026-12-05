@@ -424,7 +424,7 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await expect(page.locator(".v3-drawer .solve-scramble-code").first()).toBeVisible();
     await expect(page.locator(".v3-drawer .solve-detail").first()).toContainText(/Measured 0\.\d{2}/);
     await expect(page.locator(".v3-drawer .solve-drawer").first()).not.toContainText("Inspection DNF retained");
-    await expect(page.locator(".v3-drawer .solve-drawer select").first()).toHaveValue("dnf");
+    await expect(page.locator(".v3-drawer .solve-drawer .penalty-select").first()).toHaveAttribute("data-value", "dnf");
     await page.locator(".v3-drawer .icon-button.delete").first().click();
     await expect(page.getByRole("heading", { name: "Delete solve?" })).toBeVisible();
     await page.getByRole("button", { name: "Delete solve", exact: true }).click();

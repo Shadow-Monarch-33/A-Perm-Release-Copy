@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { useState, useMemo, lazy, Suspense, useEffect, useRef } from "react";
 import { ArrowLeft, Play, ChevronRight, ChevronLeft, Star, Copy, Check, Zap, Search } from "lucide-react";
 import type { SolvingMethod, AlgorithmVariant } from "../types";
@@ -1061,79 +1062,18 @@ export function InteractiveMethodWorkspace({
                       </p>
                     </header>
 
-                    {/* Accessible and legacy-compatible controls */}
+                    {/* Search, sort, and favorites */}
                     <div className="case-toolbar" style={{ marginBottom: "1rem" }}>
-                      <label className="sr-only">
-                        Family
-                        <select
-                          aria-label="Algorithm family"
-                          value={cfopStage}
-                          onChange={(e) => {
-                            const nextStage = e.target.value as "cross" | "f2l" | "oll" | "pll";
-                            setCfopStage(nextStage);
-                            setSelectedOllCaseId(null);
-                            setSelectedPllCaseId(null);
-                            setSelectedF2lCaseId(null);
-                            pushRoute(nextStage, nextStage === "cross" ? undefined : nextStage === "f2l" ? "full" : look);
-                          }}
-                        >
-                          <option value="cross">Cross</option>
-                          <option value="f2l">F2L</option>
-                          <option value="oll">OLL</option>
-                          <option value="pll">PLL</option>
-                        </select>
-                      </label>
-                      <label className="sr-only">
-                        Variant
-                        <select
-                          aria-label="Learning variant"
-                          value={look}
-                          onChange={(e) => {
-                            const nextLook = e.target.value as "full" | "two";
-                            setLook(nextLook);
-                            setSelectedOllCaseId(null);
-                            setSelectedPllCaseId(null);
-                            pushRoute(cfopStage, nextLook);
-                          }}
-                        >
-                          <option value="full">Full</option>
-                          <option value="two">2-Look</option>
-                        </select>
-                      </label>
-                      <label className="sr-only">
-                        Subgroup
-                        <select
-                          aria-label="Case subgroup"
-                          value={ollSubgroup}
-                          onChange={(e) => setOllSubgroup(e.target.value)}
-                        >
-                          <option value="all">all</option>
-                          <option value="Dot">Dot</option>
-                          <option value="Cross">Cross</option>
-                          <option value="T-shapes">T-shapes</option>
-                          <option value="P-shapes">P-shapes</option>
-                          <option value="C-shapes">C-shapes</option>
-                          <option value="W-shapes">W-shapes</option>
-                          <option value="Fish shapes">Fish shapes</option>
-                          <option value="Square shapes">Square shapes</option>
-                          <option value="Lightning bolts">Lightning bolts</option>
-                          <option value="Knight-move shapes">Knight-move shapes</option>
-                          <option value="I-shapes">I-shapes</option>
-                          <option value="L-shapes">L-shapes</option>
-                          <option value="Awkward shapes">Awkward shapes</option>
-                          <option value="Corners oriented">Corners oriented</option>
-                        </select>
-                      </label>
-                      <label className="sr-only">
+                      <label className="sort-control">
                         Sort
-                        <select
+                        <ChoiceSelect
                           aria-label="Sort cases"
                           value={ollSort}
-                          onChange={(e) => setOllSort(e.target.value as "number" | "group")}
+                          onValueChange={(value) => setOllSort(value as "number" | "group")}
                         >
-                          <option value="number">Number</option>
-                          <option value="group">Group</option>
-                        </select>
+                          <ChoiceOption value="number">Number</ChoiceOption>
+                          <ChoiceOption value="group">Group</ChoiceOption>
+                        </ChoiceSelect>
                       </label>
                       <div className="search-input-wrapper">
                         <Search size={16} />
@@ -1428,69 +1368,18 @@ export function InteractiveMethodWorkspace({
                       </p>
                     </header>
 
-                    {/* Accessible and legacy-compatible controls */}
+                    {/* Search, sort, and favorites */}
                     <div className="case-toolbar" style={{ marginBottom: "1rem" }}>
-                      <label className="sr-only">
-                        Family
-                        <select
-                          aria-label="Algorithm family"
-                          value={cfopStage}
-                          onChange={(e) => {
-                            const nextStage = e.target.value as "cross" | "f2l" | "oll" | "pll";
-                            setCfopStage(nextStage);
-                            setSelectedOllCaseId(null);
-                            setSelectedPllCaseId(null);
-                            setSelectedF2lCaseId(null);
-                            pushRoute(nextStage, nextStage === "cross" ? undefined : nextStage === "f2l" ? "full" : look);
-                          }}
-                        >
-                          <option value="cross">Cross</option>
-                          <option value="f2l">F2L</option>
-                          <option value="oll">OLL</option>
-                          <option value="pll">PLL</option>
-                        </select>
-                      </label>
-                      <label className="sr-only">
-                        Variant
-                        <select
-                          aria-label="Learning variant"
-                          value={look}
-                          onChange={(e) => {
-                            const nextLook = e.target.value as "full" | "two";
-                            setLook(nextLook);
-                            setSelectedOllCaseId(null);
-                            setSelectedPllCaseId(null);
-                            pushRoute(cfopStage, nextLook);
-                          }}
-                        >
-                          <option value="full">Full</option>
-                          <option value="two">2-Look</option>
-                        </select>
-                      </label>
-                      <label className="sr-only">
-                        Subgroup
-                        <select
-                          aria-label="Case subgroup"
-                          value={pllSubgroup}
-                          onChange={(e) => setPllSubgroup(e.target.value)}
-                        >
-                          <option value="all">all</option>
-                          <option value="Adjacent corner swap">Adjacent corner swap</option>
-                          <option value="Diagonal corner swap">Diagonal corner swap</option>
-                          <option value="Edges only">Edges only</option>
-                          <option value="Corners only">Corners only</option>
-                        </select>
-                      </label>
-                      <label className="sr-only">
+                      <label className="sort-control">
                         Sort
-                        <select
+                        <ChoiceSelect
                           aria-label="Sort cases"
                           value={pllSort}
-                          onChange={(e) => setPllSort(e.target.value as "number" | "group")}
+                          onValueChange={(value) => setPllSort(value as "number" | "group")}
                         >
-                          <option value="number">Number</option>
-                          <option value="group">Group</option>
-                        </select>
+                          <ChoiceOption value="number">Number</ChoiceOption>
+                          <ChoiceOption value="group">Group</ChoiceOption>
+                        </ChoiceSelect>
                       </label>
                       <div className="search-input-wrapper">
                         <Search size={16} />

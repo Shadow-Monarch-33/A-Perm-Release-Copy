@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3, Layers, Timer } from "lucide-react";
 import { PuzzleSelector } from "../components/PuzzleSelector";
@@ -201,19 +202,19 @@ export default function Analytics({
 
           <label className="analytics-select-wrap">
             <span>Analysis scope</span>
-            <select
+            <ChoiceSelect
               aria-label="Analysis scope"
               value={scopeSessionId}
-              onChange={(e) => setScopeSessionId(e.target.value)}
+              onValueChange={(value) => setScopeSessionId(value)}
             >
               {eventSessions.map((s) => (
-                <option key={s.id} value={s.id}>
+                <ChoiceOption key={s.id} value={s.id}>
                   {s.name}
                   {s.archived ? " (Archived)" : ""}
-                </option>
+                </ChoiceOption>
               ))}
-              <option value="__all__">All Sessions ({puzzle.shortName})</option>
-            </select>
+              <ChoiceOption value="__all__">All Sessions ({puzzle.shortName})</ChoiceOption>
+            </ChoiceSelect>
           </label>
 
           <div

@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Search, Star, ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router";
@@ -403,11 +404,11 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
                 <div className={`case-toolbar ${look === "two" ? "two-look-toolbar" : ""}`}>
                   <label>
                     Family
-                    <select
+                    <ChoiceSelect
                       aria-label="Algorithm family"
                       value={family}
-                      onChange={(e) => {
-                        const nextFamily = e.target.value;
+                      onValueChange={(value) => {
+                        const nextFamily = value;
                         selectFamily(nextFamily);
                         navigateAlgorithms(
                           buildAlgorithmsPath({
@@ -419,26 +420,26 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
                       }}
                     >
                       {families.filter((f) => f.availability === "available").map((f) => (
-                        <option key={f.id} value={f.id}>
+                        <ChoiceOption key={f.id} value={f.id}>
                           {f.name}
                           {look === "two" && f.availability === "available"
                             ? ""
                             : f.availability === "available"
                               ? ` · ${f.caseIds.length} cases`
                               : " · overview"}
-                        </option>
+                        </ChoiceOption>
                       ))}
-                    </select>
+                    </ChoiceSelect>
                   </label>
                   {currentFamily.availability === "available" && (
                     <>
                       <label>
                         Variant
-                        <select
+                        <ChoiceSelect
                           aria-label="Learning variant"
                           value={look}
-                          onChange={(e) => {
-                            const nextLook = e.target.value as "full" | "two";
+                          onValueChange={(value) => {
+                            const nextLook = value as "full" | "two";
                             setLook(nextLook);
                             setQuery("");
                             setSelected(null);
@@ -451,20 +452,20 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
                             );
                           }}
                         >
-                          <option value="full">Full</option>
-                          <option value="two">2-Look</option>
-                        </select>
+                          <ChoiceOption value="full">Full</ChoiceOption>
+                          <ChoiceOption value="two">2-Look</ChoiceOption>
+                        </ChoiceSelect>
                       </label>
                       {look === "full" && (
                         <>
                           <label>
                             Subgroup
-                            <select
+                            <ChoiceSelect
                               aria-label="Case subgroup"
                               value={group}
-                              onChange={(e) => setGroup(e.target.value)}
+                              onValueChange={(value) => setGroup(value)}
                             >
-                              <option value="all">All cases</option>
+                              <ChoiceOption value="all">All cases</ChoiceOption>
                               {[
                                 ...new Set(
                                   algorithmCases
@@ -472,23 +473,21 @@ export default function Algorithms({ visible, onPractice, onExecution, viewerAll
                                     .map((c) => c.subgroup),
                                 ),
                               ].map((g) => (
-                                <option key={g}>{g}</option>
+                                <ChoiceOption key={g}>{g}</ChoiceOption>
                               ))}
-                            </select>
+                            </ChoiceSelect>
                           </label>
                           {family === "oll" && (
                             <label className="sort-control">
                               Sort
-                              <select
+                              <ChoiceSelect
                                 aria-label="Sort cases"
                                 value={sort}
-                                onChange={(e) =>
-                                  setSort(e.target.value as "number" | "group")
-                                }
+                                onValueChange={(value) => setSort(value as "number" | "group")}
                               >
-                                <option value="number">Number</option>
-                                <option value="group">Group</option>
-                              </select>
+                                <ChoiceOption value="number">Number</ChoiceOption>
+                                <ChoiceOption value="group">Group</ChoiceOption>
+                              </ChoiceSelect>
                             </label>
                           )}
                         </>

@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { test, expect } from "@playwright/test";
 
 test("central input coordinator: solo Space/Enter, Tab isolation, modal isolation, held-key release, and hidden timer protection", async ({
@@ -60,7 +61,7 @@ test("central input coordinator: solo Space/Enter, Tab isolation, modal isolatio
 
   // 5. Execution mounted & hidden solo timer cannot intercept Space or Enter
   await page.getByRole("button", { name: "Practice", exact: true }).first().click();
-  await page.getByLabel("Practice mode", { exact: true }).filter({ visible: true }).selectOption("execution");
+  await chooseOption(page.getByLabel("Practice mode", { exact: true }).filter({ visible: true }), "execution");
   const exec = page.locator("#execution-timer");
   await expect(exec).toHaveAttribute("aria-disabled", "false");
   await exec.focus();

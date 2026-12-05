@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { test, expect } from "@playwright/test";
 
 test("overlays standardize Tab containment, topmost Escape, accessible names, deleted-opener fallback, and Settings persistence", async ({
@@ -41,7 +42,7 @@ test("overlays standardize Tab containment, topmost Escape, accessible names, de
   ).toBe(true);
 
   // Persist a setting and close with Escape -> restores focus to Settings button
-  await settingsDialog.getByLabel("Hold to start").selectOption("500");
+  await chooseOption(settingsDialog.getByLabel("Hold to start"), "500");
   await page.keyboard.press("Escape");
   await expect(settingsDialog).not.toBeVisible();
   await expect(settingsBtn).toBeFocused();
@@ -49,7 +50,7 @@ test("overlays standardize Tab containment, topmost Escape, accessible names, de
   await page.reload();
   await expect(solo).toHaveAttribute("aria-disabled", "false", { timeout: 30000 });
   await settingsBtn.click();
-  await expect(page.getByLabel("Hold to start")).toHaveValue("500");
+  await expect(page.getByLabel("Hold to start")).toHaveAttribute("data-value", "500");
   await page.getByRole("button", { name: "Close settings" }).click();
 
   // 2. Popover (PuzzleSelector) traps Tab, blocks timer, and restores trigger focus on Escape

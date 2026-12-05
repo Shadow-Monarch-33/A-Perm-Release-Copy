@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { KPuzzle } from "cubing/kpuzzle";
@@ -597,19 +598,19 @@ export function TrainView({
               </div>
 
               {execCasesList.length > 0 && (
-                <select
+                <ChoiceSelect
                   className="v3-train-select"
                   aria-label="Execution target case"
                   value={activeExecCase?.id ?? ""}
-                  onChange={(e) => setSelectedExecCaseId(e.target.value)}
+                  onValueChange={(value) => setSelectedExecCaseId(value)}
                   data-testid="v3-exec-case-select"
                 >
                   {execCasesList.map((c) => (
-                    <option key={c.id} value={c.id}>
+                    <ChoiceOption key={c.id} value={c.id}>
                       {c.name}
-                    </option>
+                    </ChoiceOption>
                   ))}
-                </select>
+                </ChoiceSelect>
               )}
             </>
           ) : (

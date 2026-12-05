@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, SmilePlus, Trash2, User, X } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
@@ -238,10 +239,10 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
         <small className="v3-profile-dialog-hint">{length}/60 · Shown to link visitors only if you publish your profile.</small>
         <div className="v3-public-note-duration">
           <label>Clear after
-            <select className="v3-input" value={duration} disabled={!ready} onChange={(event) => setDuration(event.target.value)}>
-              {NOTE_DURATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              <option value="custom">Custom</option>
-            </select>
+            <ChoiceSelect aria-label="Clear after" className="v3-input" value={duration} disabled={!ready} onValueChange={(value) => setDuration(value)}>
+              {NOTE_DURATIONS.map(([value, label]) => <ChoiceOption key={value} value={value}>{label}</ChoiceOption>)}
+              <ChoiceOption value="custom">Custom</ChoiceOption>
+            </ChoiceSelect>
           </label>
           {duration === "custom" && <>
             <label>Amount
@@ -249,9 +250,9 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
                 value={customAmount} onChange={(event) => setCustomAmount(event.target.value)} required />
             </label>
             <label>Unit
-              <select className="v3-input" value={customUnit} onChange={(event) => setCustomUnit(event.target.value as NoteUnit)}>
-                <option value="minutes">Minutes</option><option value="hours">Hours</option><option value="days">Days</option>
-              </select>
+              <ChoiceSelect aria-label="Unit" className="v3-input" value={customUnit} onValueChange={(value) => setCustomUnit(value as NoteUnit)}>
+                <ChoiceOption value="minutes">Minutes</ChoiceOption><ChoiceOption value="hours">Hours</ChoiceOption><ChoiceOption value="days">Days</ChoiceOption>
+              </ChoiceSelect>
             </label>
           </>}
         </div>

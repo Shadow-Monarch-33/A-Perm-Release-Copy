@@ -1,3 +1,4 @@
+import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Globe,
@@ -375,20 +376,20 @@ export default function GhostRace({
           <div className="ghost-toolbar">
             <label className="ghost-filter-label">
               <span>Puzzle</span>
-              <select
+              <ChoiceSelect
                 aria-label="PB puzzle"
                 value={eventId}
-                onChange={(e) => {
-                  setEventId(e.target.value as EventId);
+                onValueChange={(value) => {
+                  setEventId(value as EventId);
                   setSessionId("all");
                 }}
               >
                 {PUZZLES.map((p) => (
-                  <option key={p.id} value={p.id}>
+                  <ChoiceOption key={p.id} value={p.id}>
                     {p.name}
-                  </option>
+                  </ChoiceOption>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           </div>
 
@@ -429,36 +430,36 @@ export default function GhostRace({
           <div className="ghost-toolbar">
             <label className="ghost-filter-label">
               <span>Puzzle</span>
-              <select
+              <ChoiceSelect
                 aria-label="Previous solves puzzle"
                 value={eventId}
-                onChange={(e) => {
-                  setEventId(e.target.value as EventId);
+                onValueChange={(value) => {
+                  setEventId(value as EventId);
                   setSessionId("all");
                 }}
               >
                 {PUZZLES.map((p) => (
-                  <option key={p.id} value={p.id}>
+                  <ChoiceOption key={p.id} value={p.id}>
                     {p.name}
-                  </option>
+                  </ChoiceOption>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
 
             <label className="ghost-filter-label">
               <span>Session</span>
-              <select
+              <ChoiceSelect
                 aria-label="Previous solves session"
                 value={sessionId}
-                onChange={(e) => setSessionId(e.target.value)}
+                onValueChange={(value) => setSessionId(value)}
               >
-                <option value="all">All sessions</option>
+                <ChoiceOption value="all">All sessions</ChoiceOption>
                 {eventSessionIds.map((id) => (
-                  <option key={id} value={id}>
+                  <ChoiceOption key={id} value={id}>
                     {sessions.find((s) => s.id === id)?.name ?? id}
-                  </option>
+                  </ChoiceOption>
                 ))}
-              </select>
+              </ChoiceSelect>
             </label>
           </div>
 
