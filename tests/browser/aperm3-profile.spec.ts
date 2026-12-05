@@ -276,6 +276,8 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
   async function signUpAndConfirm(page: import("@playwright/test").Page, email: string, pass: string) {
     await page.goto("/#/profile");
     await page.getByTestId("v3-topbar-signup-btn").click();
+    await page.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+    await page.getByTestId("v3-account-display-name-input").fill("Test Cuber");
     await page.getByTestId("v3-account-email-input").fill(email);
     await page.getByTestId("v3-account-password-input").fill(pass);
     await page.getByTestId("v3-account-confirm-password-input").fill(pass);
@@ -650,11 +652,11 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
 
     const nameA = pageA.getByTestId("v3-profile-heading-name");
     const topbarA = pageA.getByTestId("v3-topbar-account-btn");
-    await expect(nameA).toHaveText(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
-    const fallbackName = (await nameA.textContent())!.trim();
-    await expect(topbarA).toHaveAttribute("title", fallbackName);
+    const signupName = "Test Cuber";
+    await expect(nameA).toHaveText(signupName);
+    await expect(topbarA).toHaveAttribute("title", signupName);
     await pageA.reload();
-    await expect(nameA).toHaveText(fallbackName);
+    await expect(nameA).toHaveText(signupName);
 
     // Save private profile prefs + cropped 256px avatar on Context A.
     const longName = "An Extremely Long Cubing Display Name For This Local Test";

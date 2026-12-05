@@ -127,7 +127,7 @@ function Hub({
         </a>
         {me.data && (
           <a href={socialUrl(me.data.handle)}>
-            @{me.data.handle}
+            @{me.data.username ?? me.data.handle}
             <ArrowUpRight size={13} />
           </a>
         )}

@@ -94,6 +94,8 @@ async function signUpWithPasswordAndConfirm(
   await expect(page.getByTestId("v3-screen-profile")).toBeVisible();
   await page.getByTestId("v3-topbar-signup-btn").click();
   await expect(page.getByTestId("v3-account-dialog")).toBeVisible();
+  await page.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+  await page.getByTestId("v3-account-display-name-input").fill("Test Cuber");
   await page.getByTestId("v3-account-email-input").fill(email);
   await page.getByTestId("v3-account-password-input").fill(password);
   await page.getByTestId("v3-account-confirm-password-input").fill(password);
@@ -265,6 +267,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(
       guestPage.getByTestId("v3-account-confirm-password-input"),
     ).toHaveAttribute("placeholder", "Confirm Password");
+    await guestPage.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+    await guestPage.getByTestId("v3-account-display-name-input").fill("Test Cuber");
     await guestPage.getByTestId("v3-account-email-input").fill(unknownEmail);
     await guestPage.getByTestId("v3-account-password-input").fill("ValidPass123!");
     await guestPage
@@ -661,7 +665,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     // Profile route + private display name + ellipsis at 320px + reload persistence + user-scope isolation + Settings focus recovery
     await expect(pageA.locator('.v3-topbar button[aria-label="Settings"]')).toHaveCount(0);
     const fallbackNameA = (await pageA.getByTestId("v3-profile-heading-name").innerText()).trim();
-    expect(fallbackNameA).toMatch(/^[A-Za-z]+\d{3}$/);
+    expect(fallbackNameA).toBe("Test Cuber");
     await expect(pageA.getByTestId("v3-topbar-account-btn")).toHaveAttribute("title", fallbackNameA);
     await expect(pageA.getByTestId("v3-topbar-account-btn")).not.toContainText(emailA);
 
@@ -745,7 +749,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await loginWithPassword(pageC, emailB, passwordB);
     await pageC.goto("/#/profile");
     const fallbackNameC = (await pageC.getByTestId("v3-profile-heading-name").innerText()).trim();
-    expect(fallbackNameC).toMatch(/^[A-Za-z]+\d{3}$/);
+    expect(fallbackNameC).toBe("Test Cuber");
     await expect(pageC.getByTestId("v3-topbar-account-btn")).toHaveAttribute("title", fallbackNameC);
     await expect(pageC.getByTestId("v3-topbar-account-btn")).not.toContainText(longName);
     await ctxC.close();

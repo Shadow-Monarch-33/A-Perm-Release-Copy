@@ -230,7 +230,7 @@ function PublicContent({
                 </ProfileActivityAvatar>
                 <div className="soc-id-name">
                   <h1>{p.displayName || p.handle}</h1>
-                  <div className="soc-id-handle"><span>@{p.handle}</span>{p.activity && <ProfileActivityLabel activity={p.activity} />}</div>
+                  <div className="soc-id-handle"><span>@{p.username ?? p.handle}</span>{p.activity && <ProfileActivityLabel activity={p.activity} />}</div>
                 </div>
               </div>
               {!p.limited && p.bio && <p className="soc-id-bio">{p.bio}</p>}

@@ -36,6 +36,8 @@ import type { ExecutionAttempt } from "../../execution/records";
 import type { Session as PracticeSession } from "../../practice/session";
 import type { AuthModalMode } from "./AccountDialog";
 import { AvatarCropModal } from "./AvatarCropModal";
+import { AccountUsernameEditor } from "./AccountUsernameEditor";
+import { useAccountIdentity } from "./accountUsername";
 import { PracticeActivityCalendar } from "./PracticeActivityCalendar";
 import {
   loadImageFromDataUrl,
@@ -98,6 +100,7 @@ export function ProfileView({
   const scope: AccountScope = account?.scope ?? { kind: "guest" };
   const isSignedIn = scope.kind === "account";
   const activeScope = scope.kind === "account" ? scope : null;
+  const { identity, updateIdentity, retry: retryIdentity } = useAccountIdentity(activeScope?.accountId ?? null);
   const statusNote = useOwnedStatusNote(activeScope?.accountId);
   const [statusOpen, setStatusOpen] = useState(false);
   const statusTrigger = useRef<HTMLElement | null>(null);
@@ -567,6 +570,7 @@ export function ProfileView({
                 </h2>
                 <span className="v3-profile-private-badge">Private</span>
               </div>
+              {identity?.username && <p className="v3-profile-owner-handle" data-testid="v3-profile-username">@{identity.username}</p>}
               <p className="v3-profile-meta" data-testid="v3-profile-email">
                 {activeScope && account
                   ? `${activeScope.email} · ${account.syncStatus.label}`
@@ -1065,6 +1069,9 @@ export function ProfileView({
                 />
               </div>
             )}
+
+            {activeScope && <AccountUsernameEditor key={activeScope.accountId}
+              identity={identity} onSave={updateIdentity} onRetry={retryIdentity} />}
 
             <div className="v3-auth-field">
               <label className="v3-auth-label" htmlFor="v3-profile-fav-event">

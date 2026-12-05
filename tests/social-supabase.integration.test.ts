@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -126,7 +128,17 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
       expect((await a.c.storage.from("avatars").createSignedUrl(image,86400)).error).toBeTruthy();
       expect((await c.c.storage.from("avatars").download(image)).error).toBeTruthy();
       const old=b.handle, h=old+"_v2";
+      // Advance only this test account's rename clock; no real account or
+      // production database can be targeted by the expiry-boundary fixture.
+      const lab=readFileSync("/tmp/aperm-social-v1-lab-path","utf8").trim();
+      expect(readFileSync(lab+"/supabase/config.toml","utf8")).toMatch(/^project_id = "aperm_social_v1_test"$/m);
+      expect(ids.has(b.id)).toBe(true); expect(b.id).toMatch(/^[a-f0-9-]{36}$/);
+      await expect(save(b,{handle:h})).rejects.toThrow("username_change_too_soon");
+      const advanced=execFileSync("docker",["exec","-i","supabase_db_aperm_social_v1_test","psql","-XAt","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1","-v","actor="+b.id],{
+        input:"update aperm_social.account_usernames n set changed_at=now()-interval '168 hours' from auth.users u where u.id=n.account_id and u.id=:'actor'::uuid and u.email like '%@social-v1.local.test' returning 1;","encoding":"utf8"});
+      expect(advanced.trim()).toContain("UPDATE 1");
       await save(b,{handle:h}); b.handle=h;
+      await expect(save(b,{handle:old})).rejects.toThrow("username_change_too_soon");
       expect((await rpc(a.c,"social_profile",{p_handle:old})).handle).toBe(h);
       await expect(save(c,{handle:old})).rejects.toThrow(/unavailable/i);
       await act(b,a,"block");

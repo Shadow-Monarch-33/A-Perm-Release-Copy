@@ -204,6 +204,8 @@ test.describe("V3 Release-Readiness: Real Local Supabase & Mailpit Auth + Sync",
     const beforeSignupIds = await listMailpitIds(email);
     await pageA.goto("/#/me");
     await pageA.getByTestId("v3-topbar-signup-btn").click();
+    await pageA.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+    await pageA.getByTestId("v3-account-display-name-input").fill("Test Cuber");
     await pageA.getByTestId("v3-account-email-input").fill(email);
     await pageA.getByTestId("v3-account-password-input").fill(pass1);
     await pageA.getByTestId("v3-account-confirm-password-input").fill(pass1);

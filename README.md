@@ -94,6 +94,8 @@ VITE_SUPABASE_URL=http://127.0.0.1:55421
 VITE_SUPABASE_ANON_KEY=<local-public-anon-key>
 ```
 
+Password sign-up asks for a username, display name, email, and password. Log in with either your current username (case-insensitive) or email. In **Account → Profile**, capitalization can change anytime and other username edits are limited to once every seven days. Claiming a username does not publish a Social profile or turn on discovery.
+
 Restart Vite. Local account confirmation and password reset codes arrive in [Mailpit](http://127.0.0.1:55424), not your real inbox. Google and GitHub are disabled unless their OAuth clients, redirect URLs, and frontend flags are configured. See the [account implementation notes](docs/ACCOUNTS_IMPLEMENTATION.md) and the [deployment runbook](docs/DEPLOYMENT_RUNBOOK.md#local-google-and-github-sign-in). Never expose a service-role key or OAuth client secret in a `VITE_` variable.
 
 ## Verify changes

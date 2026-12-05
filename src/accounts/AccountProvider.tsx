@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { AccountDatabase } from "./accountDb";
+import { normalizeLoginIdentifier } from "./loginIdentifier";
 import {
   executeGuestImport,
   previewGuestImport,
@@ -77,10 +78,10 @@ export interface AccountContextValue {
     options?: { shouldCreateUser?: boolean },
   ) => Promise<void>;
   verifyOtp: (email: string, token: string) => Promise<void>;
-  signUpWithPassword: (email: string, password: string) => Promise<void>;
+  signUpWithPassword: (email: string, password: string, username: string, displayName: string) => Promise<void>;
   verifySignUpOtp: (email: string, token: string) => Promise<void>;
   resendSignUpOtp: (email: string) => Promise<void>;
-  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signInWithPassword: (identifier: string, password: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   verifyRecoveryAndSetPassword: (
     email: string,
@@ -445,11 +446,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   );
 
   const signUpWithPassword = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, username: string, displayName: string) => {
       const client = await getSupabaseClient();
       const { data, error } = await client.auth.signUp({
         email: email.trim(),
         password,
+        options: { data: { aperm_username: username.trim(), display_name: displayName.trim() } },
       });
       if (error) throw error;
       // Never enter signed-in scope or run import before email confirmation.
@@ -493,12 +495,25 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithPassword = useCallback(
-    async (email: string, password: string) => {
+    async (identifier: string, password: string) => {
       const client = await getSupabaseClient();
-      const { data, error } = await client.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const login = normalizeLoginIdentifier(identifier);
+      const { data, error } = login.includes("@")
+        ? await client.auth.signInWithPassword({ email: login, password })
+        : await (async () => {
+            const result = await client.functions.invoke<{ access_token: string; refresh_token: string }>(
+              "username-password", { body: { username: login, password } },
+            );
+            if (result.error) {
+              if (result.error.context?.status === 400) throw new Error("Invalid login credentials.");
+              if (result.error.context?.status === 429) throw new Error("Too many attempts. Try again later.");
+              throw new Error("Username sign-in is unavailable. Try your email instead.");
+            }
+            if (!result.data?.access_token || !result.data?.refresh_token) {
+              throw new Error("Username sign-in did not return a session. Try your email instead.");
+            }
+            return client.auth.setSession({ access_token: result.data.access_token, refresh_token: result.data.refresh_token });
+          })();
       if (error) throw error;
       const user = data.user;
       if (!user?.id || !data.session) {
@@ -506,7 +521,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       }
       await enterVerifiedSession(
         user.id,
-        user.email ?? email.trim(),
+        user.email ?? "",
         extractPrivateDisplayName(user.user_metadata),
         user.created_at,
       );

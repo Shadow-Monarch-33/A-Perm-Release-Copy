@@ -67,3 +67,8 @@ redirect_uri = "http://127.0.0.1:55421/auth/v1/callback"
 
 [functions.delete-account]
 verify_jwt = false
+
+# Username/password login has no session yet. The function delegates password
+# verification, email confirmation, and JWT issuance to Supabase Auth.
+[functions.username-password]
+verify_jwt = false

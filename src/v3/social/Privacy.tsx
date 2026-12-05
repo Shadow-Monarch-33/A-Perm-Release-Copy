@@ -1,5 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, EyeOff, LockKeyhole } from "lucide-react";
+import { useOptionalAccount } from "../../accounts/AccountProvider";
+import { useAccountIdentity } from "../me/accountUsername";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { notifyCuberCardChanged } from "../me/publicCuberCards";
 import { socialApi, type Settings } from "./socialApi";
@@ -28,6 +30,9 @@ const labels: Record<string, string> = {
 function HandleSetup({ onSave }: { onSave: () => void }) {
   const inputId = useId();
   const headingId = useId();
+  const scope = useOptionalAccount()?.scope;
+  const { identity, retry } = useAccountIdentity(scope?.kind === "account" ? scope.accountId : null);
+  const registeredName = identity?.username ?? "";
   const [handle, setHandle] = useState("");
   const [discoverable, setDiscoverable] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,7 +41,8 @@ function HandleSetup({ onSave }: { onSave: () => void }) {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (sending.current) return;
-    const normalized = handle.trim().toLowerCase();
+    if (identity === undefined || identity === null) return;
+    const normalized = (registeredName || handle).trim().toLowerCase();
     if (!/^[a-z0-9_]{3,24}$/.test(normalized)) {
       setError("Use 3–24 letters, numbers or underscores.");
       return;
@@ -48,7 +54,7 @@ function HandleSetup({ onSave }: { onSave: () => void }) {
       await socialApi.save({
         ...initial,
         handle: normalized,
-        displayName: normalized,
+        displayName: identity.displayName?.trim() || registeredName || normalized,
         discoverable,
       });
       notifyCuberCardChanged();
@@ -90,8 +96,12 @@ function HandleSetup({ onSave }: { onSave: () => void }) {
         </svg>
       </div>
       <div className="soc-handle-content">
-        <h2 id={headingId}>Choose your cubing handle</h2>
-        <div className="soc-handle-field">
+        <h2 id={headingId}>{registeredName ? "Set up Social" : "Choose your cubing handle"}</h2>
+        {identity === undefined && <p role="status">Checking your username…</p>}
+        {identity === null && <p role="alert">Could not load your username. <button type="button" onClick={retry}>Retry</button></p>}
+        {registeredName ? (
+          <p className="soc-handle-registered">You’ll use <strong>@{registeredName}</strong>. You can edit it in <a href="#/profile">Profile</a>.</p>
+        ) : identity && <div className="soc-handle-field">
           <label htmlFor={inputId}>Handle</label>
           <div className="soc-handle-input">
             <span aria-hidden="true">@</span>
@@ -129,7 +139,7 @@ function HandleSetup({ onSave }: { onSave: () => void }) {
               {error}
             </p>
           )}
-        </div>
+        </div>}
         <label className="soc-handle-discovery">
           <input
             type="checkbox"
@@ -141,7 +151,7 @@ function HandleSetup({ onSave }: { onSave: () => void }) {
         <button
           className="soc-primary soc-handle-continue"
           type="submit"
-          disabled={busy}
+          disabled={busy || !identity}
         >
           {busy ? "Saving…" : "Continue"}{" "}
           <ArrowRight size={17} aria-hidden="true" />
@@ -250,23 +260,11 @@ function PrivacySettings({
         </div>
       </div>
       <div className="soc-fields">
-        <label>
-          Handle
-          <input
-            type="text"
-            required
-            value={draft.handle}
-            maxLength={24}
-            minLength={3}
-            pattern="[A-Za-z0-9_]{3,24}"
-            title="3–24 letters, numbers, or underscores"
-            autoCapitalize="none"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="cube_runner"
-            onChange={(e) => update("handle", e.target.value)}
-          />
-        </label>
+        <div className="soc-handle-field">
+          <span>Username</span>
+          <strong>@{settings.username ?? settings.handle}</strong>
+          <a href="#/profile">Edit username in Profile</a>
+        </div>
         <label>
           Display name
           <input

@@ -5,6 +5,7 @@ export type Audience = "everyone" | "followers" | "friends" | "only_me";
 export type Settings = {
   id: string;
   handle: string;
+  username?: string;
   displayName: string;
   visibility: "public" | "private";
   discoverable: boolean;
@@ -23,6 +24,7 @@ export type Relation = {
 export type Person = {
   id: string;
   handle: string;
+  username?: string;
   displayName: string;
   visibility?: "public" | "private";
   avatarPath?: string | null;

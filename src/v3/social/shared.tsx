@@ -200,7 +200,7 @@ export function PersonName({
       </span>
       <span>
         <strong>{person.displayName || person.handle}</strong>
-        <small>@{person.handle}</small>
+        <small>@{person.username ?? person.handle}</small>
       </span>
     </Tag>
   );
