@@ -2120,25 +2120,6 @@
   line-height: 1.45;
 }
 
-.v3-stage-refs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.v3-ref-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12.5px;
-  color: var(--v3-muted);
-  text-decoration: underline;
-}
-
-.v3-ref-link:hover {
-  color: var(--v3-ink);
-}
-
 /* Collection Grid & Search */
 .v3-twolook-bar {
   margin-bottom: 16px;
@@ -5775,16 +5756,6 @@
 @media (max-width: 600px) {
   .v3-profile-activity-dot { width: 12px; height: 12px; inset-inline-end: 2px; inset-block-end: 2px; }
 }
-
-.v3-stage-source-note {
-  display: grid;
-  gap: 6px;
-  border-top: 1px solid var(--v3-line);
-  padding-top: 10px;
-  color: var(--v3-muted);
-  font-size: 12.5px;
-}
-.v3-stage-source-note p { margin: 0; }
 
 .scramble-starting-position {
   display: flex;

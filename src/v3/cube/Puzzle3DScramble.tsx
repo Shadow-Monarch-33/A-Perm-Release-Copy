@@ -123,6 +123,11 @@ export function Puzzle3DScramble({ puzzle, name, scramble, onUnavailable }: {
     const next = player.current;
     if (!sceneReady || !next || !scramble) return;
     let stale = false;
+    const timeout = window.setTimeout(() => {
+      if (stale) return;
+      stale = true;
+      latest.current.onUnavailable();
+    }, 7000);
     next.experimentalSetupAlg = scramble;
     void next.experimentalModel.currentPattern.get().then((pattern) => {
       if (stale) return;
@@ -131,8 +136,8 @@ export function Puzzle3DScramble({ puzzle, name, scramble, onUnavailable }: {
       setPositionedScramble(scramble);
     }).catch(() => {
       if (!stale) latest.current.onUnavailable();
-    });
-    return () => { stale = true; };
+    }).finally(() => window.clearTimeout(timeout));
+    return () => { stale = true; window.clearTimeout(timeout); };
   }, [scramble, sceneReady]);
 
   return (

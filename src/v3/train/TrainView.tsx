@@ -252,6 +252,8 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
   const [selectedExecCaseId, setSelectedExecCaseId] = useState<string>(
     () => requestedExecCase ?? "",
   );
+  const importedCmllCase = execFamily === "cmll" && selectedExecCaseId.startsWith("import-logiqx-cmll-")
+    ? selectedExecCaseId : undefined;
   const [preparedExercise, setExercise] = useState<Exercise | null>(null);
   const [exerciseError, setExerciseError] = useState(false);
 
@@ -545,13 +547,10 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     setExecCasesList([]);
     setExercise(null);
 
-    void executionCases(execFamily)
+    void executionCases(execFamily, importedCmllCase)
       .then((rows) => {
         if (stale) return;
         setExecCasesList(rows);
-        setSelectedExecCaseId((prev) =>
-          prev && rows.some((r) => r.id === prev) ? prev : (rows[0]?.id ?? ""),
-        );
         setExecLoading(false);
       })
       .catch(() => {
@@ -563,10 +562,10 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     return () => {
       stale = true;
     };
-  }, [routeMode, execFamily, execReloadTick]);
+  }, [routeMode, execFamily, importedCmllCase, execReloadTick]);
 
   const activeExecCase = useMemo(
-    () => execCasesList.find((c) => c.id === selectedExecCaseId) ?? execCasesList[0],
+    () => selectedExecCaseId ? execCasesList.find((c) => c.id === selectedExecCaseId) : execCasesList[0],
     [execCasesList, selectedExecCaseId],
   );
 
@@ -1124,7 +1123,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                   {activeAttempt?.mode === "recall" && activeAttempt.gradedBy === "cube" ? (
                     <div className="v3-recall-revealed" data-testid="v3-recall-verdict">
                       <strong role="status">Not solved for this stage</strong>
-                      <span className="v3-recall-reference">Reference algorithm</span>
+                      <span className="v3-recall-reference">Algorithm</span>
                       <code className="v3-primary-alg v3-mono">{compactCubeNotation(pres.variant.notation)}</code>
                       <button type="button" className="v3-btn-primary" disabled={practiceLocked} onClick={() => void handleNextPracticeQuestion()}>Next Case</button>
                     </div>
@@ -1150,7 +1149,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                     </div>
                   ) : (
                     <div className="v3-recall-revealed" data-testid="v3-recall-answer">
-                      <span className="v3-recall-reference">Reference algorithm</span>
+                      <span className="v3-recall-reference">Algorithm</span>
                       <code className="v3-primary-alg v3-mono">
                         {compactCubeNotation(pres.variant.notation)}
                       </code>
@@ -1227,6 +1226,10 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                 <RefreshCw size={14} />
                 <span>Retry</span>
               </button>
+            </div>
+          ) : selectedExecCaseId && execCasesList.length > 0 && !activeExecCase ? (
+            <div className="v3-collection-alert" role="alert">
+              <p>This case isn’t available. Choose a case above.</p>
             </div>
           ) : !activeExecCase || !exercise ? (
             <div className="v3-train-skeleton" role="status">

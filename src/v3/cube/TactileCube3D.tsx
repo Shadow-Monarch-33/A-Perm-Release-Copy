@@ -44,7 +44,7 @@ export function TactileCube3D({
   const [dragging, setDragging] = useState(false);
   const [snappingSolved, setSnappingSolved] = useState(false);
   const [turnTick, setTurnTick] = useState(0);
-  const [liveStickers, setLiveStickers] = useState<CubeSticker[] | null>(null);
+  const [liveStickers, setLiveStickers] = useState<{ scramble: string; whiteTop: boolean; stickers: CubeSticker[] | null } | null>(null);
   const dragStartRef = useRef<{
     pointerId: number;
     startX: number;
@@ -65,18 +65,16 @@ export function TactileCube3D({
     void scrambleStickers(scramble, whiteTop)
       .then((rows) => {
         if (!stale) {
-          setLiveStickers(
-            rows.map((r) => ({
+          setLiveStickers({ scramble, whiteTop, stickers: rows.map((r) => ({
               face: r.face as CubeFaceId,
               row: r.row,
               col: r.col,
               color: r.color as StickerColorCode,
-            })),
-          );
+            })) });
         }
       })
       .catch(() => {
-        if (!stale) setLiveStickers(null);
+        if (!stale) setLiveStickers({ scramble, whiteTop, stickers: null });
       });
     return () => {
       stale = true;
@@ -119,7 +117,7 @@ export function TactileCube3D({
   }, [suspended]);
 
   const displayedStickers = useMemo(() => {
-    if (!snappingSolved && scramble && liveStickers) return liveStickers;
+    if (!snappingSolved && scramble) return liveStickers?.scramble === scramble && liveStickers.whiteTop === whiteTop ? liveStickers.stickers ?? [] : [];
     const fallback = snappingSolved
       ? buildStagePresetStickers("solved")
       : buildStagePresetStickers(stagePreset, setupAlg !== undefined ? { setupAlg } : undefined);
@@ -168,6 +166,12 @@ export function TactileCube3D({
   const layout = useMemo(() => move ? stageTurnLayout(move) : null, [move]);
   const half = size / 2;
   const spinOffset = turnTick % 2 === 1 ? 6 : 0;
+
+  // Never present the previous or a solved state beneath a new scramble.
+  if (scramble && !snappingSolved && !displayedStickers.length) {
+    const failed = liveStickers?.scramble === scramble && liveStickers.whiteTop === whiteTop;
+    return <span className="v3-puzzle-scramble-status" role="status">{failed ? "Preview unavailable for this scramble." : "Loading preview…"}</span>;
+  }
 
   return (
     <div

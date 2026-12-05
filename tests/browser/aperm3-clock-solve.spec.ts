@@ -38,6 +38,8 @@ for (const width of [1440, 390]) {
     await modeToggle.click();
     await expect(preview).toHaveAttribute("data-mode", "3d");
     await expect.poll(() => faceAngles(preview)).toEqual(expectedAngles);
+    await expect(preview.locator('[data-side="front"] [data-pin="down"]')).toHaveCount(4);
+    await expect(preview.locator('[data-side="back"] [data-pin="up"]')).toHaveCount(4);
     const body = preview.locator(".v3-clock-body");
     await expect(body.locator(".v3-clock-case-wall")).toHaveCount(8);
 
@@ -59,6 +61,8 @@ for (const width of [1440, 390]) {
     await preview.getByRole("button", { name: "Flip Clock" }).click();
     await expect(body).not.toHaveAttribute("style", dragged!);
     expect(await faceAngles(preview)).toEqual(expectedAngles);
+    await expect(preview.locator('[data-side="front"] [data-pin="down"]')).toHaveCount(4);
+    await expect(preview.locator('[data-side="back"] [data-pin="up"]')).toHaveCount(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

@@ -161,14 +161,9 @@ export function CaseDetail({
           <p className="library-note">{variant.orientation}</p>
           {!stage&&onExecution&&<button className="text-button" onClick={()=>onExecution({family:entry.familyId,caseId:entry.id,variantId:variant.id})}>Practice Execution</button>}
           <details className="case-conventions">
-            <summary>Setup & verification</summary>
+            <summary>Setup</summary>
             <p>Apply this setup to a solved cube:</p>
             <p className="setup-notation">{variant.setup}</p>
-            <p>
-              {!["oll","pll"].includes(entry.familyId) ? "The source case signature matches a second collection. Stage prerequisites, AUF and declared partial goal are checked by the import pipeline. This is cross-source checking with cubing.js, not independent simulator verification." : stage ? `Stage-specific recognition fixtures and goals are validated. ${stage.goal}. Align U as shown before execution; permutation stages may need a final AUF.` : entry.familyId === "oll"
-                ? "The numbered orientation pattern is checked against independent sticker fixtures. F2L stays solved; the algorithm orients the last layer, with PLL remaining."
-                : "The resulting state is checked against an explicit piece permutation fixture, including AUF and rotations. Every lower-layer piece and last-layer orientation is preserved."}
-            </p>
           </details>
         </div>
         {viewerAllowed&&<Suspense

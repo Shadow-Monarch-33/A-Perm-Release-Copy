@@ -1,5 +1,6 @@
 import type { EventId } from "./events";
-import { getPuzzle } from "./events";
+import { getPuzzle, PUZZLES } from "./events";
+import { validateEventScramble } from "./scrambleValidation";
 
 export interface ScrambleProvenance {
   source: "official-tnoodle" | "text-sheet" | "custom-import";
@@ -41,7 +42,7 @@ function notify(eventId: EventId) {
 export function sanitizeScrambleLine(line: string): string {
   let cleaned = line.trim();
   // Strip numbering e.g. "1.", "1)", "Scramble 1:", "A1."
-  cleaned = cleaned.replace(/^(?:scramble\s+)?(?:[a-z0-9]+\s*[.):-]\s*)/i, "").trim();
+  cleaned = cleaned.replace(/^(?:scramble\s+)?(?:[a-z]?\d+\s*[.):]|\d+\s*-(?=\s))\s*/i, "").trim();
   return cleaned;
 }
 
@@ -49,38 +50,7 @@ export function sanitizeScrambleLine(line: string): string {
  * Validates whether a scramble string matches the expected syntax of the puzzle.
  */
 export function validateScrambleForEvent(scramble: string, eventId: EventId): boolean {
-  if (!scramble || scramble.trim().length < 3) return false;
-  const s = scramble.trim();
-
-  switch (eventId) {
-    case "333":
-    case "222":
-      // Outer face turns
-      return /^[RLUDFBrludfb\s'2]+$/.test(s);
-    case "444":
-    case "555":
-    case "666":
-    case "777":
-      // Outer face + wide turns
-      return /^[0-9RLUDFBrludfbw\s'2]+$/.test(s);
-    case "pyram":
-      // Pyraminx body and tips
-      return /^[RLUBrlub\s'2]+$/.test(s);
-    case "skewb":
-      // Skewb
-      return /^[RLUBrlub\s'2]+$/.test(s);
-    case "minx":
-      // Megaminx Pochmann
-      return /^[RUDrud\s'+-]{10,}$/.test(s) || (s.includes("++") || s.includes("--"));
-    case "sq1":
-      // Square-1
-      return s.includes("/") || /\(-?\d+,\s*-?\d+\)/.test(s);
-    case "clock":
-      // Clock
-      return /UR|DR|DL|UL|ALL|y2/i.test(s);
-    default:
-      return true;
-  }
+  return validateEventScramble(eventId, scramble).ok;
 }
 
 export interface ParseResult {
@@ -210,6 +180,7 @@ export function parseOfficialScrambles(
   let competitionName: string | undefined;
   let program = "TNoodle-WCA (Text Import)";
 
+  let minxRows: string[] = [];
   for (const line of lines) {
     const l = line.trim();
     if (!l) continue;
@@ -223,22 +194,30 @@ export function parseOfficialScrambles(
       if (lower.includes("competition") || lower.includes("championship")) {
         competitionName = l.replace(/^[#/]+\s*/, "");
       }
-      // Check event match
-      for (const eid of [
-        "333", "222", "444", "555", "666", "777",
-        "pyram", "skewb", "minx", "sq1", "clock",
-      ] as EventId[]) {
-        if (lower.includes(eid)) {
-          detectedEvent = eid;
-          break;
-        }
-      }
+      // Use complete codes: a 333bf or 444bf sheet is not a 333 or 444 sheet.
+      const event = PUZZLES.find(({ id }) => new RegExp(`\\b${id}\\b`).test(lower));
+      if (event) detectedEvent = event.id;
       continue;
     }
 
     const sanitized = sanitizeScrambleLine(l);
     if (sanitized && validateScrambleForEvent(sanitized, detectedEvent)) {
-      collected.push(sanitized);
+      // TNoodle wraps one Megaminx scramble as seven 11-token lines.
+      if (detectedEvent === "minx") {
+        const moves = sanitized.split(/\s+/);
+        if (moves.length === 11 && /^(?:R[+-]{2} D[+-]{2} ){5}U'?$/i.test(moves.join(" "))) {
+          minxRows.push(sanitized);
+          if (minxRows.length === 7) {
+            collected.push(minxRows.join("\n"));
+            minxRows = [];
+          }
+        } else if (moves.length === 77) {
+          minxRows = [];
+          collected.push(sanitized);
+        }
+      } else {
+        collected.push(sanitized);
+      }
     }
   }
 

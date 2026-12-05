@@ -123,7 +123,7 @@ export default function ImportedCollection({
           : family === "cmll"
             ? "Both Roux blocks solved; M-slice edges may move."
             : "F2L solved and last-layer edges oriented."}{" "}
-        Cross-source checked subset · {entries.length} cases.
+        {entries.length} cases.
       </p>
       <label>
         Search cases

@@ -542,11 +542,6 @@ export function MethodOverview({
             </div>
           )}
 
-          {["mehta", "zb", "waterman", "cfce", "heise", "yruru", "columns", "corners"].includes(method.id) && isWorkshop && (
-            <footer className="v3-stage-source-note">
-              <p>One verified worked solve, not a complete algorithm library.</p>
-            </footer>
-          )}
         </article>
       </div>
     </div>

@@ -22,7 +22,16 @@ const faceGridCoords: Record<string, readonly [number, number]> = {
   D: [1, 2],
 };
 
-export function ScramblePreview({
+export function ScramblePreview(props: {
+  scramble: string;
+  whiteTop?: boolean;
+  eventId?: EventId;
+  separatedFaces?: boolean;
+}) {
+  return <ScramblePreviewContent key={JSON.stringify([props.eventId, props.scramble, props.whiteTop, props.separatedFaces])} {...props} />;
+}
+
+function ScramblePreviewContent({
   scramble,
   whiteTop = false,
   eventId = "333",

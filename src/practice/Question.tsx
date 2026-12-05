@@ -44,7 +44,7 @@ export function Question({session,visible,restored,disabled,respond,next,end,rev
    </div>}
    {interrupted&&!attempt&&!recall&&<p className="practice-timing-note">This question was paused. Its response time will not be scored.</p>}
    {(attempt||recall&&q.revealed)&&<>
-    <div className="practice-solution">{recall?<><h3>Reference algorithm</h3>{notation}{assessment}<details className="practice-reference" onToggle={e=>{if(!e.currentTarget.open)setViewer(false);}}><summary>Holding & playback</summary>{secondary}</details></>:<details onToggle={e=>{if(!e.currentTarget.open)setViewer(false);}}><summary>Verified algorithm</summary>{notation}{secondary}</details>}</div>
+    <div className="practice-solution">{recall?<><h3>Algorithm</h3>{notation}{assessment}<details className="practice-reference" onToggle={e=>{if(!e.currentTarget.open)setViewer(false);}}><summary>Holding & playback</summary>{secondary}</details></>:<details onToggle={e=>{if(!e.currentTarget.open)setViewer(false);}}><summary>Algorithm</summary>{notation}{secondary}</details>}</div>
     {attempt&&<button className="practice-next" disabled={disabled} onClick={next}>{session.config.length===session.attempts.length?'View results':'Next question'}</button>}
    </>}
   </>}

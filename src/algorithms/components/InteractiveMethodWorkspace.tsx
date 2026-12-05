@@ -1005,13 +1005,9 @@ export function InteractiveMethodWorkspace({
                             )}
 
                             <details className="case-conventions">
-                              <summary>Setup & verification</summary>
+                              <summary>Setup</summary>
                               <p>Apply this setup to a solved cube:</p>
                               <p className="setup-notation">{activeF2lVariant.setup}</p>
-                              <p>
-                                The source case signature matches a second collection. Stage prerequisites,
-                                AUF and declared partial goal are verified with cubing.js simulator checks.
-                              </p>
                             </details>
                           </>
                         )}
@@ -1947,7 +1943,7 @@ export function InteractiveMethodWorkspace({
                         )}
 
                         <details className="case-conventions">
-                          <summary>Setup & verification</summary>
+                          <summary>Setup</summary>
                           <p>Apply this setup to a solved cube:</p>
                           <p className="setup-notation">{activeCmllCaseItem.setup}</p>
                           <p>
