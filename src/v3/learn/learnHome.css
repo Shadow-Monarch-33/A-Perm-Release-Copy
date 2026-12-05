@@ -4,7 +4,7 @@
   --learn-title: var(--v3-ink);
   --learn-card-line: var(--v3-line-strong);
   display: grid;
-  gap: clamp(19px, 2.5vw, 27px);
+  gap: clamp(15px, 2vw, 21px);
 }
 
 :root[data-theme="dark"] .v3-learn-ledger {
@@ -107,4 +107,9 @@
 @media (max-width: 599px) {
   .v3-ledger-core { grid-template-columns: minmax(0, 1fr); }
   .v3-learn-ledger .v3-ledger-card { padding-inline: 11px; }
+}
+
+@media (max-width: 599px) {
+  .v3-ledger-method { padding-block: 8px; }
+  .v3-ledger-method .v3-ledger-cube { height: 54px; }
 }

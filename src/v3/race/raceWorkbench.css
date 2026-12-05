@@ -24,7 +24,7 @@
   grid-template-areas: "title title" "play ways";
   align-content: start;
   align-items: start;
-  gap: clamp(12px, 2.3vw, 30px);
+  gap: clamp(12px, 1.65vw, 24px) clamp(12px, 2.3vw, 30px);
 }
 
 .v3-race-page .v3-race-hub-heading {
@@ -272,7 +272,7 @@
 .v3-race-page .battle-race-timer .timer-area.inspection.dnf .timer-digits { color: #ffa3ab; }
 
 @media (min-width: 768px) {
-  .v3-race-page[data-race-view="hub"]:not([hidden]) { padding-block-start: clamp(29px, 5dvh, 52px); }
+  .v3-race-page[data-race-view="hub"]:not([hidden]) { padding-block-start: clamp(18px, 3dvh, 32px); }
 }
 
 /* Keep the wayfinding next to the work instead of using a second top bar. */
@@ -517,7 +517,7 @@
   }
   .v3-race-exchange {
     grid-area: exchange; display: flex; align-items: stretch; min-width: 0;
-    border-top: 2px solid var(--race-rule); padding-top: clamp(14px, 2vh, 23px);
+    border-top: 2px solid var(--race-rule); padding-top: clamp(10px, 1.5vh, 16px);
     gap: clamp(16px, 3vw, 40px);
   }
   .race-exchange-import { flex: 1.48 1 0; min-width: 0; }

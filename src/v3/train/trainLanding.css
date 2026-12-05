@@ -13,7 +13,7 @@
 .train-launch-inner h1 {
   margin: 0;
   color: var(--v3-ink);
-  font: 780 clamp(46px, 8vw, 104px)/.89 var(--v3-font-display);
+  font: 780 clamp(44px, 5.6vw, 80px)/.94 var(--v3-font-display);
   letter-spacing: -.055em;
 }
 .train-launch-inner h1:focus { outline: none; }
@@ -143,6 +143,15 @@
 .train-launch-resume-copy { min-width: 0; display: grid; gap: 2px; }
 .train-launch-resume-copy strong { font-size: .85rem; }
 .train-launch-resume-copy > span { color: var(--v3-ink-2); font-size: .73rem; overflow-wrap: anywhere; }
+
+@media (min-width: 768px) and (min-height: 700px) {
+  .v3-stage-container.v3-train-launch:not([hidden]) {
+    flex: 1 0 auto;
+    display: grid;
+    align-items: center;
+    padding-block: clamp(18px, 4dvh, 38px);
+  }
+}
 
 @media (max-width: 767px) {
   .v3-stage-container.v3-train-launch {

@@ -13,6 +13,7 @@ for (const [width, height] of [[1280, 720], [390, 844], [320, 720]]) {
       const control = page.locator(selector);
       await expect(control).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await page.locator(".v3-main").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       const phoneNav = page.locator(".v3-mobile-nav");
       const bottom = (await phoneNav.isVisible()) ? (await phoneNav.boundingBox())!.y : height;
       const bounds = (await control.boundingBox())!;

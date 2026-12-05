@@ -223,7 +223,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     setExecutionActive(active);
     onExecutionTimerActive(active);
   }, [onExecutionTimerActive]);
-  const [execPreviewMode, setExecPreviewMode] = useState<"2d" | "3d">("2d");
+  const [execPreviewMode, setExecPreviewMode] = useState<"2d" | "3d">("3d");
   const executionLocked = executionActive || execHistory.pending || !!execHistory.unsaved;
   const practiceLocked = store.pending || !!store.retry;
   const hasUnsavedTrainWork = visible && !!(execHistory.unsaved || store.retry);

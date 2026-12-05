@@ -624,7 +624,8 @@
   .v3-train-page .v3-recognition-panel .v3-choice-card:is(:hover, :active) { translate: none; }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 430px) {
+  .v3-train-page .v3-train-setup .v3-train-bar { min-width: 0; width: 100%; }
   .v3-train-page .v3-train-filter-group { min-width: 0; max-width: 100%; }
   .v3-train-page .v3-train-filter-group .v3-pill-row {
     min-width: 0;
@@ -634,6 +635,9 @@
     overscroll-behavior-inline: contain;
   }
   .v3-train-page .v3-train-filter-group .v3-filter-pill { margin: 0; padding-inline: 3px; font-size: .65rem; }
+}
+
+@media (max-width: 360px) {
   .v3-train-page[data-train-mode="recall"] .v3-train-cube-center {
     width: 100%;
     position: relative;

@@ -1,7 +1,7 @@
 /* The connection workspace: a single navigation band and an edge-to-edge roster. */
 .soc-shell.social-workspace {
   max-width: 1020px;
-  gap: clamp(12px, 2vw, 20px);
+  gap: clamp(10px, 1.6vw, 16px);
   margin-inline: auto;
 }
 .social-path,
@@ -97,12 +97,12 @@
   background: var(--v3-green);
 }
 .social-workspace .social-main {
-  padding: clamp(15px, 2.3vw, 26px);
-  gap: 15px;
+  padding: clamp(12px, 1.8vw, 20px);
+  gap: 12px;
   box-shadow: 0 4px 16px color-mix(in srgb, var(--v3-ink) 3%, transparent);
 }
 .social-workspace .social-main .soc-state {
-  min-height: clamp(135px, 18vh, 200px);
+  min-height: clamp(112px, 14vh, 155px);
   border-radius: 12px;
   background: color-mix(in srgb, var(--v3-canvas) 68%, var(--v3-surface));
 }
@@ -216,7 +216,7 @@
     padding-inline: 4px;
   }
   .social-workspace .social-main {
-    padding: 14px;
+    padding: 12px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

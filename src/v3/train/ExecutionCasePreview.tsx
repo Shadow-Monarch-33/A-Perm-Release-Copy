@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { F2LCaseDiagram } from "../../algorithms/components/F2LCaseDiagram";
 import { algorithmCases } from "../../algorithms/data/cases";
 import type { ExecutionCase } from "../../execution/exercises";
@@ -37,7 +37,7 @@ export function ExecutionCasePreview({
   const { setup, caseName } = exercise;
   const family = activeCase.family;
   const preset = PRESETS[family] ?? "solved";
-  const square = Math.max(32, Math.min(space.width - 10, space.height - 10, 385));
+  const square = Math.max(32, Math.min(space.width - 10, space.height - 10, 420));
   const net = Math.max(30, Math.min((space.width - 10) / 1.18, (space.height - 10) / .9, 350));
   const entry = algorithmCases.find((c) => c.id === activeCase.id) ?? {
     id: activeCase.id,
@@ -64,7 +64,7 @@ export function ExecutionCasePreview({
         </div>
       </div>
       <div className="v3-exec-case-figure" data-testid="v3-exec-case-figure" data-view={view} ref={frame}>
-        <div className="v3-exec-case-art">
+        <div className="v3-exec-case-art" style={{ "--exec-preview-square": `${square}px` } as CSSProperties}>
           {view === "3d" ? (
             <TactileCube3D key={exercise.variantKey} stagePreset={preset} setupAlg={setup}
               learnStyle size={Math.floor(square / 1.68)} suspended={locked}
@@ -75,7 +75,7 @@ export function ExecutionCasePreview({
             <MaskedCubeNet2D stagePreset={preset} setupAlg={setup} size={net}
               ariaLabel={`${caseName} 2D setup, last-layer corners highlighted`} />
           ) : family === "oll" || family === "pll" || family === "cmll" ? (
-            <CaseVisual collection={family} entry={entry} size={112} />
+            <CaseVisual collection={family} entry={entry} size={square} />
           ) : (
             <MaskedCubeNet2D stagePreset={preset} setupAlg={setup} size={net} />
           )}
