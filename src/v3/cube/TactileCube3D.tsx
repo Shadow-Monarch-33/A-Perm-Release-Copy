@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { scrambleStickers } from "../../core/cubePreview";
+import { scrambleStickers, whiteTopStickerColor } from "../../core/cubePreview";
 import {
   buildStagePresetStickers,
   CUBE_STICKER_HEX,
@@ -119,13 +119,14 @@ export function TactileCube3D({
   }, [suspended]);
 
   const displayedStickers = useMemo(() => {
-    if (snappingSolved) return buildStagePresetStickers("solved");
-    if (scramble && liveStickers) return liveStickers;
-    return buildStagePresetStickers(
-      stagePreset,
-      setupAlg !== undefined ? { setupAlg } : undefined,
-    );
-  }, [snappingSolved, scramble, liveStickers, stagePreset, setupAlg]);
+    if (!snappingSolved && scramble && liveStickers) return liveStickers;
+    const fallback = snappingSolved
+      ? buildStagePresetStickers("solved")
+      : buildStagePresetStickers(stagePreset, setupAlg !== undefined ? { setupAlg } : undefined);
+    return whiteTop
+      ? fallback.map((sticker) => ({ ...sticker, color: whiteTopStickerColor(sticker.color) }))
+      : fallback;
+  }, [snappingSolved, scramble, liveStickers, stagePreset, setupAlg, whiteTop]);
 
   const byFace = useMemo(() => {
     const map = new Map<CubeFaceId, CubeSticker[]>();

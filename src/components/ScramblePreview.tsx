@@ -92,7 +92,7 @@ export function ScramblePreview({
   if (eventId === "333" || eventId === "333oh") {
     if (!stickers) return <p role="status">Loading preview…</p>;
     const label = whiteTop
-      ? "Scramble cube net: white U, yellow D, green F, orange R, blue B, red L"
+      ? "Scramble cube net: white U, yellow D, green F, red R, blue B, orange L"
       : "Scramble cube net: yellow U, white D, green F, red R, blue B, orange L";
 
     if (separatedFaces) {

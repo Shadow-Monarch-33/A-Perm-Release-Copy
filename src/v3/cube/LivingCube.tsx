@@ -57,6 +57,7 @@ export function LivingCube({
       {render3D ? (
         <TactileCube3D
           scramble={scramble || undefined}
+          whiteTop
           stagePreset={stagePreset}
           snapSolvedSerial={snapSolvedSerial}
           suspended={suspended}
@@ -67,6 +68,7 @@ export function LivingCube({
         <div className="v3-living-cube-2d">
           <ScramblePreview
             scramble={scramble}
+            whiteTop
             eventId={eventId}
             separatedFaces={compact}
           />

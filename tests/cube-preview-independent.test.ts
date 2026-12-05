@@ -26,7 +26,7 @@ export function independentStickers(alg:string) {
   let state = Object.entries(normals).flatMap(([face, normal]) =>
     Array.from({ length: 9 }, (_, i) => ({
       position: position(face, Math.floor(i / 3), i % 3),
-      normal: [...normal], color: face,
+      normal: [...normal], color: face === "U" ? "D" : face === "D" ? "U" : face,
     })),
   );
   for (const move of alg.trim().split(/\s+/).filter(Boolean)) {
@@ -41,12 +41,6 @@ export function independentStickers(alg:string) {
       } : sticker);
     }
   }
-  // Apply z2 whole-cube rotation for white-top scramble preview (180 deg around F normal [0, 0, 1])
-  state = state.map(s => ({
-    ...s,
-    position: [-s.position[0], -s.position[1], s.position[2]],
-    normal: [-s.normal[0], -s.normal[1], s.normal[2]],
-  }));
   return Object.entries(normals).flatMap(([face, normal]) =>
     Array.from({ length: 9 }, (_, i) => {
       const row = Math.floor(i / 3), col = i % 3;
