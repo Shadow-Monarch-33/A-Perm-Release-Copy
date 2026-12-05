@@ -27,6 +27,7 @@ export interface PuzzleDefinition {
   description: string;
   glyph: string;
   officialWca: boolean;
+  wcaDebut?: string;
 }
 
 export interface PendingEventDefinition {
@@ -51,7 +52,7 @@ export const PUZZLES: readonly PuzzleDefinition[] = [
   { id: "minx", name: "Megaminx", shortName: "Mega", category: "side", cubingPuzzleId: "megaminx", description: "12-sided dodecahedron", glyph: "⬠", officialWca: true },
   { id: "pyram", name: "Pyraminx", shortName: "Pyra", category: "side", cubingPuzzleId: "pyraminx", description: "Tetrahedral puzzle", glyph: "▲", officialWca: true },
   { id: "skewb", name: "Skewb", shortName: "Skewb", category: "side", cubingPuzzleId: "skewb", description: "Corner-turning cube", glyph: "◇", officialWca: true },
-  { id: "fto", name: "FTO", shortName: "FTO", category: "side", cubingPuzzleId: "fto", description: "Face-Turning Octahedron (Unofficial)", glyph: "◈", officialWca: false },
+  { id: "fto", name: "FTO", shortName: "FTO", category: "side", cubingPuzzleId: "fto", description: "Face-Turning Octahedron · WCA competitions from January 2, 2027", glyph: "◈", officialWca: false, wcaDebut: "2027-01-02" },
   { id: "sq1", name: "Square-1", shortName: "Sq-1", category: "side", cubingPuzzleId: "square1", description: "Shape-shifting puzzle", glyph: "⧖", officialWca: true },
   { id: "444bf", name: "4×4 BLD", shortName: "4BLD", category: "special", cubingPuzzleId: "4x4x4", description: "4×4×4 Blindfolded", glyph: "4B", officialWca: true },
   { id: "555bf", name: "5×5 BLD", shortName: "5BLD", category: "special", cubingPuzzleId: "5x5x5", description: "5×5×5 Blindfolded", glyph: "5B", officialWca: true },

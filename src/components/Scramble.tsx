@@ -41,7 +41,7 @@ export const Scramble = memo(function Scramble({
     ? `Imported ${Math.min((provenance.currentIndex ?? 0) + 1, provenance.total ?? 1)}/${provenance.total ?? 1}`
     : puzzle.officialWca
       ? "WCA"
-      : "Unofficial";
+      : puzzle.wcaDebut ? "Practice" : "Unofficial";
 
   function setOptions(open: boolean) {
     setOptionsOpen(open);
@@ -80,14 +80,16 @@ export const Scramble = memo(function Scramble({
             />
           )}
           <span
-            className={`scramble-source-pill ${provenance.isOfficial ? "is-imported" : puzzle.officialWca ? "" : "is-unofficial"}`}
+            className={`scramble-source-pill ${provenance.isOfficial ? "is-imported" : puzzle.officialWca || puzzle.wcaDebut ? "" : "is-unofficial"}`}
             data-testid="scramble-source-pill"
             title={
               provenance.isOfficial
                 ? "Imported scramble queue"
                 : puzzle.officialWca
                   ? "WCA-style scramble notation (unofficial practice)"
-                  : "Unofficial community event notation"
+                  : puzzle.wcaDebut
+                    ? "App-generated practice scramble, not a WCA competition scramble"
+                    : "Unofficial community event notation"
             }
           >
             {sourceLabel}

@@ -33,6 +33,7 @@ export function ScramblePreview({
   eventId?: EventId;
   separatedFaces?: boolean;
 }) {
+  const compactSquare1 = eventId === "sq1" && separatedFaces;
   const [stickers, setStickers] = useState<Awaited<ReturnType<typeof scrambleStickers>> | null>(null);
   const [vectorSvg, setVectorSvg] = useState<SVGElement | null>(null);
   const [error, setError] = useState(false);
@@ -58,7 +59,7 @@ export function ScramblePreview({
           if (!stale) setError(true);
         });
     } else {
-      void renderPuzzleSvgElement(eventId, scramble)
+      void renderPuzzleSvgElement(eventId, scramble, { compactSquare1 })
         .then((svg) => {
           if (!stale) {
             setVectorSvg(svg);
@@ -73,7 +74,7 @@ export function ScramblePreview({
     return () => {
       stale = true;
     };
-  }, [scramble, whiteTop, eventId]);
+  }, [scramble, whiteTop, eventId, compactSquare1]);
 
   useEffect(() => {
     const host = svgHostRef.current;
@@ -174,7 +175,7 @@ export function ScramblePreview({
   return (
     <div
       ref={svgHostRef}
-      className="scramble-preview puzzle-preview-container"
+      className={`scramble-preview puzzle-preview-container${compactSquare1 ? " square1-solve-preview" : ""}`}
       role="img"
       aria-label={`${puzzle.name} scramble preview`}
     />

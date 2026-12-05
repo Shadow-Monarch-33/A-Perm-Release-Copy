@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { Box, Grid2x2 } from "lucide-react";
-import type { EventId } from "../../core/events";
+import { getPuzzle, type EventId } from "../../core/events";
 import { ScramblePreview } from "../../components/ScramblePreview";
 import { TactileCube3D } from "./TactileCube3D";
 import type { StagePresetId } from "./stagePresets";
+import { Puzzle3DScramble, previewPuzzle3D } from "./Puzzle3DScramble";
+import { ClockScramble } from "./ClockScramble";
+import "./puzzleScramblePreview.css";
+
+const largeNetEvents = new Set<EventId>(["444", "555", "666", "777", "444bf", "555bf"]);
 
 export function LivingCube({
   eventId = "333",
@@ -31,6 +36,9 @@ export function LivingCube({
       : false,
   );
   const [prefer2D, setPrefer2D] = useState(false);
+  const [selected3D, setSelected3D] = useState<EventId | null>(null);
+  const [unavailable3D, setUnavailable3D] = useState<EventId | null>(null);
+  const other3DPuzzle = previewPuzzle3D[eventId as keyof typeof previewPuzzle3D];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -45,16 +53,23 @@ export function LivingCube({
     return null;
   }
 
-  // On mobile or side-events use lightweight verified 2D SVG unless user switches
-  const render3D =
-    supportsTactile3D && !prefer2D && (!isMobileViewport || Boolean(!scramble));
+  const renderTactile = supportsTactile3D && !prefer2D && (!isMobileViewport || !scramble);
+  const renderOther3D = other3DPuzzle && selected3D === eventId && unavailable3D !== eventId;
+  const isClock = eventId === "clock";
+  const renderClock3D = isClock && selected3D === eventId;
+  const render3D = Boolean(renderTactile || renderOther3D || renderClock3D);
+  const canToggle = supportsTactile3D ? !isMobileViewport : Boolean(other3DPuzzle || isClock);
 
   return (
     <div
       className={`v3-living-cube ${compact ? "is-compact" : ""}`}
       data-testid="v3-living-cube"
     >
-      {render3D ? (
+      {!scramble ? (
+        <div className="v3-living-cube-2d" aria-hidden="true" />
+      ) : isClock ? (
+        <ClockScramble scramble={scramble} interactive={renderClock3D} />
+      ) : renderTactile ? (
         <TactileCube3D
           scramble={scramble || undefined}
           whiteTop
@@ -64,8 +79,16 @@ export function LivingCube({
           size={compact ? 112 : isMobileViewport ? 120 : 156}
           ariaLabel={ariaLabel}
         />
+      ) : renderOther3D ? (
+        <Puzzle3DScramble
+          key={eventId}
+          puzzle={other3DPuzzle}
+          name={getPuzzle(eventId).name}
+          scramble={scramble}
+          onUnavailable={() => setUnavailable3D(eventId)}
+        />
       ) : (
-        <div className="v3-living-cube-2d">
+        <div className="v3-living-cube-2d" data-large-net={largeNetEvents.has(eventId) || undefined}>
           <ScramblePreview
             scramble={scramble}
             whiteTop
@@ -75,15 +98,22 @@ export function LivingCube({
         </div>
       )}
 
-      {showModeToggle && supportsTactile3D && !isMobileViewport && (
+      {Boolean(scramble) && unavailable3D === eventId && <span className="v3-puzzle-scramble-status" role="status">3D unavailable. Showing 2D.</span>}
+      {showModeToggle && canToggle && Boolean(scramble) && (
         <button
           type="button"
           className="v3-cube-toggle"
-          onClick={() => setPrefer2D((v) => !v)}
-          aria-label={prefer2D ? "Switch to interactive 3D cube" : "Switch to flat 2D net"}
+          onClick={() => {
+            if (supportsTactile3D) setPrefer2D((v) => !v);
+            else {
+              setUnavailable3D(null);
+              setSelected3D(render3D ? null : eventId);
+            }
+          }}
+          aria-label={render3D ? (isClock ? "Switch to Clock 2D preview" : "Switch to flat 2D net") : supportsTactile3D ? "Switch to interactive 3D cube" : "Switch to interactive 3D puzzle"}
         >
-          {prefer2D ? <Box size={13} /> : <Grid2x2 size={13} />}
-          <span>{prefer2D ? "3D Cube" : "2D Net"}</span>
+          {render3D ? <Grid2x2 size={13} /> : <Box size={13} />}
+          <span>{render3D ? (isClock ? "2D Preview" : "2D Net") : supportsTactile3D ? "3D Cube" : "3D Preview"}</span>
         </button>
       )}
     </div>

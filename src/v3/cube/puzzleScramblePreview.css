@@ -1,0 +1,47 @@
+/* Fill the Solve preview with the large cube nets without enlarging the card. */
+.v3-living-cube.is-compact .v3-living-cube-2d[data-large-net] { padding: 5px; }
+.v3-living-cube-2d[data-large-net] .puzzle-preview-container {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+.v3-living-cube-2d[data-large-net] .puzzle-preview-container svg {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+/* The 3D stage has the same footprint as the native Solve cube and its net. */
+.v3-puzzle-scramble-3d {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 188px;
+  height: 188px;
+  max-width: 100%;
+  isolation: isolate;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.v3-puzzle-scramble-player {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.v3-puzzle-scramble-player:active { cursor: grabbing; }
+
+.v3-puzzle-scramble-player > twisty-player {
+  width: 100%;
+  height: 100%;
+}
+
+.v3-puzzle-scramble-3d[data-ready="false"] .v3-puzzle-scramble-player { visibility: hidden; }
+
+.v3-puzzle-scramble-3d > span, .v3-puzzle-scramble-status {
+  color: var(--v3-muted);
+  font-size: .73rem;
+}

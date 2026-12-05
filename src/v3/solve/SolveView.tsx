@@ -23,6 +23,7 @@ import { SessionSelector } from "../../components/SessionSelector";
 import { OfficialScrambleModal } from "../../components/OfficialScrambleModal";
 import { SolveStage } from "./SolveStage";
 import { HistoryDrawer } from "./HistoryDrawer";
+import "./square1Solve.css";
 
 export function SolveView({
   visible,
@@ -127,11 +128,13 @@ export function SolveView({
 
   const puzzle = getPuzzle(currentEvent);
   const provenance = getActiveScrambleProvenance(currentEvent);
-  const isLongScramble =
+  const isSquare1 = currentEvent === "sq1";
+  const isLongScramble = !isSquare1 && (
     currentEvent === "minx" ||
     currentEvent === "666" ||
     currentEvent === "777" ||
-    scramble.length > 64;
+    scramble.length > 64
+  );
 
   const stats = useMemo(() => statistics(sessionSolves), [sessionSolves]);
 
@@ -230,7 +233,7 @@ export function SolveView({
 
       {/* Center workspace: Scramble + Timer + Living Cube */}
       <div className="v3-solve-workspace" data-testid="v3-solve-workspace">
-        <section className="v3-scramble-hero" aria-label="Current scramble">
+        <section className={`v3-scramble-hero${isSquare1 ? " is-square1" : ""}`} aria-label="Current scramble">
           <div
             className={`v3-scramble-text v3-mono scramble-text ${isLongScramble ? "long-scramble" : ""}`}
             data-testid="v3-scramble-text"
@@ -239,7 +242,11 @@ export function SolveView({
               ? "Could not generate a scramble."
               : loading
                 ? "Generating scramble…"
-                : scramble}
+                : isSquare1
+                  ? scramble.split(/(\(\s*-?\d+\s*,\s*-?\d+\s*\)(?:[ \t]*\/)?)/g).map((chunk, i) =>
+                    i % 2 ? <span className="square1-move" key={i}>{chunk}</span> : chunk,
+                  )
+                  : scramble}
           </div>
           <div className="v3-scramble-actions">
             <button
@@ -271,6 +278,7 @@ export function SolveView({
         <SolveStage
           eventId={currentEvent}
           scramble={scramble}
+          previewPending={loading || Boolean(error)}
           enabled={enabled}
           visible={visible}
           preferences={preferences}

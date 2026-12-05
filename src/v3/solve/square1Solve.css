@@ -1,0 +1,46 @@
+.v3-solve-page .v3-scramble-hero.is-square1 .v3-scramble-text {
+  min-height: 0;
+  max-width: 66ch;
+  font-size: clamp(.8rem, 1.25vw, 1.05rem);
+  line-height: 1.5;
+  word-spacing: .1em;
+  text-wrap: wrap;
+}
+
+.v3-solve-page .square1-move {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.v3-solve-page .v3-living-cube.is-compact .v3-living-cube-2d:has(.square1-solve-preview) {
+  width: 188px;
+  height: auto;
+  min-height: 0;
+  padding: 4px;
+}
+
+.v3-solve-page .v3-living-cube-2d .square1-solve-preview {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.v3-solve-page .v3-living-cube-2d .square1-solve-preview svg {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+}
+
+.v3-solve-page .square1-preview-label {
+  fill: var(--v3-ink-2);
+  font-family: var(--v3-font-sans);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .v3-solve-page .v3-scramble-hero.is-square1 .v3-scramble-actions {
+    flex-direction: column;
+  }
+}

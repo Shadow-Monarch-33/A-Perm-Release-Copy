@@ -150,7 +150,7 @@ test.describe("A Perm 2.0 — N15 Timer V3 Workspace", () => {
     ).toBeHidden();
   });
 
-  test("18-event selector exposes all events, badges FTO Unofficial, disables FMC/Multi-BLD honestly, and switches to 3x3 OH & FTO", async ({
+  test("18-event selector exposes all events, lists FTO without an unofficial badge, disables FMC/Multi-BLD honestly, and switches to 3x3 OH & FTO", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -175,10 +175,12 @@ test.describe("A Perm 2.0 — N15 Timer V3 Workspace", () => {
       listbox.getByRole("option", { name: /3×3 Multi-BLD/ }),
     ).toBeDisabled();
 
-    // Select FTO -> verify Unofficial badge (never WCA) + preview renders
-    await listbox.getByRole("option", { name: /FTO/ }).click();
+    // FTO has a WCA debut date; local generated scrambles remain practice.
+    const fto = listbox.getByRole("option", { name: /FTO/ });
+    await expect(fto).not.toContainText("Unofficial");
+    await fto.click();
     await expect(page.getByTestId("scramble-source-pill")).toHaveText(
-      "Unofficial",
+      "Practice",
     );
     await expect(page.locator(".timer-preview-surface svg")).toBeVisible({
       timeout: 15000,

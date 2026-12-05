@@ -816,6 +816,35 @@
   flex-shrink: 0;
 }
 
+@media (min-width: 768px) {
+  /* Long scrambles use the actual strip width, not the short 3×3 text measure. */
+  .v3-solve-page .v3-scramble-hero:is(:has(> .long-scramble), .is-square1) {
+    max-width: min(1200px, 100%);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+
+  .v3-solve-page .v3-scramble-hero:is(:has(> .long-scramble), .is-square1) > .v3-scramble-text {
+    grid-column: 1;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    padding-inline-end: 0;
+    text-wrap: wrap;
+  }
+
+  .v3-solve-page .v3-scramble-hero > .v3-scramble-text.long-scramble {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .v3-solve-page .v3-scramble-hero:is(:has(> .long-scramble), .is-square1) > .v3-scramble-actions {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
 .v3-solve-stage {
   position: relative;
   flex: 1 1 auto;
@@ -5769,3 +5798,16 @@
   font-size: 12.5px;
 }
 .v3-stage-source-note p { margin: 0; }
+
+.scramble-starting-position {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: .81rem;
+}
+.scramble-starting-position a { margin-inline-start: auto; font-size: .75rem; }

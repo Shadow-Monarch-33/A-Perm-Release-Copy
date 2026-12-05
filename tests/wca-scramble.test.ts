@@ -13,7 +13,7 @@ import {
 } from "../src/core/officialScrambleImport";
 
 describe("WCA Scramble Audit & Compliance", () => {
-  it("provides comprehensive scramble audit data for all supported events and labels FTO unofficial", () => {
+  it("provides comprehensive scramble audit data for all supported events and records FTO’s announced WCA debut", () => {
     for (const puzzle of PUZZLES) {
       const eid = puzzle.id;
       const audit = getWcaScrambleAudit(eid);
@@ -23,6 +23,9 @@ describe("WCA Scramble Audit & Compliance", () => {
       if (puzzle.officialWca) {
         expect(audit.wcaRegulation).toMatch(/Regulation|Article 4/);
         expect(audit.officialGenerator).toContain("TNoodle");
+      } else if (puzzle.wcaDebut) {
+        expect(audit.wcaRegulation).toBe("WCA competitions from January 2, 2027");
+        expect(audit.complianceNotes).toMatch(/practice/);
       } else {
         expect(audit.wcaRegulation).toBe("Unofficial (Non-WCA)");
       }

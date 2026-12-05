@@ -1,0 +1,114 @@
+.v3-clock-scramble {
+  width: 188px;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+}
+.v3-clock-scramble[data-mode="3d"] { min-height: 166px; }
+.v3-clock-scramble[data-mode="2d"] { min-height: 108px; }
+
+.v3-clock-flat {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.v3-clock-panel {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--v3-ink-2);
+  font: 600 .72rem/1.2 var(--v3-font-sans);
+}
+
+.v3-clock-face { display: block; width: 100%; height: auto; }
+.v3-clock-shell { fill: #214652; }
+.v3-clock-face[data-shell="light"] .v3-clock-shell { fill: #aac5c7; }
+.v3-clock-bevel { fill: none; stroke: #fff; stroke-width: 1; stroke-opacity: .2; }
+.v3-clock-dial {
+  --dial-bed: #e8edeb;
+  --dial-rim: #19363b;
+  --dial-inner: #8e9a97;
+  --dial-tick: #526360;
+}
+.v3-clock-dial[data-dark="true"] {
+  --dial-bed: #142c34;
+  --dial-rim: #183b47;
+  --dial-inner: #3c5962;
+  --dial-tick: #a8bab9;
+}
+.v3-clock-dial-bed { fill: var(--dial-bed); stroke: var(--dial-rim); stroke-width: 1.55; }
+.v3-clock-dial-inset { fill: none; stroke: var(--dial-inner); stroke-width: .8; }
+.v3-clock-dial-tick { fill: none; stroke: var(--dial-tick); stroke-width: 1.05; stroke-linecap: round; }
+.v3-clock-twelve { fill: none; stroke: #dd9656; stroke-width: 1.9; stroke-linecap: round; }
+.v3-clock-twelve[data-light="true"] { stroke: #885323; }
+.v3-clock-hand { fill: #86282c; }
+.v3-clock-hand[data-light="true"] { fill: #ffe08b; }
+.v3-clock-pin-seat { fill: #22383d; stroke: #0c2028; stroke-width: 1; }
+.v3-clock-pin-cap { fill: #708b8b; }
+.v3-clock-pin[data-pin="up"] .v3-clock-pin-cap { fill: #a9c3c3; stroke: #d0dcdc; stroke-width: .65; }
+
+.v3-clock-3d {
+  width: 100%;
+  height: 166px;
+  position: relative;
+}
+.v3-clock-stage {
+  --clock-depth: 25px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 530px;
+  touch-action: none;
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+}
+.v3-clock-stage[data-dragging="true"] { cursor: grabbing; }
+.v3-clock-stage:focus-visible { outline: 2px solid var(--v3-green); outline-offset: -1px; }
+.v3-clock-body {
+  width: 139px;
+  aspect-ratio: 1;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 220ms var(--v3-ease);
+  pointer-events: none;
+}
+.v3-clock-stage[data-dragging="true"] .v3-clock-body { transition: none; }
+.v3-clock-body-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: translateZ(calc(var(--clock-depth) / 2));
+}
+.v3-clock-body-face.is-back { transform: rotateY(180deg) translateZ(calc(var(--clock-depth) / 2)); }
+.v3-clock-case-wall {
+  position: absolute;
+  height: var(--clock-depth);
+  transform: translate(-50%, -50%) rotateZ(var(--clock-edge-angle)) rotateX(90deg);
+  background: #2d525b;
+  border-block: 1px solid #10252e;
+  filter: brightness(var(--clock-edge-light));
+}
+.v3-clock-flip {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 8px;
+  background: var(--v3-surface);
+  color: var(--v3-ink-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.v3-clock-flip:hover { color: var(--v3-ink); border-color: var(--v3-ink-2); }
+.v3-clock-flip:focus-visible { outline: 2px solid var(--v3-green); }
+.v3-clock-message { color: var(--v3-muted); font-size: .75rem; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-clock-body { transition: none; }
+}

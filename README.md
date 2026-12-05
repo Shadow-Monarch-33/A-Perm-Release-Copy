@@ -10,7 +10,7 @@ _Screenshots are from a local preview with demo solve data._
 
 | Workspace | What it does |
 | --- | --- |
-| **Solve** | Time multiple puzzles, generate event scrambles, and check the result in a 2D or 3D preview where available. Use optional inspection, apply +2 or DNF, and keep solves organized in sessions. The 3×3 preview starts white up, green forward. |
+| **Solve** | Time multiple puzzles, generate event scrambles, and check the result in a 2D or rotatable 3D preview. Square-1 uses a readable two-layer diagram. Use optional inspection, apply +2 or DNF, and keep solves organized in sessions. Scramble Options shows the starting hold for each puzzle before the first move. |
 | **Learn** | Browse solving methods and verified case collections, including full and 2-look OLL and PLL. Use static diagrams, step through a 3D example, and save favorites. |
 | **Train** | Choose a drill before a case loads. Identify cases with the **1–4** keys in **Recognition**, use the optional scratchpad before revealing and grading an algorithm in **Recall**, or time repetitions on a real cube in **Execution**. Warm up or revisit missed cases in a 10-question round. Pick up a drill when you switch modes, and retry an execution save without recording a second attempt. |
 | **Race** | Join a 1v1 by room code, race a past solve, or try a daily challenge. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
@@ -19,6 +19,13 @@ _Screenshots are from a local preview with demo solve data._
 | Learn | Train |
 | :---: | :---: |
 | ![Learn workspace with a case diagram and algorithm](docs/screenshots/learn.png) | ![Train landing with Recognition, Recall, and Execution choices](docs/screenshots/train.png) |
+
+<details>
+<summary>See the 6×6 scramble preview</summary>
+
+![Solve with a full-width 6×6 scramble strip and its rotatable preview](docs/screenshots/solve-6x6.png)
+
+</details>
 
 <details>
 <summary>See a Recognition drill</summary>

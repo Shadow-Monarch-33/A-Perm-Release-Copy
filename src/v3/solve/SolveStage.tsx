@@ -17,6 +17,7 @@ import { classifySolveOutcome } from "./resultFeedback";
 export function SolveStage({
   eventId,
   scramble,
+  previewPending,
   enabled,
   visible,
   preferences,
@@ -35,6 +36,7 @@ export function SolveStage({
 }: {
   eventId: EventId;
   scramble: string;
+  previewPending: boolean;
   enabled: boolean;
   visible: boolean;
   preferences: Preferences;
@@ -206,7 +208,7 @@ export function SolveStage({
         >
           <LivingCube
             eventId={eventId}
-            scramble={scramble}
+            scramble={previewPending ? "" : scramble}
             snapSolvedSerial={snapSolvedSerial}
             suspended={suspendedCube}
             compact

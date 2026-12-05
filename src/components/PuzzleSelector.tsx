@@ -82,7 +82,7 @@ export function PuzzleSelector({
           className={`puzzle-option ${isSelected ? "selected" : ""}`}
           onClick={() => choose(p.id)}
           aria-selected={isSelected}
-          aria-label={compact ? `${p.name}${p.officialWca ? "" : ", unofficial"}` : undefined}
+          aria-label={compact ? `${p.name}${p.officialWca || p.wcaDebut ? "" : ", unofficial"}` : undefined}
           title={compact ? p.description : undefined}
           role="option"
         >
@@ -90,7 +90,7 @@ export function PuzzleSelector({
           <div className="puzzle-option-meta">
             <strong className="puzzle-option-name">
               {p.name}
-              {!p.officialWca && (
+              {!p.officialWca && !p.wcaDebut && (
                 <span className="puzzle-unofficial-tag">
                   Unofficial
                 </span>
