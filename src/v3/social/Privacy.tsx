@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
-import { EyeOff, LockKeyhole } from "lucide-react";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, EyeOff, LockKeyhole } from "lucide-react";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { notifyCuberCardChanged } from "../me/publicCuberCards";
 import { socialApi, type Settings } from "./socialApi";
 import { errorText, socialUrl } from "./shared";
+import "./handle-setup.css";
 const initial: Omit<Settings, "id"> = {
   handle: "",
   displayName: "",
@@ -24,6 +25,138 @@ const labels: Record<string, string> = {
   public: "Public",
   private: "Private",
 };
+function HandleSetup({ onSave }: { onSave: () => void }) {
+  const inputId = useId();
+  const headingId = useId();
+  const [handle, setHandle] = useState("");
+  const [discoverable, setDiscoverable] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const sending = useRef(false);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (sending.current) return;
+    const normalized = handle.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,24}$/.test(normalized)) {
+      setError("Use 3–24 letters, numbers or underscores.");
+      return;
+    }
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await socialApi.save({
+        ...initial,
+        handle: normalized,
+        displayName: normalized,
+        discoverable,
+      });
+      notifyCuberCardChanged();
+      onSave();
+    } catch (e) {
+      const message = errorText(e);
+      setError(
+        message === "Handle unavailable."
+          ? "That handle is unavailable. Try another."
+          : message,
+      );
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <form
+      className="soc-handle-setup"
+      aria-labelledby={headingId}
+      onSubmit={submit}
+      data-testid="social-handle-setup"
+    >
+      <div className="soc-handle-banner" aria-hidden="true">
+        <span>
+          A Perm <b>/</b> Cuber ID
+        </span>
+        <svg viewBox="0 0 120 92" focusable="false">
+          <g
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          >
+            <path d="M60 4 105 28v42L60 94 15 70V28zM15 28l45 24 45-24M60 52v42" />
+            <path d="M30 20l45 24v42M45 12l45 24v42M75 12 30 36v42M90 20 45 44v42M15 42l45 24 45-24M15 56l45 24 45-24" />
+          </g>
+          <path d="m60 35 15-8 15 8-15 8z" fill="currentColor" opacity=".7" />
+        </svg>
+      </div>
+      <div className="soc-handle-content">
+        <h2 id={headingId}>Choose your cubing handle</h2>
+        <div className="soc-handle-field">
+          <label htmlFor={inputId}>Handle</label>
+          <div className="soc-handle-input">
+            <span aria-hidden="true">@</span>
+            <input
+              type="text"
+              id={inputId}
+              name="handle"
+              required
+              minLength={3}
+              maxLength={24}
+              pattern="[a-z0-9_]{3,24}"
+              autoCapitalize="none"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="cube_runner"
+              value={handle}
+              aria-describedby={
+                inputId + "-hint" + (error ? " " + inputId + "-error" : "")
+              }
+              onChange={(e) => {
+                setHandle(e.target.value.toLowerCase().replace(/^@/, ""));
+                setError("");
+              }}
+            />
+          </div>
+          <small id={inputId + "-hint"}>
+            3–24 letters, numbers or underscores.
+          </small>
+          {error && (
+            <p
+              role="alert"
+              id={inputId + "-error"}
+              className="soc-handle-error"
+            >
+              {error}
+            </p>
+          )}
+        </div>
+        <label className="soc-handle-discovery">
+          <input
+            type="checkbox"
+            checked={discoverable}
+            onChange={(e) => setDiscoverable(e.target.checked)}
+          />
+          Show me in cuber search
+        </label>
+        <button
+          className="soc-primary soc-handle-continue"
+          type="submit"
+          disabled={busy}
+        >
+          {busy ? "Saving…" : "Continue"}{" "}
+          <ArrowRight size={17} aria-hidden="true" />
+        </button>
+      </div>
+      <footer className="soc-handle-private">
+        <LockKeyhole size={15} aria-hidden="true" />
+        <span>
+          Your profile starts private. Change who can see it anytime in Privacy.
+        </span>
+      </footer>
+    </form>
+  );
+}
+
 export function Privacy({
   settings,
   onSave,
@@ -31,15 +164,28 @@ export function Privacy({
   settings: Settings | null;
   onSave: () => void;
 }) {
-  const [draft, setDraft] = useState<Omit<Settings, "id">>(() =>
-    settings
-      ? (Object.fromEntries(
-          Object.keys(initial).map((k) => [
-            k,
-            settings[k as keyof typeof initial],
-          ]),
-        ) as typeof initial)
-      : initial,
+  return settings ? (
+    <PrivacySettings settings={settings} onSave={onSave} />
+  ) : (
+    <HandleSetup onSave={onSave} />
+  );
+}
+
+function PrivacySettings({
+  settings,
+  onSave,
+}: {
+  settings: Settings;
+  onSave: () => void;
+}) {
+  const [draft, setDraft] = useState<Omit<Settings, "id">>(
+    () =>
+      Object.fromEntries(
+        Object.keys(initial).map((k) => [
+          k,
+          settings[k as keyof typeof initial],
+        ]),
+      ) as typeof initial,
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -99,12 +245,8 @@ export function Privacy({
       <div className="soc-form-title">
         <LockKeyhole size={19} />
         <div>
-          <h3>{settings ? "Social identity" : "Choose your cubing handle"}</h3>
-          <p>
-            {settings
-              ? "Your permanent links keep working when your handle changes."
-              : "Social is optional. Your solve history stays private unless you choose to share stats."}
-          </p>
+          <h3>Social identity</h3>
+          <p>Your permanent links keep working when your handle changes.</p>
         </div>
       </div>
       <div className="soc-fields">
@@ -137,9 +279,7 @@ export function Privacy({
           />
         </label>
       </div>
-      {settings && (
-        <a href={socialUrl(settings.handle)}>View my social profile ↗</a>
-      )}
+      <a href={socialUrl(settings.handle)}>View my social profile ↗</a>
       <fieldset>
         <legend>Profile & discovery</legend>
         {control("visibility", "Profile visibility", ["private", "public"])}
@@ -170,11 +310,7 @@ export function Privacy({
       </fieldset>
       <div className="soc-actions">
         <button className="soc-primary" disabled={busy} type="submit">
-          {busy
-            ? "Saving…"
-            : settings
-              ? "Save changes"
-              : "Create social profile"}
+          {busy ? "Saving…" : "Save changes"}
         </button>
         {error && <span role="alert">{error}</span>}
       </div>

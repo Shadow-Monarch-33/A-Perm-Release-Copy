@@ -33,6 +33,8 @@ it.skipIf(process.env.RUN_SOCIAL_BATTLE_TESTS !== "1")("sends a real local Battl
     const inbox=await b.client.rpc("social_inbox");
     const invite=inbox.data.find((n:{kind:string})=>n.kind==="battle_invite");
     expect(invite.roomCode).toBeNull();
+    expect((await c.client.rpc("social_decline_invite",{p_id:invite.id})).error).toBeNull();
+    expect((await b.client.rpc("social_inbox")).data.some((n:{id:string})=>n.id===invite.id)).toBe(true);
     expect((await send(c.jwt,"join",invite.id)).status).toBe(409);
     const joined=await send(b.jwt,"join",invite.id);
     expect(joined.status).toBe(200);
@@ -42,5 +44,13 @@ it.skipIf(process.env.RUN_SOCIAL_BATTLE_TESTS !== "1")("sends a real local Battl
     expect((await send(b.jwt,"join",invite.id)).status).toBe(409);
     const reconnect=await fetch(origin+"/api/rooms/"+peer.roomCode+"/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nickname:peer.nickname,participantToken:peer.participantToken})});
     expect((await reconnect.json()).reconnected).toBe(true);
+    expect((await send(a.jwt,"send",b.id)).status).toBe(200);
+    const secondInbox=await b.client.rpc("social_inbox");
+    const second=secondInbox.data.find((n:{kind:string})=>n.kind==="battle_invite");
+    expect(second.id).not.toBe(invite.id);
+    expect((await b.client.rpc("social_decline_invite",{p_id:second.id})).error).toBeNull();
+    expect((await b.client.rpc("social_decline_invite",{p_id:second.id})).error).toBeNull();
+    expect((await b.client.rpc("social_inbox")).data.some((n:{id:string})=>n.id===second.id)).toBe(false);
+    expect((await send(b.jwt,"join",second.id)).status).toBe(409);
   } finally { await Promise.all(accounts.map((id)=>admin.auth.admin.deleteUser(id))); }
 },30000);

@@ -79,6 +79,7 @@ export function ProfileView({
   onOpenAccountDrawer,
   onGoToSolve,
   onGoToLearn,
+  socialActions,
   children,
 }: {
   publicDisplayName: string;
@@ -92,6 +93,7 @@ export function ProfileView({
   onOpenAccountDrawer: () => void;
   onGoToSolve?: () => void;
   onGoToLearn?: () => void;
+  socialActions?: ReactNode;
   children?: ReactNode;
 }) {
   const account = useOptionalAccount();
@@ -505,6 +507,7 @@ export function ProfileView({
         </div>
 
         <div className="v3-me-head-controls">
+          {socialActions}
           <button
             type="button"
             className="v3-pill-btn"

@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "../../accounts/supabaseClient";
+import { observePeople } from "./relationshipState";
 import type { CuberActivity } from "../me/publicCuberCards";
 export type Audience = "everyone" | "followers" | "friends" | "only_me";
 export type Settings = {
@@ -23,6 +24,7 @@ export type Person = {
   id: string;
   handle: string;
   displayName: string;
+  visibility?: "public" | "private";
   avatarPath?: string | null;
   activity?: CuberActivity | null;
   relationship: Relation;
@@ -51,7 +53,7 @@ export type Action =
   | "block"
   | "unblock";
 export type PublicProfile = Person & {
-  visibility: string;
+  visibility: "public" | "private";
   limited: boolean;
   bio?: string;
   mainMethod?: string;
@@ -75,7 +77,7 @@ export type PublicProfile = Person & {
 export type Notice = {
   id: string;
   kind: string;
-  actor: Pick<Person, "id" | "handle" | "displayName">;
+  actor: Person;
   createdAt: string;
   readAt: string | null;
   roomCode?: string | null;
@@ -96,21 +98,22 @@ export const socialApi = {
   save: (settings: Omit<Settings, "id">) =>
     call<Settings>("social_save", { p_settings: settings }),
   profile: (handle: string) =>
-    call<PublicProfile | null>("social_profile", { p_handle: handle }),
+    observePeople(() => call<PublicProfile | null>("social_profile", { p_handle: handle }), p => p ? [p] : []),
   people: (
     kind: ListKind,
     query = "",
     offset = 0,
     owner: string | null = null,
   ) =>
-    call<Person[]>("social_people", {
+    observePeople(() => call<Person[]>("social_people", {
       p_kind: kind,
       p_query: query,
       p_offset: offset,
       p_owner: owner,
-    }),
+    }), people => people),
   act: (target: string, action: Action) =>
     call<void>("social_act", { p_target: target, p_action: action }),
-  inbox: (offset = 0) => call<Notice[]>("social_inbox", { p_offset: offset }),
+  declineInvite: (id: string) => call<void>("social_decline_invite", { p_id: id }),
+  inbox: (offset = 0) => observePeople(() => call<Notice[]>("social_inbox", { p_offset: offset }), notices => notices.map(n => n.actor)),
   read: (id: string | null) => call<void>("social_mark_read", { p_id: id }),
 };

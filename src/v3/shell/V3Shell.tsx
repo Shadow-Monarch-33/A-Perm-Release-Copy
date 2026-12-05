@@ -19,6 +19,7 @@ import {
   Timer as TimerIcon,
   User,
   UserCircle,
+  UsersRound,
 } from "lucide-react";
 import { APermWordmark } from "./APermWordmark";
 import type { V3Mode } from "../../app/routePaths";
@@ -42,13 +43,14 @@ const V3_DESTINATIONS: readonly {
   { id: "learn", label: "Learn", ariaLabel: "Learn methods and cases", Icon: Compass },
   { id: "train", label: "Train", ariaLabel: "Train recognition, recall, and execution", Icon: Target },
   { id: "race", label: "Race", ariaLabel: "Race battles, ghosts, challenges, and community", Icon: Swords },
-  { id: "me", label: "Profile", ariaLabel: "Profile and analytics", Icon: User },
+  { id: "me", label: "Social", ariaLabel: "Social", Icon: UsersRound },
 ];
 
 export function V3Shell({
   mode,
   receded = false,
   isSecondaryRoute = false,
+  isSocialRoute = false,
   locked = false,
   theme,
   profileActivity,
@@ -64,6 +66,7 @@ export function V3Shell({
   mode: V3Mode;
   receded?: boolean;
   isSecondaryRoute?: boolean;
+  isSocialRoute?: boolean;
   locked?: boolean;
   theme: "light" | "dark";
   profileActivity: CuberActivity;
@@ -219,7 +222,7 @@ export function V3Shell({
 
         <nav className="v3-dock" aria-label="Primary modes">
           {V3_DESTINATIONS.map(({ id, label, ariaLabel, Icon }) => {
-            const active = !isSecondaryRoute && mode === id;
+            const active = !isSecondaryRoute && mode === id && (id !== "me" || isSocialRoute);
             return (
               <button
                 key={id}
@@ -412,7 +415,7 @@ export function V3Shell({
 
       <nav className="v3-mobile-nav" aria-label="Mobile modes">
         {V3_DESTINATIONS.map(({ id, label, ariaLabel, Icon }) => {
-          const active = !isSecondaryRoute && mode === id;
+          const active = !isSecondaryRoute && mode === id && (id !== "me" || isSocialRoute);
           return (
             <button
               key={id}

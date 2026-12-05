@@ -14,7 +14,8 @@ _Screenshots are from a local preview with demo solve data._
 | **Learn** | Browse solving methods and verified case collections, including full and 2-look OLL and PLL. Use static diagrams, step through a 3D example, and save favorites. |
 | **Train** | Choose a drill before a case loads. Identify cases with the **1–4** keys in **Recognition**, use the optional scratchpad before revealing and grading an algorithm in **Recall**, or time repetitions on a real cube in **Execution**. Warm up or revisit missed cases in a 10-question round. Pick up a drill when you switch modes, and retry an execution save without recording a second attempt. |
 | **Race** | Start the Daily from Race, build a custom challenge on desktop, join a 1v1 by room code, or race a past solve. On roomy screens, preview a shared ghost or challenge link without leaving the app. Live Battle and Community Highlights require the online service. Publishing a highlight is opt-in. |
-| **Profile** | Track personal bests, recent solve trends, practice activity, and goals. With an account, sync progress, choose whether to share a cubing profile, and manage friends, follows, requests, and visibility. |
+| **Social** | Find cubers by handle, manage friends and follows, and act on requests and Battle invites. Getting started takes just a handle; search visibility and sharing are optional. |
+| **Profile** (account menu) | Track personal bests, trends, practice activity, and goals. Manage your photo, profile details, account, and sync. |
 
 | Learn | Train |
 | :---: | :---: |
@@ -55,7 +56,7 @@ _Screenshots are from a local preview with demo solve data._
 | :---: | :---: |
 | ![Social profile with sample solve stats and activity](docs/screenshots/social-profile-desktop-dark.png) | ![Friends on a phone](docs/screenshots/social-friends-mobile-light.png) |
 
-See [the Social V1 notes](docs/social-v1.md) for privacy defaults, the isolated friend-invite setup, and release boundaries.
+See the [Social UX redesign and before/after screenshots](docs/social-ux.md) or the [Social V1 setup](docs/social-v1.md) for privacy defaults and local Battle invitations.
 
 </details>
 
@@ -118,7 +119,7 @@ Run `npm run test:supabase` separately with the local Supabase stack running.
 
 ## Project map
 
-- `src/v3/`: current Solve, Learn, Train, Race, and Profile workspaces.
+- `src/v3/`: current Solve, Learn, Train, Race, and Social workspaces, plus Profile from the account menu.
 - `src/core/`, `src/algorithms/`, `src/practice/`, `src/execution/`: timer logic, cubing.js integration, verified case data, and drills.
 - `src/data/`, `src/accounts/`, `supabase/`: local persistence, opt-in sync, database migrations, and account functions.
 - `worker/`: Battles and Community API, including the local test server.

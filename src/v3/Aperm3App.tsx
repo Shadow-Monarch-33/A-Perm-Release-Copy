@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { NavigationGuard } from "../app/NavigationGuard";
 import { UpdateNotice } from "../pwa/UpdateNotice";
@@ -310,7 +310,7 @@ export default function Aperm3App() {
     (nextMode: V3Mode) => {
       if (activity.isLocked) return;
       publication.flushPending();
-      routerNavigate(pathForV3Mode(nextMode));
+      routerNavigate(nextMode === "me" ? "/profile/social?tab=friends" : pathForV3Mode(nextMode));
     },
     [activity.isLocked, publication, routerNavigate],
   );
@@ -396,6 +396,7 @@ export default function Aperm3App() {
         mode={mode}
         receded={activity.hasActiveTimer || battleRoomJoined}
         isSecondaryRoute={isSecondaryRoute}
+        isSocialRoute={onSocialRoute}
         locked={activity.isLocked}
         theme={theme}
         profileActivity={profileActivity}
@@ -559,20 +560,20 @@ export default function Aperm3App() {
             onOpenAccountDrawer={() => setAccountDrawerMode("manage")}
             onGoToSolve={() => handleNavigateMode("solve")}
             onGoToLearn={() => handleNavigateMode("learn")}
-          >
-            <section className="v3-profile-social-links" aria-label="Social">
-              <h2>Social</h2>
-              <div>
-                <button type="button" className="btn-secondary" onClick={() => openSocial("discover")}>Find cubers</button>
+            socialActions={
+              <>
+                <button type="button" className="v3-pill-btn v3-profile-discover-entry" onClick={() => openSocial("discover")}>
+                  <Search size={15} aria-hidden />
+                  <span>Find cubers</span>
+                </button>
                 {presenceAccountId && (
-                  <>
-                    <button type="button" className="btn-secondary" onClick={() => openSocial("friends")}>Friends</button>
-                    <button type="button" className="btn-secondary" onClick={() => openSocial("privacy")}>Social privacy</button>
-                    <button type="button" className="btn-secondary" onClick={() => openSocial("notifications")}><Bell size={15} aria-hidden /> Notifications</button>
-                  </>
+                  <button type="button" className="v3-pill-btn v3-profile-inbox-entry" aria-label="Notifications" onClick={() => openSocial("notifications")}>
+                    <Bell size={15} aria-hidden />
+                  </button>
                 )}
-              </div>
-            </section>
+              </>
+            }
+          >
             <ProfileAnalytics
               currentEvent={currentEvent}
               onEventChange={changeEvent}

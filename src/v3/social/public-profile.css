@@ -1,0 +1,46 @@
+/* The public cuber passport; keep the private dashboard and all other surfaces untouched. */
+.soc-shell.soc-passport { max-width: 900px; gap: 14px; }
+.soc-passport .soc-back { text-decoration: none; min-height: 36px; }
+.soc-passport .soc-back:hover { text-decoration: underline; }
+.soc-shell.soc-passport .soc-id-card { display: grid; align-items:stretch; justify-content:stretch; gap:0; min-width: 0; border: 1px solid var(--v3-line-strong); border-radius: 20px; background: var(--v3-surface); }
+.soc-id-band { position:relative; display:flex; align-items:center; overflow:hidden; min-height:63px; padding:16px clamp(18px,4vw,32px); border-radius:19px 19px 0 0; background:#122c24; color:#c6f3d8; isolation:isolate; }
+.soc-id-band::before { content:""; position:absolute; inset:0; z-index:-1; background:repeating-linear-gradient(120deg,transparent 0 46px,#a2eacb0c 47px 48px); }
+.soc-id-band span { display:flex; align-items:center; gap:9px; font:650 .7rem/1.2 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.11em; }
+.soc-id-band b { color:#73aa8d; }
+.soc-id-band svg { position:absolute; width:144px; height:92px; right:6%; color:#73ae8c; transform:rotate(-8deg); }
+.soc-id-content { padding:clamp(18px,3vw,30px); display:grid; justify-items:start; gap:15px; min-width:0; }
+.soc-id-who { display:flex; gap:clamp(12px,2.5vw,22px); align-items:center; min-width:0; max-width:100%; }
+.soc-id-who .v3-profile-avatar-lg { width:clamp(60px,8vw,78px); height:clamp(60px,8vw,78px); overflow:hidden; display:grid; place-items:center; background:var(--v3-green-soft); color:var(--v3-green); font-size:1.5rem; }
+.soc-id-who .v3-profile-avatar-stack { flex:none; }
+.soc-id-name { min-width:0; }
+.soc-id-name h1 { font-size:clamp(1.55rem,3.75vw,2.75rem); }
+.soc-id-handle { color:var(--v3-muted); font-size:.88rem; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px; }
+.soc-id-handle>span:first-child { overflow-wrap:anywhere; }
+.soc-id-bio { max-width:65ch; white-space:pre-wrap; overflow-wrap:anywhere; }
+.soc-id-details { display:flex; flex-wrap:wrap; gap:8px 24px; }
+.soc-id-details>div { display:grid; gap:4px; }
+.soc-id-details dt { display:flex; align-items:center; gap:5px; color:var(--v3-muted); font-size:.74rem; }
+.soc-id-details dd { font-size:.9rem; font-weight:650; overflow-wrap:anywhere; }
+.soc-id-card .soc-actions { max-width:100%; }
+.soc-id-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--v3-line); border-radius:0 0 19px 19px; padding:4px 6px; }
+.soc-shell .soc-id-counts button,.soc-id-counts>div { display:flex; align-items:center; justify-content:center; gap:.45em; min-height:48px; font-weight:550; font-size:.84rem; background:transparent; border:0; border-radius:10px; padding:4px; }
+.soc-id-counts strong { font:700 1.04rem/1 "JetBrains Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+.soc-id-counts span { color:var(--v3-ink-2); }
+.soc-shell .soc-id-counts button:is(:hover,[aria-expanded=true]) { background:var(--v3-green-soft); color:var(--v3-green); }
+.soc-id-private { display:flex; align-items:center; gap:13px; padding:16px 18px; border:1px dashed var(--v3-line-strong); border-radius:14px; }
+.soc-id-private svg { flex:none; color:var(--v3-muted); }
+.soc-id-private p { font-size:.85rem; }
+.soc-passport .soc-stat-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
+.soc-passport .soc-stat-strip>div { border-inline-start:2px solid var(--v3-line); padding-left:12px; }
+.soc-passport .soc-stat-strip>[data-metric=PB] { border-color:var(--v3-green); }
+.soc-passport .soc-stat-strip dd { margin-top:5px; font-size:clamp(1rem,2.4vw,1.45rem); }
+.soc-passport .soc-stat-strip>[data-metric=PB] dd { color:var(--v3-green); }
+.soc-passport .soc-pane { min-width:0; }
+@media (max-width:520px) {
+  .soc-id-band { min-height:48px; }
+  .soc-id-band svg { width:92px; right:2%; }
+  .soc-id-content { padding:16px; }
+  .soc-passport .soc-stat-strip { grid-template-columns:1fr 1fr; gap:12px; }
+  .soc-id-counts>div,.soc-shell .soc-id-counts button { gap:3px; flex-direction:column; font-size:.74rem; }
+  .soc-id-list,.soc-public-stats { padding-inline:13px; }
+}

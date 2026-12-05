@@ -651,12 +651,21 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await pageA.locator(".v3-profile-photo-wrap").hover();
     await pageA.getByRole("button", { name: "Edit profile photo" }).click();
     await expect(pageA.getByTestId("v3-profile-activity-trigger")).toHaveAttribute("aria-expanded", "false");
-    await pageA.getByTestId("v3-profile-avatar-input").setInputFiles({
+    const avatarFile = {
       name: "green.png",
       mimeType: "image/png",
       buffer: Buffer.from(greenPngBase64, "base64"),
-    });
-    await pageA.getByTestId("v3-avatar-crop-save").click();
+    };
+    const chooseImage = async () => {
+      const picker = pageA.getByRole("dialog", { name: "Profile photo" });
+      const [chooser] = await Promise.all([
+        pageA.waitForEvent("filechooser"),
+        picker.getByRole("button", { name: "Choose image", exact: true }).click(),
+      ]);
+      await chooser.setFiles(avatarFile);
+      await pageA.getByTestId("v3-avatar-crop-save").click();
+    };
+    await chooseImage();
     await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible({ timeout: 10000 });
     await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile photo updated");
     await expect(pageA.getByTestId("v3-topbar-avatar-img")).toBeVisible();
@@ -690,6 +699,20 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
 
     await expect(pageA2.getByTestId("v3-profile-email")).toContainText(emailA);
     expect(await pageA2.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    // The signed-in photo dialog still supports removal, sync, and replacement.
+    await pageA.getByRole("button", { name: "Edit profile photo" }).click();
+    await pageA.getByRole("dialog", { name: "Profile photo" }).getByRole("button", { name: "Remove photo" }).click();
+    await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile photo removed");
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await pageA2.reload();
+    await expect(pageA2.getByTestId("v3-profile-email")).toContainText(emailA);
+    await expect(pageA2.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await pageA.getByRole("button", { name: "Edit profile photo" }).click();
+    await chooseImage();
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible();
+    await pageA2.reload();
+    await expect(pageA2.getByTestId("v3-profile-avatar-img")).toBeVisible();
 
     // Sign out on Context A2 -> avatar & private name clear immediately (no stale bleed)
     await topbarA2.focus();

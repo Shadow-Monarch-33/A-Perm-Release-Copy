@@ -4,14 +4,20 @@ for (const [width, height, nav] of [
   [1280, 800, "Primary modes"],
   [390, 844, "Mobile modes"],
 ] as const) {
-  test(`Profile replaces Me and preserves analytics at ${width}px`, async ({ page }) => {
+  test(`Social gets the main tab while Profile keeps analytics in the account menu at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/#/solve");
-    const profileNav = page.getByRole("navigation", { name: nav }).getByRole("button", { name: "Profile and analytics" });
-    await expect(profileNav).toHaveText("Profile");
-    await profileNav.click();
+    const socialNav = page.getByRole("navigation", { name: nav }).getByRole("button", { name: "Social", exact: true });
+    await expect(socialNav).toHaveText("Social");
+    await socialNav.click();
+    await expect(page).toHaveURL(/#\/profile\/social\?tab=friends$/);
+    await expect(socialNav).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { name: "Social", exact: true })).toBeVisible();
+
+    await page.getByTestId("v3-topbar-account-btn").click();
+    await page.getByRole("menuitem", { name: "Profile", exact: true }).click();
     await expect(page).toHaveURL(/#\/profile$/);
-    await expect(profileNav).toHaveAttribute("aria-current", "page");
+    await expect(socialNav).not.toHaveAttribute("aria-current");
     await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
     const toggle = page.getByTestId("v3-profile-analytics-toggle");
     await expect(toggle).toHaveAttribute("aria-expanded", "false");

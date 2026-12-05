@@ -1,78 +1,158 @@
 import { useState } from "react";
+import { useNavigate, useLocation } from "react-router";
 import {
+  ArrowLeft,
+  ArrowUpRight,
   Bell,
+  Box,
   CheckCheck,
   Compass,
   LockKeyhole,
+  MailPlus,
   ShieldBan,
-  UserRoundCheck,
-  UserRoundPlus,
   UsersRound,
-  Waypoints,
 } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { socialApi, type ListKind } from "./socialApi";
-import { LoadState, useInboxSignal, useLoad, type SocialProps } from "./shared";
+import {
+  LoadState,
+  socialUrl,
+  useInboxSignal,
+  useLoad,
+  type SocialProps,
+} from "./shared";
 import { People } from "./People";
 import { Privacy } from "./Privacy";
 import { Inbox } from "./Inbox";
-const tabs = {
-  friends: ["Friends", UsersRound],
-  following: ["Following", UserRoundCheck],
-  followers: ["Followers", UserRoundPlus],
-  requests: ["Requests", CheckCheck],
-  discover: ["Find cubers", Compass],
-  notifications: ["Notifications", Bell],
-  privacy: ["Privacy", LockKeyhole],
-  blocked: ["Blocked", ShieldBan],
+import "./hub.css";
+
+const names = {
+  friends: "Friends",
+  following: "Following",
+  followers: "Followers",
+  requests: "Requests",
+  discover: "Find cubers",
+  notifications: "Notifications",
+  privacy: "Privacy",
+  blocked: "Blocked",
 } as const;
-export type SocialTab = keyof typeof tabs;
+export type SocialTab = keyof typeof names;
+const requestTypes = [
+  ["incoming_friends", "Received friends"],
+  ["incoming_follows", "Received follows"],
+  ["outgoing_friends", "Sent friends"],
+  ["outgoing_follows", "Sent follows"],
+] as const;
+
 export function SocialHub(props: SocialProps & { initialTab?: SocialTab }) {
   const scope = useOptionalAccount()?.scope;
   const viewer = scope?.kind === "account" ? scope.accountId : null;
-  return (
-    <Hub
-      key={(viewer ?? "guest") + ":" + (props.initialTab ?? "friends")}
-      viewer={viewer}
-      {...props}
-    />
-  );
+  return <Hub key={viewer ?? "guest"} viewer={viewer} {...props} />;
 }
 function Hub({
   viewer,
   initialTab = "friends",
   ...props
 }: { viewer: string | null; initialTab?: SocialTab } & SocialProps) {
-  const [tab, setTab] = useState<SocialTab>(initialTab);
+  const tab = initialTab;
+  const navigate = useNavigate();
+  const location = useLocation();
   const [revision, bump] = useState(0);
-  const refresh = () => bump((i) => i + 1);
-  const [requestType, setRequestType] = useState<ListKind>("incoming_friends");
   const [prefRev, setPrefRev] = useState(0);
   const [saved, setSaved] = useState(false);
-  const me = useLoad((viewer || "guest") + prefRev, () =>
+  const [requestType, setRequestType] = useState<ListKind>(
+    new URLSearchParams(location.search).get("kind") === "incoming_follows"
+      ? "incoming_follows"
+      : "incoming_friends",
+  );
+  const refresh = () => bump((v) => v + 1);
+  const me = useLoad(JSON.stringify([viewer, prefRev]), () =>
     viewer ? socialApi.me() : Promise.resolve(null),
   );
   useInboxSignal(viewer, refresh);
-  const selectTab = (t: SocialTab) => {
-    setTab(t);
+  const active = Boolean(viewer && me.data);
+  const attention = useLoad(
+    JSON.stringify([viewer, active, revision]),
+    async () => {
+      if (!active) return null;
+      const [friends, follows, notices] = await Promise.all([
+        socialApi.people("incoming_friends"),
+        socialApi.people("incoming_follows"),
+        socialApi.inbox(),
+      ]);
+      return {
+        pending: Boolean(friends.length || follows.length),
+        unread: notices.some((n) => !n.readAt),
+        hasFriends: friends.length > 0,
+      };
+    },
+  );
+  const select = (t: SocialTab) => {
+    if (t === tab) return;
     setSaved(false);
-    if (t === "notifications" || t === "requests") refresh();
+    const incomingFollows =
+      t === "requests" && attention.data?.pending && !attention.data.hasFriends;
+    if (t === "requests")
+      setRequestType(incomingFollows ? "incoming_follows" : "incoming_friends");
+    void navigate(
+      "/profile/social?tab=" +
+        t +
+        (incomingFollows ? "&kind=incoming_follows" : ""),
+    );
+  };
+  const button = (t: SocialTab, Icon?: typeof Bell, dot = false) => (
+    <button
+      type="button"
+      key={t}
+      aria-label={names[t]}
+      aria-current={tab === t ? "page" : undefined}
+      onClick={() => select(t)}
+    >
+      {Icon && <Icon size={17} aria-hidden="true" />}
+      <span>{names[t]}</span>
+      {dot && <i className="social-lamp" aria-label="New activity" />}
+    </button>
+  );
+  const onSave = () => {
+    setPrefRev((v) => v + 1);
+    setSaved(true);
+    refresh();
   };
   return (
-    <section className="soc-shell" aria-label="Social">
-      <header className="soc-heading">
-        <span className="soc-kicker">
-          <Waypoints size={15} /> A Perm / Profile
-        </span>
-        <h1>Your cubing circle</h1>
+    <section className="soc-shell social-workspace" aria-label="Social">
+      <div className="social-path">
+        <a href="#/profile">
+          <ArrowLeft size={14} />
+          Profile
+        </a>
+        {me.data && (
+          <a href={socialUrl(me.data.handle)}>
+            @{me.data.handle}
+            <ArrowUpRight size={13} />
+          </a>
+        )}
+      </div>
+      <header className="social-mast">
+        <div className="social-title">
+          <span className="social-mark" aria-hidden="true">
+            <Box />
+          </span>
+          <h1>Social</h1>
+        </div>
+        {active && (
+          <nav className="social-tools" aria-label="Discovery and inbox">
+            {button("discover", Compass)}
+            {button("notifications", Bell, attention.data?.unread)}
+          </nav>
+        )}
       </header>
       {!viewer ? (
         <div className="soc-pane soc-state">
-          <UsersRound size={26} />
+          <UsersRound size={29} />
           <strong>Find the people you cube with.</strong>
           <p>
-            Sign in for friends, follows, and Battle invites. Your guest solves
-            stay on this device.
+            Sign in for friends, follows, and Battle invites. Guest solves stay
+            on this device.
           </p>
           <button className="soc-primary" onClick={props.onSignIn}>
             Sign in
@@ -81,67 +161,49 @@ function Hub({
       ) : me.error || me.data === undefined ? (
         <LoadState error={me.error} retry={me.retry} />
       ) : !me.data ? (
-        <div className="soc-pane">
-          <Privacy
-            settings={null}
-            onSave={() => {
-              setPrefRev((v) => v + 1);
-              setSaved(true);
-              refresh();
-            }}
-          />
-        </div>
+        <Privacy settings={null} onSave={onSave} />
       ) : (
-        <div className="soc-layout">
-          <nav className="soc-nav" aria-label="Social sections">
-            {(Object.keys(tabs) as SocialTab[]).map((k) => {
-              const [label, Icon] = tabs[k];
-              return (
-                <button
-                  key={k}
-                  aria-current={tab === k ? "page" : undefined}
-                  onClick={() => selectTab(k)}
-                >
-                  <Icon size={17} />
-                  {label}
-                </button>
-              );
-            })}
+        <>
+          <nav className="social-segments" aria-label="Your connections">
+            {button("friends")}
+            {button("following")}
+            {button("followers")}
+            {button("requests", CheckCheck, attention.data?.pending)}
           </nav>
-          <div className="soc-pane">
+          {attention.data?.pending && tab === "friends" && (
+            <button
+              type="button"
+              className="social-request-callout"
+              onClick={() => select("requests")}
+            >
+              <MailPlus size={18} />
+              <strong>Review incoming requests</strong>
+              <ArrowUpRight size={16} />
+            </button>
+          )}
+          <section
+            className="soc-pane social-main"
+            aria-labelledby="social-section-title"
+          >
             <header className="soc-panel-head">
-              <h2>{tabs[tab][0]}</h2>
+              <h2 id="social-section-title">{names[tab]}</h2>
               {saved && tab === "privacy" && <span role="status">Saved.</span>}
             </header>
             {tab === "privacy" ? (
-              <Privacy
-                settings={me.data}
-                onSave={() => {
-                  setPrefRev((v) => v + 1);
-                  setSaved(true);
-                  refresh();
-                }}
-              />
+              <Privacy settings={me.data} onSave={onSave} />
             ) : tab === "notifications" ? (
               <Inbox
                 viewer={viewer}
                 revision={revision}
                 onChanged={refresh}
+                onSignIn={props.onSignIn}
                 onJoinBattle={props.onJoinBattle}
-                onRequests={() => setTab("requests")}
               />
             ) : (
               <>
                 {tab === "requests" && (
-                  <div className="soc-subnav" aria-label="Request type">
-                    {(
-                      [
-                        ["incoming_friends", "Received friends"],
-                        ["outgoing_friends", "Sent friends"],
-                        ["incoming_follows", "Received follows"],
-                        ["outgoing_follows", "Sent follows"],
-                      ] as const
-                    ).map(([k, label]) => (
+                  <nav className="soc-subnav" aria-label="Request type">
+                    {requestTypes.map(([k, label]) => (
                       <button
                         key={k}
                         aria-pressed={requestType === k}
@@ -150,7 +212,7 @@ function Hub({
                         {label}
                       </button>
                     ))}
-                  </div>
+                  </nav>
                 )}
                 <People
                   key={tab + requestType}
@@ -164,12 +226,21 @@ function Hub({
                   viewer={viewer}
                   revision={revision}
                   onChanged={refresh}
+                  onDiscover={
+                    tab === "friends" || tab === "following"
+                      ? () => select("discover")
+                      : undefined
+                  }
                   {...props}
                 />
               </>
             )}
-          </div>
-        </div>
+          </section>
+          <nav className="social-utilities" aria-label="Social settings">
+            {button("privacy", LockKeyhole)}
+            {button("blocked", ShieldBan)}
+          </nav>
+        </>
       )}
     </section>
   );

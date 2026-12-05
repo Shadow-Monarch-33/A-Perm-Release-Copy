@@ -5812,7 +5812,10 @@
 }
 .scramble-starting-position a { margin-inline-start: auto; font-size: .75rem; }
 
-/* Social sits below the original profile and activity sections. */
-.v3-profile-social-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; margin-block: 1.25rem; }
-.v3-profile-social-links h2 { font-size: 1rem; margin: 0; }
-.v3-profile-social-links > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* A single social entry on Profile, without adding another app tab. */
+.v3-profile-page .v3-profile-discover-entry {
+  color: var(--v3-green);
+  background: var(--v3-green-soft);
+  border-color: color-mix(in srgb, var(--v3-green) 32%, var(--v3-line));
+}
+.v3-profile-page .v3-profile-inbox-entry { width: 36px; justify-content: center; padding-inline: 6px; }
