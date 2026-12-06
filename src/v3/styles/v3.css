@@ -959,6 +959,14 @@
   font-weight: 600;
 }
 
+/* The timer column is a size container (for its cqi font sizes), and some
+   browsers make a container trap position:fixed children. That pinned the
+   overlay inside the column, pushing the digits off-screen. Drop the
+   container while the overlay is up; the immersive digits size off vw. */
+.v3-solve-stage[data-immersive="true"] .v3-timer-column {
+  container-type: normal;
+}
+
 /* Full-viewport immersive solve & inspection overlay */
 .v3-shell .v3-solve-page .timer-area.immersive-timer,
 .v3-shell .v3-solve-page .timer-area.immersive-timer:focus,
