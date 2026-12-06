@@ -10,6 +10,8 @@ import {
   LockKeyhole,
   MailPlus,
   ShieldBan,
+  UserRound,
+  UserRoundPlus,
   UsersRound,
 } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
@@ -147,7 +149,7 @@ function Hub({
         )}
       </header>
       {!viewer ? (
-        <div className="soc-pane soc-state">
+        <div className="soc-pane soc-state social-guest">
           <UsersRound size={29} />
           <strong>Find the people you cube with.</strong>
           <p>
@@ -163,32 +165,39 @@ function Hub({
       ) : !me.data ? (
         <Privacy settings={null} onSave={onSave} />
       ) : (
-        <>
-          <nav className="social-segments" aria-label="Your connections">
-            {button("friends")}
-            {button("following")}
-            {button("followers")}
-            {button("requests", CheckCheck, attention.data?.pending)}
-          </nav>
-          {attention.data?.pending && tab === "friends" && (
-            <button
-              type="button"
-              className="social-request-callout"
-              onClick={() => select("requests")}
-            >
-              <MailPlus size={18} />
-              <strong>Review incoming requests</strong>
-              <ArrowUpRight size={16} />
-            </button>
-          )}
+        <div className="social-desk">
+          <aside className="social-rail" aria-label="Social navigation">
+            <nav className="social-segments" aria-label="Your connections">
+              {button("friends", UsersRound)}
+              {button("following", UserRoundPlus)}
+              {button("followers", UserRound)}
+              {button("requests", CheckCheck, attention.data?.pending)}
+            </nav>
+            <nav className="social-utilities" aria-label="Social settings">
+              {button("privacy", LockKeyhole)}
+              {button("blocked", ShieldBan)}
+            </nav>
+          </aside>
           <section
             className="soc-pane social-main"
+            data-tab={tab}
             aria-labelledby="social-section-title"
           >
             <header className="soc-panel-head">
               <h2 id="social-section-title">{names[tab]}</h2>
               {saved && tab === "privacy" && <span role="status">Saved.</span>}
             </header>
+            {attention.data?.pending && tab === "friends" && (
+              <button
+                type="button"
+                className="social-request-callout"
+                onClick={() => select("requests")}
+              >
+                <MailPlus size={18} />
+                <strong>Review incoming requests</strong>
+                <ArrowUpRight size={16} />
+              </button>
+            )}
             {tab === "privacy" ? (
               <Privacy settings={me.data} onSave={onSave} />
             ) : tab === "notifications" ? (
@@ -236,11 +245,7 @@ function Hub({
               </>
             )}
           </section>
-          <nav className="social-utilities" aria-label="Social settings">
-            {button("privacy", LockKeyhole)}
-            {button("blocked", ShieldBan)}
-          </nav>
-        </>
+        </div>
       )}
     </section>
   );

@@ -123,6 +123,13 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await ap.goto("/#/profile");
       await ap.getByRole("button", { name: "Find cubers", exact: true }).click();
       await expect(ap).toHaveURL(/profile\/social/);
+      const rail = await ap.locator(".social-rail").boundingBox();
+      const panel = await ap.locator(".social-main").boundingBox();
+      expect(rail).not.toBeNull();
+      expect(panel).not.toBeNull();
+      expect(rail!.x + rail!.width).toBeLessThan(panel!.x);
+      expect(panel!.width).toBeGreaterThan(1000);
+      expect(await ap.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
       const search = ap.getByRole("searchbox", { name: /search cubers/i });
       await search.fill(c.handle);
       await expect(ap.getByRole("link", { name: new RegExp(c.displayName) })).toHaveCount(0);

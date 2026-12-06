@@ -1,8 +1,25 @@
-/* The connection workspace: a single navigation band and an edge-to-edge roster. */
+/* The connection workspace: roomy desktop rail, compact mobile navigation. */
 .soc-shell.social-workspace {
-  max-width: 1020px;
+  max-width: 1480px;
   gap: clamp(10px, 1.6vw, 16px);
   margin-inline: auto;
+}
+.social-desk {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.social-rail {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  align-content: start;
+}
+.social-workspace .social-guest {
+  gap: 12px;
+}
+.social-guest p {
+  max-width: 38ch;
 }
 .social-path,
 .social-mast,
@@ -160,6 +177,76 @@
 }
 .social-request-callout svg:last-child {
   margin-left: auto;
+}
+@media (min-width: 960px) {
+  .soc-shell.social-workspace {
+    padding: clamp(22px, 4vh, 40px) clamp(22px, 3vw, 44px) 28px;
+    gap: 18px;
+  }
+  .social-desk {
+    grid-template-columns: clamp(172px, 15vw, 218px) minmax(0, 1fr);
+    gap: clamp(18px, 2vw, 32px);
+  }
+  .social-rail {
+    position: sticky;
+    top: 12px;
+    align-self: start;
+    gap: 10px;
+  }
+  .social-workspace :is(.social-segments, .social-utilities) {
+    display: grid;
+    justify-content: stretch;
+    gap: 4px;
+  }
+  .social-workspace .social-segments {
+    padding-block-end: 12px;
+  }
+  .social-workspace :is(.social-segments, .social-utilities) button {
+    justify-content: flex-start;
+    padding-inline: 12px;
+    min-height: 42px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    gap: 9px;
+  }
+  .social-workspace :is(.social-segments, .social-utilities) button[aria-current] {
+    color: var(--v3-green);
+    background: var(--v3-green-soft);
+    border-color: color-mix(in srgb, var(--v3-green) 26%, transparent);
+  }
+  .social-workspace :is(.social-segments, .social-utilities) button:hover:not([aria-current]) {
+    background: var(--v3-surface);
+  }
+  .social-segments button[aria-current]::after {
+    display: none;
+  }
+  .social-workspace .social-main {
+    min-height: clamp(320px, 55dvh, 490px);
+    padding: clamp(19px, 2.4vw, 34px);
+    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .social-workspace .social-main[data-tab="privacy"] .soc-settings {
+    width: min(100%, 46rem);
+  }
+  .social-workspace .social-main .soc-people:has(> .soc-state) {
+    flex: 1 0 auto;
+    grid-template-rows: 1fr;
+  }
+  .social-workspace .social-main .soc-people:has(> .soc-search):has(> .soc-state) {
+    grid-template-rows: auto 1fr;
+  }
+  .social-workspace .social-main .soc-people > .soc-state {
+    background: transparent;
+  }
+  .social-workspace .social-main .soc-inbox:has(> .soc-state) {
+    flex: 1 0 auto;
+  }
+  .social-workspace .social-guest {
+    min-height: clamp(260px, 48dvh, 430px);
+  }
 }
 @media (max-width: 620px) {
   .social-workspace .social-mast {
