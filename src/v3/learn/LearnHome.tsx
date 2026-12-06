@@ -42,11 +42,13 @@ const otherMethods = methods.filter(({ id }) => !featuredIds.has(id));
 export function LearnHome({
   onOpenMethod,
   onOpenNotation,
+  onOpenAlgorithmBasics,
   onOpenCollection,
   quickCaseSets,
 }: {
   onOpenMethod: (methodId: string) => void;
   onOpenNotation: () => void;
+  onOpenAlgorithmBasics: () => void;
   onOpenCollection: (collectionId: string) => void;
   quickCaseSets: readonly (typeof QUICK_CASE_SETS)[number][];
 }) {
@@ -70,6 +72,18 @@ export function LearnHome({
             <span className="v3-ledger-method-copy">
               <span className="v3-ledger-title">Cube notation</span>
               <span className="v3-ledger-desc">How to read moves like R, U', M2 and x.</span>
+            </span>
+            <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="v3-ledger-card v3-ledger-workshop"
+            data-testid="v3-learn-algorithm-basics-card"
+            onClick={onOpenAlgorithmBasics}
+          >
+            <span className="v3-ledger-method-copy">
+              <span className="v3-ledger-title">Algorithm Basics</span>
+              <span className="v3-ledger-desc">Short triggers like R U R' U' that show up everywhere.</span>
             </span>
             <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
           </button>

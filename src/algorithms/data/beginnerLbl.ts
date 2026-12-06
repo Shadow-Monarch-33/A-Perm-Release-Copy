@@ -114,7 +114,7 @@ export const BEGINNER_STAGES: LBLStage[] = [
         holding: "Hold the corner in UFR directly above its destination slot.",
         alg: "U R U' R'",
         setup: "R U R' U'",
-        mnemonic: "Reverse Sexy Move: Top left, Right up, Top right, Right down.",
+        mnemonic: "Inverse Sexy Move: Top left, Right up, Top right, Right down.",
         explanation: "Pre-aligns the top layer and drops the corner down in 4 quick moves.",
         expectedResult: "Corner is solved in the first layer matching adjacent centers.",
       },

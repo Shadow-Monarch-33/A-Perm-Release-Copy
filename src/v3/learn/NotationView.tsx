@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { hasCube, NOTATION_GROUPS, type NotationMove } from "./notation";
-import { NotationMovePlayer } from "./NotationMovePlayer";
+import { CubeAlgPlayer } from "./CubeAlgPlayer";
 import "./notation.css";
 
 export function NotationView({ onBack }: { onBack: () => void }) {
@@ -70,9 +70,11 @@ export function NotationView({ onBack }: { onBack: () => void }) {
       </div>
 
       {selected && (
-        <NotationMovePlayer
+        <CubeAlgPlayer
           key={selected.move}
-          item={selected}
+          title={selected.move}
+          subtitle={selected.meaning}
+          alg={selected.move}
           onClose={() => setSelected(null)}
         />
       )}

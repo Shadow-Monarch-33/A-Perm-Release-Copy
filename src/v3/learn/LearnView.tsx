@@ -14,6 +14,8 @@ import { CollectionGrid } from "./CollectionGrid";
 import { CaseDetailView } from "./CaseDetailView";
 import { NotationView } from "./NotationView";
 import { NOTATION_PATH } from "./notation";
+import { AlgorithmBasicsView } from "./AlgorithmBasicsView";
+import { ALGORITHM_BASICS_PATH } from "./algorithmBasics";
 import { isLearnCollectionId, type LearnCollectionId } from "./CaseVisual";
 import {
   learnParentLabel,
@@ -27,6 +29,7 @@ import {
 type ParsedLearnRoute =
   | { view: "home" }
   | { view: "notation" }
+  | { view: "algorithm-basics" }
   | { view: "method"; methodId: string; stageId?: string }
   | { view: "collection"; collection: LearnCollectionId }
   | {
@@ -47,6 +50,10 @@ function parseLearnRoute(pathname: string, search: string): ParsedLearnRoute {
 
   if (path === NOTATION_PATH) {
     return { view: "notation" };
+  }
+
+  if (path === ALGORITHM_BASICS_PATH) {
+    return { view: "algorithm-basics" };
   }
 
   // Handle /learn/* routes
@@ -160,12 +167,17 @@ export function LearnView({
         <LearnHome
           onOpenMethod={(id) => navigate(`/learn/method/${encodeURIComponent(id)}`)}
           onOpenNotation={() => navigate(NOTATION_PATH)}
+          onOpenAlgorithmBasics={() => navigate(ALGORITHM_BASICS_PATH)}
           onOpenCollection={openCollection}
           quickCaseSets={rankQuickCaseSets(readQuickCaseSetCounts(quickCaseKey))}
         />
       )}
 
       {route.view === "notation" && <NotationView onBack={() => navigate("/learn")} />}
+
+      {route.view === "algorithm-basics" && (
+        <AlgorithmBasicsView onBack={() => navigate("/learn")} />
+      )}
 
       {route.view === "method" && (
         <MethodOverview
