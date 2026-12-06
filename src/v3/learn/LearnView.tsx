@@ -12,6 +12,8 @@ import {
 import { MethodOverview } from "./MethodOverview";
 import { CollectionGrid } from "./CollectionGrid";
 import { CaseDetailView } from "./CaseDetailView";
+import { NotationView } from "./NotationView";
+import { NOTATION_PATH } from "./notation";
 import { isLearnCollectionId, type LearnCollectionId } from "./CaseVisual";
 import {
   learnParentLabel,
@@ -24,6 +26,7 @@ import {
 
 type ParsedLearnRoute =
   | { view: "home" }
+  | { view: "notation" }
   | { view: "method"; methodId: string; stageId?: string }
   | { view: "collection"; collection: LearnCollectionId }
   | {
@@ -40,6 +43,10 @@ function parseLearnRoute(pathname: string, search: string): ParsedLearnRoute {
 
   if (path === "/learn" || path === "/algorithms") {
     return { view: "home" };
+  }
+
+  if (path === NOTATION_PATH) {
+    return { view: "notation" };
   }
 
   // Handle /learn/* routes
@@ -152,10 +159,13 @@ export function LearnView({
       {route.view === "home" && (
         <LearnHome
           onOpenMethod={(id) => navigate(`/learn/method/${encodeURIComponent(id)}`)}
+          onOpenNotation={() => navigate(NOTATION_PATH)}
           onOpenCollection={openCollection}
           quickCaseSets={rankQuickCaseSets(readQuickCaseSetCounts(quickCaseKey))}
         />
       )}
+
+      {route.view === "notation" && <NotationView onBack={() => navigate("/learn")} />}
 
       {route.view === "method" && (
         <MethodOverview

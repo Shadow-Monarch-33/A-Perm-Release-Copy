@@ -1,0 +1,143 @@
+.v3-notation-view { display: grid; gap: 24px; align-items: start; }
+.v3-notation-main { min-width: 0; }
+
+.v3-notation-groups { display: grid; gap: 22px; }
+
+.v3-notation-group { display: grid; gap: 8px; min-width: 0; }
+
+.v3-notation-group > h2 {
+  margin: 0;
+  font: 700 clamp(17px, 2vw, 20px)/1.15 var(--v3-font-display);
+  letter-spacing: -.025em;
+  color: var(--v3-ink);
+}
+
+.v3-notation-intro {
+  margin: 0;
+  color: var(--v3-ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+
+.v3-notation-moves {
+  display: grid;
+  /* One row per layer: turn, prime, double. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 640px;
+  gap: 8px;
+}
+
+.v3-notation-move {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  justify-items: start;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--v3-surface);
+  color: inherit;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 11px;
+  min-width: 0;
+  text-align: left;
+  font: inherit;
+}
+
+.v3-notation-move.is-playable { cursor: pointer; }
+.v3-notation-move.is-playable:hover { border-color: var(--v3-ink-2); }
+.v3-notation-move.is-playable:active { background: var(--v3-well); }
+.v3-notation-move[aria-pressed="true"] {
+  border-color: var(--v3-accent, var(--v3-ink));
+  box-shadow: inset 0 0 0 1px var(--v3-accent, var(--v3-ink));
+}
+
+.v3-notation-move-name {
+  font: 700 20px/1.1 var(--v3-font-display);
+  color: var(--v3-ink);
+}
+
+.v3-notation-move-meaning {
+  color: var(--v3-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* 3D cube panel: a bottom sheet on phones, a sticky side panel on wide screens. */
+.v3-notation-player {
+  position: fixed;
+  inset: auto 12px 12px;
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--v3-surface);
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+}
+
+.v3-notation-player-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v3-notation-player-head > div { display: grid; gap: 2px; min-width: 0; }
+.v3-notation-player-move { font: 700 24px/1.1 var(--v3-font-display); color: var(--v3-ink); }
+.v3-notation-player-meaning { color: var(--v3-muted); font-size: 13px; }
+
+.v3-notation-player-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--v3-ink-2);
+  cursor: pointer;
+}
+
+.v3-notation-player-cube {
+  display: grid;
+  place-items: center;
+  height: 220px;
+}
+
+.v3-notation-player-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v3-notation-player-status { color: var(--v3-muted); font-size: 12px; }
+
+/* On phones, sit above the bottom tab bar. */
+@media (max-width: 767px) {
+  .v3-notation-player {
+    bottom: calc(var(--v3-mobile-nav-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+
+  .v3-notation-player-cube { height: 180px; }
+}
+
+/* Leave room so the sheet never hides the last row of moves. */
+.v3-notation-view.has-player { padding-bottom: 300px; }
+
+@media (min-width: 900px) {
+  .v3-notation-view.has-player {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    padding-bottom: 0;
+  }
+
+  .v3-notation-player {
+    position: sticky;
+    inset: auto;
+    top: 88px;
+    box-shadow: none;
+  }
+}

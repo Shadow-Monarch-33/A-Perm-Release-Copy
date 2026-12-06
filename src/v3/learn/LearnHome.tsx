@@ -41,10 +41,12 @@ const otherMethods = methods.filter(({ id }) => !featuredIds.has(id));
 
 export function LearnHome({
   onOpenMethod,
+  onOpenNotation,
   onOpenCollection,
   quickCaseSets,
 }: {
   onOpenMethod: (methodId: string) => void;
+  onOpenNotation: () => void;
   onOpenCollection: (collectionId: string) => void;
   quickCaseSets: readonly (typeof QUICK_CASE_SETS)[number][];
 }) {
@@ -55,6 +57,24 @@ export function LearnHome({
       <header className="v3-ledger-header">
         <h1 data-v3-screen-heading>Learn</h1>
       </header>
+
+      <section className="v3-ledger-section" aria-label="Basics">
+        <h2>Basics</h2>
+        <div className="v3-ledger-workshops">
+          <button
+            type="button"
+            className="v3-ledger-card v3-ledger-workshop"
+            data-testid="v3-learn-notation-card"
+            onClick={onOpenNotation}
+          >
+            <span className="v3-ledger-method-copy">
+              <span className="v3-ledger-title">Cube notation</span>
+              <span className="v3-ledger-desc">How to read moves like R, U', M2 and x.</span>
+            </span>
+            <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
 
       <section className="v3-ledger-section" aria-label="Core solving methods">
         <h2>Core Methods</h2>
