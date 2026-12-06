@@ -26,11 +26,13 @@ const VALID_BUILTIN_IDS = new Set(algorithmCases.map((c) => c.id));
 
 export function CollectionGrid({
   collection,
+  backLabel = "Learn",
   onBack,
   onSelectCase,
   onTrainCollection,
 }: {
   collection: LearnCollectionId;
+  backLabel?: string;
   onBack: () => void;
   onSelectCase: (caseId: string, twoLookStageId?: string) => void;
   onTrainCollection?: () => void;
@@ -212,7 +214,7 @@ export function CollectionGrid({
       <div className="v3-learn-breadcrumb">
         <button type="button" className="v3-link-btn" onClick={onBack}>
           <ArrowLeft size={15} />
-          <span>Learn</span>
+          <span>{backLabel}</span>
         </button>
       </div>
 

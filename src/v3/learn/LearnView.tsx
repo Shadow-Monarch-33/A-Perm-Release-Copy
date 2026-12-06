@@ -13,6 +13,14 @@ import { MethodOverview } from "./MethodOverview";
 import { CollectionGrid } from "./CollectionGrid";
 import { CaseDetailView } from "./CaseDetailView";
 import { isLearnCollectionId, type LearnCollectionId } from "./CaseVisual";
+import {
+  learnParentLabel,
+  learnParentPath,
+  learnParentQueryValue,
+  learnQuery,
+  resolveLearnParent,
+  type LearnParent,
+} from "./learnParents";
 
 type ParsedLearnRoute =
   | { view: "home" }
@@ -109,11 +117,30 @@ export function LearnView({
   const account = useOptionalAccount();
   const quickCaseKey = quickCaseSetStorageKey(account?.scope ?? { kind: "guest" });
 
-  function openCollection(collectionId: string) {
+  // Which method page a collection/case should go "up" to (see learnParents.ts).
+  const fromParam = new URLSearchParams(location.search).get("from");
+  const parent =
+    route.view === "collection" || route.view === "case"
+      ? resolveLearnParent(route.collection, fromParam)
+      : undefined;
+  const fromQueryValue =
+    route.view === "collection" || route.view === "case"
+      ? learnParentQueryValue(route.collection, parent)
+      : undefined;
+
+  function openCollection(collectionId: string, from?: LearnParent) {
     // Only a deliberate selection counts: loading, refreshing, or returning
     // from a particular case does not train the quick-set ranking.
     recordQuickCaseSetOpen(quickCaseKey, collectionId);
-    navigate(`/learn/${encodeURIComponent(collectionId)}`);
+    const fromValue = isLearnCollectionId(collectionId)
+      ? learnParentQueryValue(collectionId, from)
+      : undefined;
+    navigate(`/learn/${encodeURIComponent(collectionId)}${learnQuery({ from: fromValue })}`);
+  }
+
+  function casePath(collection: LearnCollectionId, caseId: string, twoLookStageId?: string) {
+    const q = learnQuery({ stage: twoLookStageId, from: fromQueryValue });
+    return `/learn/${encodeURIComponent(collection)}/${encodeURIComponent(caseId)}${q}`;
   }
 
   return (
@@ -136,18 +163,20 @@ export function LearnView({
           methodId={route.methodId}
           initialStageId={route.stageId}
           onBack={() => navigate("/learn")}
-          onOpenCollection={openCollection}
+          onOpenCollection={(collectionId, stageId) =>
+            openCollection(collectionId, { methodId: route.methodId, stageId })
+          }
         />
       )}
 
       {route.view === "collection" && (
         <CollectionGrid
           collection={route.collection}
-          onBack={() => navigate("/learn")}
-          onSelectCase={(caseId, twoLookStageId) => {
-            const q = twoLookStageId ? `?stage=${encodeURIComponent(twoLookStageId)}` : "";
-            navigate(`/learn/${encodeURIComponent(route.collection)}/${encodeURIComponent(caseId)}${q}`);
-          }}
+          backLabel={parent ? learnParentLabel(parent) : "Learn"}
+          onBack={() => navigate(parent ? learnParentPath(parent) : "/learn")}
+          onSelectCase={(caseId, twoLookStageId) =>
+            navigate(casePath(route.collection, caseId, twoLookStageId))
+          }
           onTrainCollection={
             route.collection === "oll" ||
             route.collection === "pll" ||
@@ -164,11 +193,14 @@ export function LearnView({
           collection={route.collection}
           caseId={route.caseId}
           twoLookStageId={route.twoLookStageId}
-          onBack={() => navigate(`/learn/${encodeURIComponent(route.collection)}`)}
-          onNavigateCase={(caseId, twoLookStageId) => {
-            const q = twoLookStageId ? `?stage=${encodeURIComponent(twoLookStageId)}` : "";
-            navigate(`/learn/${encodeURIComponent(route.collection)}/${encodeURIComponent(caseId)}${q}`);
-          }}
+          onBack={() =>
+            navigate(
+              `/learn/${encodeURIComponent(route.collection)}${learnQuery({ from: fromQueryValue })}`,
+            )
+          }
+          onNavigateCase={(caseId, twoLookStageId) =>
+            navigate(casePath(route.collection, caseId, twoLookStageId))
+          }
           onTrainExecution={onTrainExecution}
           onQuizRecognition={
             route.collection === "oll" ||

@@ -363,7 +363,7 @@ export function MethodOverview({
   methodId: string;
   initialStageId?: string;
   onBack: () => void;
-  onOpenCollection: (collectionId: string) => void;
+  onOpenCollection: (collectionId: string, fromStageId: string) => void;
 }) {
   const method = useMemo(
     () => methods.find((m) => m.id === methodId),
@@ -473,7 +473,7 @@ export function MethodOverview({
                   type="button"
                   className={idx === 0 ? "v3-btn-primary" : "v3-btn-secondary"}
                   data-testid={`v3-open-stage-collection-${col.id}`}
-                  onClick={() => onOpenCollection(col.id)}
+                  onClick={() => onOpenCollection(col.id, activeStage.id)}
                 >
                   <span>{col.label}</span>
                   <ArrowRight size={15} />
