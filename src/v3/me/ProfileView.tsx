@@ -1,3 +1,8 @@
+import { specialPracticeStats } from "./specialPracticeStats";
+import {
+  readSpecialHistory, SPECIAL_PRACTICE_CHANGED, SPECIAL_PRACTICE_STORAGE_KEY,
+  specialEventNames, specialResult, type SpecialAttempt,
+} from "../solve/special/specialHistory";
 import { ChoiceAutocomplete, ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import {
   useCallback,
@@ -269,23 +274,42 @@ export function ProfileView({
     }
   }, [dashboard.eventRows, selectedEvent, prefs.favoriteEvent]);
 
+  const [specialAttempts, setSpecialAttempts] = useState<SpecialAttempt[]>([]);
+  useEffect(() => {
+    const refresh = () => {
+      try { setSpecialAttempts(readSpecialHistory(window.localStorage)); }
+      catch { setSpecialAttempts([]); }
+    };
+    const refreshFromStorage = (event: StorageEvent) => {
+      if (event.key === SPECIAL_PRACTICE_STORAGE_KEY || event.key === null) refresh();
+    };
+    refresh();
+    window.addEventListener(SPECIAL_PRACTICE_CHANGED, refresh);
+    window.addEventListener("storage", refreshFromStorage);
+    return () => {
+      window.removeEventListener(SPECIAL_PRACTICE_CHANGED, refresh);
+      window.removeEventListener("storage", refreshFromStorage);
+    };
+  }, []);
+  const specialTimes = useMemo(() => specialAttempts.map((attempt) => attempt.recordedAt), [specialAttempts]);
+  const specialStats = useMemo(() => specialPracticeStats(specialAttempts), [specialAttempts]);
   const now = new Date();
   const currentYear = now.getFullYear();
   const practiceYears = practiceActivityYears(
     now,
     activeScope ? activeScope.createdAt ?? "" : null,
     allSolves,
+    specialTimes,
   );
   const practiceYear = practiceYearChoice?.scopeKey === scopeKey &&
     practiceYears.includes(practiceYearChoice.year)
     ? practiceYearChoice.year
     : currentYear;
   const practiceRange = practiceYear === currentYear ? undefined : practiceYear;
-  const historicalActivity = useMemo(
-    () => practiceRange === undefined ? null : computePracticeActivity(allSolves, Date.now(), practiceRange),
-    [allSolves, practiceRange],
+  const activity = useMemo(
+    () => computePracticeActivity(allSolves, Date.now(), practiceRange, specialTimes),
+    [allSolves, practiceRange, specialTimes],
   );
-  const activity = historicalActivity ?? dashboard;
   const activityRangeLabel = practiceRange === undefined ? "in the last year" : `in ${practiceRange}`;
 
   const selectedEventRow = useMemo(
@@ -699,10 +723,10 @@ export function ProfileView({
           className="v3-surface-card v3-profile-empty-card"
           data-testid="v3-profile-empty"
         >
-          <h2>No solves recorded yet</h2>
+          <h2>{specialAttempts.length ? "No timed solves yet" : "No solves recorded yet"}</h2>
           <p className="v3-profile-hint">
             Complete your first timed solve to populate your personal bests,
-            rolling averages, and practice activity.
+            {specialAttempts.length ? "rolling averages, and timed solve history." : "rolling averages, and practice activity."}
           </p>
           <div className="v3-profile-actions">
             {onGoToSolve && (
@@ -782,12 +806,14 @@ export function ProfileView({
           <div>
             <h3>Practice activity</h3>
             <p className="v3-practice-calendar-subtitle">
-              {activity.solvesLastYear} {activity.solvesLastYear === 1 ? "solve" : "solves"} {activityRangeLabel}
+              {activity.solvesLastYear} {activity.solvesLastYear === 1 ? "solve" : "solves"}
+              {activity.specialAttemptsInRange > 0 && ` + ${activity.specialAttemptsInRange} special ${activity.specialAttemptsInRange === 1 ? "attempt" : "attempts"}`}
+              {" "}{activityRangeLabel}
             </p>
           </div>
           <span className="v3-profile-streak">
             <Flame size={14} aria-hidden="true" />
-            {practiceRange === undefined && `${dashboard.currentStreakDays}d streak · `}
+            {practiceRange === undefined && `${activity.currentStreakDays}d streak · `}
             {activity.activeDaysLastYear} {activity.activeDaysLastYear === 1 ? "active day" : "active days"}
           </span>
         </div>
@@ -837,6 +863,27 @@ export function ProfileView({
           </div>
         )}
       </article>
+
+      {specialAttempts.length > 0 && (
+        <article className="v3-surface-card v3-profile-card" aria-label="Special event stats">
+          <div className="v3-profile-card-head">
+            <h3>Special events</h3>
+            <span className="v3-profile-meta">All time · This device</span>
+          </div>
+          <div className="v3-profile-table-wrap">
+            <table className="v3-profile-pb-table v3-profile-special-table">
+              <thead><tr><th>Event</th><th>Personal best</th><th>Valid / total</th></tr></thead>
+              <tbody>{specialStats.map(({ eventId, attempts, finished, best, points }) => (
+                <tr key={eventId}>
+                  <th scope="row">{specialEventNames[eventId]}</th>
+                  <td className="v3-mono">{best ? specialResult(best) : "—"}{points !== undefined && ` · ${points} pts`}</td>
+                  <td>{finished} / {attempts}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </article>
+      )}
 
       {allSolves.length > 0 && (
         <>

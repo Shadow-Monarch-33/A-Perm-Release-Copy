@@ -25,6 +25,7 @@ export interface EventPersonalRecordRow {
 export interface ActivityDayCell {
   dateKey: string; // YYYY-MM-DD in local timezone
   count: number;
+  specialCount?: number;
   level: 0 | 1 | 2 | 3 | 4;
 }
 
@@ -153,7 +154,14 @@ export function computePracticeActivity(
   allSolves: readonly Solve[],
   nowMs: number = Date.now(),
   year?: number,
+  specialAttemptTimes: readonly number[] = [],
 ) {
+  const specialByDay = new Map<string, number>();
+  for (const time of specialAttemptTimes) {
+    if (!Number.isFinite(time) || time > nowMs) continue;
+    const key = toLocalDateKey(time);
+    specialByDay.set(key, (specialByDay.get(key) ?? 0) + 1);
+  }
   const countsByDay = new Map<string, number>();
   for (const s of allSolves) {
     if (!Number.isFinite(s.completedAt)) continue;
@@ -173,6 +181,7 @@ export function computePracticeActivity(
   let solvesThisWeek = 0;
   let activeDaysLastYear = 0;
   let solvesLastYear = 0;
+  let specialAttemptsInRange = 0;
 
   // Start of current local week (Monday = 0 .. Sunday = 6)
   const dayOfWeek = (today.getDay() + 6) % 7;
@@ -184,10 +193,13 @@ export function computePracticeActivity(
     const key = toLocalDateKey(cellDate.getTime());
     if (key < firstKey) break;
     if (key > todayKey) continue;
-    const count = countsByDay.get(key) ?? 0;
+    const timed = countsByDay.get(key) ?? 0;
+    const specialCount = specialByDay.get(key) ?? 0;
+    const count = timed + specialCount;
     if (count > 0) activeDaysLastYear += 1;
-    solvesLastYear += count;
-    if (key >= weekStartKey) solvesThisWeek += count;
+    solvesLastYear += timed;
+    specialAttemptsInRange += specialCount;
+    if (key >= weekStartKey) solvesThisWeek += timed;
     const level: 0 | 1 | 2 | 3 | 4 =
       count === 0
         ? 0
@@ -198,16 +210,17 @@ export function computePracticeActivity(
             : count <= 25
               ? 3
               : 4;
-    activityGrid.push({ dateKey: key, count, level });
+    activityGrid.push({ dateKey: key, count, level, ...(specialCount ? { specialCount } : {}) });
   }
 
   // Current streak (counting today if active, or up to yesterday if today is 0)
   let currentStreakDays = 0;
-  const startOffset = (countsByDay.get(todayKey) ?? 0) > 0 ? 0 : 1;
+  const activeOn = (key: string) => countsByDay.has(key) || specialByDay.has(key);
+  const startOffset = activeOn(todayKey) ? 0 : 1;
   for (let i = startOffset; i < 365; i++) {
     const d = dateDaysBefore(today, i);
     const key = toLocalDateKey(d.getTime());
-    if ((countsByDay.get(key) ?? 0) > 0) {
+    if (activeOn(key)) {
       currentStreakDays += 1;
     } else {
       break;
@@ -216,6 +229,7 @@ export function computePracticeActivity(
 
   return {
     activityGrid: activityGrid.reverse(),
+    specialAttemptsInRange,
     solvesThisWeek,
     solvesLastYear,
     activeDaysLastYear,
@@ -227,15 +241,19 @@ export function practiceActivityYears(
   now: Date,
   accountCreatedAt: string | null,
   guestSolves: readonly Solve[] = [],
+  specialAttemptTimes: readonly number[] = [],
 ): number[] {
   const current = now.getFullYear();
+  const specialYears = specialAttemptTimes.filter((time) => Number.isFinite(time) && time <= now.getTime())
+    .map((time) => new Date(time).getFullYear());
   if (accountCreatedAt !== null) {
     const created = new Date(accountCreatedAt).getFullYear();
     const first = Number.isFinite(created) && created >= 2000 && created <= current ? created : current;
-    return Array.from({ length: current - first + 1 }, (_, i) => current - i);
+    return [...new Set([...Array.from({ length: current - first + 1 }, (_, i) => current - i), ...specialYears])].sort((a, b) => b - a);
   }
   return [...new Set([
     current,
+    ...specialYears,
     ...guestSolves.filter((solve) => Number.isFinite(solve.completedAt) && solve.completedAt <= now.getTime())
       .map((solve) => new Date(solve.completedAt).getFullYear()),
   ])].sort((a, b) => b - a);

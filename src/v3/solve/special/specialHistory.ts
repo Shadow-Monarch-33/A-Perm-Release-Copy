@@ -15,6 +15,7 @@ export type SpecialAttemptInput = {
 };
 export type SpecialAttempt = SpecialAttemptInput & { id: string; recordedAt: number };
 export const SPECIAL_PRACTICE_STORAGE_KEY = "aperm-special-practice-v1";
+export const SPECIAL_PRACTICE_CHANGED = "aperm-special-practice-changed";
 export const specialEventNames: Record<SpecialEventId, string> = {
   "333fm": "3×3 FMC",
   "333mbf": "3×3 Multi-BLD",
@@ -47,6 +48,9 @@ export function saveSpecialAttempt(
   if (!isAttempt(attempt)) throw new Error("This practice result could not be saved.");
   const rows = [attempt, ...readSpecialHistory(storage)];
   storage.setItem(SPECIAL_PRACTICE_STORAGE_KEY, JSON.stringify(rows));
+  if (typeof window !== "undefined" && storage === window.localStorage) {
+    window.dispatchEvent(new Event(SPECIAL_PRACTICE_CHANGED));
+  }
   return rows;
 }
 export function specialDuration(ms: number): string {

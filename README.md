@@ -79,7 +79,7 @@ npm run dev
 
 Open [localhost:6002](http://localhost:6002/#/solve). No credentials, Docker, or backend are needed for guest mode. On Solve, hold **Space** (or press and hold the timer on touch), release when ready, then press or tap to stop. Change inspection and hold duration in **Settings**.
 
-Under **Solve → Special events**, **3×3 FMC** checks a written solution and scores its move count, while **3×3 Multi-BLD** times one multi-cube attempt and scores it from the cubes you report solved. Both use separate, device-local practice history rather than regular timed solves.
+Under **Solve → Special events**, **3×3 FMC** checks a written solution and scores its move count, while **3×3 Multi-BLD** times one multi-cube attempt and scores it from the cubes you report solved. Profile shows their personal bests, attempt counts, and practice activity from this device. They stay separate from timed solve history and averages.
 
 Browser storage is specific to each device, browser profile, and origin. Use the backup tools in Settings if you need to move guest data or keep a copy before clearing your browser.
 

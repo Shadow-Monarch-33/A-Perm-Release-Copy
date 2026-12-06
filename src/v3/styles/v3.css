@@ -5776,3 +5776,7 @@
   border-color: color-mix(in srgb, var(--v3-green) 32%, var(--v3-line));
 }
 .v3-profile-page .v3-profile-inbox-entry { width: 36px; justify-content: center; padding-inline: 6px; }
+
+/* Special-event records are static, with wrapping labels on narrow screens. */
+.v3-profile-special-table :is(th, td) { white-space: normal; }
+.v3-profile-special-table tbody tr { cursor: default; }

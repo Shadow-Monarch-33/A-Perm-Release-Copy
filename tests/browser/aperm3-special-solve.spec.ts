@@ -36,6 +36,11 @@ test("FMC grades a real scramble and stays separate from the ordinary timer", as
   await choose(page, "3×3 FMC");
   await page.getByRole("button", { name: "Practice history" }).click();
   await expect(page.locator(".special-history summary")).toContainText(/\d+ moves?/);
+  await page.goto("/#/profile");
+  const stats = page.getByRole("article", { name: "Special event stats" });
+  await expect(stats.getByRole("row", { name: /3×3 FMC/ })).toContainText(/\d+ moves.*1 \/ 1/);
+  await expect(page.getByText("1 solve + 1 special attempt in the last year")).toBeVisible();
+  await expect(page.getByTestId("v3-profile-kpi-count")).toHaveText("1");
 });
 
 test("Multi-BLD hides its scrambles while timing and saves a scored attempt on mobile", async ({ page }) => {
@@ -62,4 +67,10 @@ test("Multi-BLD hides its scrambles while timing and saves a scored attempt on m
   await choose(page, "3×3 Multi-BLD");
   await page.getByRole("button", { name: "Practice history" }).click();
   await expect(page.locator(".special-history summary")).toContainText("2/2");
+  await page.goto("/#/profile");
+  const stats = page.getByRole("article", { name: "Special event stats" });
+  await expect(stats.getByRole("row", { name: /3×3 Multi-BLD/ })).toContainText(/2\/2.*2 pts.*1 \/ 1/);
+  await expect(page.getByText("0 solves + 1 special attempt in the last year")).toBeVisible();
+  await expect(page.getByTestId("v3-profile-heatmap").locator('[data-count="1"]')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
