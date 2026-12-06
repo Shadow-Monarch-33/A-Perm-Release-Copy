@@ -168,18 +168,18 @@ const RAW_CMLL_42_CASES: CMLLCase[] = [
   {
     "id": "cmll-pi4",
     "group": "Pi",
-    "name": "Pi4 · Forward Slash",
+    "name": "Pi4 · Columns",
     "groupName": "Bruno",
-    "recognition": "Forward slash, right swap.",
+    "recognition": "Columns matched, front swap.",
     "alg": "R U R' U F' R U2 R' U2 R' F R",
     "setup": "R' F' R U2' R U2' R' F U' R U' R'"
   },
   {
     "id": "cmll-pi5",
     "group": "Pi",
-    "name": "Pi5 · Columns",
+    "name": "Pi5 · Forward Slash",
     "groupName": "Bruno",
-    "recognition": "Columns matched, front swap.",
+    "recognition": "Forward slash, right swap.",
     "alg": "R U2 R' U' R U R' U2 R' F R F'",
     "setup": "F R' F' R U2' R U' R' U R U2' R'"
   },
@@ -195,54 +195,54 @@ const RAW_CMLL_42_CASES: CMLLCase[] = [
   {
     "id": "cmll-u1",
     "group": "U",
-    "name": "U1 · Front Row",
+    "name": "U1 · Forward Slash",
     "groupName": "Headlights",
-    "recognition": "Opposite colors in front, matching bars on sides. Solves corners without swap.",
+    "recognition": "Side stickers form a forward-slash (/) pattern.",
     "alg": "R2 D R' U2 R D' R' U2 R'",
     "setup": "R U2' R D R' U2' R D' R2'"
   },
   {
     "id": "cmll-u2",
     "group": "U",
-    "name": "U2 · Back Row",
+    "name": "U2 · Front Row",
     "groupName": "Headlights",
-    "recognition": "Matching color in front, back/diagonal corner swap.",
+    "recognition": "The front row of side stickers matches.",
     "alg": "R' U' R U' R' U2 R2 U R' U R U2 R'",
     "setup": "R U2' R' U' R U' R2' U2' R U R' U R"
   },
   {
     "id": "cmll-u3",
     "group": "U",
-    "name": "U3 · Rows",
+    "name": "U3 · Back Row",
     "groupName": "Headlights",
-    "recognition": "Two matching rows in front and back.",
+    "recognition": "The back row of side stickers matches.",
     "alg": "R' U2 R F U' R' U' R U F'",
     "setup": "F U' R' U R U F' R' U2' R"
   },
   {
     "id": "cmll-u4",
     "group": "U",
-    "name": "U4 · Columns",
+    "name": "U4 · Backslash",
     "groupName": "Headlights",
-    "recognition": "Front swap with matched headlights.",
+    "recognition": "Side stickers form a backslash pattern.",
     "alg": "R2 D' R U2 R' D R U2 R",
     "setup": "R' U2' R' D' R U2' R' D R2'"
   },
   {
     "id": "cmll-u5",
     "group": "U",
-    "name": "U5 · Forward Slash",
+    "name": "U5 · Checkerboard",
     "groupName": "Headlights",
-    "recognition": "Forward slash color pattern, right swap.",
+    "recognition": "Side stickers form a checkerboard (X) pattern.",
     "alg": "r U' r' U r' D' r U' r' D r",
     "setup": "r' D' r U r' D r U' r U r'"
   },
   {
     "id": "cmll-u6",
     "group": "U",
-    "name": "U6 · Backslash",
+    "name": "U6 · Rows",
     "groupName": "Headlights",
-    "recognition": "Back slash color pattern, left swap.",
+    "recognition": "Both the front and back rows of side stickers match.",
     "alg": "R' F R U' R' U' R U R' F' R U R' U' R' F R F' R",
     "setup": "R' F R' F' R U R U' R' F R U' R' U R U R' F' R"
   },
@@ -312,9 +312,9 @@ const RAW_CMLL_42_CASES: CMLLCase[] = [
   {
     "id": "cmll-l2",
     "group": "L",
-    "name": "L2 · Pure",
+    "name": "L2 · Bowtie (Good)",
     "groupName": "Bowtie",
-    "recognition": "Pure bowtie finish.",
+    "recognition": "Bowtie orientation; compare the side stickers with the diagram.",
     "alg": "F R' F' R U R U' R'",
     "setup": "R U R' U' R' F R F'"
   },
@@ -348,7 +348,7 @@ const RAW_CMLL_42_CASES: CMLLCase[] = [
   {
     "id": "cmll-l6",
     "group": "L",
-    "name": "L6 · Pure Bowtie",
+    "name": "L6 · Pure",
     "groupName": "Bowtie",
     "recognition": "Back row matched, left swap.",
     "alg": "R U R' U R U' R' U R U' R' U R U2 R'",
@@ -438,9 +438,9 @@ const RAW_CMLL_42_CASES: CMLLCase[] = [
   {
     "id": "cmll-as4",
     "group": "AS",
-    "name": "AS4 · Forward Slash",
+    "name": "AS4 · X",
     "groupName": "Anti-Sune",
-    "recognition": "Forward slash, left swap.",
+    "recognition": "Diagonal corner swap, Anti-Sune orientation.",
     "alg": "R U2 R' U2 L' U R U' R' L",
     "setup": "L' R U R' U' L U2' R U2' R'"
   },
@@ -456,9 +456,9 @@ const RAW_CMLL_42_CASES: CMLLCase[] = [
   {
     "id": "cmll-as6",
     "group": "AS",
-    "name": "AS6 · X",
+    "name": "AS6 · Forward Slash",
     "groupName": "Anti-Sune",
-    "recognition": "Diagonal corner swap, Anti-Sune orientation.",
+    "recognition": "Forward slash, left swap.",
     "alg": "r' F R F' r U R'",
     "setup": "R U' r' F R' F' r"
   }

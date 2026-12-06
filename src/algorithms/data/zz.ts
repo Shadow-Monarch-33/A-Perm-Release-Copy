@@ -292,13 +292,13 @@ export const ZZ_WALKTHROUGH = {
     },
     {
       title: "Step 2: Left F2L Block",
-      target: "Solve the two left F2L pairs using only <L, U>",
+      target: "Finish the left F2L pairs using only <L, U> (here the back-left pair is already solved)",
       moves: "L' U' L U L' U' L U2 L' U L",
       explanation: "Builds the left 1×2×3 block completely rotationless with left and top turns.",
     },
     {
       title: "Step 3: Right F2L Block",
-      target: "Solve the two right F2L pairs using only <R, U>",
+      target: "Finish the right F2L pairs using only <R, U> (here the back-right pair is already solved)",
       moves: "R U' R' U R U R' U2 R U' R'",
       explanation: "Finishes the first two layers using right and top turns without any cube rotations.",
     },
