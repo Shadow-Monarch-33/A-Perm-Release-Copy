@@ -1,3 +1,4 @@
+import type { PendingEventId } from "../../core/events";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -44,6 +45,7 @@ export function SolveView({
   penaltySolve,
   publicationStatus,
   onEventChange,
+  onSpecialEventChange,
   onRefreshScramble,
   onActiveChange,
   onComplete,
@@ -88,6 +90,7 @@ export function SolveView({
   penaltySolve?: Solve;
   publicationStatus: PublicationSyncStatus;
   onEventChange: (eventId: EventId) => void;
+  onSpecialEventChange: (eventId: PendingEventId) => void;
   onRefreshScramble: () => void;
   onActiveChange: (active: boolean) => void;
   onComplete: (
@@ -181,6 +184,7 @@ export function SolveView({
             compact
             currentEvent={currentEvent}
             onSelect={onEventChange}
+            onSelectSpecial={onSpecialEventChange}
             onPointerSelect={focusSolveTimer}
             disabled={locked}
           />

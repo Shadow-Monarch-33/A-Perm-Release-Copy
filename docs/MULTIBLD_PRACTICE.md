@@ -1,0 +1,12 @@
+# 3×3 Multi-BLD practice
+
+A Perm is a physical-cube practice timer, not a judge or official scramble program. Set at least two cubes. The count locks when preparing the attempt. A helper can scramble one cube at a time, with independent blindfold scrambles, and cover them. There is no untimed inspection or suggested solved count. Start the timer, uncover the cubes, memorize and execute. After stopping, enter the number actually solved by the stop time. Open **Penalties** to apply cumulative +2s or disqualify an attempt. Cancel discards instead of recording a DNF.
+
+## Decisions verified against primary sources
+
+- [WCA Article H](https://www.worldcubeassociation.org/regulations/#H1a): minimum two cubes, submitted count fixed. H1b/H1b1: ten minutes per cube up to one hour. At the cutoff the attempt is **scored**, not automatically lost. H1d/H1d++: apply cumulative +2 penalties after measuring stop time, even if the final reported time exceeds the cutoff.
+- [WCA blindfold procedure](https://www.worldcubeassociation.org/regulations/#B2d1): no separate inspection; timing includes memorization. For self-practice, use a helper if possible to avoid seeing the states beforehand. The app cannot judge blindfold compliance or puzzle alignment.
+- [WCA 9f2](https://www.worldcubeassociation.org/regulations/#9f2) and [9f12c](https://www.worldcubeassociation.org/regulations/#9f12c): truncate elapsed time to whole seconds; score solved minus missed. A negative score or only one solved is DNF. Thus 1/2 is DNF, 2/4 is a valid zero, 2/5 is DNF. For a tied score, prefer less recorded time, then fewer misses. All DNFs tie.
+- [cubing.js scramble API](https://js.cubing.net/cubing/scramble/) and [upstream event checklist](https://github.com/cubing/cubing.js/issues/250): generate one independent `333mbf` random-state oriented scramble per cube using cubing.js; no ordinary 3×3 or ad hoc fallback. The pinned-compatible 0.63.x generator dispatches `333mbf` and `333bf` to the same oriented generator. Duplicate sequences are retried rather than reused.
+
+History records solved/attempted, points, truncated final time including any penalties, penalty duration, outcome and all scrambles in one local practice record. No timed-event Ao5, cloud post, or attendance claims. Timer checks a deadline on resume after a background tab; practice doesn't keep running across hard reloads, so a running or unrecorded attempt warns before leaving.

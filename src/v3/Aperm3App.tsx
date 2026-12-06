@@ -1,3 +1,6 @@
+import { PuzzleSelector } from "../components/PuzzleSelector";
+import { SpecialSolveWorkspace } from "./solve/special/SpecialSolveWorkspace";
+import type { PendingEventId } from "../core/events";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bell, Search } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router";
@@ -108,6 +111,8 @@ export default function Aperm3App() {
   const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
 
   const [soloActive, setSoloActive] = useState(false);
+  const [specialEvent, setSpecialEvent] = useState<PendingEventId | null>(null);
+  const [specialActive, setSpecialActive] = useState(false);
   const [execActive, setExecActive] = useState(false);
   const [raceActive, setRaceActive] = useState(false);
   const [battleRoomJoined, setBattleRoomJoined] = useState(false);
@@ -139,6 +144,7 @@ export default function Aperm3App() {
     }
   }, [account?.oauthError, account?.scope.kind]);
 
+  useSyncActivity("v3-special-timer", specialActive, "timer", "Special event practice");
   useSyncActivity("v3-solo-timer", soloActive, "timer", "Solo timer");
   useSyncActivity("v3-exec-timer", execActive, "timer", "Execution timer");
   useSyncActivity("v3-race-timer", raceActive, "timer", "Race timer");
@@ -330,6 +336,7 @@ export default function Aperm3App() {
       return;
     }
     if (mode === "solve" && !isSecondaryRoute) {
+      if (specialEvent) return;
       const id = requestAnimationFrame(() => {
         focusTimerSurface(coordinator, "solo-timer");
       });
@@ -350,6 +357,7 @@ export default function Aperm3App() {
     isSecondaryRoute,
     onSocialRoute,
     peopleTab,
+    specialEvent,
     activity.hasActiveTimer,
     settingsOpen,
     sessionOpen,
@@ -362,8 +370,9 @@ export default function Aperm3App() {
   ]);
 
   const onSolveScreen = mode === "solve" && !isSecondaryRoute;
+  const onRegularSolveScreen = onSolveScreen && !specialEvent;
   const solveEnabled =
-    onSolveScreen &&
+    onRegularSolveScreen &&
     !settingsOpen &&
     !sessionOpen &&
     !optionsOpen &&
@@ -420,8 +429,18 @@ export default function Aperm3App() {
         <UpdateNotice />
         <Outlet />
 
+        {onSolveScreen && specialEvent && (
+          <SpecialSolveWorkspace key={specialEvent} eventId={specialEvent} onActiveChange={setSpecialActive}
+            selector={(locked) => <PuzzleSelector compact currentEvent={currentEvent}
+              activeSpecialEvent={specialEvent} onSelectSpecial={setSpecialEvent}
+              disabled={locked || activity.isLocked}
+              onSelect={(eventId) => { setSpecialEvent(null); changeEvent(eventId); }}
+            />}
+          />
+        )}
+
         <SolveView
-          visible={onSolveScreen}
+          visible={onRegularSolveScreen}
           currentEvent={currentEvent}
           scramble={scramble}
           loading={scrambleLoading}
@@ -439,6 +458,7 @@ export default function Aperm3App() {
           penaltySolve={penaltySolve}
           publicationStatus={publication.status}
           onEventChange={changeEvent}
+          onSpecialEventChange={setSpecialEvent}
           onRefreshScramble={() => refreshScramble(currentEvent)}
           onActiveChange={(next) => {
             setSoloActive(next);

@@ -8,6 +8,7 @@ import {
   isEventId,
   type EventId,
   type PendingEventDefinition,
+  type PendingEventId,
   type PuzzleDefinition,
 } from "../core/events";
 import { isPointerActivation } from "../input/focus";
@@ -51,16 +52,20 @@ export function PuzzleSelector({
   disabled = false,
   compact = false,
   onPointerSelect,
+  activeSpecialEvent,
+  onSelectSpecial,
 }: {
   currentEvent: EventId;
   onSelect: (eventId: EventId) => void;
   disabled?: boolean;
   compact?: boolean;
   onPointerSelect?: () => void;
+  activeSpecialEvent?: PendingEventId;
+  onSelectSpecial?: (eventId: PendingEventId) => void;
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const activePuzzle = getPuzzle(currentEvent);
+  const activePuzzle = (activeSpecialEvent && PENDING_BY_ID.get(activeSpecialEvent)) || getPuzzle(currentEvent);
 
   useEffect(() => {
     if (disabled && open) {
@@ -77,7 +82,7 @@ export function PuzzleSelector({
   function renderOption(id: (typeof EVENT_SELECTOR_ORDER)[number]) {
     if (isEventId(id)) {
       const p = PUZZLE_BY_ID.get(id)!;
-      const isSelected = p.id === currentEvent;
+      const isSelected = !activeSpecialEvent && p.id === currentEvent;
       return (
         <button
           key={p.id}
@@ -115,25 +120,34 @@ export function PuzzleSelector({
     }
     const pending = PENDING_BY_ID.get(id);
     if (!pending) return null;
+    const isSelected = pending.id === activeSpecialEvent;
     return (
       <button
         key={pending.id}
         type="button"
-        className="puzzle-option puzzle-option--pending"
-        disabled
-        aria-disabled="true"
+        className={`puzzle-option${onSelectSpecial ? "" : " puzzle-option--pending"}${isSelected ? " selected" : ""}`}
+        disabled={disabled || !onSelectSpecial}
+        aria-disabled={disabled || !onSelectSpecial}
+        onClick={() => {
+          if (!disabled && onSelectSpecial) {
+            onSelectSpecial(pending.id);
+            setOpen(false);
+          }
+        }}
         role="option"
-        aria-selected="false"
-        title={pending.description}
+        aria-selected={isSelected}
+        aria-label={onSelectSpecial ? pending.name : undefined}
+        title={onSelectSpecial ? undefined : pending.description}
       >
         <span className="puzzle-option-badge">{pending.glyph}</span>
         <div className="puzzle-option-meta">
           <strong className="puzzle-option-name">
             {pending.name}
-            <span className="puzzle-pending-tag">{compact ? "Soon" : pending.badge}</span>
+            {!onSelectSpecial && <span className="puzzle-pending-tag">{compact ? "Soon" : pending.badge}</span>}
           </strong>
           {!compact && <span className="puzzle-option-desc">{pending.description}</span>}
         </div>
+        {isSelected && <Check size={16} className="puzzle-option-check" />}
       </button>
     );
   }
@@ -182,8 +196,8 @@ export function PuzzleSelector({
         </div>
         <div className="puzzle-popover-body" role="listbox" aria-label="Puzzle events">
           {compact ? PICKER_GROUPS.map(({ label, ids }) => (
-            <div key={label} className="puzzle-group" role="group" aria-label={label}>
-              <h3 className="puzzle-group-title" aria-hidden="true">{label}</h3>
+            <div key={label} className="puzzle-group" role="group" aria-label={onSelectSpecial && label === "Not timed yet" ? "Special events" : label}>
+              <h3 className="puzzle-group-title" aria-hidden="true">{onSelectSpecial && label === "Not timed yet" ? "Special events" : label}</h3>
               <div className="puzzle-event-list">{ids.map(renderOption)}</div>
             </div>
           )) : (
