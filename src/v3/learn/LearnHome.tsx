@@ -62,7 +62,7 @@ export function LearnHome({
 
       <section className="v3-ledger-section" aria-label="Basics">
         <h2>Basics</h2>
-        <div className="v3-ledger-workshops">
+        <div className="v3-ledger-core">
           <button
             type="button"
             className="v3-ledger-card v3-ledger-workshop"
