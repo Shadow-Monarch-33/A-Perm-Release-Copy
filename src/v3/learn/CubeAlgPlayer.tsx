@@ -9,13 +9,15 @@ function prefersReducedMotion() {
 }
 
 /**
- * A solved 3D cube that plays an alg (one move or several) as soon as it opens.
+ * A 3D cube that plays an alg (one move or several) as soon as it opens.
+ * It starts solved, or from `setup` when given (e.g. to watch an inverse undo an alg).
  * Remount it (key={alg}) to play something else.
  */
 export function CubeAlgPlayer({
   title,
   subtitle,
   alg,
+  setup,
   onClose,
   quarterMs = 900,
   halfMs = 1400,
@@ -23,6 +25,8 @@ export function CubeAlgPlayer({
   title: string;
   subtitle?: string;
   alg: string;
+  /** Moves already done before the alg starts. */
+  setup?: string;
   onClose: () => void;
   quarterMs?: number;
   halfMs?: number;
@@ -69,7 +73,7 @@ export function CubeAlgPlayer({
 
   const done = step >= moves.length;
   const current = moves[step];
-  const setupAlg = moves.slice(0, step).join(" ") || undefined;
+  const setupAlg = [setup, ...moves.slice(0, step)].filter(Boolean).join(" ") || undefined;
   const label = moves.length > 1 ? alg : title;
 
   return (
