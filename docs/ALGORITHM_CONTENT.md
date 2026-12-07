@@ -1,6 +1,6 @@
 # CubeLab algorithm content — PLL and OLL
 
-Phase 4D retains **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. The CFOP two-look OLL/PLL routes supply 10/6 stage roles by sharing 16 existing records, with no added unique algorithms. See [two-look prerequisites, partial goals and proof](TWO_LOOK_CONTENT.md). Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
+The library retains **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. The CFOP two-look OLL/PLL routes supply 10/6 stage roles by sharing 16 existing records, with no added unique algorithms. See [two-look prerequisites, partial goals and proof](TWO_LOOK_CONTENT.md). Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
 
 ## Methods and documented routes
 
@@ -61,8 +61,8 @@ Methods, stages, reusable families, cases, variants and references are typed sep
 
 Future phases may add F2L, CMLL and other collections only with the same case/state verification and provenance. No trainer, spaced repetition, progress tracking, account, backend or social feature is implemented here.
 
-## Phase 4D method applicability audit
+## Method applicability audit
 
-All fifteen ordered method records were checked against creator or reputable references. [The full audit](../outputs/phase4d/METHOD_AUDIT.md) records every source, distinction and unavailable creator-page fallback. Shared `familyIds`/variant references are descriptive; `collectionRoutes` separately permits the two validated CFOP OLL/PLL stage-family pairs with prerequisites. Belt and beginner LBL no longer inherit global OLL/PLL case buttons; unpopulated families have no fake overview action. Other methods retain informative stage descriptions and source metadata without runnable method-specific verification claims.
+All fifteen ordered method records were checked against creator or reputable references. The method audit recorded every source, distinction and unavailable creator-page fallback. Shared `familyIds`/variant references are descriptive; `collectionRoutes` separately permits the two validated CFOP OLL/PLL stage-family pairs with prerequisites. Belt and beginner LBL no longer inherit global OLL/PLL case buttons; unpopulated families have no fake overview action. Other methods retain informative stage descriptions and source metadata without runnable method-specific verification claims.
 
 Belt legitimately reuses ordinary OLL/PLL in documented variants, but its U/D setup, orientation exceptions, parity correction and two-layer workflow are not implemented or validated here. ZZ's finish is accurately called OCLL/PLL after EO-preserving F2L. Columns First clarifies three-piece column geometry. No algorithm sequence, case setup, fixture, favorite ID, license notice or verified OLL/PLL/two-look dataset changed. Method-page reference panels were removed visually; all attribution remains in source and this documentation.

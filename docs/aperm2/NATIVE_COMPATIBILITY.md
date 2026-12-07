@@ -1,4 +1,4 @@
-# A Perm 2.0 — Native Compatibility & Data Recovery (N17 / N18)
+# A Perm — Native Compatibility & Data Recovery
 
 - **Date:** 2026-11-19
 - **Branch:** `feature/multiplayer-phase9`

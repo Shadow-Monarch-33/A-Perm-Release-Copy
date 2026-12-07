@@ -9,13 +9,7 @@ dev-dist/
 .eslintcache
 
 # Testing & generated artifacts
-# (Keep linked markdown verification/audit docs under outputs/ tracked)
-outputs/**/*.png
-outputs/**/*.jpg
-outputs/**/*.jpeg
-outputs/**/*.webp
-outputs/**/*.webm
-outputs/**/*.zip
+outputs/
 test-results/
 playwright-report/
 blob-report/
@@ -67,11 +61,8 @@ pnpm-debug.log*
 .tmp/
 tmp/
 work/
-.taste-skill/inspect/
-.taste-skill/phase2/
-.impeccable/questions/
-.impeccable/review/
-.impeccable/*.local.json
+.taste-skill/
+.impeccable/
 
 supabase/.temp/
 supabase/.branches/

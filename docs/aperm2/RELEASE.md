@@ -1,4 +1,4 @@
-# A Perm 2.0 — Release & Operations Guide (N18)
+# A Perm — Release & Operations Guide
 
 ## 1. Local Development
 

@@ -1,6 +1,6 @@
-# A Perm 2.0 — Public Beta Deployment Runbook (N22.7)
+# A Perm — Public Beta Deployment Runbook
 
-> **Launch Status:** Code-side hardening (`N22.1`–`N22.6`) is implemented, while **production launch remains gated** on finalizing operator/legal contacts, domain DNS, Cloudflare Worker secrets, WAF rate limiting, and CSP / `ALLOWED_ORIGINS` exact-origin alignment.
+> **Launch Status:** Code-side hardening is implemented, while **production launch remains gated** on finalizing operator/legal contacts, domain DNS, Cloudflare Worker secrets, WAF rate limiting, and CSP / `ALLOWED_ORIGINS` exact-origin alignment.
 > Run `npm run check:release:prod` to verify all automated launch blockers are resolved before promoting to production.
 
 ---
