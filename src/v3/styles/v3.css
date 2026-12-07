@@ -1005,11 +1005,11 @@
   color: var(--v3-green);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer.inspection.plus .timer-digits {
-  color: var(--v3-amber);
+.v3-shell .v3-solve-page .timer-area.immersive-timer[data-inspection-tone="normal"] .timer-digits {
+  color: var(--v3-green);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer.inspection.dnf .timer-digits {
+.v3-shell .v3-solve-page .timer-area.immersive-timer[data-inspection-tone="late"] .timer-digits {
   color: var(--v3-red);
 }
 

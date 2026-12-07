@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import {
   formatTime,
+  INSPECTION_ALERT_MS,
   isInspecting,
   inspectionStage,
   type TimerState,
@@ -140,6 +141,7 @@ export function TimerFace({
       data-timer-ready={enabled ? "true" : "false"}
       data-immersive={isImmersive ? "true" : "false"}
       data-phase={state.phase}
+      data-inspection-tone={inspecting ? (state.inspectionElapsed >= INSPECTION_ALERT_MS ? "late" : "normal") : undefined}
       role="button"
       tabIndex={0}
       aria-label={`${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or Enter when focused, or press and hold here, release when ready, then press to stop.`}

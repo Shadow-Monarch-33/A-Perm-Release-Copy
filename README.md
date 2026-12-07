@@ -6,6 +6,8 @@
 
 _Screenshots are from a local preview with demo solve data._
 
+**Keyboard Cube:** Open **Solve → Keyboard** to speedsolve a virtual 3×3 without a physical cube. [Controls and timing](docs/KEYBOARD_CUBE.md).
+
 ## What you can do
 
 | Workspace | What it does |

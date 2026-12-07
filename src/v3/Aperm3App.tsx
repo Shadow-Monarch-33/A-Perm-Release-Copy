@@ -54,6 +54,8 @@ import {
   subscribePendingShare,
 } from "../app/legacyLinks";
 
+const KeyboardSolve = lazy(() => import("./solve/keyboard/KeyboardSolve"));
+const KEYBOARD_PATH = "/solve/keyboard";
 const SocialHub = lazy(() => import("./social").then(({ SocialHub }) => ({ default: SocialHub })));
 const SocialPublicProfile = lazy(() => import("./social").then(({ SocialPublicProfile }) => ({ default: SocialPublicProfile })));
 const legacyCardIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -76,6 +78,7 @@ export default function Aperm3App() {
   const coordinator = useOptionalInputCoordinator();
 
   const mode = v3ModeFromPathname(location.pathname);
+  const onKeyboardRoute = /^\/solve\/keyboard\/?$/.test(location.pathname);
   const onLegalRoute = isLegalPath(location.pathname);
   const onProfileRoute = isProfilePath(location.pathname);
   const publicCardId = /^\/u\/([^/]+)\/?$/.exec(location.pathname)?.[1];
@@ -219,9 +222,15 @@ export default function Aperm3App() {
     [currentEvent],
   );
 
+  const physicalScrambleEvent = useRef<EventId | null>(null);
+  const wasKeyboardRoute = useRef(onKeyboardRoute);
   useEffect(() => {
+    const returning = wasKeyboardRoute.current;
+    wasKeyboardRoute.current = onKeyboardRoute;
+    if (onKeyboardRoute || (returning && physicalScrambleEvent.current === currentEvent)) return;
+    physicalScrambleEvent.current = currentEvent;
     refreshScramble(currentEvent);
-  }, [currentEvent, refreshScramble]);
+  }, [currentEvent, onKeyboardRoute, refreshScramble]);
 
   const changeEvent = useCallback(
     (nextEvent: EventId) => {
@@ -335,7 +344,7 @@ export default function Aperm3App() {
     ) {
       return;
     }
-    if (mode === "solve" && !isSecondaryRoute) {
+    if (mode === "solve" && !isSecondaryRoute && !onKeyboardRoute) {
       if (specialEvent) return;
       const id = requestAnimationFrame(() => {
         focusTimerSurface(coordinator, "solo-timer");
@@ -356,6 +365,7 @@ export default function Aperm3App() {
     mode,
     isSecondaryRoute,
     onSocialRoute,
+    onKeyboardRoute,
     peopleTab,
     specialEvent,
     activity.hasActiveTimer,
@@ -369,7 +379,7 @@ export default function Aperm3App() {
     coordinator,
   ]);
 
-  const onSolveScreen = mode === "solve" && !isSecondaryRoute;
+  const onSolveScreen = mode === "solve" && !isSecondaryRoute && !onKeyboardRoute;
   const onRegularSolveScreen = onSolveScreen && !specialEvent;
   const solveEnabled =
     onRegularSolveScreen &&
@@ -429,6 +439,14 @@ export default function Aperm3App() {
         <UpdateNotice />
         <Outlet />
 
+        {onKeyboardRoute && (
+          <Suspense fallback={<p className="v3-stage-container" role="status">Loading Keyboard Cube…</p>}>
+            <KeyboardSolve key={presenceAccountId ?? "guest"} scope={presenceAccountId ?? "guest"} preferences={preferences}
+              enabled={!settingsOpen && !authModalOpen && !accountDrawerOpen && !activity.entries.some(e=>e.kind==="timer" && e.id!=="v3-keyboard-cube")}
+              onBack={() => routerNavigate("/solve")} />
+          </Suspense>
+        )}
+
         {onSolveScreen && specialEvent && (
           <SpecialSolveWorkspace key={specialEvent} eventId={specialEvent} onActiveChange={setSpecialActive}
             selector={(locked) => <PuzzleSelector compact currentEvent={currentEvent}
@@ -459,6 +477,11 @@ export default function Aperm3App() {
           publicationStatus={publication.status}
           onEventChange={changeEvent}
           onSpecialEventChange={setSpecialEvent}
+          onKeyboardMode={() => {
+            if (activity.isLocked) return;
+            publication.flushPending();
+            void routerNavigate(KEYBOARD_PATH);
+          }}
           onRefreshScramble={() => refreshScramble(currentEvent)}
           onActiveChange={(next) => {
             setSoloActive(next);

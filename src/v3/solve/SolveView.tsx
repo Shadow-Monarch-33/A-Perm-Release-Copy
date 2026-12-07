@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   History as HistoryIcon,
+  Keyboard,
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
@@ -46,6 +47,7 @@ export function SolveView({
   publicationStatus,
   onEventChange,
   onSpecialEventChange,
+  onKeyboardMode,
   onRefreshScramble,
   onActiveChange,
   onComplete,
@@ -91,6 +93,7 @@ export function SolveView({
   publicationStatus: PublicationSyncStatus;
   onEventChange: (eventId: EventId) => void;
   onSpecialEventChange: (eventId: PendingEventId) => void;
+  onKeyboardMode: () => void;
   onRefreshScramble: () => void;
   onActiveChange: (active: boolean) => void;
   onComplete: (
@@ -218,6 +221,11 @@ export function SolveView({
         </div>
 
         <div className="v3-solve-context-right">
+          <button type="button" className="v3-pill-btn" aria-label="Keyboard Cube" title="Keyboard Cube"
+            disabled={locked} onClick={onKeyboardMode}>
+            <Keyboard size={15} aria-hidden="true" />
+            <span className="v3-hide-narrow">Keyboard</span>
+          </button>
           <button
             type="button"
             className="v3-pill-btn v3-mobile-preview-btn"

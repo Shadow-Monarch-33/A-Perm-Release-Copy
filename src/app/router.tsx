@@ -113,6 +113,7 @@ export function createAppRouter() {
       children: [
         { index: true, element: null },
         { path: "solve", element: null },
+        { path: "solve/keyboard", element: null },
         { path: "learn", element: null },
         { path: "learn/:method", element: null },
         { path: "learn/:method/:stage", element: null },
