@@ -9,15 +9,23 @@ import {isExercise,type Exercise} from './records';
 export type ExecutionTarget={family:string;caseId:string;variantId:string};
 export type ExecutionCase={id:string;name:string;family:ImportFamily;variants:AlgorithmVariant[];signature?:string};
 export const executionFamilies=['pll','oll','f2l','cmll','coll'] as const;
-export async function executionCases(family:string):Promise<ExecutionCase[]>{
+function importedExecutionCase(c: Awaited<ReturnType<typeof loadImported>>[number]): ExecutionCase {
+ return {id:c.id,name:c.name,family:c.family,variants:[asVariant(c.variants[0])],signature:c.signature};
+}
+export async function executionCases(family:string, requestedImportedCaseId?:string):Promise<ExecutionCase[]>{
  if(!executionFamilies.some(f=>f===family))throw new Error('Unsupported execution family');
  if(family==='pll'||family==='oll')return algorithmCases.filter(c=>c.familyId===family).map(c=>({id:c.id,name:c.name,family,variants:[c.variants[0]]}));
  if(family==='cmll'){
   const kp=await puzzles['3x3x3'].kpuzzle();
-  return CMLL_42_CASES.map(c=>({id:c.id,name:c.name,family:'cmll',signature:signature('cmll',kp.defaultPattern().applyAlg(c.setup)),variants:[{id:`${c.id}-v1`,notation:c.alg,setup:c.setup,orientation:'Yellow up · White down',reference:{title:'Roux CMLL',url:'https://www.speedsolving.com/wiki/index.php/CMLL'}}]}));
+  const cases:ExecutionCase[] = CMLL_42_CASES.map(c=>({id:c.id,name:c.name,family:'cmll',signature:signature('cmll',kp.defaultPattern().applyAlg(c.setup)),variants:[{id:`${c.id}-v1`,notation:c.alg,setup:c.setup,orientation:'Yellow up · White down',reference:{title:'Roux CMLL',url:'https://www.speedsolving.com/wiki/index.php/CMLL'}}]}));
+  if(requestedImportedCaseId?.startsWith("import-logiqx-cmll-")){
+   const row=(await loadImported("cmll")).find(c=>c.id===requestedImportedCaseId);
+   if(row)cases.push(importedExecutionCase(row));
+  }
+  return cases;
  }
  const imported=await loadImported(family).catch(()=>{throw new Error('Execution collection unavailable');});
- return imported.map(c=>({id:c.id,name:c.name,family:c.family,variants:[asVariant(c.variants[0])],signature:c.signature}));
+ return imported.map(importedExecutionCase);
 }
 async function digest(text:string){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(n=>n.toString(16).padStart(2,'0')).join('');}
 export async function prepareExercise(c:ExecutionCase,v:AlgorithmVariant):Promise<Exercise>{

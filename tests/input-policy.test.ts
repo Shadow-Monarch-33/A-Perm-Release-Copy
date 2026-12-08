@@ -124,6 +124,30 @@ describe("Central input routing policy", () => {
     expect(up.nextHeldKeyOwner).toBeNull();
   });
 
+  it("preserves Space ownership if Enter is pressed, and leaves modifier shortcuts alone", () => {
+    const solo = makeSurface("solo-timer", { phase: "ready" });
+    const owner = { surfaceId: solo.id, code: "Space" } as const;
+    const target = () => bgTarget({ isSurfaceRoot: true });
+    const enter = routeKeyDown(
+      makeKey({ code: "Enter", key: "Enter" }), [solo], [], false, owner, target,
+    );
+    expect(enter.outcome).toEqual({
+      type: "press-start-or-stop", consumed: true, surfaceId: solo.id, claimKey: null,
+    });
+    expect(enter.nextHeldKeyOwner).toBe(owner);
+    expect(routeKeyUp("Enter", owner).outcome.consumed).toBe(false);
+    expect(routeKeyUp("Space", owner).outcome.consumed).toBe(true);
+
+    for (const key of [
+      makeKey({ ctrlKey: true }), makeKey({ metaKey: true, repeat: true }),
+      makeKey({ isComposing: true }), makeKey({ altKey: true }),
+    ]) {
+      expect(routeKeyDown(key, [solo], [], false, owner, target)).toEqual({
+        outcome: { type: "none", consumed: false }, nextHeldKeyOwner: owner,
+      });
+    }
+  });
+
   it("keeps Tab accessible, routes Escape to top overlay first, and enforces non-cancelling Battle/Ghost/Challenge modes", () => {
     const solo = makeSurface("solo-timer", { phase: "running", allowCancel: true });
     const tab = routeKeyDown(

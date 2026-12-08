@@ -3,6 +3,7 @@ import { useOptionalAccount } from "../../accounts/AccountProvider";
 import type { ExecutionTarget } from "../../execution/exercises";
 import { normalizePathname } from "../../app/routePaths";
 import { LearnHome } from "./LearnHome";
+import { isComingSoonWorkshop } from "./workshopAvailability";
 import {
   quickCaseSetStorageKey,
   rankQuickCaseSets,
@@ -128,6 +129,7 @@ export function LearnView({
   const navigate = useNavigate();
 
   const route = parseLearnRoute(location.pathname, location.search);
+  const workshopPaused = route.view === "method" && isComingSoonWorkshop(route.methodId);
   const account = useOptionalAccount();
   const quickCaseKey = quickCaseSetStorageKey(account?.scope ?? { kind: "guest" });
 
@@ -163,7 +165,7 @@ export function LearnView({
       hidden={!visible}
       data-testid="v3-screen-learn"
     >
-      {route.view === "home" && (
+      {(route.view === "home" || workshopPaused) && (
         <LearnHome
           onOpenMethod={(id) => navigate(`/learn/method/${encodeURIComponent(id)}`)}
           onOpenNotation={() => navigate(NOTATION_PATH)}
@@ -173,13 +175,13 @@ export function LearnView({
         />
       )}
 
-      {route.view === "notation" && <NotationView onBack={() => navigate("/learn")} />}
+{route.view === "notation" && <NotationView onBack={() => navigate("/learn")} />}
 
       {route.view === "algorithm-basics" && (
         <AlgorithmBasicsView onBack={() => navigate("/learn")} />
       )}
 
-      {route.view === "method" && (
+      {route.view === "method" && !workshopPaused && (
         <MethodOverview
           key={route.methodId}
           methodId={route.methodId}

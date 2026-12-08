@@ -22,7 +22,16 @@ const faceGridCoords: Record<string, readonly [number, number]> = {
   D: [1, 2],
 };
 
-export function ScramblePreview({
+export function ScramblePreview(props: {
+  scramble: string;
+  whiteTop?: boolean;
+  eventId?: EventId;
+  separatedFaces?: boolean;
+}) {
+  return <ScramblePreviewContent key={JSON.stringify([props.eventId, props.scramble, props.whiteTop, props.separatedFaces])} {...props} />;
+}
+
+function ScramblePreviewContent({
   scramble,
   whiteTop = false,
   eventId = "333",
@@ -33,6 +42,7 @@ export function ScramblePreview({
   eventId?: EventId;
   separatedFaces?: boolean;
 }) {
+  const compactSquare1 = eventId === "sq1" && separatedFaces;
   const [stickers, setStickers] = useState<Awaited<ReturnType<typeof scrambleStickers>> | null>(null);
   const [vectorSvg, setVectorSvg] = useState<SVGElement | null>(null);
   const [error, setError] = useState(false);
@@ -86,7 +96,9 @@ export function ScramblePreview({
   }, [vectorSvg]);
 
   if (error) {
-    return <p role="status">Preview unavailable for this puzzle. The scramble notation remains valid.</p>;
+    return <p role="status">{eventId === "sq1"
+      ? "Square-1 preview unavailable. Check the turns and slice positions."
+      : "Preview unavailable for this puzzle. The scramble notation remains valid."}</p>;
   }
 
   if (eventId === "333" || eventId === "333oh") {
@@ -174,7 +186,7 @@ export function ScramblePreview({
   return (
     <div
       ref={svgHostRef}
-      className="scramble-preview puzzle-preview-container"
+      className={`scramble-preview puzzle-preview-container${compactSquare1 ? " square1-solve-preview" : ""}`}
       role="img"
       aria-label={`${puzzle.name} scramble preview`}
     />

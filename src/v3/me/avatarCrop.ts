@@ -197,7 +197,10 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 export async function loadImageFromFile(file: File): Promise<HTMLImageElement> {
-  const dataUrl = await blobToDataUrl(file);
+  return loadImageFromDataUrl(await blobToDataUrl(file));
+}
+
+export function loadImageFromDataUrl(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);

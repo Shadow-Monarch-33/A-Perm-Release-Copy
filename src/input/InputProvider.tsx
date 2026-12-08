@@ -131,7 +131,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
       const surface = surfacesRef.current.get(outcome.surfaceId);
       if (!surface) return;
       if (outcome.type === "press-start-or-stop") {
-        if (!e.repeat) {
+        if (outcome.claimKey || surface.phase === "running") {
           surface.onPress("keyboard", e.timeStamp);
         }
       } else if (outcome.type === "cancel-attempt") {

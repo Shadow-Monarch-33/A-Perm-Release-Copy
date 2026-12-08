@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Ghost, Globe, Swords, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Flag, Ghost, Users } from "lucide-react";
 import { normalizePathname, v3RoomCodeFromPathname } from "../../app/routePaths";
 import { parseRoomQuery, peekLegacyShareType } from "../../app/legacyLinks";
 import type { Preferences } from "../../data/preferences";
@@ -8,6 +8,8 @@ import type { SolvingSession } from "../../data/sessions";
 import type { Solve } from "../../data/solves";
 import type { PublicSolve } from "../../challenges/communityApi";
 import { ChallengesLoader } from "../../challenges/ChallengesLoader";
+import { RaceExchange } from "./RaceExchange";
+import "./raceWorkbench.css";
 
 const Multiplayer = lazy(() =>
   import("../../multiplayer/Multiplayer").catch(() => ({
@@ -36,6 +38,12 @@ const CommunityHighlights = lazy(() =>
 );
 
 export type V3RaceSubview = "hub" | "battle" | "ghost" | "challenges" | "community";
+
+const SOLO_MODES = [
+  { id: "ghost", title: "Ghost Race", Icon: Ghost },
+  { id: "challenges", title: "Challenges", Icon: Flag },
+  { id: "community", title: "Community Highlights", Icon: Users },
+] as const;
 
 export function raceViewFromRoute({
   pathname,
@@ -116,6 +124,10 @@ export function RaceView({
     [location.pathname, location.search, incomingShareHash],
   );
 
+  const hubVisible = visible && view === "hub";
+  const stillOnHub = useRef(hubVisible);
+  stillOnHub.current = hubVisible;
+
   const [joinCode, setJoinCode] = useState("");
   const [liveVisited, setLiveVisited] = useState(view === "battle");
   const [ghostVisited, setGhostVisited] = useState(view === "ghost");
@@ -161,113 +173,12 @@ export function RaceView({
       className={`v3-stage-container v3-race-page ${view === "battle" ? "v3-race-battle" : ""}`}
       hidden={!visible}
       data-testid="v3-screen-race"
+      data-race-view={view}
     >
       {view === "hub" && (
-        <div className="v3-race-hub" data-testid="v3-race-hub">
-          <header className="v3-section-head">
-            <div>
-              <h1 data-v3-screen-heading>Race</h1>
-              <p className="v3-section-sub">
-                Race live or chase a time.
-              </p>
-            </div>
-          </header>
-
-          {/* Live Multiplayer Battle */}
-          <section className="v3-race-live-section" aria-label="Live 1v1 Battle">
-            <div className="v3-group-label">Live Multiplayer</div>
-            <div className="v3-race-hero v3-surface-card">
-              <div className="v3-race-hero-copy">
-                <div className="v3-race-title-line">
-                  <Swords size={20} aria-hidden="true" className="v3-race-accent" />
-                  <h2>Live 1v1 Battle</h2>
-                </div>
-                <p>
-                  Race on the same scrambles. Share a room code to invite a friend.
-                </p>
-                <div className="v3-race-hero-actions">
-                  <button
-                    type="button"
-                    className="v3-btn-primary"
-                    data-testid="v3-race-enter-battle"
-                    onClick={() => navigate("/race/battle")}
-                  >
-                    <span>Enter Live Battle</span>
-                    <ArrowRight size={15} />
-                  </button>
-
-                  <form className="v3-race-join-form" onSubmit={handleJoinSubmit}>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      value={joinCode}
-                      onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                      placeholder="Room code"
-                      aria-label="Enter 6-character battle room code"
-                      className="v3-race-code-input v3-mono"
-                      data-testid="v3-race-code-input"
-                    />
-                    <button
-                      type="submit"
-                      className="v3-btn-secondary"
-                      data-testid="v3-race-code-join-btn"
-                    >
-                      Join
-                    </button>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Solo & Async Competitive Destinations */}
-          <section className="v3-race-solo-section" aria-label="Solo and community race modes">
-            <div className="v3-group-label">Solo &amp; Community</div>
-            <div className="v3-race-grid" role="navigation" aria-label="Other race modes">
-              <button
-                type="button"
-                className="v3-race-tile v3-surface-muted"
-                data-testid="v3-race-card-ghost"
-                onClick={() => navigate("/race/ghost")}
-              >
-                <div className="v3-race-tile-head">
-                  <Ghost size={18} aria-hidden="true" />
-                  <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
-                </div>
-                <strong>Ghost Race</strong>
-                <p>Race against a past solve.</p>
-              </button>
-
-              <button
-                type="button"
-                className="v3-race-tile v3-surface-muted"
-                data-testid="v3-race-card-challenges"
-                onClick={() => navigate("/race/challenges")}
-              >
-                <div className="v3-race-tile-head">
-                  <Trophy size={18} aria-hidden="true" />
-                  <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
-                </div>
-                <strong>Challenges</strong>
-                <p>Sprints, Ao5 duels, PB hunts, and dailies.</p>
-              </button>
-
-              <button
-                type="button"
-                className="v3-race-tile v3-surface-muted"
-                data-testid="v3-race-card-community"
-                onClick={() => navigate("/race/community")}
-              >
-                <div className="v3-race-tile-head">
-                  <Globe size={18} aria-hidden="true" />
-                  <ArrowRight size={14} className="v3-tile-arrow" aria-hidden="true" />
-                </div>
-                <strong>Community Highlights</strong>
-                <p>Browse and race shared solves.</p>
-              </button>
-            </div>
-          </section>
-        </div>
+        <header className="v3-section-head v3-race-hub-heading">
+          <h1 data-v3-screen-heading>Race</h1>
+        </header>
       )}
 
       {view !== "hub" && !roomJoined && !raceActive && (
@@ -275,6 +186,7 @@ export function RaceView({
           <button
             type="button"
             className="v3-link-btn"
+            aria-label="Race Hub"
             data-testid="v3-race-back-hub"
             onClick={() => navigate("/race")}
           >
@@ -295,6 +207,8 @@ export function RaceView({
                 key={id}
                 type="button"
                 className={`v3-filter-pill ${view === id ? "is-active" : ""}`}
+                aria-current={view === id ? "page" : undefined}
+                data-race-destination={id}
                 onClick={() => navigate(dest)}
               >
                 {label}
@@ -303,6 +217,90 @@ export function RaceView({
           </div>
         </div>
       )}
+
+      {(challengesVisited || hubVisible || view === "challenges") && (
+        <div hidden={view !== "challenges" && !hubVisible} className="v3-race-pane v3-race-daily-workspace">
+          <ChallengesLoader
+            preferences={preferences}
+            solves={solves}
+            visible={visible && (view === "challenges" || hubVisible)}
+            embeddedInRace={view === "hub"}
+            onOpenWorkspace={() => {
+              if (stillOnHub.current) navigate("/race/challenges");
+            }}
+            onActive={onRaceTimerActive}
+            onOpenSettings={onOpenSettings}
+            incomingShareHash={incomingShareHash}
+            onConsumeShareHash={onConsumeShareHash}
+          />
+        </div>
+      )}
+
+      {view === "hub" && (
+        <div className="v3-race-hub" data-testid="v3-race-hub">
+
+          <section className="v3-race-live-section" aria-labelledby="race-live-title">
+            <div className="v3-race-hero v3-surface-card">
+              <div className="v3-race-entry-row">
+                <h2 id="race-live-title">Live 1v1 Battle</h2>
+                <button
+                  type="button"
+                  className="v3-btn-primary"
+                  data-testid="v3-race-enter-battle"
+                  onClick={() => navigate("/race/battle")}
+                >
+                  <span>Enter Live Battle</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </div>
+
+              <form className="v3-race-join-form" onSubmit={handleJoinSubmit}>
+                <label htmlFor="v3-race-room-code">Room code</label>
+                <div className="v3-race-join-controls">
+                  <input
+                    type="text"
+                    id="v3-race-room-code"
+                    maxLength={6}
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    aria-label="Enter 6-character battle room code"
+                    className="v3-race-code-input v3-mono"
+                    data-testid="v3-race-code-input"
+                  />
+                  <button
+                    type="submit"
+                    className="v3-btn-secondary"
+                    data-testid="v3-race-code-join-btn"
+                  >
+                    Join
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section className="v3-race-solo-section" aria-label="Solo and community race modes">
+            <div className="v3-race-grid" role="navigation" aria-label="Other race modes">
+              {SOLO_MODES.map(({ id, title, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="v3-race-tile v3-surface-muted"
+                  data-race-destination={id}
+                  data-testid={`v3-race-card-${id}`}
+                  onClick={() => navigate(`/race/${id}`)}
+                >
+                  <Icon className="v3-race-mode-icon" size={21} aria-hidden="true" />
+                  <strong>{title}</strong>
+                  <ArrowRight size={16} className="v3-tile-arrow" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {view === "hub" && <RaceExchange />}
 
       {liveVisited && (
         <div hidden={view !== "battle"} className="v3-race-arena-wrap">
@@ -320,7 +318,7 @@ export function RaceView({
       )}
 
       {ghostVisited && (
-        <div hidden={view !== "ghost"}>
+        <div hidden={view !== "ghost"} className="v3-race-pane">
           <Suspense fallback={<p role="status">Loading Ghost Race…</p>}>
             <GhostRace
               preferences={preferences}
@@ -338,22 +336,8 @@ export function RaceView({
         </div>
       )}
 
-      {challengesVisited && (
-        <div hidden={view !== "challenges"}>
-          <ChallengesLoader
-            preferences={preferences}
-            solves={solves}
-            visible={visible && view === "challenges"}
-            onActive={onRaceTimerActive}
-            onOpenSettings={onOpenSettings}
-            incomingShareHash={incomingShareHash}
-            onConsumeShareHash={onConsumeShareHash}
-          />
-        </div>
-      )}
-
       {communityVisited && (
-        <div hidden={view !== "community"}>
+        <div hidden={view !== "community"} className="v3-race-pane">
           <Suspense fallback={<p role="status">Loading Community Highlights…</p>}>
             <CommunityHighlights
               preferences={preferences}

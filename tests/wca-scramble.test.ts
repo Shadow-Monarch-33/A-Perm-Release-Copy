@@ -13,7 +13,7 @@ import {
 } from "../src/core/officialScrambleImport";
 
 describe("WCA Scramble Audit & Compliance", () => {
-  it("provides comprehensive scramble audit data for all supported events and labels FTO unofficial", () => {
+  it("provides comprehensive scramble audit data for all supported events and records FTO’s announced WCA debut", () => {
     for (const puzzle of PUZZLES) {
       const eid = puzzle.id;
       const audit = getWcaScrambleAudit(eid);
@@ -23,6 +23,9 @@ describe("WCA Scramble Audit & Compliance", () => {
       if (puzzle.officialWca) {
         expect(audit.wcaRegulation).toMatch(/Regulation|Article 4/);
         expect(audit.officialGenerator).toContain("TNoodle");
+      } else if (puzzle.wcaDebut) {
+        expect(audit.wcaRegulation).toBe("WCA competitions from January 2, 2027");
+        expect(audit.complianceNotes).toMatch(/practice/);
       } else {
         expect(audit.wcaRegulation).toBe("Unofficial (Non-WCA)");
       }
@@ -63,7 +66,8 @@ describe("Official Scramble Importer", () => {
     expect(validateScrambleForEvent("R U' F2", "222")).toBe(true);
     expect(validateScrambleForEvent("Rw2 Fw' U2", "444")).toBe(true);
     expect(validateScrambleForEvent("R++ D-- R-- D++ U'", "minx")).toBe(true);
-    expect(validateScrambleForEvent("/ (1, 0) / (-3, 0) /", "sq1")).toBe(true);
+    expect(validateScrambleForEvent("/ (3, 0) / (-3, 0) /", "sq1")).toBe(true);
+    expect(validateScrambleForEvent("/ (1, 0) / (-3, 0) /", "sq1")).toBe(false);
     expect(validateScrambleForEvent("UR1+ DR2- DL3+ UL4- U1+ ALL2- y2", "clock")).toBe(true);
   });
 
@@ -137,4 +141,35 @@ describe("Official Scramble Importer", () => {
     clearOfficialScrambleQueue("333");
     expect(getOfficialScrambleQueue("333")).toBeNull();
   });
+});
+
+it("preserves opening Clock and Megaminx moves and rejects malformed imported notation", () => {
+  expect(sanitizeScrambleLine("U1- R1+")).toBe("U1- R1+");
+  expect(sanitizeScrambleLine("UR1- DR1+")).toBe("UR1- DR1+");
+  expect(sanitizeScrambleLine("R-- D++")).toBe("R-- D++");
+  for (const [event, input] of [
+    ["clock", "UR1- nonsense"],
+    ["sq1", "(99, 0) /"],
+    ["minx", "R-- D++ nonsense"],
+    ["333oh", "this is not a scramble"],
+    ["333bf", "Rw omg"],
+    ["fto", "U BL nonsense"],
+  ] as const) expect(validateScrambleForEvent(input, event)).toBe(false);
+  const result = parseOfficialScrambles("# TNoodle event: 333bf\nR U Fw' Dw", "333");
+  expect(result).toMatchObject({ success: true, eventId: "333bf", scrambles: ["R U Fw' Dw"] });
+});
+
+it("imports seven wrapped Megaminx rows as one scramble and does not queue a partial cube state", () => {
+  const row = "R-- D++ R++ D-- R-- D++ R-- D-- R++ D++ U'";
+  const minx = Array(7).fill(row).join("\n");
+  expect(parseOfficialScrambles(minx, "minx")).toMatchObject({ success: true, scrambles: [minx] });
+  expect(parseOfficialScrambles(Array(6).fill(row).join("\n"), "minx").success).toBe(false);
+});
+
+it("only accepts numerical cube layer widths attached to a wide move", () => {
+  expect(validateScrambleForEvent("2R U2", "444")).toBe(false);
+  expect(validateScrambleForEvent("2Rw U2", "444")).toBe(true);
+  expect(validateScrambleForEvent("3Rw U2", "444")).toBe(false);
+  expect(validateScrambleForEvent("3Uw2 x", "555bf")).toBe(true);
+  expect(validateScrambleForEvent("4U U2", "777")).toBe(false);
 });

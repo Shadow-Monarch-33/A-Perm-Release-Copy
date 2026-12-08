@@ -8,7 +8,7 @@ const TIMED_EVENTS = Object.keys(COMMUNITY_EVENT_THRESHOLDS_MS) as EventId[];
 
 describe("Event-specific scramble validator", () => {
   it(
-    "accepts real generated scrambles across all 16 timed events including unofficial FTO",
+    "accepts real generated scrambles across all 16 timed events including FTO",
     async () => {
       for (const eventId of TIMED_EVENTS) {
         const sampleCount =
@@ -44,7 +44,8 @@ describe("Event-specific scramble validator", () => {
     expect(validateEventScramble("minx", "R U R' U'")).toMatchObject({ ok: false });
     expect(validateEventScramble("sq1", "R U R' U'")).toMatchObject({ ok: false });
     expect(validateEventScramble("sq1", "(99, 0) / (0, 0)")).toMatchObject({ ok: false });
-    expect(validateEventScramble("sq1", "(1,2) / (-3,4) /")).toMatchObject({ ok: true });
+    expect(validateEventScramble("sq1", "(1,2) / (-3,4) /")).toMatchObject({ ok: false });
+    expect(validateEventScramble("sq1", "(0,2) / (-3,0) /")).toMatchObject({ ok: true });
     expect(validateEventScramble("fto", "U R F L BL' BR' D'")).toMatchObject({ ok: true });
   });
 });

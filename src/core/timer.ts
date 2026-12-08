@@ -139,6 +139,9 @@ export const isActive = (state: TimerState) =>
 export const isInspecting = (state: TimerState) =>
   state.inspectionStartedAt !== null &&
   ["inspecting", "arming", "ready"].includes(state.phase);
+// Start warning when the 15-second countdown reaches six seconds remaining.
+export const INSPECTION_ALERT_MS = 9000;
+
 export function inspectionStage(ms: number) {
   return ms >= 17000
     ? "DNF · continue or cancel"

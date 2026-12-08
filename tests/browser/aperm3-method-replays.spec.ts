@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { buildStagePresetStickers } from "../../src/v3/cube/stagePresets";
 import { PETRUS_WORKSHOP } from "../../src/v3/learn/methodWorkshops";
 
+test.skip(process.env.RUN_WORKSHOP_PREVIEW_E2E !== "1", "Run against an opt-in workshop development preview.");
+
 test("Petrus has all seven checkpoints, a real EO preview, and working playback", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/#/learn/method/petrus/eo");

@@ -5,6 +5,8 @@ const boundaries = [
   ["roux", "sb", "cmll"],
   ["zz", "f2l", "pll"],
   ["lbl", "middle", "yellow-cross"],
+] as const;
+const workshopBoundaries = [
   ["petrus", "f2l", "cp"],
   ["belt", "belt", "orient"],
   ["lau", "f2l-proper", "ll"],
@@ -13,7 +15,10 @@ const boundaries = [
 test("Learn adds mini cubes through construction but not the finishing stages", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const [method, build, finish] of boundaries) {
+  const activeBoundaries = process.env.RUN_WORKSHOP_PREVIEW_E2E === "1"
+    ? [...boundaries, ...workshopBoundaries]
+    : boundaries;
+  for (const [method, build, finish] of activeBoundaries) {
     await page.goto(`/#/learn/method/${method}/${build}`);
     const view = page.getByTestId(`v3-method-overview-${method}`);
     const row = view.locator(".v3-stage-example-row.has-cube-preview").first();

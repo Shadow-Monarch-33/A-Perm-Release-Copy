@@ -17,6 +17,7 @@ import { classifySolveOutcome } from "./resultFeedback";
 export function SolveStage({
   eventId,
   scramble,
+  previewPending,
   enabled,
   visible,
   preferences,
@@ -31,10 +32,12 @@ export function SolveStage({
   onRetryPublication,
   onDismissPublication,
   mobilePreviewOpen,
+  onPreviewControlClick,
   footerSlot,
 }: {
   eventId: EventId;
   scramble: string;
+  previewPending: boolean;
   enabled: boolean;
   visible: boolean;
   preferences: Preferences;
@@ -59,6 +62,7 @@ export function SolveStage({
   onRetryPublication?: () => void;
   onDismissPublication?: () => void;
   mobilePreviewOpen: boolean;
+  onPreviewControlClick: (event: { detail: number }) => void;
   footerSlot?: ReactNode;
 }) {
   const surfaceRef = useRef<HTMLDivElement | null>(null);
@@ -113,6 +117,7 @@ export function SolveStage({
   return (
     <div
       className="v3-solve-stage"
+      data-preview-puzzle={eventId === "sq1" ? "sq1" : undefined}
       data-timer-phase={timer.state.phase}
       data-immersive={inspecting || timer.state.phase === "running" ? "true" : "false"}
     >
@@ -206,10 +211,12 @@ export function SolveStage({
         >
           <LivingCube
             eventId={eventId}
-            scramble={scramble}
+            scramble={previewPending ? "" : scramble}
             snapSolvedSerial={snapSolvedSerial}
-            suspended={suspendedCube}
+            suspended={suspendedCube || !visible}
+            mobilePreviewOpen={mobilePreviewOpen}
             compact
+            onModeToggle={onPreviewControlClick}
             showModeToggle
           />
         </aside>

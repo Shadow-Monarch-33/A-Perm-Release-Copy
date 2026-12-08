@@ -1,0 +1,316 @@
+import { useEffect, useState, useRef, useSyncExternalStore, useId, type ReactNode } from "react";
+import { UserRound, RefreshCw, UserRoundPlus, Check, Clock3, Plus, MoreHorizontal, Swords, X } from "lucide-react";
+import { getSupabaseClient } from "../../accounts/supabaseClient";
+import { ProfileDialog } from "../me/PublicCuberCard";
+import { blobToDataUrl } from "../me/avatarCrop";
+import { ACTIVITY_LABEL } from "../me/publicCuberCards";
+import { useNavigate } from "react-router";
+import {
+  socialBattleAvailable,
+  socialBattleUnavailableReason,
+  challengeSocialFriend,
+} from "../../multiplayer/socialBattle";
+import { socialApi, type Person, type Action } from "./socialApi";
+import { mutateRelationship, workingRelation, subscribeRelations, notifyOtherTabs, socialChannel, isOtherTabPulse } from "./relationshipState";
+import "./relationship.css";
+export type SocialProps = {
+  onSignIn: () => void;
+  onChallenge?: (id: string) => void;
+  onJoinBattle?: (roomCode: string) => void;
+};
+export const socialUrl = (handle: string) =>
+  "#/u/" + encodeURIComponent(handle);
+export const errorText = (err: unknown) =>
+  err instanceof Error ? err.message : "Couldn’t connect. Try again.";
+export function useLoad<T>(key: string, load: () => Promise<T>, softRevision = 0) {
+  const fn = useRef(load);
+  useEffect(() => {
+    fn.current = load;
+  });
+  const [attempt, retry] = useState(0);
+  const [value, set] = useState<{ key: string; data?: T; error?: string }>();
+  useEffect(() => {
+    let alive = true;
+    void fn.current().then(
+      (data) => {
+        if (alive) set({ key, data });
+      },
+      (err) => {
+        if (alive) set({ key, error: errorText(err) });
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [key, attempt, softRevision]);
+  return {
+    data: value?.key === key ? value.data : undefined,
+    previousData: value?.data,
+    error: value?.key === key ? value.error : undefined,
+    retry: () => retry((v) => v + 1),
+  };
+}
+export function LoadState({
+  error,
+  retry,
+  children,
+}: {
+  error?: string;
+  retry: () => void;
+  children?: ReactNode;
+}) {
+  if (error)
+    return (
+      <div className="soc-state" role="alert">
+        <strong>Couldn’t load this view</strong>
+        <span>{error}</span>
+        <button onClick={retry}>
+          <RefreshCw size={14} /> Retry
+        </button>
+      </div>
+    );
+  return (
+    <div className="soc-state" role="status">
+      {children || "Loading…"}
+    </div>
+  );
+}
+export function useInboxSignal(viewer: string | null, refresh: () => void) {
+  const latest = useRef(refresh);
+  useEffect(() => {
+    latest.current = refresh;
+  });
+  useEffect(() => {
+    if (!viewer) return;
+    let active = true;
+    let tick: ReturnType<typeof setTimeout> | undefined;
+    const invalidate = () => {
+      clearTimeout(tick);
+      tick = setTimeout(() => { if (active) latest.current(); }, 75);
+    };
+    let peer: BroadcastChannel | undefined;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        peer = new BroadcastChannel(socialChannel(viewer));
+        peer.onmessage = e => { if (isOtherTabPulse(e.data)) invalidate(); };
+      }
+    } catch { /* focus and database signals still work */ }
+    let stop: (() => void) | undefined;
+    void getSupabaseClient()
+      .then((c) => {
+        if (!active) return;
+        const channel = c
+          .channel(
+            "social-inbox-" +
+              viewer +
+              "-" +
+              Math.random().toString(36).slice(2),
+          )
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "social_inbox_signals",
+              filter: "recipient_id=eq." + viewer,
+            },
+            invalidate,
+          )
+          .subscribe();
+        stop = () => {
+          void c.removeChannel(channel);
+        };
+      })
+      .catch(() => {});
+    const onFocus = () => {
+      if (document.visibilityState === "visible") invalidate();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      active = false;
+      clearTimeout(tick);
+      peer?.close();
+      stop?.();
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [viewer]);
+}
+export function Avatar({
+  person,
+  viewer,
+}: {
+  person: Pick<Person, "handle" | "displayName" | "avatarPath">;
+  viewer: string | null;
+}) {
+  const [media, setMedia] = useState<{ key: string; url: string }>();
+  const key = (viewer ?? "guest") + "|" + (person.avatarPath ?? "");
+  useEffect(() => {
+    let current = true;
+    if (person.avatarPath) {
+      const path = person.avatarPath;
+      void getSupabaseClient()
+        .then((c) => c.storage.from("avatars").download(path))
+        .then(async ({ data }) => {
+          if (!current || !data) return;
+          const url = await blobToDataUrl(data);
+          if (current) setMedia({ key, url });
+        })
+        .catch(() => {});
+    }
+    return () => {
+      current = false;
+    };
+  }, [person.avatarPath, key]);
+  return media?.key === key ? (
+    <img src={media.url} alt="" className="soc-avatar-img" />
+  ) : (
+    <span className="soc-initials" aria-hidden="true">
+      {(person.displayName || person.handle)
+        ?.slice(0, 2)
+        .toLocaleUpperCase() || <UserRound size={18} />}
+    </span>
+  );
+}
+export function PersonName({
+  person,
+  viewer,
+  linked = true,
+}: {
+  person: Person;
+  viewer: string | null;
+  linked?: boolean;
+}) {
+  const Tag = linked ? "a" : "span";
+  return (
+    <Tag
+      href={linked ? socialUrl(person.handle) : undefined}
+      className="soc-person-link"
+    >
+      <span className="soc-mini-avatar">
+        <Avatar person={person} viewer={viewer} />
+        {person.activity && (
+          <i
+            className="soc-dot"
+            data-status={person.activity}
+            title={ACTIVITY_LABEL[person.activity]}
+          />
+        )}
+      </span>
+      <span>
+        <strong>{person.displayName || person.handle}</strong>
+        <small>@{person.username ?? person.handle}</small>
+      </span>
+    </Tag>
+  );
+}
+type Control = { action: Action; label: string; hint?: string; confirm?: string; tone?: "accent" | "state" | "quiet" };
+export function RelationshipControls({
+  person, viewer, onSignIn, onChallenge, refresh, kind, full = false, checking = false,
+}: {
+  person: Person; viewer: string | null; refresh: (action?: Action) => void;
+  kind?: string; full?: boolean; checking?: boolean;
+} & Pick<SocialProps, "onSignIn" | "onChallenge">) {
+  const [challenging, setChallenging] = useState(false);
+  const [error, setError] = useState("");
+  const [confirm, setConfirm] = useState<Control | null>(null);
+  const [more, setMore] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const navigate = useNavigate();
+  const working = useSyncExternalStore(subscribeRelations, () => workingRelation(viewer, person), () => undefined);
+  const busy = checking || !!working || challenging;
+  const r = working?.next || person.relationship;
+  const verified = person.relationship;
+  useEffect(() => {
+    if (!more) return;
+    const outside = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node)) setMore(false); };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); setMore(false); trigger.current?.focus(); }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [more]);
+  async function challenge() {
+    if (!viewer) { onSignIn(); return; }
+    if (busy || verified.friend !== "friends") return;
+    setChallenging(true); setError("");
+    try {
+      if (onChallenge) await onChallenge(person.id);
+      else navigate("/race/battle/" + encodeURIComponent(await challengeSocialFriend(person.id)));
+    } catch (e) { setError(errorText(e)); }
+    finally { setChallenging(false); }
+  }
+  async function apply(c: Control) {
+    if (!viewer) { onSignIn(); return; }
+    if (busy) return;
+    setError(""); setMore(false); setConfirm(null);
+    try {
+      await mutateRelationship(viewer, person, c.action, () => socialApi.act(person.id, c.action));
+      notifyOtherTabs(viewer);
+      refresh(c.action);
+    } catch (e) { setError(errorText(e)); }
+  }
+  if (verified.isSelf) return null;
+  const buttons: Control[] = [], extra: Control[] = [];
+  const follow = () => {
+    if (r.following === "accepted") buttons.push({ action:"unfollow", label:"Following", hint:"Unfollow", tone:"state" });
+    else if (r.following === "pending") buttons.push({ action:"unfollow", label:"Requested", hint:"Cancel follow request", tone:"state" });
+    else buttons.push({ action:"follow", label:r.followsYou === "accepted" ? "Follow back" : "Follow", tone:"accent" });
+  };
+  const friend = () => {
+    if (r.friend === "received") buttons.push({ action:"accept_friend", label:"Accept friend", tone:"accent" }, { action:"decline_friend", label:"Decline request", tone:"quiet" });
+    else if (r.friend === "sent") buttons.push({ action:"cancel_friend", label:"Friend requested", hint:"Cancel friend request", tone:"state" });
+    else if (r.friend !== "friends") buttons.push({ action:"request_friend", label:"Add friend" });
+  };
+  const followRequest = () => buttons.push({ action:"accept_follow", label:"Approve follow", tone:"accent" }, { action:"decline_follow", label:"Decline follow", tone:"quiet" });
+  const notice = kind?.startsWith("notice_");
+  const blocked = kind === "blocked";
+  if (blocked) buttons.push({ action:"unblock", label:"Unblock", confirm:"They’ll be able to interact with you again, subject to your privacy settings." });
+  else if (kind === "notice_follow" || kind === "incoming_follows") { if (r.followsYou === "pending") followRequest(); }
+  else if (kind === "notice_friend" || kind === "incoming_friends") { if (r.friend === "received" || working) friend(); }
+  else if (kind === "notice_follower") follow();
+  else if (kind === "outgoing_friends") buttons.push({ action:"cancel_friend", label:"Cancel request" });
+  else if (kind === "outgoing_follows") buttons.push({ action:"unfollow", label:"Cancel follow request" });
+  else { follow(); friend(); }
+  if (!blocked && !notice && viewer) {
+    if (r.following === "accepted") extra.push({action:"unfollow", label:"Unfollow"});
+    if (r.friend === "friends") extra.push({action:"remove_friend", label:"Remove friend", confirm:"This removes your friendship, but doesn’t change who you follow."});
+    if (r.friend === "sent") extra.push({action:"cancel_friend", label:"Cancel friend request"});
+    if (r.followsYou === "accepted" && (full || kind === "followers")) extra.push({action:"remove_follower", label:"Remove follower", confirm:"They’ll no longer have follower access to your profile."});
+    extra.push({action:"block", label:"Block", confirm:"This removes your connections, requests and invitations. Neither of you will be able to view the other’s profile."});
+  }
+  const btn = (c: Control, overflow = false) => {
+    const Icon = c.action === "follow" ? Plus : c.action === "request_friend" ? UserRoundPlus : c.label === "Requested" || c.action === "cancel_friend" ? Clock3 : ["unfollow","accept_follow","accept_friend"].includes(c.action) ? Check : c.action.startsWith("decline") ? X : undefined;
+    return <button key={c.action} type="button" data-social-action={c.action} data-tone={c.tone}
+      disabled={busy} title={c.hint} aria-label={c.label === "Requested" ? c.hint : undefined}
+      onClick={() => { if (!viewer) onSignIn(); else if (c.confirm) { setMore(false); setConfirm(c); } else void apply(c); }}>
+      {Icon && !overflow && <Icon aria-hidden="true" size={14}/>} {c.label}
+    </button>;
+  };
+  return <div className="soc-actions soc-relations" data-relationship-for={person.id} aria-busy={busy}>
+    {!checking && <>
+    {buttons.map(c => btn(c))}
+    {r.friend === "friends" && !blocked && !notice && <span className="soc-friend-mark"><Check size={13} aria-hidden="true"/> Friends</span>}
+    {verified.friend === "friends" && !blocked && !notice && <button type="button" className="soc-challenge" disabled={busy || !socialBattleAvailable} title={!socialBattleAvailable ? socialBattleUnavailableReason : undefined} onClick={() => void challenge()}><Swords size={15} aria-hidden="true"/>{challenging ? "Opening Battle…" : "Challenge"}</button>}
+    {extra.length > 0 && <div className="soc-more-wrap" ref={menu}>
+      <button type="button" ref={trigger} aria-expanded={more} aria-controls={menuId} onClick={() => setMore(!more)}
+        className="soc-action-more" aria-label={"More actions for " + (person.displayName || person.handle)}>
+        <MoreHorizontal size={17} aria-hidden="true"/>
+      </button>
+      {more && <div className="soc-action-menu" id={menuId} aria-label="More actions">{extra.map(c => btn(c, true))}</div>}
+    </div>}
+    {verified.friend === "friends" && !socialBattleAvailable && !notice && !blocked && full && <small className="soc-battle-note">{socialBattleUnavailableReason} <a href="#/race">Open Race</a></small>}
+    {error && <small className="soc-action-error" role="alert">{error}</small>}
+    </>}
+    {confirm && <ProfileDialog title={confirm.label + "?"} onClose={() => {setConfirm(null); trigger.current?.focus();}}>
+      <p>{confirm.confirm}</p><div className="soc-actions"><button onClick={() => {setConfirm(null); trigger.current?.focus();}}>Cancel</button><button disabled={busy} onClick={() => void apply(confirm)}>{confirm.label}</button></div>
+    </ProfileDialog>}
+  </div>;
+}

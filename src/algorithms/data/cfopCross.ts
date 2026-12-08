@@ -41,11 +41,11 @@ export const CFOP_CROSS_GUIDE = {
     {
       id: "cross-adjacent-swap",
       name: "Adjacent Edge Correction (Cycle Swap)",
-      situation: "Two adjacent cross edges (Front White-Green and Right White-Red) are swapped in their slots, while the left and back cross edges are already aligned.",
+      situation: "Two adjacent cross edges (Right White-Red and Back White-Blue) are swapped in their slots, while the front and left cross edges are already aligned.",
       setup: "R2 D' R2 D R2",
       solution: "R2 D' R2 D R2",
       moves: ["R2", "D'", "R2", "D", "R2"],
-      explanation: "R2 lifts the front-right edge into the U layer, D' shifts the bottom cross by 90°, and successive R2 and D turns re-seat both edges in their matching positions.",
+      explanation: "R2 lifts the edge in the bottom-right slot into the U layer, D' shifts the bottom cross by 90°, and successive R2 and D turns re-seat both edges in their matching positions.",
     },
     {
       id: "cross-opposite-swap",
@@ -59,11 +59,11 @@ export const CFOP_CROSS_GUIDE = {
     {
       id: "cross-inspection-construction",
       name: "Full 4-Edge Construction from Inspection",
-      situation: "A realistic full scramble where all 4 cross edges are scattered. Solve the entire white cross on the bottom in 6 fluid, inspection-planned moves.",
+      situation: "A short practice setup with all four cross edges out of place. Solve the entire white cross on the bottom in 6 fluid, inspection-planned moves.",
       setup: "D L2 D2 F R D'",
       solution: "D R' F' D2 L2 D'",
       moves: ["D", "R'", "F'", "D2", "L2", "D'"],
-      explanation: "Chains 4 edge insertions into an optimal 6-move sequence on the bottom face without pausing or rotating the cube.",
+      explanation: "Plan these six turns before starting. Use the D turns to line up the cross without rotating the cube.",
     },
   ] as CrossExample[],
 };

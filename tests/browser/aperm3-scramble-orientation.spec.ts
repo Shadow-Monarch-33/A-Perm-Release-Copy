@@ -1,13 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { scrambleStickers } from "../../src/core/cubePreview";
 
-test("Solve 3D cube and 2D net apply the displayed scramble from white up and green front", async ({ page }) => {
+for (const event of ["3×3×3", "3×3 OH"]) test(`Solve ${event}: 3D and 2D apply the latest scramble from white up and green front`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/#/solve");
+  if (event === "3×3 OH") {
+    await page.getByRole("button", { name: /^Select puzzle/ }).click();
+    await page.getByRole("option", { name: event, exact: true }).click();
+  }
   const notation = page.getByTestId("v3-scramble-text");
   await expect(notation).toHaveText(/^(?:[URFDLB][2']?(?:\s+|$)){2,}$/, { timeout: 20000 });
   const scramble = (await notation.textContent())!.trim();
-  const expected = await scrambleStickers(scramble, true);
+  await page.getByRole("button", { name: "New scramble" }).click();
+  await expect(notation).not.toHaveText(scramble);
+  await expect(notation).toHaveText(/^(?:[URFDLB][2']?(?:\s+|$)){2,}$/);
+  const expected = await scrambleStickers((await notation.textContent())!.trim(), true);
   const faces = ["U", "R", "F", "D", "L", "B"];
   const expectedFaces = Object.fromEntries(faces.map((face) => [
     face,

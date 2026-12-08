@@ -1,3 +1,8 @@
+import { specialPracticeStats } from "./specialPracticeStats";
+import {
+  readSpecialHistory, SPECIAL_PRACTICE_CHANGED, SPECIAL_PRACTICE_STORAGE_KEY,
+  specialEventNames, specialResult, type SpecialAttempt,
+} from "../solve/special/specialHistory";
 import { ChoiceAutocomplete, ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import {
   useCallback,
@@ -11,7 +16,6 @@ import {
 } from "react";
 import {
   Award,
-  Cloud,
   Flame,
   Pencil,
   Settings as SettingsIcon,
@@ -37,8 +41,11 @@ import type { ExecutionAttempt } from "../../execution/records";
 import type { Session as PracticeSession } from "../../practice/session";
 import type { AuthModalMode } from "./AccountDialog";
 import { AvatarCropModal } from "./AvatarCropModal";
+import { AccountUsernameEditor } from "./AccountUsernameEditor";
+import { useAccountIdentity } from "./accountUsername";
 import { PracticeActivityCalendar } from "./PracticeActivityCalendar";
 import {
+  loadImageFromDataUrl,
   loadImageFromFile,
   validateAvatarDimensions,
   validateAvatarFile,
@@ -76,9 +83,9 @@ export function ProfileView({
   currentEvent = "333",
   onOpenSettings,
   onOpenAuth,
-  onOpenAccountDrawer,
   onGoToSolve,
   onGoToLearn,
+  socialActions,
   children,
 }: {
   publicDisplayName: string;
@@ -89,15 +96,16 @@ export function ProfileView({
   currentEvent?: EventId;
   onOpenSettings: () => void;
   onOpenAuth: (mode: AuthModalMode) => void;
-  onOpenAccountDrawer: () => void;
   onGoToSolve?: () => void;
   onGoToLearn?: () => void;
+  socialActions?: ReactNode;
   children?: ReactNode;
 }) {
   const account = useOptionalAccount();
   const scope: AccountScope = account?.scope ?? { kind: "guest" };
   const isSignedIn = scope.kind === "account";
   const activeScope = scope.kind === "account" ? scope : null;
+  const { identity, updateIdentity, retry: retryIdentity } = useAccountIdentity(activeScope?.accountId ?? null);
   const statusNote = useOwnedStatusNote(activeScope?.accountId);
   const [statusOpen, setStatusOpen] = useState(false);
   const statusTrigger = useRef<HTMLElement | null>(null);
@@ -138,6 +146,8 @@ export function ProfileView({
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [photoPickerScope, setPhotoPickerScope] = useState<string | null>(null);
   const photoPickerOpen = photoPickerScope === scopeKey;
+  const openPhotoScopeRef = useRef(photoPickerScope);
+  openPhotoScopeRef.current = photoPickerScope;
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [avatarError, setAvatarError] = useState("");
@@ -148,7 +158,8 @@ export function ProfileView({
   const firstEditInputRef = useRef<HTMLInputElement | null>(null);
   const firstGuestSelectRef = useRef<HTMLButtonElement | null>(null);
   const [cropImage, setCropImage] = useState<HTMLImageElement | null>(null);
-  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropScope, setCropScope] = useState<string | null>(null);
+  const cropModalOpen = cropScope === scopeKey;
 
   function handleJumpToEdit() {
     editSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -200,6 +211,9 @@ export function ProfileView({
     setNotice("");
     setError("");
     setAvatarError("");
+    setPhotoPickerScope(null);
+    setCropScope(null);
+    setCropImage(null);
     reloadLocalProfileCache();
 
     return subscribeProfileChanges((refresh) => {
@@ -260,23 +274,42 @@ export function ProfileView({
     }
   }, [dashboard.eventRows, selectedEvent, prefs.favoriteEvent]);
 
+  const [specialAttempts, setSpecialAttempts] = useState<SpecialAttempt[]>([]);
+  useEffect(() => {
+    const refresh = () => {
+      try { setSpecialAttempts(readSpecialHistory(window.localStorage)); }
+      catch { setSpecialAttempts([]); }
+    };
+    const refreshFromStorage = (event: StorageEvent) => {
+      if (event.key === SPECIAL_PRACTICE_STORAGE_KEY || event.key === null) refresh();
+    };
+    refresh();
+    window.addEventListener(SPECIAL_PRACTICE_CHANGED, refresh);
+    window.addEventListener("storage", refreshFromStorage);
+    return () => {
+      window.removeEventListener(SPECIAL_PRACTICE_CHANGED, refresh);
+      window.removeEventListener("storage", refreshFromStorage);
+    };
+  }, []);
+  const specialTimes = useMemo(() => specialAttempts.map((attempt) => attempt.recordedAt), [specialAttempts]);
+  const specialStats = useMemo(() => specialPracticeStats(specialAttempts), [specialAttempts]);
   const now = new Date();
   const currentYear = now.getFullYear();
   const practiceYears = practiceActivityYears(
     now,
     activeScope ? activeScope.createdAt ?? "" : null,
     allSolves,
+    specialTimes,
   );
   const practiceYear = practiceYearChoice?.scopeKey === scopeKey &&
     practiceYears.includes(practiceYearChoice.year)
     ? practiceYearChoice.year
     : currentYear;
   const practiceRange = practiceYear === currentYear ? undefined : practiceYear;
-  const historicalActivity = useMemo(
-    () => practiceRange === undefined ? null : computePracticeActivity(allSolves, Date.now(), practiceRange),
-    [allSolves, practiceRange],
+  const activity = useMemo(
+    () => computePracticeActivity(allSolves, Date.now(), practiceRange, specialTimes),
+    [allSolves, practiceRange, specialTimes],
   );
-  const activity = historicalActivity ?? dashboard;
   const activityRangeLabel = practiceRange === undefined ? "in the last year" : `in ${practiceRange}`;
 
   const selectedEventRow = useMemo(
@@ -393,7 +426,7 @@ export function ProfileView({
     }
     try {
       const img = await loadImageFromFile(file);
-      if (scopeKeyRef.current !== expectedKey) return;
+      if (scopeKeyRef.current !== expectedKey || openPhotoScopeRef.current !== expectedKey) return;
       const dimErr = validateAvatarDimensions(img.naturalWidth, img.naturalHeight);
       if (dimErr) {
         setAvatarError(dimErr);
@@ -401,11 +434,31 @@ export function ProfileView({
       }
       setPhotoPickerScope(null);
       setCropImage(img);
-      setCropModalOpen(true);
+      setCropScope(expectedKey);
     } catch (err) {
+      if (scopeKeyRef.current !== expectedKey || openPhotoScopeRef.current !== expectedKey) return;
       setAvatarError(
         err instanceof Error ? err.message : "Could not open image file.",
       );
+    }
+  }
+
+  async function handleAdjustAvatar() {
+    if (avatarBusy || !avatarDataUrl || !photoPickerOpen) return;
+    const expectedKey = scopeKey;
+    const stillInPicker = () => scopeKeyRef.current === expectedKey && openPhotoScopeRef.current === expectedKey;
+    setAvatarBusy(true);
+    setAvatarError("");
+    try {
+      const image = await loadImageFromDataUrl(avatarDataUrl);
+      if (!stillInPicker()) return;
+      setPhotoPickerScope(null);
+      setCropImage(image);
+      setCropScope(expectedKey);
+    } catch {
+      if (stillInPicker()) setAvatarError("Could not open your saved photo. Choose the original image to try again.");
+    } finally {
+      setAvatarBusy(false);
     }
   }
 
@@ -416,6 +469,7 @@ export function ProfileView({
     blob: Blob;
     dataUrl: string;
   }) {
+    if (!cropModalOpen || avatarBusy) return;
     setAvatarBusy(true);
     setAvatarError("");
     const expectedKey = scopeKey;
@@ -431,7 +485,7 @@ export function ProfileView({
       if (!isStillActive()) return;
       setPrefs(updated);
       setAvatarDataUrl(dataUrl);
-      setCropModalOpen(false);
+      setCropScope(null);
       setCropImage(null);
       setNotice("Profile photo updated.");
     } catch (err) {
@@ -439,7 +493,7 @@ export function ProfileView({
       setAvatarError(
         err instanceof Error ? err.message : "Could not upload profile photo.",
       );
-      setCropModalOpen(false);
+      setCropScope(null);
       setCropImage(null);
     } finally {
       setAvatarBusy(false);
@@ -505,6 +559,7 @@ export function ProfileView({
         </div>
 
         <div className="v3-me-head-controls">
+          {socialActions}
           <button
             type="button"
             className="v3-pill-btn"
@@ -539,6 +594,7 @@ export function ProfileView({
                 </h2>
                 <span className="v3-profile-private-badge">Private</span>
               </div>
+              {identity?.username && <p className="v3-profile-owner-handle" data-testid="v3-profile-username">@{identity.username}</p>}
               <p className="v3-profile-meta" data-testid="v3-profile-email">
                 {activeScope && account
                   ? `${activeScope.email} · ${account.syncStatus.label}`
@@ -561,29 +617,18 @@ export function ProfileView({
           </div>
 
           <div className="v3-owner-actions">
-            <div className="v3-profile-actions">
-              {activeScope && hasSyncedProfile &&
-                <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} note={statusNote} activity={profileActivity} />}
+            <div className="v3-profile-actions" role="group" aria-label="Profile actions">
               <button
                 type="button"
-                className="v3-pill-btn"
+                className="v3-pill-btn v3-profile-edit-action"
                 onClick={handleJumpToEdit}
                 data-testid="v3-profile-edit-jump"
               >
                 <Pencil size={13} aria-hidden="true" />
                 <span>Edit profile</span>
               </button>
-              {activeScope && account && (
-                <button
-                  type="button"
-                  className="v3-pill-btn"
-                  onClick={onOpenAccountDrawer}
-                  data-testid="v3-profile-manage-account"
-                >
-                  <Cloud size={13} aria-hidden="true" />
-                  <span>Account &amp; sync</span>
-                </button>
-              )}
+              {activeScope && hasSyncedProfile &&
+                <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} note={statusNote} activity={profileActivity} />}
             </div>
             {activityPreference.error && <p role="alert" className="v3-inline-error">Could not load or save your activity. Try again.</p>}
           </div>
@@ -593,6 +638,12 @@ export function ProfileView({
             <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp"
               hidden data-testid="v3-profile-avatar-input" onChange={(event) => void handleAvatarFileSelected(event)} />
             <div className="v3-profile-photo-picker-actions">
+              {avatarDataUrl && (
+                <button type="button" className="v3-btn-primary" disabled={avatarBusy}
+                  onClick={() => void handleAdjustAvatar()}>
+                  <Pencil size={14} aria-hidden="true" /> Adjust photo
+                </button>
+              )}
               <button type="button" className="v3-pill-btn" disabled={avatarBusy}
                 onClick={() => fileInputRef.current?.click()}>
                 Choose image
@@ -604,6 +655,9 @@ export function ProfileView({
                 </button>
               )}
             </div>
+            {avatarDataUrl && (
+              <p className="v3-profile-dialog-hint">Adjust your saved crop, or choose the original image to reframe it.</p>
+            )}
             {avatarError && <p className="v3-inline-error" role="alert">{avatarError}</p>}
           </ProfileDialog>
         )}
@@ -669,10 +723,10 @@ export function ProfileView({
           className="v3-surface-card v3-profile-empty-card"
           data-testid="v3-profile-empty"
         >
-          <h2>No solves recorded yet</h2>
+          <h2>{specialAttempts.length ? "No timed solves yet" : "No solves recorded yet"}</h2>
           <p className="v3-profile-hint">
             Complete your first timed solve to populate your personal bests,
-            rolling averages, and practice activity.
+            {specialAttempts.length ? "rolling averages, and timed solve history." : "rolling averages, and practice activity."}
           </p>
           <div className="v3-profile-actions">
             {onGoToSolve && (
@@ -752,12 +806,14 @@ export function ProfileView({
           <div>
             <h3>Practice activity</h3>
             <p className="v3-practice-calendar-subtitle">
-              {activity.solvesLastYear} {activity.solvesLastYear === 1 ? "solve" : "solves"} {activityRangeLabel}
+              {activity.solvesLastYear} {activity.solvesLastYear === 1 ? "solve" : "solves"}
+              {activity.specialAttemptsInRange > 0 && ` + ${activity.specialAttemptsInRange} special ${activity.specialAttemptsInRange === 1 ? "attempt" : "attempts"}`}
+              {" "}{activityRangeLabel}
             </p>
           </div>
           <span className="v3-profile-streak">
             <Flame size={14} aria-hidden="true" />
-            {practiceRange === undefined && `${dashboard.currentStreakDays}d streak · `}
+            {practiceRange === undefined && `${activity.currentStreakDays}d streak · `}
             {activity.activeDaysLastYear} {activity.activeDaysLastYear === 1 ? "active day" : "active days"}
           </span>
         </div>
@@ -807,6 +863,27 @@ export function ProfileView({
           </div>
         )}
       </article>
+
+      {specialAttempts.length > 0 && (
+        <article className="v3-surface-card v3-profile-card" aria-label="Special event stats">
+          <div className="v3-profile-card-head">
+            <h3>Special events</h3>
+            <span className="v3-profile-meta">All time · This device</span>
+          </div>
+          <div className="v3-profile-table-wrap">
+            <table className="v3-profile-pb-table v3-profile-special-table">
+              <thead><tr><th>Event</th><th>Personal best</th><th>Valid / total</th></tr></thead>
+              <tbody>{specialStats.map(({ eventId, attempts, finished, best, points }) => (
+                <tr key={eventId}>
+                  <th scope="row">{specialEventNames[eventId]}</th>
+                  <td className="v3-mono">{best ? specialResult(best) : "—"}{points !== undefined && ` · ${points} pts`}</td>
+                  <td>{finished} / {attempts}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </article>
+      )}
 
       {allSolves.length > 0 && (
         <>
@@ -989,7 +1066,6 @@ export function ProfileView({
         >
           <div className="v3-profile-form-intro">
             <h3>Profile details &amp; goals</h3>
-            <p className="v3-profile-hint">Set your main event and weekly solve goal.</p>
             {!isSignedIn && account?.configured && (
               <div className="v3-profile-actions">
                 <button
@@ -1011,9 +1087,9 @@ export function ProfileView({
               </div>
             )}
           </div>
-          <div className={`v3-profile-form-grid${isSignedIn ? " is-signed-in" : ""}`}>
+          <div className="v3-profile-form-grid">
             {isSignedIn && (
-              <div className="v3-auth-field">
+              <div className="v3-auth-field v3-profile-name-field">
                 <label
                   className="v3-auth-label"
                   htmlFor="v3-profile-display-name"
@@ -1039,6 +1115,9 @@ export function ProfileView({
                 />
               </div>
             )}
+
+            {activeScope && <AccountUsernameEditor key={activeScope.accountId}
+              identity={identity} onSave={updateIdentity} onRetry={retryIdentity} />}
 
             <div className="v3-auth-field">
               <label className="v3-auth-label" htmlFor="v3-profile-fav-event">
@@ -1137,12 +1216,12 @@ export function ProfileView({
             </div>
           </div>
 
-          <p className="v3-profile-hint v3-profile-form-privacy">
-            {publicDisplayName
-              ? `Private. Your public Race handle is ${publicDisplayName}.`
-              : isSignedIn ? "Private to your account. Not shared to Race or Community." : "Saved only on this device."}
-          </p>
           <div className="v3-profile-form-footer">
+            <p className="v3-profile-hint v3-profile-form-privacy">
+              {publicDisplayName
+                ? `Race handle: ${publicDisplayName}. Your goals stay private.`
+                : isSignedIn ? "Your training goals stay private." : "Saved only on this device."}
+            </p>
             <div className="v3-profile-actions">
               {error && (
                 <p className="v3-inline-error" role="alert">
@@ -1166,9 +1245,9 @@ export function ProfileView({
 
       <AvatarCropModal
         open={cropModalOpen}
-        image={cropImage}
+        image={cropModalOpen ? cropImage : null}
         onCancel={() => {
-          setCropModalOpen(false);
+          setCropScope(null);
           setCropImage(null);
         }}
         onSave={handleCropSave}

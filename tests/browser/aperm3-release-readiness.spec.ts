@@ -16,8 +16,8 @@ test.describe("V3 Release-Readiness: Real Local Battle & Community", () => {
   test("V3 #/race/battle: two browser contexts create, join via invite route, race, and sync result", async ({
     browser,
   }) => {
-    const ctxA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const ctxA = await browser.newContext({ viewport: { width: 320, height: 720 }, colorScheme: "dark" });
+    const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: "light" });
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
 
@@ -39,6 +39,16 @@ test.describe("V3 Release-Readiness: Real Local Battle & Community", () => {
 
     await expect(pageA.getByTestId("mp-solving-stage")).toBeVisible({ timeout: 15000 });
     await expect(pageB.getByTestId("mp-solving-stage")).toBeVisible({ timeout: 15000 });
+
+    // The phone view must show the clock before racing, without a manual scroll.
+    const phoneClock = pageA.getByTestId("mp-solving-stage").locator(".timer-digits");
+    await expect(phoneClock).toBeVisible();
+    await expect.poll(async () => {
+      const box = await phoneClock.boundingBox();
+      return box !== null && box.y >= 0 && box.y + box.height <= 721;
+    }, { message: "Show the Battle clock above the fold at 320×720" }).toBe(true);
+    expect(await pageA.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
 
     async function completeBattleSolve(page: typeof pageA) {
       await expect(page.getByTestId("mp-scramble-text")).toBeVisible({ timeout: 10000 });
@@ -194,6 +204,8 @@ test.describe("V3 Release-Readiness: Real Local Supabase & Mailpit Auth + Sync",
     const beforeSignupIds = await listMailpitIds(email);
     await pageA.goto("/#/me");
     await pageA.getByTestId("v3-topbar-signup-btn").click();
+    await pageA.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+    await pageA.getByTestId("v3-account-display-name-input").fill("Test Cuber");
     await pageA.getByTestId("v3-account-email-input").fill(email);
     await pageA.getByTestId("v3-account-password-input").fill(pass1);
     await pageA.getByTestId("v3-account-confirm-password-input").fill(pass1);

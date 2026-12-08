@@ -10,6 +10,7 @@ import {
   type ImportedScrambleSet,
 } from "../core/officialScrambleImport";
 import { Dialog } from "./ui/Dialog";
+import { getScrambleOrientation } from "../core/scrambleOrientation";
 
 export function OfficialScrambleModal({
   currentEvent,
@@ -41,6 +42,7 @@ export function OfficialScrambleModal({
   }, [currentEvent]);
 
   const puzzle = getPuzzle(currentEvent);
+  const orientation = getScrambleOrientation(currentEvent);
 
   const handleImport = () => {
     setImportStatus(null);
@@ -99,6 +101,16 @@ export function OfficialScrambleModal({
 
       <div className="modal-body">
         <div className="import-content">
+          <div className="scramble-starting-position" data-testid="scramble-starting-position">
+            <strong>Before the first move</strong>
+            <span>{orientation.text}</span>
+            {orientation.rule && (
+              <a href={orientation.draft
+                ? "https://github.com/thewca/wca-regulations-january-2027/blob/january-2027-drafts/wca-regulations.md"
+                : `https://www.worldcubeassociation.org/regulations/#${orientation.rule}`}
+                target="_blank" rel="noreferrer">{orientation.draft ? "January WCA draft" : `WCA ${orientation.rule}`}</a>
+            )}
+          </div>
           {queueState ? (
             <div className="active-queue-card">
               <div className="active-queue-header">

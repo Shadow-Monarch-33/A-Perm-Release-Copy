@@ -276,6 +276,8 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
   async function signUpAndConfirm(page: import("@playwright/test").Page, email: string, pass: string) {
     await page.goto("/#/profile");
     await page.getByTestId("v3-topbar-signup-btn").click();
+    await page.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+    await page.getByTestId("v3-account-display-name-input").fill("Test Cuber");
     await page.getByTestId("v3-account-email-input").fill(email);
     await page.getByTestId("v3-account-password-input").fill(pass);
     await page.getByTestId("v3-account-confirm-password-input").fill(pass);
@@ -365,10 +367,21 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       const ownerNote = ownerPage.getByTestId("v3-profile-status-note");
       await ownerPage.getByRole("button", { name: "Add status" }).click();
       const chooseEmoji = ownerPage.getByRole("button", { name: "Choose emoji" });
+      const editor = ownerPage.getByRole("dialog", { name: "Set a custom status" });
+      await expect(chooseEmoji).toBeEnabled();
+      const beforePopup = (await editor.boundingBox())!;
       await chooseEmoji.click();
       const picker = ownerPage.getByRole("group", { name: "Status emoji" });
       const search = picker.getByPlaceholder("Search emoji");
       await expect(search).toBeFocused();
+      const afterPopup = (await editor.boundingBox())!;
+      expect(Math.abs(afterPopup.width - beforePopup.width)).toBeLessThan(1);
+      expect(Math.abs(afterPopup.height - beforePopup.height)).toBeLessThan(1);
+      const controlBox = (await chooseEmoji.boundingBox())!;
+      const popup = (await picker.boundingBox())!;
+      expect(popup.y).toBeGreaterThanOrEqual(0);
+      expect(popup.y + popup.height).toBeLessThan(controlBox.y);
+      expect(popup.x + popup.width).toBeLessThanOrEqual(320);
       const pickerTop = (await search.boundingBox())!;
       const pickerGrid = (await picker.locator('[data-epr-part="viewport"]').boundingBox())!;
       const categoryBar = (await picker.locator('[data-epr-part="category-nav"]').boundingBox())!;
@@ -382,10 +395,15 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       )).toBe(true);
       const cubingGroup = picker.getByRole("region", { name: "Cubing" });
       await expect(cubingGroup.getByRole("heading", { name: "Cubing" })).toBeVisible();
-      await expect(cubingGroup.getByRole("button")).toHaveCount(3);
+      await expect(cubingGroup.getByRole("button")).toHaveCount(6);
       await expect(cubingGroup.getByRole("button", { name: "3×3 Cube" })).toBeVisible();
       await expect(cubingGroup.getByRole("button", { name: "2×2 Cube" })).toBeVisible();
       await expect(cubingGroup.getByRole("button", { name: "Pyraminx" })).toBeVisible();
+      for (const [label, color] of [["+2", "#ffda49"], ["DNF", "#cf2944"], ["OK", "#285fcf"]]) {
+        const button = cubingGroup.getByRole("button", { name: label, exact: true });
+        await expect(button).toBeVisible();
+        await expect(button.locator("[data-result-sticker]")).toHaveAttribute("fill", color);
+      }
       const cubingBox = (await cubingGroup.boundingBox())!;
       expect(cubingBox.y + cubingBox.height).toBeLessThanOrEqual(pickerGrid.y + 1);
       expect(cubingBox.x + cubingBox.width).toBeLessThanOrEqual(320);
@@ -485,7 +503,10 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await ownerPage.setViewportSize({ width: 320, height: 800 });
 
 
-      const share = ownerPage.getByRole("button", { name: /Public profile.*Not shared/ });
+      const actions = ownerPage.getByRole("group", { name: "Profile actions" });
+      await expect(actions.getByRole("button")).toHaveText(["Edit profile", "Profile link"]);
+      await expect(ownerPage.getByRole("button", { name: "Account & sync", exact: true })).toHaveCount(0);
+      const share = actions.getByRole("button", { name: "Profile link", exact: true });
       await expect(share).toBeVisible();
       const loadedLink = ownerPage.waitForResponse((r) => r.url().includes("/rest/v1/public_cuber_cards?") && r.ok());
       await share.click();
@@ -573,6 +594,15 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await visitorPage.reload();
       await expect(visitorPage.getByTestId("v3-public-status-note").getByRole("img", { name: "Pyraminx" })).toBeVisible();
 
+      await ownerNote.click();
+      await chooseEmoji.click();
+      await search.fill("DNF");
+      await cubingGroup.getByRole("button", { name: "DNF", exact: true }).click();
+      await ownerPage.getByRole("button", { name: "Save status" }).click();
+      await expect(ownerNote.getByRole("img", { name: "DNF" })).toBeVisible();
+      await visitorPage.reload();
+      await expect(visitorPage.getByTestId("v3-public-status-note").getByRole("img", { name: "DNF" })).toBeVisible();
+
       for (const [mode, ownerLabel, visitorLabel, activity] of [
         ["Idle", "Idle", "Idle", "idle"],
         ["Invisible", "Invisible", "Offline", "offline"],
@@ -584,7 +614,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
         await expect(visitorActivity).toContainText(visitorLabel);
       }
 
-      await ownerPage.getByRole("button", { name: /Public profile.*Anyone with link/ }).click();
+      await ownerPage.getByRole("button", { name: "Profile link", exact: true }).click();
       shareDialog = ownerPage.getByRole("dialog", { name: "Public profile" });
       await shareDialog.getByRole("button", { name: "Unpublish", exact: true }).click();
       await shareDialog.getByRole("button", { name: "Turn off link", exact: true }).click();
@@ -622,11 +652,11 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
 
     const nameA = pageA.getByTestId("v3-profile-heading-name");
     const topbarA = pageA.getByTestId("v3-topbar-account-btn");
-    await expect(nameA).toHaveText(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
-    const fallbackName = (await nameA.textContent())!.trim();
-    await expect(topbarA).toHaveAttribute("title", fallbackName);
+    const signupName = "Test Cuber";
+    await expect(nameA).toHaveText(signupName);
+    await expect(topbarA).toHaveAttribute("title", signupName);
     await pageA.reload();
-    await expect(nameA).toHaveText(fallbackName);
+    await expect(nameA).toHaveText(signupName);
 
     // Save private profile prefs + cropped 256px avatar on Context A.
     const longName = "An Extremely Long Cubing Display Name For This Local Test";
@@ -651,12 +681,21 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await pageA.locator(".v3-profile-photo-wrap").hover();
     await pageA.getByRole("button", { name: "Edit profile photo" }).click();
     await expect(pageA.getByTestId("v3-profile-activity-trigger")).toHaveAttribute("aria-expanded", "false");
-    await pageA.getByTestId("v3-profile-avatar-input").setInputFiles({
+    const avatarFile = {
       name: "green.png",
       mimeType: "image/png",
       buffer: Buffer.from(greenPngBase64, "base64"),
-    });
-    await pageA.getByTestId("v3-avatar-crop-save").click();
+    };
+    const chooseImage = async () => {
+      const picker = pageA.getByRole("dialog", { name: "Profile photo" });
+      const [chooser] = await Promise.all([
+        pageA.waitForEvent("filechooser"),
+        picker.getByRole("button", { name: "Choose image", exact: true }).click(),
+      ]);
+      await chooser.setFiles(avatarFile);
+      await pageA.getByTestId("v3-avatar-crop-save").click();
+    };
+    await chooseImage();
     await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible({ timeout: 10000 });
     await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile photo updated");
     await expect(pageA.getByTestId("v3-topbar-avatar-img")).toBeVisible();
@@ -690,6 +729,31 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
 
     await expect(pageA2.getByTestId("v3-profile-email")).toContainText(emailA);
     expect(await pageA2.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    // Open and re-crop the already saved image, with no file picker.
+    await pageA.getByRole("button", { name: "Edit profile photo" }).click();
+    await pageA.getByRole("dialog", { name: "Profile photo" }).getByRole("button", { name: "Adjust photo", exact: true }).click();
+    const crop = pageA.getByRole("dialog", { name: "Adjust profile photo" });
+    await expect(crop).toBeVisible();
+    await crop.getByRole("button", { name: "Zoom in" }).click();
+    await expect(crop.getByRole("slider", { name: "Zoom" })).not.toHaveValue("1");
+    await pageA.getByTestId("v3-avatar-crop-save").click();
+    await expect(crop).toHaveCount(0);
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible();
+
+    // The signed-in photo dialog still supports removal, sync, and replacement.
+    await pageA.getByRole("button", { name: "Edit profile photo" }).click();
+    await pageA.getByRole("dialog", { name: "Profile photo" }).getByRole("button", { name: "Remove photo" }).click();
+    await expect(pageA.getByTestId("v3-profile-save-notice")).toContainText("Profile photo removed");
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await pageA2.reload();
+    await expect(pageA2.getByTestId("v3-profile-email")).toContainText(emailA);
+    await expect(pageA2.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
+    await pageA.getByRole("button", { name: "Edit profile photo" }).click();
+    await chooseImage();
+    await expect(pageA.getByTestId("v3-profile-avatar-img")).toBeVisible();
+    await pageA2.reload();
+    await expect(pageA2.getByTestId("v3-profile-avatar-img")).toBeVisible();
 
     // Sign out on Context A2 -> avatar & private name clear immediately (no stale bleed)
     await topbarA2.focus();
@@ -733,7 +797,8 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await ctxB.close();
 
     // Delete Account A via genuine Edge Function while an avatar exists -> must remove avatar object & clear UI
-    await pageA.getByTestId("v3-profile-manage-account").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-account-menu-manage").click();
     await pageA.getByTestId("v3-drawer-manage-toggle").click();
     await pageA.getByTestId("v3-account-delete-open").click();
     await pageA.getByTestId("v3-account-delete-send-otp").click();

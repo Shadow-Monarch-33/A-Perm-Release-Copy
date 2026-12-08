@@ -37,13 +37,13 @@ export interface ZZLastLayerCase {
 export const ZZ_EO_RULES: ZZEoRule[] = [
   {
     position: "U / D Layers (Top & Bottom)",
-    goodCondition: "White or Yellow sticker faces Up (U) or Down (D).",
-    badCondition: "White or Yellow sticker faces Front, Back, Left, or Right.",
+    goodCondition: "On U or D, look for the edge’s white/yellow sticker, or its green/blue sticker if it has neither white nor yellow.",
+    badCondition: "That reference sticker is on a side face instead of U or D.",
   },
   {
     position: "E Slice (Middle Layer: FL, FR, BL, BR)",
-    goodCondition: "Front (Green) or Back (Blue) sticker faces Front (F) or Back (B).",
-    badCondition: "Front or Back sticker faces Left (L) or Right (R).",
+    goodCondition: "On F or B, look for the edge’s white/yellow sticker, or its green/blue sticker if it has neither white nor yellow.",
+    badCondition: "That reference sticker is on L or R instead of F or B.",
   },
 ];
 
@@ -63,7 +63,7 @@ export const ZZ_EOCROSS_EXAMPLES: ZZEoExample[] = [
     badEdges: ["UF", "UR", "DR", "FL"],
     setup: "F R' U' F'",
     moves: "F U R F'",
-    explanation: "Places the scattered bad edges onto the Front face using rotation-safe R and U turns, then executes F to flip them into good edges.",
+    explanation: "The first F turn changes which four edges are bad. U and R bring them onto the front face, then F' orients all four.",
     invariant: "R and U turns safely reposition bad edges without changing their state.",
   },
   {
@@ -72,7 +72,7 @@ export const ZZ_EOCROSS_EXAMPLES: ZZEoExample[] = [
     badEdges: ["UB", "DF", "DB", "FR", "FL", "BR"],
     setup: "F U2 B",
     moves: "B' U2 F'",
-    explanation: "First flips 4 bad edges on the Back face, aligns the remaining 2 bad edges onto the Front face with U2, and completes orientation with F'.",
+    explanation: "B' turns three bad back edges good and one good edge bad, leaving four. U2 lines those four up on the front; F' orients them.",
     invariant: "All 12 edges become good; no cube rotations required.",
   },
   {
@@ -92,8 +92,8 @@ export const ZZ_F2L_CASES: ZZF2LCase[] = [
     name: "FR Pair · Basic Insertion",
     slot: "FR",
     group: "Basic Insertions",
-    setup: "R U R' U'",
-    alg: "U R U' R'",
+    setup: "R U' R'",
+    alg: "R U R'",
     explanation: "Separated corner and edge in U layer. Directly paired and inserted into the front-right slot with only R and U turns.",
     pieces: "DFR corner + FR edge",
   },
@@ -132,8 +132,8 @@ export const ZZ_F2L_CASES: ZZF2LCase[] = [
     name: "FR Pair · Connected Pair",
     slot: "FR",
     group: "Connected Pairs",
-    setup: "R U R' U' R U R'",
-    alg: "R U' R' U R U' R'",
+    setup: "R U R'",
+    alg: "R U' R'",
     explanation: "Pair already formed in the top layer. Aligned and inserted into the front-right slot.",
     pieces: "DFR corner + FR edge",
   },
@@ -152,8 +152,8 @@ export const ZZ_F2L_CASES: ZZF2LCase[] = [
     name: "FR Pair · Edge in Slot",
     slot: "FR",
     group: "Slot Extraction",
-    setup: "R U R' U' R U2' R' U' R U R'",
-    alg: "R U' R' U R U2 R' U R U' R'",
+    setup: "R U R' U2 R U R' U",
+    alg: "U' R U' R' U2 R U' R'",
     explanation: "Edge trapped in FR slot. Lifted, paired with UFR corner on top, and dropped into place.",
     pieces: "DFR corner + FR edge",
   },
@@ -216,7 +216,7 @@ export const ZZ_OCLL_CASES: ZZLastLayerCase[] = [
     group: "Sune",
     alg: "R U R' U R U2 R'",
     setup: "R U2' R' U' R U' R'",
-    recognition: "1 corner oriented on U; UFR corner points right. Cross already formed.",
+    recognition: "1 corner oriented on U; UFR’s yellow sticker faces front. Cross already formed.",
   },
   {
     id: "zz-ocll-antisune",

@@ -1,3 +1,4 @@
+import type { PendingEventId } from "../../core/events";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -5,6 +6,7 @@ import {
   Eye,
   EyeOff,
   History as HistoryIcon,
+  Keyboard,
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
@@ -23,6 +25,7 @@ import { SessionSelector } from "../../components/SessionSelector";
 import { OfficialScrambleModal } from "../../components/OfficialScrambleModal";
 import { SolveStage } from "./SolveStage";
 import { HistoryDrawer } from "./HistoryDrawer";
+import "./square1Solve.css";
 
 export function SolveView({
   visible,
@@ -43,6 +46,8 @@ export function SolveView({
   penaltySolve,
   publicationStatus,
   onEventChange,
+  onSpecialEventChange,
+  onKeyboardMode,
   onRefreshScramble,
   onActiveChange,
   onComplete,
@@ -87,6 +92,8 @@ export function SolveView({
   penaltySolve?: Solve;
   publicationStatus: PublicationSyncStatus;
   onEventChange: (eventId: EventId) => void;
+  onSpecialEventChange: (eventId: PendingEventId) => void;
+  onKeyboardMode: () => void;
   onRefreshScramble: () => void;
   onActiveChange: (active: boolean) => void;
   onComplete: (
@@ -127,11 +134,13 @@ export function SolveView({
 
   const puzzle = getPuzzle(currentEvent);
   const provenance = getActiveScrambleProvenance(currentEvent);
-  const isLongScramble =
+  const isSquare1 = currentEvent === "sq1";
+  const isLongScramble = !isSquare1 && (
     currentEvent === "minx" ||
     currentEvent === "666" ||
     currentEvent === "777" ||
-    scramble.length > 64;
+    scramble.length > 64
+  );
 
   const stats = useMemo(() => statistics(sessionSolves), [sessionSolves]);
 
@@ -143,6 +152,16 @@ export function SolveView({
   function setOptions(next: boolean) {
     setOptionsOpen(next);
     onOptionsOpenChange(next);
+  }
+
+  function focusSolveTimer() {
+    focusTimerSurface(coordinator, "solo-timer");
+  }
+
+  function focusAfterPointerClick(event: { detail: number }) {
+    if (isPointerActivation(event)) {
+      queueMicrotask(focusSolveTimer);
+    }
   }
 
   async function copyScramble() {
@@ -168,6 +187,8 @@ export function SolveView({
             compact
             currentEvent={currentEvent}
             onSelect={onEventChange}
+            onSelectSpecial={onSpecialEventChange}
+            onPointerSelect={focusSolveTimer}
             disabled={locked}
           />
           <SessionSelector
@@ -200,13 +221,21 @@ export function SolveView({
         </div>
 
         <div className="v3-solve-context-right">
+          <button type="button" className="v3-pill-btn" aria-label="Keyboard Cube" title="Keyboard Cube"
+            disabled={locked} onClick={onKeyboardMode}>
+            <Keyboard size={15} aria-hidden="true" />
+            <span className="v3-hide-narrow">Keyboard</span>
+          </button>
           <button
             type="button"
             className="v3-pill-btn v3-mobile-preview-btn"
             disabled={locked}
             aria-expanded={mobilePreviewOpen}
             aria-label={mobilePreviewOpen ? "Hide cube preview" : "Show cube preview"}
-            onClick={() => setMobilePreviewOpen((v) => !v)}
+            onClick={(event) => {
+              setMobilePreviewOpen((v) => !v);
+              focusAfterPointerClick(event);
+            }}
           >
             {mobilePreviewOpen ? <EyeOff size={14} /> : <Eye size={14} />}
             <span>Cube</span>
@@ -230,24 +259,31 @@ export function SolveView({
 
       {/* Center workspace: Scramble + Timer + Living Cube */}
       <div className="v3-solve-workspace" data-testid="v3-solve-workspace">
-        <section className="v3-scramble-hero" aria-label="Current scramble">
+        <section className={`v3-scramble-hero${isSquare1 ? " is-square1" : ""}`} aria-label="Current scramble">
           <div
-            className={`v3-scramble-text v3-mono scramble-text ${isLongScramble ? "long-scramble" : ""}`}
+            className={`v3-scramble-text v3-mono${isLongScramble ? " long-scramble" : ""}`}
             data-testid="v3-scramble-text"
           >
             {error
               ? "Could not generate a scramble."
               : loading
                 ? "Generating scramble…"
-                : scramble}
+                : isSquare1
+                  ? scramble.split(/(\(\s*-?\d+\s*,\s*-?\d+\s*\)(?:[ \t]*\/)?)/g).map((chunk, i) =>
+                    i % 2 ? <span className="square1-move" key={i}>{chunk}</span> : chunk,
+                  )
+                  : scramble}
           </div>
           <div className="v3-scramble-actions">
             <button
               type="button"
               className="v3-icon-btn"
-              disabled={!scramble || loading || error}
+              disabled={!scramble || loading || error || locked}
               aria-label={copied ? "Scramble copied" : "Copy scramble"}
-              onClick={() => void copyScramble()}
+              onClick={(event) => {
+                void copyScramble();
+                focusAfterPointerClick(event);
+              }}
             >
               {copied ? <Check size={15} /> : <Copy size={15} />}
             </button>
@@ -258,9 +294,7 @@ export function SolveView({
               aria-label="New scramble"
               onClick={(e) => {
                 onRefreshScramble();
-                if (isPointerActivation(e)) {
-                  queueMicrotask(() => focusTimerSurface(coordinator, "solo-timer"));
-                }
+                focusAfterPointerClick(e);
               }}
             >
               <RefreshCw size={15} />
@@ -271,6 +305,7 @@ export function SolveView({
         <SolveStage
           eventId={currentEvent}
           scramble={scramble}
+          previewPending={loading || Boolean(error)}
           enabled={enabled}
           visible={visible}
           preferences={preferences}
@@ -288,6 +323,7 @@ export function SolveView({
           onRetryPublication={onRetryPublication}
           onDismissPublication={onDismissPublication}
           mobilePreviewOpen={mobilePreviewOpen}
+          onPreviewControlClick={focusAfterPointerClick}
           footerSlot={
             <button
               type="button"
@@ -358,7 +394,7 @@ export function SolveView({
         isOpen={optionsOpen}
         onClose={() => {
           setOptions(false);
-          queueMicrotask(() => focusTimerSurface(coordinator, "solo-timer"));
+          queueMicrotask(focusSolveTimer);
         }}
         onQueueUpdated={onRefreshScramble}
       />

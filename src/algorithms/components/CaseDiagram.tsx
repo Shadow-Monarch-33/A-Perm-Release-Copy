@@ -1,10 +1,10 @@
 import type { VisualCase } from "../types";
 import { caseStickers } from "../cube";
 import { referenceColors as colors } from "../colors";
-export function CaseDiagram({ entry, focus, label }: { entry: VisualCase; focus?: "eo" | "cp"; label?: string }) {
+export function CaseDiagram({ entry, focus, label, vivid = false }: { vivid?: boolean; entry: VisualCase; focus?: "eo" | "cp"; label?: string }) {
   const sides = caseStickers(entry);
   const fill = (color: string) =>
-    entry.familyId === "oll"
+    vivid ? `var(--train-sticker-${color}, ${colors[color]})` : entry.familyId === "oll"
       ? color === "U"
         ? colors.U
         : "var(--cube-unoriented)"
@@ -23,7 +23,7 @@ export function CaseDiagram({ entry, focus, label }: { entry: VisualCase; focus?
           y={30 + Math.floor(i / 3) * 20}
           width="18"
           height="18"
-          rx="1"
+          rx={vivid ? 2.25 : 1}
           fill={focus === "eo" && [0, 2, 6, 8].includes(i) ? "var(--cube-unoriented)" : fill(sides.U[i])}
           data-sticker={sides.U[i]}
           stroke="var(--cube-outline)"
@@ -47,7 +47,7 @@ export function CaseDiagram({ entry, focus, label }: { entry: VisualCase; focus?
               y={coords[1]}
               width={coords[2]}
               height={coords[3]}
-              rx="1"
+              rx={vivid ? 2.25 : 1}
               fill={focus === "eo" && i !== 1 || focus === "cp" && i === 1 ? "var(--cube-unoriented)" : fill(color)}
               stroke={
                 entry.familyId === "oll" ? "var(--cube-outline)" : undefined

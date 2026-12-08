@@ -25,8 +25,11 @@ describe("custom cubing status emoji", () => {
     expect(new Set(CUBING_STATUS_EMOJIS.map(({ value }) => value)).size).toBe(CUBING_STATUS_EMOJIS.length);
     expect(getCubingStatusEmoji("🧊")).toBeUndefined();
     expect(searchCubingStatusEmojis(" 3x3 CUBE ").map(({ id }) => id)).toEqual(["333"]);
-    expect(searchCubingStatusEmojis("").map(({ id }) => id)).toEqual(["333", "222", "pyraminx"]);
+    expect(searchCubingStatusEmojis("").map(({ id }) => id)).toEqual(["333", "222", "pyraminx", "plus2", "dnf", "ok"]);
     expect(searchCubingStatusEmojis("pyra").map(({ id }) => id)).toEqual(["pyraminx"]);
+    expect(searchCubingStatusEmojis("+2").map(({ id }) => id)).toEqual(["plus2"]);
+    expect(searchCubingStatusEmojis("DNF").map(({ id }) => id)).toEqual(["dnf"]);
+    expect(searchCubingStatusEmojis("OK").map(({ id }) => id)).toEqual(["ok"]);
     expect(searchCubingStatusEmojis("pb")).toEqual([]);
     const archived = "🧊\u{E0105}";
     expect(splitStatusNote(archived).emoji).toBe(archived);

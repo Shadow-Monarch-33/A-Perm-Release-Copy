@@ -1,3 +1,4 @@
+import { compactCubeNotation } from "../../algorithms/compactNotation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -288,6 +289,8 @@ export function CaseDetailView({
   const prev = currentIdx > 0 ? list[currentIdx - 1] : null;
   const next = currentIdx < list.length - 1 ? list[currentIdx + 1] : null;
   const isStarred = favorites.includes(current.id);
+  const notation = compactCubeNotation(current.variant.notation);
+  const setup = compactCubeNotation(current.variant.setup);
   const detailStagePreset: StagePresetId =
     collection === "cmll"
       ? "roux-cmll"
@@ -361,8 +364,8 @@ export function CaseDetailView({
           key={`${current.stage?.id ?? collection}:${current.id}:${current.variant.id}`}
           title={current.title}
           preset={detailStagePreset}
-          setup={current.variant.setup}
-          alg={current.variant.notation}
+          setup={setup}
+          alg={notation}
           viewMode={viewMode}
           onViewMode={setViewMode}
           startDiagram={
@@ -379,7 +382,7 @@ export function CaseDetailView({
               <button
                 type="button"
                 className="v3-pill-btn"
-                onClick={() => void copyAlg(current.variant.notation)}
+                onClick={() => void copyAlg(notation)}
                 aria-label={copied ? "Copied algorithm" : "Copy algorithm"}
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -387,17 +390,17 @@ export function CaseDetailView({
               </button>
             </div>
             <code className="v3-primary-alg v3-mono" data-testid="v3-case-primary-alg">
-              {current.variant.notation}
+              {notation}
             </code>
           </div>
 
           <p className="v3-case-cue">{current.classification}</p>
 
           <dl className="v3-case-specs">
-            {current.variant.setup && (
+            {setup && (
               <div>
                 <dt>Setup</dt>
-                <dd className="v3-mono">{current.variant.setup}</dd>
+                <dd className="v3-mono">{setup}</dd>
               </div>
             )}
             {current.variant.orientation && (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
+import { normalizeLoginIdentifier } from "../../accounts/loginIdentifier";
 import {
   isOAuthDemoPreviewEnabled,
   type OAuthProviderId,
@@ -62,6 +63,9 @@ export function AccountDialog({
 
   const [mode, setMode] = useState<InternalAuthMode>(initialMode);
   const [step, setStep] = useState<"form" | "confirm">("form");
+  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -111,6 +115,8 @@ export function AccountDialog({
 
   function switchAuthMode(nextMode: InternalAuthMode) {
     if (busy) return;
+    if (nextMode === "forgot" && identifier.includes("@")) setEmail(identifier.trim());
+    if (nextMode === "login" && email) setIdentifier(email.trim());
     setMode(nextMode);
     setStep("form");
     setPassword("");
@@ -121,7 +127,7 @@ export function AccountDialog({
     account?.clearOAuthFeedback();
     window.requestAnimationFrame(() => {
       const input = dialogRef.current?.querySelector<HTMLInputElement>(
-        'input[type="email"]',
+        'form input:not([type="hidden"])',
       );
       input?.focus();
     });
@@ -155,7 +161,7 @@ export function AccountDialog({
     account.clearOAuthFeedback();
     setBusy(true);
     try {
-      await account.signInWithPassword(email, password);
+      await account.signInWithPassword(identifier, password);
       setPassword("");
       onClose();
     } catch (err) {
@@ -164,9 +170,9 @@ export function AccountDialog({
       if (/email not confirmed/i.test(msg)) {
         setError("Confirm your email address before logging in.");
       } else if (/invalid login credentials/i.test(msg)) {
-        setError("Invalid email or password.");
+        setError(normalizeLoginIdentifier(identifier).includes("@") ? "Invalid email or password." : "Invalid username or password.");
       } else {
-        setError(msg || "Could not log in. Check your email and password.");
+        setError(msg || "Could not log in. Check your sign-in details.");
       }
     } finally {
       setBusy(false);
@@ -180,6 +186,14 @@ export function AccountDialog({
     setNotice("");
     account.clearOAuthFeedback();
 
+    if (!/^[A-Za-z0-9_]{3,24}$/.test(username.trim())) {
+      setError("Use 3–24 letters, numbers or underscores for your username.");
+      return;
+    }
+    if (!displayName.trim() || [...displayName.trim()].length > 60 || /\p{Cc}/u.test(displayName.trim())) {
+      setError("Use a display name between 1 and 60 characters without control characters.");
+      return;
+    }
     if (password.length < MIN_PASSWORD_LENGTH) {
       setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
@@ -191,7 +205,7 @@ export function AccountDialog({
 
     setBusy(true);
     try {
-      await account.signUpWithPassword(email, password);
+      await account.signUpWithPassword(email, password, username.trim(), displayName.trim());
       setPassword("");
       setConfirmPassword("");
       setStep("confirm");
@@ -200,9 +214,10 @@ export function AccountDialog({
         "If this email can be registered, a 6-digit confirmation code has been sent.",
       );
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not create account.",
-      );
+      const message = err instanceof Error ? err.message : "";
+      setError(/database error saving new user/i.test(message)
+        ? "Could not create the account. That username may be unavailable. Try another."
+        : message || "Could not create account.");
     } finally {
       setBusy(false);
     }
@@ -388,17 +403,19 @@ export function AccountDialog({
                   >
                     <div className="v3-auth-field">
                       <label htmlFor="v3-account-email" className="v3-sr-only">
-                        Email
+                        Email or username
                       </label>
                       <input
                         id="v3-account-email"
                         data-testid="v3-account-email-input"
-                        type="email"
+                        type="text"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Email"
-                        autoComplete="email"
+                        value={identifier}
+                        onChange={(e) => setIdentifier(e.target.value)}
+                        placeholder="Email or username"
+                        autoComplete="username"
                       />
                     </div>
                     <div className="v3-auth-field">
@@ -461,6 +478,18 @@ export function AccountDialog({
                     onSubmit={(e) => void handleSignupSubmit(e)}
                     className="v3-account-form"
                   >
+                    <div className="v3-auth-field">
+                      <label htmlFor="v3-signup-username" className="v3-sr-only">Username</label>
+                      <input id="v3-signup-username" data-testid="v3-account-username-input"
+                        type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false}
+                        maxLength={24} placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
+                    </div>
+                    <div className="v3-auth-field">
+                      <label htmlFor="v3-signup-display-name" className="v3-sr-only">Display name</label>
+                      <input id="v3-signup-display-name" data-testid="v3-account-display-name-input"
+                        type="text" required autoComplete="nickname" placeholder="Display name"
+                        value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+                    </div>
                     <div className="v3-auth-field">
                       <label htmlFor="v3-account-email" className="v3-sr-only">
                         Email

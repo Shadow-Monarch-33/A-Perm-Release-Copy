@@ -56,6 +56,7 @@ export type StagePresetId =
   | "belt-caps"
   | "lau-inverted-base"
   | "lau-inverted-pairs"
+  | "columns-pairs"
   | "corners-8"
   | "mehta-fb"
   | "mehta-belt"
@@ -629,6 +630,9 @@ function getOrbitRules(preset: StagePresetId): OrbitRules {
         EDGES: makeModes(12, [8, 9, 10, 11]),
         CORNERS: makeModes(8, []),
       };
+
+    case "columns-pairs":
+      return { CENTERS: allCenters, EDGES: makeModes(12, [8, 9, 10, 11]), CORNERS: makeModes(8, [4, 5, 6, 7]) };
 
     case "corners-8":
       return {

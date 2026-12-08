@@ -1,0 +1,540 @@
+/* A Perm's Race equipment. Every selector is scoped to the V3 Race page. */
+.v3-race-page {
+  --race-ink: #0e6848;
+  --race-action-text: #fff;
+  --race-work-surface: #edf4ee;
+  --race-wash: color-mix(in srgb, var(--race-ink) 8%, var(--v3-surface));
+  --race-rule: color-mix(in srgb, var(--race-ink) 33%, var(--v3-line));
+  --race-console: #0a2018;
+  --race-console-digits: #a4f3cc;
+  --race-console-hint: #c2dfd1;
+  --race-console-line: #457760;
+}
+
+:root[data-theme="dark"] .v3-race-page {
+  --race-ink: #6ce0ac;
+  --race-action-text: #0b2218;
+  --race-work-surface: #11231b;
+}
+
+/* Put real challenge controls in the workspace, with Battle and navigation alongside. */
+.v3-race-page[data-race-view="hub"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(288px, 1fr);
+  grid-template-areas: "title title" "play ways";
+  align-content: start;
+  align-items: start;
+  gap: clamp(12px, 1.65vw, 24px) clamp(12px, 2.3vw, 30px);
+}
+
+.v3-race-page .v3-race-hub-heading {
+  grid-area: title;
+  margin: 0;
+}
+
+.v3-race-page .v3-race-hub-heading h1 {
+  font: 750 clamp(2.15rem, 5vw, 3.5rem)/.97 var(--v3-font-display);
+  letter-spacing: -.059em;
+  margin: 0;
+}
+
+.v3-race-page .v3-race-hub {
+  grid-area: ways;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.v3-race-page[data-race-view="hub"] .v3-race-daily-workspace { grid-area: play; }
+
+.v3-race-page[data-race-view="hub"] .v3-race-daily-workspace .challenges-page {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: clamp(11px, 1.5vw, 19px);
+}
+
+.v3-race-page[data-race-view="hub"] .daily-hero {
+  background: var(--race-work-surface);
+  border-color: var(--race-rule);
+}
+
+.v3-race-page[data-race-view="hub"] .challenges-grid { grid-template-columns: minmax(0, 1fr); }
+
+.v3-race-page[data-race-view="hub"] .challenge-composer .mode-selector {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.v3-race-page .v3-race-hub :is(.v3-race-live-section, .v3-race-solo-section) { min-width: 0; }
+
+.v3-race-page .v3-race-hero.v3-surface-card {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--race-rule);
+  border-radius: 12px;
+  background: var(--race-work-surface);
+  color: var(--v3-ink);
+}
+
+.v3-race-page :is(.v3-race-entry-row, .v3-race-join-form) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(120px, 1fr);
+  align-items: center;
+  gap: clamp(10px, 1.7vw, 22px);
+  min-width: 0;
+  min-height: clamp(62px, 10.4dvh, 90px);
+  padding: 11px clamp(12px, 2.2vw, 28px);
+}
+
+.v3-race-page .v3-race-hero h2 {
+  margin: 0;
+  color: var(--v3-ink);
+  font: 730 clamp(1.15rem, 2.6vw, 2rem)/1.08 var(--v3-font-display);
+  letter-spacing: -.045em;
+}
+
+.v3-race-page .v3-race-join-form {
+  border-top: 1px solid var(--race-rule);
+  background: color-mix(in srgb, var(--race-work-surface) 43%, var(--v3-surface));
+  border-radius: 0 0 11px 11px;
+}
+
+.v3-race-page .v3-race-join-form > label { color: var(--v3-ink-2); font-size: .86rem; font-weight: 660; }
+
+.v3-race-page .v3-race-entry-row .v3-btn-primary,
+.v3-race-page :is(.battle-primary-btn, .arena-primary-btn):not(:disabled) {
+  background: var(--race-ink);
+  color: var(--race-action-text);
+  border-color: var(--race-ink);
+}
+
+.v3-race-page .v3-race-entry-row .v3-btn-primary { min-width: 0; justify-content: space-between; border-radius: 7px; }
+.v3-race-page .v3-race-join-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; gap: 5px; }
+
+.v3-race-page .v3-race-code-input {
+  background: var(--v3-well);
+  border-color: var(--race-rule);
+  color: var(--v3-ink);
+  width: 100%;
+  min-width: 0;
+  padding: 0 clamp(7px, 1.1vw, 12px);
+  border-radius: 7px;
+  font-size: .8rem;
+}
+
+.v3-race-page .v3-race-join-form .v3-btn-secondary {
+  background: var(--v3-surface);
+  color: var(--race-ink);
+  border: 1px solid var(--race-rule);
+  border-radius: 7px;
+}
+
+.v3-race-page .v3-race-join-form .v3-btn-secondary:hover { background: var(--race-wash); }
+
+.v3-race-page :is(.v3-race-entry-row button, .v3-race-join-form button, .v3-race-code-input):focus-visible {
+  outline: 2px solid var(--race-ink);
+  outline-offset: 2px;
+}
+
+.v3-race-page .v3-race-grid {
+  display: grid;
+  height: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 12px;
+  background: var(--v3-surface);
+}
+
+.v3-race-page .v3-race-grid .v3-race-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: clamp(10px, 1.7vw, 20px);
+  min-width: 0;
+  padding: 9px clamp(12px, 2vw, 22px);
+  min-height: 52px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  transition: background-color 140ms ease;
+}
+
+.v3-race-page .v3-race-grid .v3-race-tile:first-child { border-radius: 11px 11px 0 0; }
+.v3-race-page .v3-race-grid .v3-race-tile:last-child { border-radius: 0 0 11px 11px; }
+.v3-race-page .v3-race-grid .v3-race-tile + .v3-race-tile { border-top: 1px solid var(--v3-line); }
+
+.v3-race-page .v3-race-grid .v3-race-tile:is(:hover, :focus-visible) {
+  background: var(--race-wash);
+  outline-color: var(--race-ink);
+  outline-offset: -2px;
+}
+
+.v3-race-page .v3-race-tile :is(.v3-race-mode-icon, .v3-tile-arrow) { display: block; color: var(--race-ink); }
+.v3-race-page .v3-race-tile strong { font-size: clamp(.97rem, 1.6vw, 1.19rem); line-height: 1.1; letter-spacing: -.032em; }
+
+.v3-race-page :is(.v3-race-pane, .v3-race-arena-wrap) { min-width: 0; }
+.v3-race-page .v3-race-subnav { align-items: center; }
+.v3-race-page .v3-race-subnav .v3-link-btn { display: inline-flex; align-items: center; gap: 6px; }
+.v3-race-page .v3-race-subnav .v3-filter-pill.is-active {
+  background: var(--race-wash);
+  border-color: var(--race-rule);
+  color: var(--race-ink);
+}
+
+/* Native Race identity on the reused lobby and solo mode components. */
+.v3-race-page :is(.battle-title-row h1, .challenges-header h1) {
+  color: var(--v3-ink);
+  font: 750 clamp(1.6rem, 4vw, 2.6rem)/1 var(--v3-font-display);
+  letter-spacing: -.05em;
+}
+
+.v3-race-page :is(.battle-title-row > svg, .daily-icon, .ghost-target-label) { color: var(--race-ink); }
+
+.v3-race-page :is(.battle-tab.active, .ghost-tab.is-active, .mode-option.is-selected, .community-filter-pill.is-active) {
+  background: var(--race-wash);
+  border-color: var(--race-rule);
+  color: var(--race-ink);
+}
+
+.v3-race-page :is(.ghost-tab.is-active svg, .mode-option.is-selected svg, .community-solve-time:not(.is-dnf), .pb-ghost-time) {
+  color: var(--race-ink);
+}
+
+.v3-race-page :is(.battle-nickname-bar, .battle-entry-panel, .battle-scoreboard, .battle-stage, .battle-race-stage, .daily-hero, .challenge-composer, .ghost-panel, .ghost-target-banner, .community-card) {
+  border-color: var(--race-rule);
+  border-radius: 10px;
+}
+
+.v3-race-page :is(.battle-entry-panel, .challenge-composer, .ghost-panel, .community-card) {
+  box-shadow: inset 3px 0 0 var(--race-rule);
+}
+
+.v3-race-page :is(.battle-nickname-bar, .battle-scoreboard, .daily-hero, .ghost-target-banner) { background: var(--race-wash); }
+
+.v3-race-page :is(.battle-field-label, .daily-score-pill, .ghost-target-time, .battle-score-numbers, .community-solve-time) {
+  font-family: var(--v3-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.v3-race-page :is(.v3-race-entry-row .v3-btn-primary, .battle-primary-btn, .arena-primary-btn):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--race-ink) 88%, #000);
+  color: var(--race-action-text);
+}
+
+.v3-race-page :is(.battle-input, .ghost-shared-form input, .battle-select, .daily-event-picker .aperm-choice-trigger) {
+  background: var(--v3-well);
+  border-color: var(--race-rule);
+}
+
+.v3-race-page :is(.battle-input, .v3-race-subnav button, .arena-primary-btn, .battle-primary-btn):focus-visible {
+  outline: 2px solid var(--race-ink);
+  outline-offset: 2px;
+}
+
+/* Keep the running timer a solid, readable instrument. Reserve warning colors for timer states. */
+.v3-race-page .battle-race-timer .timer-area {
+  background: var(--race-console);
+  border: 1px solid var(--race-console-line);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--race-console) 80%, #000);
+}
+
+.v3-race-page .battle-race-timer .timer-area.immersive-timer {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.v3-race-page .battle-race-timer .timer-area:focus-visible { outline: 2px solid var(--race-console-digits); outline-offset: -4px; }
+
+.v3-race-page .battle-race-timer .timer-digits {
+  color: var(--race-console-digits);
+  font-weight: 700;
+  font-family: var(--v3-font-mono);
+  letter-spacing: -.075em;
+}
+
+.v3-race-page .battle-race-timer :is(.timer-status, .timer-hint, .inspection-warning, .interruption) { color: var(--race-console-hint); }
+.v3-race-page .battle-race-timer .timer-hint kbd { background: transparent; color: inherit; border-color: var(--race-console-line); }
+.v3-race-page .battle-race-timer .timer-area.arming .timer-digits { color: #f4dd9d; }
+.v3-race-page .battle-race-timer .timer-area.ready .timer-digits { color: #a6f9ce; }
+.v3-race-page .battle-race-timer .timer-area.inspection.plus .timer-digits { color: #ffce82; }
+.v3-race-page .battle-race-timer .timer-area.inspection.dnf .timer-digits { color: #ffa3ab; }
+
+@media (min-width: 768px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) { padding-block-start: clamp(18px, 3dvh, 32px); }
+}
+
+/* Keep the wayfinding next to the work instead of using a second top bar. */
+@media (min-width: 1000px) {
+  .v3-stage-container.v3-race-page { max-width: 1500px; padding-inline: clamp(20px, 3vw, 48px); }
+
+  .v3-race-page:not([hidden]):has(> .v3-race-subnav) {
+    display: grid;
+    grid-template-columns: clamp(153px, 15vw, 205px) minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: clamp(18px, 3vw, 42px);
+    padding-block-start: 22px;
+  }
+
+  .v3-race-page > .v3-race-subnav {
+    display: grid;
+    justify-content: stretch;
+    align-content: start;
+    align-self: start;
+    grid-column: 1;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .v3-race-page > .v3-race-subnav .v3-link-btn {
+    min-height: 38px;
+    padding: 0 9px;
+    color: var(--race-ink);
+    text-decoration: none;
+  }
+
+  .v3-race-page .v3-race-subnav .v3-pill-row {
+    display: grid;
+    padding: 4px;
+    gap: 2px;
+    border-radius: 9px;
+    border: 1px solid var(--v3-line);
+    background: var(--v3-surface);
+  }
+
+  .v3-race-page .v3-race-subnav .v3-filter-pill {
+    min-height: 39px;
+    border-radius: 6px;
+    justify-content: flex-start;
+    padding-inline: 10px;
+    text-align: left;
+  }
+
+  .v3-race-page:has(> .v3-race-subnav) > :is(.v3-race-pane, .v3-race-arena-wrap) { grid-column: 2; }
+
+  .v3-race-page:has(> .v3-race-subnav) :is(.challenges-page, .battle-page:not(.battle-page--arena)) {
+    max-width: none;
+    padding-inline: 0;
+    padding-block-start: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "play" "ways";
+    gap: 9px;
+  }
+  .v3-race-page[data-race-view="hub"] .challenges-grid { display: none; }
+  .v3-race-page[data-race-view="hub"] .daily-hero { padding: 8px 10px; gap: 6px; }
+  .v3-race-page[data-race-view="hub"] .daily-title-row { gap: 5px 7px; }
+  .v3-race-page[data-race-view="hub"] .daily-hero-controls { gap: 6px; }
+  .v3-race-page[data-race-view="hub"] .daily-hero-controls :is(.choice-trigger, .arena-primary-btn, .arena-secondary-btn) {
+    min-height: 34px;
+  }
+  .v3-race-page .v3-race-hub { gap: 9px; }
+  .v3-race-page :is(.v3-race-entry-row, .v3-race-join-form) { min-height: 59px; padding: 8px 10px; }
+  .v3-race-page .v3-race-grid .v3-race-tile { padding: 8px 10px; min-height: 48px; gap: 9px; }
+  .v3-race-page .v3-race-tile .v3-tile-arrow { width: 14px; }
+}
+
+@media (max-width: 360px) {
+  .v3-race-page :is(.v3-race-entry-row .v3-btn-primary, .v3-race-join-form .v3-btn-secondary) {
+    padding-inline: 7px;
+    font-size: .73rem;
+    white-space: nowrap;
+  }
+  .v3-race-page .v3-race-entry-row .v3-btn-primary { justify-content: center; }
+  .v3-race-page .v3-race-entry-row .v3-btn-primary > svg { display: none; }
+  .v3-race-page .battle-title-row h1 { font-size: 1.45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-race-page .v3-race-grid .v3-race-tile { transition: none; }
+}
+
+
+/* A single route strip leaves short phones room for the actual work. */
+@media (max-width: 420px) {
+  .v3-race-page .v3-race-subnav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-bottom: 6px;
+    padding-bottom: 7px;
+  }
+
+  .v3-race-page .v3-race-subnav .v3-link-btn {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    min-height: 32px;
+    padding: 0;
+    border: 1px solid var(--v3-line);
+    border-radius: 7px;
+    color: var(--race-ink);
+  }
+
+  .v3-race-page .v3-race-subnav .v3-link-btn > span { display: none; }
+  .v3-race-page .v3-race-subnav .v3-pill-row { min-width: 0; gap: 3px; padding: 0; }
+  .v3-race-page .v3-race-subnav .v3-filter-pill { min-height: 32px; padding-inline: 2px; font-size: clamp(.63rem, 2.76vw, .72rem); }
+
+  .v3-race-page .challenges-page { padding-inline: 0; gap: 10px; }
+  .v3-race-page .challenges-header { gap: 6px 8px; align-items: center; }
+  .v3-race-page .challenges-header h1 { font-size: clamp(1.38rem, 6.4vw, 1.7rem); }
+  .v3-race-page .challenges-header .challenges-link-toggle { min-height: 36px; padding-inline: 8px; font-size: .72rem; }
+
+  .v3-race-page .daily-hero-info { width: 100%; min-width: 0; }
+  .v3-race-page .daily-title-row { gap: 4px 6px; }
+  .v3-race-page .daily-title-row h2 { font-size: .98rem; }
+  .v3-race-page .daily-title-row .arena-pill { margin-inline-start: auto; min-height: 23px; padding-inline: 7px; font-size: .68rem; }
+  .v3-race-page .daily-hero-controls { gap: 6px; }
+
+  .v3-race-page .ghost-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .v3-race-page .ghost-tab { min-height: 37px; padding: 0 8px; justify-content: center; }
+  .v3-race-page .community-controls-bar { padding: 8px; gap: 6px; }
+  .v3-race-page .community-filter-pills { gap: 2px; padding: 3px; }
+  .v3-race-page .community-filter-pill { padding-inline: 5px; font-size: .69rem; }
+}
+
+@media (max-width: 360px) {
+  .v3-race-page :is(.challenges-header .challenges-subtitle, .daily-hero .daily-desc) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .v3-race-page .battle-banner { padding: 7px 8px; gap: 7px; font-size: .75rem; }
+  .v3-race-page .battle-nickname-hint { font-size: .73rem; }
+  .v3-race-page .battle-entry-grid { gap: 7px; }
+  .v3-race-page .mode-option { min-height: 48px; }
+  .v3-race-page .mode-option strong { font-size: .74rem; }
+  .v3-race-page .composer-fields { gap: 7px; }
+}
+
+
+/* Native controls already carry the labels. Don't repeat what they do in the header. */
+.v3-race-page .challenges-header .challenges-subtitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .v3-race-page .battle-page.battle-page--arena {
+    width: 100%;
+    padding: 0 0 8px;
+    gap: 8px;
+  }
+
+  .v3-race-page .battle-room-topbar { gap: 5px 7px; }
+  .v3-race-page :is(.battle-room-meta, .battle-room-actions) { gap: 5px; flex-wrap: nowrap; }
+  .v3-race-page .battle-room-code-badge { padding: 4px 7px; }
+  .v3-race-page .battle-room-code-badge strong { font-size: .77rem; letter-spacing: .055em; }
+  .v3-race-page :is(.battle-event-pill, .battle-status-pill) { padding: 3px 5px; font-size: .69rem; }
+  .v3-race-page .battle-room-topbar :is(.battle-icon-btn, .battle-ghost-btn) { padding: 0 6px; min-height: 32px; }
+  .v3-race-page .battle-room-topbar :is(.battle-room-code-badge > span, .battle-icon-btn > span, .battle-ghost-btn > span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .v3-race-page .battle-scoreboard {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px;
+    padding: 7px 8px;
+  }
+
+  .v3-race-page .battle-player-slot { gap: 3px; }
+  .v3-race-page .battle-player-opponent { align-items: flex-end; text-align: right; }
+  .v3-race-page .battle-player-opponent .battle-player-row { justify-content: flex-end; }
+  .v3-race-page .battle-player-row { gap: 3px; min-width: 0; }
+  .v3-race-page .battle-player-name { display: block; max-width: 100%; font-size: .73rem; }
+  .v3-race-page .battle-you-tag { margin-inline-start: 2px; padding-inline: 3px; font-size: .58rem; }
+  .v3-race-page .battle-opponent-pill { font-size: .63rem; padding: 1px 4px; max-width: 100%; overflow-wrap: anywhere; }
+  .v3-race-page .battle-win-pips { gap: 3px; }
+  .v3-race-page .battle-win-pip { width: 11px; height: 3px; }
+  .v3-race-page .battle-score-center { flex-direction: column; justify-content: center; border: 0; padding: 0 1px; }
+  .v3-race-page .battle-match-label { font-size: .6rem; white-space: nowrap; }
+  .v3-race-page .battle-score-numbers { font-size: 1.06rem; }
+
+  .v3-race-page .battle-race-stage { gap: 8px; padding: 8px; }
+  .v3-race-page .battle-scramble-header { gap: 5px; padding: 7px; }
+  .v3-race-page .battle-scramble-main .section-line { gap: 5px; }
+  .v3-race-page .battle-round-tag { font-size: .65rem; letter-spacing: .04em; }
+  .v3-race-page .battle-scramble-actions { gap: 4px; }
+  .v3-race-page .battle-scramble-actions .battle-icon-btn { min-height: 30px; padding: 0 5px; font-size: .68rem; gap: 4px; }
+  .v3-race-page .battle-scramble-main .scramble-surface { margin-top: 5px; padding: 7px 9px; }
+  .v3-race-page .battle-scramble-main .scramble-text { font-size: clamp(.85rem, 4.1vw, 1rem); line-height: 1.5; word-spacing: .14em; }
+  .v3-race-page .battle-race-stage .battle-opponent-bar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .v3-race-page .battle-race-timer,
+  .v3-race-page .battle-race-timer .timer-area:not(.immersive-timer) { min-height: clamp(155px, 24dvh, 196px); }
+
+  .v3-race-page .battle-race-timer .timer-area:not(.immersive-timer) .timer-digits { font-size: clamp(3.1rem, 14vw, 4.3rem); }
+}
+
+/* A portable race can be opened without visiting its sender's URL. On short
+   screens the existing Ghost and Challenges views keep their link controls. */
+.v3-race-exchange { display: none; }
+@media (min-width: 880px) and (min-height: 740px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) {
+    grid-template-areas: "title title" "play ways" "exchange exchange";
+  }
+  .v3-race-exchange {
+    grid-area: exchange; display: flex; align-items: stretch; min-width: 0;
+    border-top: 2px solid var(--race-rule); padding-top: clamp(10px, 1.5vh, 16px);
+    gap: clamp(16px, 3vw, 40px);
+  }
+  .race-exchange-import { flex: 1.48 1 0; min-width: 0; }
+  .race-exchange-people { flex: 1 1 0; min-width: 0; }
+  .v3-race-exchange h2 { display: flex; align-items: center; gap: 9px; color: var(--v3-ink);
+    font: 700 clamp(1.12rem,1.7vw,1.45rem)/1.2 var(--v3-font-display); margin: 0 0 12px; }
+  .v3-race-exchange h2 svg { color: var(--race-ink); }
+  .race-exchange-import form { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; max-width: 64rem; }
+  .race-exchange-import label { color: var(--v3-ink-2); font-size: .83rem; font-weight: 650; }
+  .race-exchange-input,.race-exchange-people > div { display: flex; align-items: center; gap: 8px; }
+  .race-exchange-input { flex: 1 1 220px; }
+  .race-exchange-input input { min-width: 0; width: 100%; height: 39px; border: 1px solid var(--race-rule);
+    background: var(--v3-well); color: var(--v3-ink); border-radius: 7px; padding-inline: 12px; font: inherit; }
+  .race-exchange-input button,.race-exchange-people a { display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; min-height: 39px; border: 1px solid var(--race-rule); border-radius: 7px; padding-inline: 12px;
+    color: var(--race-ink); text-decoration: none; font-size: .86rem; font-weight: 650; background: var(--v3-surface); }
+  .race-exchange-import form p { width: 100%; margin: 0; color: var(--v3-ink-2); }
+  .race-exchange-input button:disabled { opacity: .55; }
+  .race-exchange-people a:hover { background: var(--race-wash); }
+}

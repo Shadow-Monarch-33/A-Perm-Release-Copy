@@ -1,0 +1,319 @@
+/* The connection workspace: roomy desktop rail, compact mobile navigation. */
+.soc-shell.social-workspace {
+  max-width: 1480px;
+  gap: clamp(10px, 1.6vw, 16px);
+  margin-inline: auto;
+}
+.social-desk {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.social-rail {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  align-content: start;
+}
+.social-workspace .social-guest {
+  gap: 12px;
+}
+.social-guest p {
+  max-width: 38ch;
+}
+.social-path,
+.social-mast,
+.social-title,
+.social-tools,
+.social-segments,
+.social-utilities,
+.social-path a {
+  display: flex;
+  align-items: center;
+}
+.social-path,
+.social-mast {
+  justify-content: space-between;
+  gap: 12px;
+}
+.social-path a {
+  gap: 5px;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--v3-muted);
+  overflow-wrap: anywhere;
+}
+.social-path a:hover,
+.social-path a:focus-visible {
+  color: var(--v3-green);
+}
+.social-title {
+  gap: 12px;
+}
+.social-title .social-mark {
+  color: var(--v3-green);
+  border: 1px solid color-mix(in srgb, var(--v3-green) 37%, transparent);
+  border-radius: 12px;
+  background: var(--v3-green-soft);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-4deg);
+}
+.social-title .social-mark svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.6;
+  transform: rotate(4deg);
+}
+.social-mast h1 {
+  letter-spacing: -0.055em;
+}
+.social-tools,
+.social-utilities {
+  gap: 6px;
+}
+.social-tools button:first-child,
+.social-tools button[aria-current] {
+  color: var(--v3-green);
+  background: var(--v3-green-soft);
+  border-color: color-mix(in srgb, var(--v3-green) 35%, transparent);
+}
+.social-segments {
+  border-bottom: 1px solid var(--v3-line);
+  gap: clamp(6px, 1.6vw, 20px);
+  min-width: 0;
+}
+.social-workspace .social-segments button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  min-height: 46px;
+  padding: 9px 6px;
+  color: var(--v3-muted);
+  position: relative;
+}
+.social-workspace .social-segments button[aria-current] {
+  color: var(--v3-ink);
+}
+.social-segments button[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  border-radius: 99px;
+  height: 3px;
+  background: var(--v3-green);
+}
+.social-lamp {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--v3-green);
+}
+.social-workspace .social-main {
+  padding: clamp(12px, 1.8vw, 20px);
+  gap: 12px;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--v3-ink) 3%, transparent);
+}
+.social-workspace .social-main .soc-state {
+  min-height: clamp(112px, 14vh, 155px);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--v3-canvas) 68%, var(--v3-surface));
+}
+.social-workspace .social-main .soc-state > svg {
+  padding: 7px;
+  border: 1px solid var(--v3-line);
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--v3-surface);
+}
+.social-workspace .social-main .soc-search {
+  min-height: 46px;
+  gap: 10px;
+  border-radius: 11px;
+}
+.social-workspace .social-main .soc-search input:focus-visible {
+  outline: none;
+}
+.social-workspace .social-main .soc-person-link strong {
+  font-size: 1rem;
+}
+.social-workspace .social-main .soc-person-link:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.social-workspace .soc-list > li {
+  min-width: 0;
+  padding-block: 13px;
+}
+.social-workspace .social-utilities {
+  justify-content: flex-end;
+}
+.social-workspace .social-utilities button {
+  background: none;
+  border: 0;
+  color: var(--v3-muted);
+  min-height: 36px;
+  font-size: 0.8rem;
+}
+.social-workspace .social-utilities button[aria-current] {
+  color: var(--v3-green);
+  background: var(--v3-green-soft);
+}
+.social-workspace .social-request-callout {
+  justify-content: flex-start;
+  gap: 10px;
+  color: var(--v3-green);
+  border-color: color-mix(in srgb, var(--v3-green) 30%, var(--v3-line));
+  background: var(--v3-green-soft);
+  padding: 10px 14px;
+}
+.social-request-callout strong {
+  font-size: 0.92rem;
+}
+.social-request-callout svg:last-child {
+  margin-left: auto;
+}
+@media (min-width: 960px) {
+  .soc-shell.social-workspace {
+    padding: clamp(22px, 4vh, 40px) clamp(22px, 3vw, 44px) 28px;
+    gap: 18px;
+  }
+  .social-desk {
+    grid-template-columns: clamp(172px, 15vw, 218px) minmax(0, 1fr);
+    gap: clamp(18px, 2vw, 32px);
+  }
+  .social-rail {
+    position: sticky;
+    top: 12px;
+    align-self: start;
+    gap: 10px;
+  }
+  .social-workspace :is(.social-segments, .social-utilities) {
+    display: grid;
+    justify-content: stretch;
+    gap: 4px;
+  }
+  .social-workspace .social-segments {
+    padding-block-end: 12px;
+  }
+  .social-workspace :is(.social-segments, .social-utilities) button {
+    justify-content: flex-start;
+    padding-inline: 12px;
+    min-height: 42px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    gap: 9px;
+  }
+  .social-workspace :is(.social-segments, .social-utilities) button[aria-current] {
+    color: var(--v3-green);
+    background: var(--v3-green-soft);
+    border-color: color-mix(in srgb, var(--v3-green) 26%, transparent);
+  }
+  .social-workspace :is(.social-segments, .social-utilities) button:hover:not([aria-current]) {
+    background: var(--v3-surface);
+  }
+  .social-segments button[aria-current]::after {
+    display: none;
+  }
+  .social-workspace .social-main {
+    min-height: clamp(320px, 55dvh, 490px);
+    padding: clamp(19px, 2.4vw, 34px);
+    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .social-workspace .social-main[data-tab="privacy"] .soc-settings {
+    width: min(100%, 46rem);
+  }
+  .social-workspace .social-main .soc-people:has(> .soc-state) {
+    flex: 1 0 auto;
+    grid-template-rows: 1fr;
+  }
+  .social-workspace .social-main .soc-people:has(> .soc-search):has(> .soc-state) {
+    grid-template-rows: auto 1fr;
+  }
+  .social-workspace .social-main .soc-people > .soc-state {
+    background: transparent;
+  }
+  .social-workspace .social-main .soc-inbox:has(> .soc-state) {
+    flex: 1 0 auto;
+  }
+  .social-workspace .social-guest {
+    min-height: clamp(260px, 48dvh, 430px);
+  }
+}
+@media (max-width: 620px) {
+  .social-workspace .social-mast {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .social-workspace .social-tools {
+    gap: 5px;
+  }
+  .social-workspace .social-tools button {
+    padding-inline: 8px;
+    font-size: 0.82rem;
+  }
+  .social-workspace .social-tools button:nth-child(2) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .social-workspace .social-tools button:nth-child(2) {
+    min-width: 40px;
+  }
+  .social-workspace .social-title {
+    gap: 8px;
+  }
+  .social-workspace .social-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .social-workspace .social-mark svg {
+    width: 22px;
+    height: 22px;
+  }
+  .social-workspace .social-segments {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .social-workspace .social-segments button {
+    font-size: 0.83rem;
+    padding-inline: 3px;
+    min-height: 44px;
+  }
+  .social-workspace .social-segments button svg {
+    display: none;
+  }
+  .social-workspace .soc-subnav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .social-workspace .soc-subnav button {
+    font-size: 0.83rem;
+    padding-inline: 4px;
+  }
+  .social-workspace .social-main {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .social-workspace button {
+    transition:
+      color 120ms,
+      background-color 120ms,
+      border-color 120ms;
+  }
+  .social-workspace button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}

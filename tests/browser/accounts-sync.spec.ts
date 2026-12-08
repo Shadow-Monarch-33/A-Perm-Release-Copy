@@ -94,6 +94,8 @@ async function signUpWithPasswordAndConfirm(
   await expect(page.getByTestId("v3-screen-profile")).toBeVisible();
   await page.getByTestId("v3-topbar-signup-btn").click();
   await expect(page.getByTestId("v3-account-dialog")).toBeVisible();
+  await page.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+  await page.getByTestId("v3-account-display-name-input").fill("Test Cuber");
   await page.getByTestId("v3-account-email-input").fill(email);
   await page.getByTestId("v3-account-password-input").fill(password);
   await page.getByTestId("v3-account-confirm-password-input").fill(password);
@@ -222,7 +224,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     for (const [route, expectedTestId] of [
       ["/#/solve", "v3-solve-workspace"],
       ["/#/learn", "v3-learn-home"],
-      ["/#/train", "v3-train-setup"],
+      ["/#/train", "v3-train-home"],
       ["/#/race", "v3-race-hub"],
       ["/#/me", "v3-screen-profile"],
     ] as const) {
@@ -265,6 +267,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(
       guestPage.getByTestId("v3-account-confirm-password-input"),
     ).toHaveAttribute("placeholder", "Confirm Password");
+    await guestPage.getByTestId("v3-account-username-input").fill("test_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16));
+    await guestPage.getByTestId("v3-account-display-name-input").fill("Test Cuber");
     await guestPage.getByTestId("v3-account-email-input").fill(unknownEmail);
     await guestPage.getByTestId("v3-account-password-input").fill("ValidPass123!");
     await guestPage
@@ -433,6 +437,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     // Start 10Q practice round, answer Q1, reload -> Q2 resumes locally
     await pageA.goto("/#/train");
+    await pageA.getByTestId("v3-train-start-recognition").click();
     await pageA.getByTestId("v3-train-col-full-oll").click();
     await pageA.getByTestId("v3-train-review-10q").click();
     await expect(pageA.getByTestId("v3-train-review-status")).toContainText(
@@ -528,7 +533,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     await ctxB.setOffline(false);
     await pageB.goto("/#/me");
-    await pageB.getByTestId("v3-profile-manage-account").click();
+    await pageB.getByTestId("v3-topbar-account-btn").click();
+    await pageB.getByTestId("v3-account-menu-manage").click();
     await pageB.getByTestId("v3-account-sync-now").click();
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",
@@ -544,7 +550,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await safeLogout.getByTestId("v3-signout-sync-first").click();
     await expect(safeLogout.getByRole("alert")).toBeVisible();
     await safeLogout.getByRole("button", { name: "Cancel logout" }).click();
-    await pageB.getByTestId("v3-profile-manage-account").click();
+    await pageB.getByTestId("v3-topbar-account-btn").click();
+    await pageB.getByTestId("v3-account-menu-manage").click();
     await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
 
     // Test sign-out guards: sync_first with conflict keeps drawer open; failed export_then_remove keeps drawer open
@@ -587,7 +594,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       "Synced",
       { timeout: 10000 },
     );
-    await pageA.getByTestId("v3-profile-manage-account").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-account-menu-manage").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
@@ -608,7 +616,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await recordSolve(pageA);
     await pageA.goto("/#/me");
     await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("1");
-    await pageA.getByTestId("v3-profile-manage-account").click();
+    await pageA.getByTestId("v3-topbar-account-btn").click();
+    await pageA.getByTestId("v3-account-menu-manage").click();
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
@@ -656,7 +665,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     // Profile route + private display name + ellipsis at 320px + reload persistence + user-scope isolation + Settings focus recovery
     await expect(pageA.locator('.v3-topbar button[aria-label="Settings"]')).toHaveCount(0);
     const fallbackNameA = (await pageA.getByTestId("v3-profile-heading-name").innerText()).trim();
-    expect(fallbackNameA).toMatch(/^[A-Za-z]+\d{3}$/);
+    expect(fallbackNameA).toBe("Test Cuber");
     await expect(pageA.getByTestId("v3-topbar-account-btn")).toHaveAttribute("title", fallbackNameA);
     await expect(pageA.getByTestId("v3-topbar-account-btn")).not.toContainText(emailA);
 
@@ -726,7 +735,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
 
     // Stale client B still holding emailA session is rejected on sync
     await pageB.goto("/#/me");
-    await pageB.getByTestId("v3-profile-manage-account").click();
+    await pageB.getByTestId("v3-topbar-account-btn").click();
+    await pageB.getByTestId("v3-account-menu-manage").click();
     await pageB.getByTestId("v3-account-sync-now").click();
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",
@@ -739,7 +749,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await loginWithPassword(pageC, emailB, passwordB);
     await pageC.goto("/#/profile");
     const fallbackNameC = (await pageC.getByTestId("v3-profile-heading-name").innerText()).trim();
-    expect(fallbackNameC).toMatch(/^[A-Za-z]+\d{3}$/);
+    expect(fallbackNameC).toBe("Test Cuber");
     await expect(pageC.getByTestId("v3-topbar-account-btn")).toHaveAttribute("title", fallbackNameC);
     await expect(pageC.getByTestId("v3-topbar-account-btn")).not.toContainText(longName);
     await ctxC.close();

@@ -68,6 +68,8 @@ export default function Challenges({
   solves,
   visible,
   onActive,
+  embeddedInRace = false,
+  onOpenWorkspace,
   incomingShareHash,
   onConsumeShareHash,
 }: {
@@ -76,10 +78,13 @@ export default function Challenges({
   visible: boolean;
   onActive: (active: boolean) => void;
   onOpenSettings?: () => void;
+  embeddedInRace?: boolean;
+  onOpenWorkspace?: () => void;
   incomingShareHash?: string | null;
   onConsumeShareHash?: () => void;
 }) {
-  const store = useChallenges();
+  const store = useChallenges(embeddedInRace);
+  const { activate } = store;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<Exclude<Kind, "ghost" | "daily">>("sprint");
   const [eventId, setEventId] = useState<EventId>(preferences.currentEvent ?? "333");
@@ -112,6 +117,10 @@ export default function Challenges({
   const todayDailyId = dailyDefinition(dailyEvent, utcDate).id;
   const todayDailyEntry = challengeRows.find((e) => e.definition.id === todayDailyId);
 
+  useEffect(() => {
+    if (visible && !embeddedInRace) void activate().catch(() => { /* Shown inline. */ });
+  }, [activate, embeddedInRace, visible]);
+
   // Parse incoming challenge link from URL hash or routed share token automatically
   useEffect(() => {
     const raw =
@@ -138,6 +147,11 @@ export default function Challenges({
     };
   }, [incomingShareHash, onConsumeShareHash]);
 
+  function openEntry(id: string) {
+    setSelectedId(id);
+    if (embeddedInRace) onOpenWorkspace?.();
+  }
+
   async function openOrCreateEntry(
     targetKind: Kind,
     targetEvent: EventId,
@@ -145,6 +159,7 @@ export default function Challenges({
     setBusy(true);
     setError("");
     try {
+      const rows = embeddedInRace ? await activate() : store.rows;
       const ghost =
         targetKind === "pb"
           ? pbSolve
@@ -161,18 +176,18 @@ export default function Challenges({
         ghost ? ghost.eventId : targetEvent,
         ghost,
       );
-      const existing = store.rows.find((r) => r.definition.id === def.id);
+      const existing = rows.find((r) => r.definition.id === def.id);
       if (existing) {
         const ready =
           !existing.completedAt && existing.attempts.length === 0
             ? await store.save(reserve(existing))
             : existing;
-        if (ready) setSelectedId(ready.definition.id);
+        if (ready) openEntry(ready.definition.id);
         return;
       }
       const initial = reserve(fresh(def, nickname));
       const saved = await store.save(initial);
-      if (saved) setSelectedId(saved.definition.id);
+      if (saved) openEntry(saved.definition.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -259,7 +274,7 @@ export default function Challenges({
     );
   }
 
-  if (selectedEntry) {
+  if (selectedEntry && !embeddedInRace) {
     return (
       <section className="challenges-page">
         {(error || store.error) && (
@@ -307,7 +322,7 @@ export default function Challenges({
 
   return (
     <section className="challenges-page" data-timer-shortcuts="off">
-      <header className="challenges-header">
+      {!embeddedInRace && <header className="challenges-header">
         <div>
           <h1>Challenges</h1>
           <p className="challenges-subtitle">
@@ -322,7 +337,7 @@ export default function Challenges({
           <Link2 size={16} />
           <span>Open friend’s link</span>
         </button>
-      </header>
+      </header>}
 
       {(error || store.error) && (
         <p role="alert" className="challenges-alert">
@@ -339,7 +354,7 @@ export default function Challenges({
         </p>
       )}
 
-      {incomingShare && (
+      {!embeddedInRace && incomingShare && (
         <div className="incoming-share-banner" data-testid="incoming-challenge-banner">
           <div>
             <strong>
@@ -384,7 +399,7 @@ export default function Challenges({
         </div>
       )}
 
-      {showLinkBox && (
+      {!embeddedInRace && showLinkBox && (
         <div className="challenge-link-drawer">
           <label htmlFor="challenge-friend-link">Paste challenge or result link</label>
           <div className="challenge-link-row">
@@ -415,9 +430,9 @@ export default function Challenges({
             <h2>Daily Challenge</h2>
             <span className="arena-pill arena-pill-muted">{utcDate} UTC</span>
           </div>
-          <p className="daily-desc">
+          {!embeddedInRace && <p className="daily-desc">
             5 deterministic scrambles shared across every cuber today.
-          </p>
+          </p>}
         </div>
 
         <div className="daily-hero-controls">
@@ -442,7 +457,7 @@ export default function Challenges({
               <button
                 type="button"
                 className="arena-secondary-btn"
-                onClick={() => setSelectedId(todayDailyEntry!.definition.id)}
+                onClick={() => openEntry(todayDailyEntry!.definition.id)}
               >
                 View result
               </button>
@@ -451,7 +466,7 @@ export default function Challenges({
             <button
               type="button"
               className="arena-primary-btn"
-              disabled={busy || store.pending}
+              disabled={busy || store.loading || store.pending || !!store.draft}
               onClick={() => void openOrCreateEntry("daily", dailyEvent)}
             >
               <Play size={15} />
@@ -470,7 +485,7 @@ export default function Challenges({
       <div className="challenges-grid">
         {/* Composer */}
         <section className="challenge-composer" aria-label="Create a challenge">
-          <h2>Start a Challenge</h2>
+          <h2>{embeddedInRace ? "Custom challenge" : "Start a Challenge"}</h2>
 
           <div className="mode-selector" role="radiogroup" aria-label="Challenge mode">
             {CHALLENGE_MODES.map((m) => {
@@ -488,7 +503,7 @@ export default function Challenges({
                   <Icon size={17} />
                   <div>
                     <strong>{m.label}</strong>
-                    <span>{m.summary}</span>
+                    {!embeddedInRace && <span>{m.summary}</span>}
                   </div>
                 </button>
               );
@@ -547,6 +562,7 @@ export default function Challenges({
             className="arena-primary-btn composer-start-btn"
             disabled={
               busy ||
+              store.loading ||
               store.pending ||
               !!store.draft ||
               (mode === "pb" && !pbSolve)
@@ -558,7 +574,7 @@ export default function Challenges({
         </section>
 
         {/* Recent Challenge Activity */}
-        <section className="challenge-history-panel" aria-label="Recent challenges">
+        {!embeddedInRace && <section className="challenge-history-panel" aria-label="Recent challenges">
           <div className="panel-head">
             <h2>Recent Activity</h2>
             <span className="panel-count">{challengeRows.length}</span>
@@ -635,7 +651,7 @@ export default function Challenges({
               })}
             </ol>
           )}
-        </section>
+        </section>}
       </div>
     </section>
   );

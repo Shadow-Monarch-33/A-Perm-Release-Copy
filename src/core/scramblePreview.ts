@@ -1,10 +1,12 @@
 import type { EventId } from "./events";
 import { getPuzzle } from "./events";
+import { square1Diagram } from "./square1Diagram";
 
 export async function renderPuzzleSvgElement(
   eventId: EventId,
   scramble: string,
 ): Promise<SVGElement> {
+  if (eventId === "sq1") return square1Diagram(scramble);
   const { puzzles } = await import("cubing/puzzles");
   const def = getPuzzle(eventId);
   const p = puzzles[def.cubingPuzzleId];

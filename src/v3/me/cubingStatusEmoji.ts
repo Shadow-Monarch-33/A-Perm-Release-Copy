@@ -4,6 +4,9 @@ export const CUBING_STATUS_EMOJIS = [
   { value: "🧊\u{E0100}", id: "333", label: "3×3 Cube", keywords: "3x3 rubik speedcube" },
   { value: "🧊\u{E0101}", id: "222", label: "2×2 Cube", keywords: "2x2 pocket cube" },
   { value: "🧊\u{E0107}", id: "pyraminx", label: "Pyraminx", keywords: "pyra pyr pyramid tetrahedron" },
+  { value: "🧊\u{E0108}", id: "plus2", label: "+2", keywords: "plus two penalty yellow" },
+  { value: "🧊\u{E0109}", id: "dnf", label: "DNF", keywords: "did not finish red" },
+  { value: "🧊\u{E010A}", id: "ok", label: "OK", keywords: "valid clean solve blue" },
 ] as const;
 
 // Archived stickers still render in existing notes, but never appear in the picker.

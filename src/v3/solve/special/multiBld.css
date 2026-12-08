@@ -1,0 +1,16 @@
+.multi-bld .special-panel {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: clamp(12px, 2vh, 21px);
+}
+.multi-bld .special-panel p { margin: 0; }
+.multi-bld .special-field input { width: 8rem; }
+.multi-bld .special-actions { align-items: center; }
+.multi-bld .multi-bld-score-fields { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.multi-bld .multi-bld-primary {
+  color: var(--v3-canvas);
+  border-color: var(--v3-ink);
+  background-color: var(--v3-ink);
+}
+.multi-bld .special-timer { margin-block: clamp(4px, 1vh, 10px); }

@@ -1,0 +1,23 @@
+.soc-actions.soc-relations{gap:6px;align-items:center;min-width:0}
+.soc-shell .soc-relations button:not(.aperm-choice-trigger){min-height:36px;padding:6px 10px;font-size:.82rem;border-radius:9px;transition:transform 110ms ease,background 140ms ease,border-color 140ms ease}
+.soc-shell .soc-relations button:not(:disabled):active{transform:scale(.97)}
+.soc-shell .soc-relations button[data-tone=accent]{background:var(--v3-green);border-color:var(--v3-green);color:var(--v3-canvas)}
+.soc-shell .soc-relations button[data-tone=state],.soc-shell .soc-relations .soc-challenge{background:var(--v3-green-soft);color:var(--v3-green);border-color:color-mix(in srgb,var(--v3-green) 33%,transparent)}
+.soc-shell .soc-relations [data-tone=quiet]{background:transparent}
+.soc-friend-mark{display:inline-flex;align-items:center;gap:4px;color:var(--v3-muted);font-size:.8rem;font-weight:650}
+.soc-more-wrap{position:relative;display:inline-flex;flex:none}
+.soc-action-menu{position:absolute;inset-inline-end:0;top:calc(100% + 4px);min-width:170px;padding:5px;z-index:8;border:1px solid var(--v3-line-strong);border-radius:12px;background:var(--v3-surface);box-shadow:0 12px 35px #0003;display:grid}
+.soc-shell .soc-action-menu button:not(.aperm-choice-trigger){border:0;background:transparent;justify-content:flex-start;text-align:start}
+.soc-shell .soc-action-menu button:hover{background:var(--v3-green-soft)}
+.soc-shell .soc-action-more{width:36px}
+.soc-action-error{flex-basis:100%;color:var(--v3-ink);border-inline-start:2px solid #d66b65;padding:3px 7px;line-height:1.4;font-size:.8rem;overflow-wrap:anywhere}
+.soc-person-link:hover strong{text-decoration:underline;text-decoration-color:var(--v3-green);text-underline-offset:3px}
+@media(pointer:coarse){.soc-shell .soc-relations button:not(.aperm-choice-trigger){min-height:42px}.soc-shell .soc-action-more{width:42px}}
+@media(prefers-reduced-motion:reduce){.soc-shell .soc-relations button:not(.aperm-choice-trigger){transition:none}.soc-shell .soc-relations button:not(:disabled):active{transform:none}}
+/* The utility menu belongs to the identity row on a phone, not a third line of actions. */
+@media(max-width:700px){
+  .soc-list>li:has(.soc-more-wrap){position:relative}
+  .soc-list>li:has(.soc-more-wrap)>.soc-person-link{max-width:calc(100% - 49px)}
+  .soc-list>li>.soc-relations .soc-more-wrap{position:absolute;inset-inline-end:0;inset-block-start:10px}
+  .soc-list>li>.soc-relations .soc-more-wrap .soc-action-menu{inset-inline-end:0}
+}

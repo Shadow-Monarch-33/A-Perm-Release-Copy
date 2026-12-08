@@ -36,7 +36,8 @@ describe("Multi-Puzzle Registry & Events", () => {
       "555bf",
     ];
     expect(PUZZLES.map((p) => p.id)).toEqual(expectedIds);
-    expect(getPuzzle("fto").officialWca).toBe(false);
+    expect(getPuzzle("fto").wcaDebut).toBe("2027-01-02");
+    expect(getPuzzle("fto").description).not.toMatch(/unofficial/i);
     expect(getPuzzle("333").officialWca).toBe(true);
     expect(PENDING_EVENTS.map((p) => p.id)).toEqual(["333fm", "333mbf"]);
 

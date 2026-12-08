@@ -113,6 +113,7 @@ export function createAppRouter() {
       children: [
         { index: true, element: null },
         { path: "solve", element: null },
+        { path: "solve/keyboard", element: null },
         { path: "learn", element: null },
         { path: "learn/:method", element: null },
         { path: "learn/:method/:stage", element: null },
@@ -127,8 +128,9 @@ export function createAppRouter() {
         { path: "race/community", element: null },
         { path: "me", element: null },
         { path: "me/*", element: null },
-        { path: "u/:shareId", element: null },
+        { path: "u/:profileKey", element: null },
         { path: "profile", element: null },
+        { path: "profile/social", element: null },
         { path: "profile/:subview", element: null },
         // Legacy A Perm 2 URL aliases mapped cleanly into A Perm 3
         { path: "timer", element: null },

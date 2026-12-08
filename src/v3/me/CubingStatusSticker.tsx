@@ -1,6 +1,11 @@
 import { getCubingStatusEmoji } from "./cubingStatusEmoji";
 
 type Point = readonly [number, number];
+const resultSticker = {
+  plus2: { color: "#ffda49", ink: "#352701" },
+  dnf: { color: "#cf2944", ink: "#fff8f8" },
+  ok: { color: "#285fcf", ink: "#f7fbff" },
+} as const;
 const top: readonly [Point, Point, Point] = [[12, 2], [22, 7.5], [2, 7.5]];
 const left: readonly [Point, Point, Point] = [[2, 7.5], [12, 13], [2, 16.5]];
 const right: readonly [Point, Point, Point] = [[12, 13], [22, 7.5], [12, 22]];
@@ -21,12 +26,18 @@ export function CubingStatusSticker({ value, decorative = false }: { value: stri
   const sticker = getCubingStatusEmoji(value);
   if (!sticker) return <>{value}</>;
   const { id, label } = sticker;
+  const result = id === "plus2" || id === "dnf" || id === "ok" ? resultSticker[id] : null;
   const n = id === "222" ? 2 : id === "444" ? 4 : 3;
   const cube = id === "222" || id === "333" || id === "444" || id === "checker";
   return <svg className="v3-cubing-sticker" data-cubing-emoji={id} viewBox="0 0 24 24"
     width="22" height="22" role={decorative ? undefined : "img"}
     aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}>
-    {cube ? <>
+    {result ? <>
+      <rect x="1.5" y="4.5" width="21" height="15" rx="4" fill={result.color} stroke="#202638" strokeWidth="1.1" data-result-sticker />
+      <path d="M5.5 5.75h13" stroke="white" strokeOpacity=".48" strokeWidth=".75" strokeLinecap="round" />
+      <text x="12" y="15.2" fill={result.ink} textAnchor="middle"
+        fontFamily="system-ui, sans-serif" fontWeight="850" fontSize={id === "dnf" ? 7.6 : 10}>{label}</text>
+    </> : cube ? <>
       {[
         { face: top, fill: "#ffe94d", alt: "#f67886" },
         { face: left, fill: "#34efa0", alt: "#70b2ff" },

@@ -1,3 +1,4 @@
+import { compactCubeNotation } from "../../algorithms/compactNotation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, RefreshCw, Search, Star } from "lucide-react";
 import { algorithmCases } from "../../algorithms/data/cases";
@@ -203,7 +204,7 @@ export function CollectionGrid({
         const ref = algorithmCases.find((c) => c.id === item.id);
         if (ref && matchesCase(ref, q, item.subgroup)) return true;
       }
-      return `${item.label} ${item.subgroup} ${item.algorithm}`
+      return `${item.label} ${item.subgroup} ${item.algorithm} ${compactCubeNotation(item.algorithm)}`
         .toLowerCase()
         .includes(q.toLowerCase());
     });
@@ -381,7 +382,7 @@ export function CollectionGrid({
                   <div className="v3-case-tile-info">
                     <strong className="v3-case-tile-title">{item.label}</strong>
                     <span className="v3-case-tile-group">{item.subgroup}</span>
-                    <code className="v3-case-tile-alg v3-mono">{item.algorithm}</code>
+                    <code className="v3-case-tile-alg v3-mono">{compactCubeNotation(item.algorithm)}</code>
                   </div>
                 </button>
                 <button

@@ -3,7 +3,7 @@ export type Mode='recognition'|'recall';
 export type Config={mode:Mode;collectionId:string;eligibleIds:string[];length:10|20|null};
 export type Question={id:string;ordinal:number;caseId:string;auf:number;choices:string[];timestamp:number;revealed:boolean};
 type AttemptBase={id:string;sessionId:string;collectionId:string;caseId:string;timestamp:number;auf:number;variantId:string;interrupted:boolean};
-export type Attempt=AttemptBase & ({mode:'recognition';answer:string;correctAnswer:string;correct:boolean;responseMs:number|null}|{mode:'recall';revealed:true;assessment:'got'|'missed'});
+export type Attempt=AttemptBase & ({mode:'recognition';answer:string;correctAnswer:string;correct:boolean;responseMs:number|null}|{mode:'recall';revealed:boolean;gradedBy?:'cube';assessment:'got'|'missed'});
 export type Session={version:1;id:string;revision:number;config:Config;createdAt:number;updatedAt:number;status:'active'|'completed'|'ended';bag:string[];question:Question|null;attempts:Attempt[];abandonedQuestion?:Question};
 export function nextQuestion(s:Session,random=Math.random):Session{
  if(s.status!=='active'||s.question&&!s.attempts.some(a=>a.id===s.question!.id))throw new Error('Finish this question first');
@@ -18,7 +18,7 @@ export function newSession(config:Config):Session{
  if(!validConfig(config))throw new Error('Invalid practice configuration');
  return nextQuestion(s);
 }
-export function answer(s:Session,value:string,responseMs:number|null,interrupted:boolean):Session{
+export function answer(s:Session,value:string,responseMs:number|null,interrupted:boolean,gradedBy?:'cube'):Session{
  const q=s.question;
  if(s.status!=='active'||!q||s.attempts.some(a=>a.id===q.id))throw new Error('Question already answered');
  const variant=collection(s.config.collectionId).entries.find(e=>e.id===q.caseId)!.variants[0];
@@ -28,8 +28,9 @@ export function answer(s:Session,value:string,responseMs:number|null,interrupted
   if(!q.choices.includes(value)||responseMs!==null&&(!Number.isFinite(responseMs)||responseMs<0)||interrupted&&responseMs!==null)throw new Error('Invalid recognition answer');
   attempt={...base,mode:'recognition',answer:value,correctAnswer:q.caseId,correct:value===q.caseId,responseMs};
  }else{
-  if(!q.revealed||(value!=='got'&&value!=='missed'))throw new Error('Reveal before assessment');
-  attempt={...base,mode:'recall',revealed:true,assessment:value};
+  if(gradedBy==='cube'?q.revealed:!q.revealed)throw new Error('Invalid recall grading mode');
+  if(value!=='got'&&value!=='missed')throw new Error('Invalid recall assessment');
+  attempt={...base,mode:'recall',revealed:q.revealed,...(gradedBy?{gradedBy}:{}),assessment:value};
  }
  return {...s,attempts:[...s.attempts,attempt]};
 }
@@ -56,7 +57,7 @@ export function isSession(v:unknown):v is Session{
  if(s.status==='completed'&&(s.config.length===null||s.attempts.length!==s.config.length)||s.question&&s.config.length!==null&&s.question.ordinal>s.config.length||s.status==='active'&&!s.question||s.status!=='active'&&s.question!==null||s.config.length!==null&&s.attempts.length>s.config.length)return false;
  if(s.attempts.some((a,i)=>{
   if(!a||a.id!==`${s.id}:${i+1}`||a.sessionId!==s.id||a.collectionId!==s.config.collectionId||!s.config.eligibleIds.includes(a.caseId)||!time(a.timestamp)||!Number.isInteger(a.auf)||a.auf<0||a.auf>3||typeof a.interrupted!=='boolean'||a.variantId!==c.entries.find(e=>e.id===a.caseId)?.variants[0].id||a.mode!==s.config.mode)return true;
-  return a.mode==='recognition'? !ids.includes(a.answer)||a.correctAnswer!==a.caseId||a.correct!==(a.answer===a.caseId)||a.responseMs!==null&&(!Number.isFinite(a.responseMs)||a.responseMs<0)||a.interrupted&&a.responseMs!==null: a.revealed!==true||!['got','missed'].includes(a.assessment);
+  return a.mode==='recognition'? !ids.includes(a.answer)||a.correctAnswer!==a.caseId||a.correct!==(a.answer===a.caseId)||a.responseMs!==null&&(!Number.isFinite(a.responseMs)||a.responseMs<0)||a.interrupted&&a.responseMs!==null: (a.gradedBy==='cube'?a.revealed!==false:a.gradedBy!==undefined||a.revealed!==true)||!['got','missed'].includes(a.assessment);
  }))return false;
  const last=s.attempts.at(-1),q=s.question;
  return !q||q.ordinal===s.attempts.length+1||q.ordinal===s.attempts.length&&last?.id===q.id&&last.caseId===q.caseId&&last.auf===q.auf&&last.timestamp===q.timestamp&&(last.mode!=='recognition'||q.choices.includes(last.answer));

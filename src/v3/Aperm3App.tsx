@@ -1,4 +1,8 @@
+import { PuzzleSelector } from "../components/PuzzleSelector";
+import { SpecialSolveWorkspace } from "./solve/special/SpecialSolveWorkspace";
+import type { PendingEventId } from "../core/events";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bell, Search } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { NavigationGuard } from "../app/NavigationGuard";
 import { UpdateNotice } from "../pwa/UpdateNotice";
@@ -50,6 +54,13 @@ import {
   subscribePendingShare,
 } from "../app/legacyLinks";
 
+const KeyboardSolve = lazy(() => import("./solve/keyboard/KeyboardSolve"));
+const KEYBOARD_PATH = "/solve/keyboard";
+const SocialHub = lazy(() => import("./social").then(({ SocialHub }) => ({ default: SocialHub })));
+const SocialPublicProfile = lazy(() => import("./social").then(({ SocialPublicProfile }) => ({ default: SocialPublicProfile })));
+const legacyCardIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const peopleTabs = ["friends", "following", "followers", "requests", "discover", "notifications", "privacy", "blocked"] as const;
+
 const LegalPage = lazy(() =>
   import("../legal/LegalPage").catch(() => ({
     default: () => (
@@ -67,10 +78,14 @@ export default function Aperm3App() {
   const coordinator = useOptionalInputCoordinator();
 
   const mode = v3ModeFromPathname(location.pathname);
+  const onKeyboardRoute = /^\/solve\/keyboard\/?$/.test(location.pathname);
   const onLegalRoute = isLegalPath(location.pathname);
   const onProfileRoute = isProfilePath(location.pathname);
   const publicCardId = /^\/u\/([^/]+)\/?$/.exec(location.pathname)?.[1];
+  const onSocialRoute = /^\/profile\/social\/?$/.test(location.pathname);
   const isSecondaryRoute = onLegalRoute || Boolean(publicCardId);
+  const requestedPeopleTab = new URLSearchParams(location.search).get("tab");
+  const peopleTab = peopleTabs.find((tab) => tab === requestedPeopleTab) ?? "discover";
   const analyticsSubview = profileAnalyticsSubviewFromPath(location.pathname);
   useEffect(() => {
     if (!isLegacyV3ProfilePath(location.pathname)) return;
@@ -99,6 +114,8 @@ export default function Aperm3App() {
   const [penaltyTarget, setPenaltyTarget] = useState<string | null>(null);
 
   const [soloActive, setSoloActive] = useState(false);
+  const [specialEvent, setSpecialEvent] = useState<PendingEventId | null>(null);
+  const [specialActive, setSpecialActive] = useState(false);
   const [execActive, setExecActive] = useState(false);
   const [raceActive, setRaceActive] = useState(false);
   const [battleRoomJoined, setBattleRoomJoined] = useState(false);
@@ -130,6 +147,7 @@ export default function Aperm3App() {
     }
   }, [account?.oauthError, account?.scope.kind]);
 
+  useSyncActivity("v3-special-timer", specialActive, "timer", "Special event practice");
   useSyncActivity("v3-solo-timer", soloActive, "timer", "Solo timer");
   useSyncActivity("v3-exec-timer", execActive, "timer", "Execution timer");
   useSyncActivity("v3-race-timer", raceActive, "timer", "Race timer");
@@ -204,9 +222,15 @@ export default function Aperm3App() {
     [currentEvent],
   );
 
+  const physicalScrambleEvent = useRef<EventId | null>(null);
+  const wasKeyboardRoute = useRef(onKeyboardRoute);
   useEffect(() => {
+    const returning = wasKeyboardRoute.current;
+    wasKeyboardRoute.current = onKeyboardRoute;
+    if (onKeyboardRoute || (returning && physicalScrambleEvent.current === currentEvent)) return;
+    physicalScrambleEvent.current = currentEvent;
     refreshScramble(currentEvent);
-  }, [currentEvent, refreshScramble]);
+  }, [currentEvent, onKeyboardRoute, refreshScramble]);
 
   const changeEvent = useCallback(
     (nextEvent: EventId) => {
@@ -301,7 +325,7 @@ export default function Aperm3App() {
     (nextMode: V3Mode) => {
       if (activity.isLocked) return;
       publication.flushPending();
-      routerNavigate(pathForV3Mode(nextMode));
+      routerNavigate(nextMode === "me" ? "/profile/social?tab=friends" : pathForV3Mode(nextMode));
     },
     [activity.isLocked, publication, routerNavigate],
   );
@@ -320,7 +344,8 @@ export default function Aperm3App() {
     ) {
       return;
     }
-    if (mode === "solve" && !isSecondaryRoute) {
+    if (mode === "solve" && !isSecondaryRoute && !onKeyboardRoute) {
+      if (specialEvent) return;
       const id = requestAnimationFrame(() => {
         focusTimerSurface(coordinator, "solo-timer");
       });
@@ -339,6 +364,10 @@ export default function Aperm3App() {
   }, [
     mode,
     isSecondaryRoute,
+    onSocialRoute,
+    onKeyboardRoute,
+    peopleTab,
+    specialEvent,
     activity.hasActiveTimer,
     settingsOpen,
     sessionOpen,
@@ -350,9 +379,10 @@ export default function Aperm3App() {
     coordinator,
   ]);
 
-  const onSolveScreen = mode === "solve" && !isSecondaryRoute;
+  const onSolveScreen = mode === "solve" && !isSecondaryRoute && !onKeyboardRoute;
+  const onRegularSolveScreen = onSolveScreen && !specialEvent;
   const solveEnabled =
-    onSolveScreen &&
+    onRegularSolveScreen &&
     !settingsOpen &&
     !sessionOpen &&
     !optionsOpen &&
@@ -369,12 +399,23 @@ export default function Aperm3App() {
 
   const errorBanner = history.error || sessions.storageError;
 
+  const openSocial = (tab: typeof peopleTabs[number] = "discover") => {
+    if (activity.isLocked) return;
+    publication.flushPending();
+    void routerNavigate(`/profile/social?tab=${tab}`);
+  };
+  const openSocialSignIn = () => {
+    setAuthModalMode("login");
+    setAuthModalOpen(true);
+  };
+
   return (
     <LivingCubeProvider>
       <V3Shell
         mode={mode}
         receded={activity.hasActiveTimer || battleRoomJoined}
         isSecondaryRoute={isSecondaryRoute}
+        isSocialRoute={onSocialRoute}
         locked={activity.isLocked}
         theme={theme}
         profileActivity={profileActivity}
@@ -398,8 +439,26 @@ export default function Aperm3App() {
         <UpdateNotice />
         <Outlet />
 
+        {onKeyboardRoute && (
+          <Suspense fallback={<p className="v3-stage-container" role="status">Loading Keyboard Cube…</p>}>
+            <KeyboardSolve key={presenceAccountId ?? "guest"} scope={presenceAccountId ?? "guest"} preferences={preferences}
+              enabled={!settingsOpen && !authModalOpen && !accountDrawerOpen && !activity.entries.some(e=>e.kind==="timer" && e.id!=="v3-keyboard-cube")}
+              onBack={() => routerNavigate("/solve")} />
+          </Suspense>
+        )}
+
+        {onSolveScreen && specialEvent && (
+          <SpecialSolveWorkspace key={specialEvent} eventId={specialEvent} onActiveChange={setSpecialActive}
+            selector={(locked) => <PuzzleSelector compact currentEvent={currentEvent}
+              activeSpecialEvent={specialEvent} onSelectSpecial={setSpecialEvent}
+              disabled={locked || activity.isLocked}
+              onSelect={(eventId) => { setSpecialEvent(null); changeEvent(eventId); }}
+            />}
+          />
+        )}
+
         <SolveView
-          visible={onSolveScreen}
+          visible={onRegularSolveScreen}
           currentEvent={currentEvent}
           scramble={scramble}
           loading={scrambleLoading}
@@ -417,6 +476,12 @@ export default function Aperm3App() {
           penaltySolve={penaltySolve}
           publicationStatus={publication.status}
           onEventChange={changeEvent}
+          onSpecialEventChange={setSpecialEvent}
+          onKeyboardMode={() => {
+            if (activity.isLocked) return;
+            publication.flushPending();
+            void routerNavigate(KEYBOARD_PATH);
+          }}
           onRefreshScramble={() => refreshScramble(currentEvent)}
           onActiveChange={(next) => {
             setSoloActive(next);
@@ -508,9 +573,21 @@ export default function Aperm3App() {
           </div>
         )}
 
-        {publicCardId && <PublicCuberCardView key={publicCardId} shareId={publicCardId} />}
+        {publicCardId && (legacyCardIdPattern.test(publicCardId) ? (
+          <PublicCuberCardView key={publicCardId} shareId={publicCardId} />
+        ) : (
+          <Suspense fallback={<p role="status">Loading cuber profile…</p>}>
+            <SocialPublicProfile key={publicCardId} handle={publicCardId} onSignIn={openSocialSignIn} />
+          </Suspense>
+        ))}
 
-        {onProfileRoute && (
+        {onSocialRoute && (
+          <Suspense fallback={<p role="status">Loading people…</p>}>
+            <SocialHub key={peopleTab} initialTab={peopleTab} onSignIn={openSocialSignIn} />
+          </Suspense>
+        )}
+
+        {onProfileRoute && !onSocialRoute && (
           <ProfileView
             publicDisplayName={preferences.publicDisplayName}
             profileActivity={profileActivity}
@@ -523,9 +600,21 @@ export default function Aperm3App() {
               setAuthModalMode(nextMode);
               setAuthModalOpen(true);
             }}
-            onOpenAccountDrawer={() => setAccountDrawerMode("manage")}
             onGoToSolve={() => handleNavigateMode("solve")}
             onGoToLearn={() => handleNavigateMode("learn")}
+            socialActions={
+              <>
+                <button type="button" className="v3-pill-btn v3-profile-discover-entry" onClick={() => openSocial("discover")}>
+                  <Search size={15} aria-hidden />
+                  <span>Find cubers</span>
+                </button>
+                {presenceAccountId && (
+                  <button type="button" className="v3-pill-btn v3-profile-inbox-entry" aria-label="Notifications" onClick={() => openSocial("notifications")}>
+                    <Bell size={15} aria-hidden />
+                  </button>
+                )}
+              </>
+            }
           >
             <ProfileAnalytics
               currentEvent={currentEvent}

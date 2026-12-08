@@ -1,0 +1,84 @@
+.v3-solve-page .v3-scramble-hero.is-square1 .v3-scramble-text {
+  min-height: 0;
+  font-size: clamp(1rem, 1.25vw, 1.05rem);
+  line-height: 1.5;
+  word-spacing: .1em;
+  text-wrap: wrap;
+}
+
+.v3-solve-page .square1-move {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.v3-solve-page .v3-living-cube.is-compact .v3-living-cube-2d:has(.square1-solve-preview) {
+  width: min(100%, var(--sq1-diagram-width, 188px));
+  height: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+.v3-solve-page .v3-living-cube-2d .square1-solve-preview {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.v3-solve-page .v3-living-cube-2d .square1-solve-preview svg {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+}
+
+.v3-solve-page .v3-solve-stage[data-preview-puzzle="sq1"] .v3-cube-companion {
+  min-width: 0;
+  padding: 0;
+  border: 2px solid #322222;
+  border-radius: 7px;
+  background: #120000;
+  box-shadow: none;
+  overflow: hidden;
+}
+.v3-solve-stage[data-preview-puzzle="sq1"] .v3-living-cube {
+  width: 100%;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .v3-solve-stage[data-preview-puzzle="sq1"] .v3-cube-companion {
+    width: 248px;
+    max-width: 100%;
+    --sq1-diagram-width: 100%;
+  }
+}
+@media (min-width: 1200px) {
+  .v3-solve-stage[data-preview-puzzle="sq1"] .v3-solve-center {
+    grid-template-columns: minmax(266px, 1fr) minmax(360px, 760px) minmax(266px, 1fr);
+  }
+  .v3-solve-stage[data-preview-puzzle="sq1"] .v3-cube-companion {
+    --sq1-diagram-width: 262px;
+  }
+}
+
+@media (max-width: 767px) {
+  .v3-solve-stage[data-preview-puzzle="sq1"] .v3-cube-companion.is-mobile-open {
+    --sq1-diagram-width: clamp(180px, min(80vw, 38dvh), 244px);
+    grid-row: 1;
+    align-self: start;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 760px) {
+  .v3-solve-page .v3-solve-stage[data-preview-puzzle="sq1"]:has(.v3-cube-companion.is-mobile-open) .timer-area {
+    min-height: 124px;
+    padding-block: 8px;
+  }
+}
+
+@media (max-width: 360px) and (max-height: 760px) {
+  .v3-solve-stage[data-preview-puzzle="sq1"]:has(.v3-cube-companion.is-mobile-open) .v3-solve-center {
+    gap: 5px;
+  }
+  .v3-solve-stage[data-preview-puzzle="sq1"] .v3-cube-companion.is-mobile-open {
+    --sq1-diagram-width: 224px;
+  }
+}

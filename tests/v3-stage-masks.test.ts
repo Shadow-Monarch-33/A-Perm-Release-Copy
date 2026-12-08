@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { puzzles } from "cubing/puzzles";
 import { projectCube } from "../src/core/cubePreview";
+import collCases from "../public/algorithms/coll-v1.json";
+import f2lCases from "../public/algorithms/f2l-v1.json";
 import { algorithmCases } from "../src/algorithms/data/cases";
 import { CMLL_42_CASES, ROUX_LSE_CASES } from "../src/algorithms/data/roux";
 import { ZZ_F2L_CASES, ZZ_OCLL_CASES } from "../src/algorithms/data/zz";
@@ -65,6 +67,21 @@ describe("V3 stage-aware cube projection and masks", () => {
         color: s.color,
       }));
       expect(syncStickers).toEqual(kStickers);
+    }
+  });
+
+  it("renders the verified setup for every Execution case", async () => {
+    const solved = (await puzzles["3x3x3"].kpuzzle()).defaultPattern();
+    const setups = [
+      ...algorithmCases.filter(c => c.familyId === "oll" || c.familyId === "pll"),
+      ...collCases.cases,
+      ...f2lCases.cases,
+    ].map(c => ({ id: c.id, setup: c.variants[0].setup }));
+    setups.push(...CMLL_42_CASES);
+    const cells = (rows: { face: string; row: number; col: number; color: string }[]) =>
+      rows.map(cell => `${cell.face}${cell.row}${cell.col}:${cell.color}`).sort();
+    for (const { id, setup } of setups) {
+      expect(cells(projectSyncCube(setup)), id).toEqual(cells(projectCube(solved.applyAlg(setup))));
     }
   });
 

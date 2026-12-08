@@ -1,9 +1,7 @@
-import { useState } from "react";
-import { ChevronRight, ChevronDown } from "lucide-react";
-import { methods } from "../../algorithms/data/methods";
+import { ChevronRight } from "lucide-react";
 import { LearnCubeThumbnail } from "./LearnCubeThumbnail";
 import type { StagePresetId } from "../cube/stagePresets";
-import { METHOD_WORKSHOPS } from "./methodWorkshops";
+import { isComingSoonWorkshop, WORKSHOPS, workshopPreviewEnabled } from "./workshopAvailability";
 import type { QUICK_CASE_SETS } from "./quickCaseSets";
 import "./learnHome.css";
 
@@ -14,18 +12,6 @@ const CORE_METHODS = [
   { id: "lbl", title: "Beginner layer-by-layer", preset: "lbl-layers", summary: "Your first solve, one layer at a time." },
 ] as const satisfies readonly { id: string; title: string; preset: StagePresetId; summary: string }[];
 
-const WORKSHOPS = [
-  { id: "petrus", title: "Petrus", summary: "Build a corner block, extend it, then orient the remaining edges." },
-  { id: "belt", title: "Belt", summary: "Solve the equator first, then finish the pieces above and below it." },
-  { id: "lau", title: "Lau", summary: "Build around an offset cross, then align the block with a half-turn." },
-  { id: "mehta", title: "Mehta", summary: "Build a flat first block and a belt, then finish with the 6CP route." },
-  { id: "zb", title: "ZB", summary: "Orient the last-layer edges while inserting the final pair." },
-  { id: "waterman", title: "Waterman", summary: "Solve the left layer, the opposite corners, then the remaining edges." },
-  { id: "cfce", title: "CFCE", summary: "Build a cross and F2L pairs, then solve last-layer corners before edges." },
-  { id: "heise", title: "Heise", summary: "Fit four squares together, orient the edges, and finish with a corner commutator." },
-  { id: "yruru", title: "YruRU", summary: "Start with corner permutation and reduce the finish to R and U turns." },
-].filter(({ id }) => Boolean(METHOD_WORKSHOPS[id]));
-
 const CASE_DESCRIPTIONS = {
   oll: "Orient last layer",
   pll: "Permute last layer",
@@ -35,9 +21,6 @@ const CASE_DESCRIPTIONS = {
   cmll: "Roux corners",
   coll: "Corners with edges oriented",
 } satisfies Record<(typeof QUICK_CASE_SETS)[number]["id"], string>;
-
-const featuredIds = new Set<string>([...CORE_METHODS, ...WORKSHOPS].map(({ id }) => id));
-const otherMethods = methods.filter(({ id }) => !featuredIds.has(id));
 
 export function LearnHome({
   onOpenMethod,
@@ -52,13 +35,30 @@ export function LearnHome({
   onOpenCollection: (collectionId: string) => void;
   quickCaseSets: readonly (typeof QUICK_CASE_SETS)[number][];
 }) {
-  const [showAllMethods, setShowAllMethods] = useState(false);
-
   return (
     <div className="v3-learn-ledger" data-testid="v3-learn-home">
       <header className="v3-ledger-header">
         <h1 data-v3-screen-heading>Learn</h1>
       </header>
+
+      <section className="v3-ledger-section" aria-label="Algorithm case sets">
+        <h2>Quick Case Sets</h2>
+        <div className="v3-ledger-cases">
+          {quickCaseSets.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="v3-ledger-card v3-ledger-case"
+              data-testid={`v3-learn-collection-${item.id}`}
+              title={CASE_DESCRIPTIONS[item.id]}
+              onClick={() => onOpenCollection(item.id)}
+            >
+              <strong>{item.label}</strong>
+              <span className="v3-ledger-case-count">{item.count}<span className="sr-only"> cases</span></span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="v3-ledger-section" aria-label="Basics">
         <h2>Basics</h2>
@@ -117,62 +117,28 @@ export function LearnHome({
         </div>
       </section>
 
-      <section className="v3-ledger-section" aria-label="Algorithm case sets">
-        <h2>Quick Case Sets</h2>
-        <div className="v3-ledger-cases">
-          {quickCaseSets.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="v3-ledger-card v3-ledger-case"
-              data-testid={`v3-learn-collection-${item.id}`}
-              title={CASE_DESCRIPTIONS[item.id]}
-              onClick={() => onOpenCollection(item.id)}
-            >
-              <strong>{item.label}</strong>
-              <span className="v3-ledger-case-count">{item.count}<span className="sr-only"> cases</span></span>
-            </button>
-          ))}
-        </div>
-      </section>
-
       <section className="v3-ledger-section" aria-label="More Methods">
         <h2>More Methods</h2>
+        {!workshopPreviewEnabled && <h3 className="v3-ledger-coming-soon">Coming soon</h3>}
         <div className="v3-ledger-workshops">
-          {WORKSHOPS.map((workshop) => (
-            <button key={workshop.id} type="button" className="v3-ledger-card v3-ledger-workshop" onClick={() => onOpenMethod(workshop.id)}>
+          {WORKSHOPS.map((workshop) => {
+            const copy = (
               <span className="v3-ledger-method-copy">
                 <span className="v3-ledger-title">{workshop.title}</span>
                 <span className="v3-ledger-desc">{workshop.summary}</span>
               </span>
-              <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="v3-ledger-more" aria-label="Additional documented methods">
-        <button
-          type="button"
-          className="v3-ledger-card v3-ledger-more-trigger"
-          aria-expanded={showAllMethods}
-          aria-controls="v3-ledger-other-methods"
-          onClick={() => setShowAllMethods((value) => !value)}
-          data-testid="v3-all-methods-toggle"
-        >
-          <strong>Coming Soon</strong>
-          <ChevronDown size={16} aria-hidden="true" />
-        </button>
-        <div id="v3-ledger-other-methods" className="v3-ledger-workshops v3-ledger-other" hidden={!showAllMethods}>
-          {showAllMethods && otherMethods.map((method) => (
-            <button key={method.id} type="button" className="v3-ledger-card v3-ledger-workshop" onClick={() => onOpenMethod(method.id)}>
-              <span className="v3-ledger-method-copy">
-                <span className="v3-ledger-title">{method.name}</span>
-                <span className="v3-ledger-desc">{method.description}</span>
-              </span>
-              <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
-            </button>
-          ))}
+            );
+            return isComingSoonWorkshop(workshop.id) ? (
+              <div key={workshop.id} className="v3-ledger-card v3-ledger-workshop" data-coming-soon="">
+                {copy}
+              </div>
+            ) : (
+              <button key={workshop.id} type="button" className="v3-ledger-card v3-ledger-workshop" onClick={() => onOpenMethod(workshop.id)}>
+                {copy}
+                <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>
