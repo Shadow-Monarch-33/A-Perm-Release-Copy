@@ -1,4 +1,4 @@
-# CubeLab algorithm content — PLL and OLL
+# A Perm algorithm content — PLL and OLL
 
 The library retains **15 documented method entries, 21 independently checked PLL cases and 57 independently checked OLL cases**, one primary variant per case. The CFOP two-look OLL/PLL routes supply 10/6 stage roles by sharing 16 existing records, with no added unique algorithms. See [two-look prerequisites, partial goals and proof](TWO_LOOK_CONTENT.md). Other families remain descriptive overviews without case data. A method overview is not a supplied algorithm course. See [all OLL entries, independent fixtures, licensing and 2-look distinctions](OLL_CONTENT.md).
 
@@ -24,7 +24,7 @@ The library retains **15 documented method entries, 21 independently checked PLL
 
 Common/alternative/advanced are browsing categories, not rankings. Columns first and Corners first describe families, not single standardized methods. Belt parity procedures are not supplied. The displayed Mehta route is 6CP; APDR, JTLE, CDRLL and other routes are named alternatives, not implemented datasets. Algorithmic/intuitive/mixed labels describe the shown stage, not a mandatory way of learning it.
 
-**Lau is a documented 2026 proposal, not a misspelling of LBL.** The author uses Lau/PseudoFOP and revised terminology including IB-1 (earlier BEO/Cross-1) and inverted F2L. The proposal describes VHLS→COLL→EPLL or ZBLS→ZBLL, with LXS extensions. CubeLab labels it experimental and makes no speed, efficiency or adoption claim. This description reflects the linked proposal as researched on 2026-11-05; its terminology may continue to evolve.
+**Lau is a documented 2026 proposal, not a misspelling of LBL.** The author uses Lau/PseudoFOP and revised terminology including IB-1 (earlier BEO/Cross-1) and inverted F2L. The proposal describes VHLS→COLL→EPLL or ZBLS→ZBLL, with LXS extensions. A Perm labels it experimental and makes no speed, efficiency or adoption claim. This description reflects the linked proposal as researched on 2026-11-05; its terminology may continue to evolve.
 
 ## PLL provenance and orientation
 
@@ -50,10 +50,10 @@ This validates the modeled 3×3 transformations and named case equivalence. It i
 ## Attribution and licensing
 
 - Method summaries and UI are newly authored. Linked Wiki and creator descriptions were consulted for factual stage definitions; no article prose, images or diagrams are reproduced.
-- CubeLab’s small move-notation records are functional solving sequences independently selected and verified. No open license for wholesale reuse of SpeedCubeDB or J Perm's site database is claimed. No proprietary website code, diagrams, assets, commentary or bulk dataset is imported. References remain visible per case. Reassess provenance before adding bulk collections.
+- A Perm’s small move-notation records are functional solving sequences independently selected and verified. No open license for wholesale reuse of SpeedCubeDB or J Perm's site database is claimed. No proprietary website code, diagrams, assets, commentary or bulk dataset is imported. References remain visible per case. Reassess provenance before adding bulk collections.
 - [cubing.js](https://github.com/cubing/cubing.js), installed unmodified at 0.63.8, supplies scramble generation, notation, puzzle transformations and TwistyPlayer. Its package offers MPL-2.0 OR GPL-3.0-or-later; this build uses the MPL option. See `public/THIRD_PARTY_NOTICES.txt` for license/source links.
 - [Alg-Trainer](https://github.com/tao-yu/Alg-Trainer) (MIT, Tao Yu) supplies the selected OLL move records under its actual license, with the full notice retained. No app code or assets were imported; see OLL_CONTENT.md for the exact revision and changes.
-- [speedcube.quest](https://speedcube.quest/algorithms/3x3), SpeedCubeDB and J Perm informed navigation/recognition concepts. CubeLab’s layout and SVG preview code are original.
+- [speedcube.quest](https://speedcube.quest/algorithms/3x3), SpeedCubeDB and J Perm informed navigation/recognition concepts. A Perm’s layout and SVG preview code are original.
 
 ## Data separation and future additions
 

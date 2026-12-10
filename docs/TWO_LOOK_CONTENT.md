@@ -1,4 +1,4 @@
-# CubeLab — two-look last-layer references
+# A Perm — two-look last-layer references
 
 Phase 4B adds two CFOP learning variants, each with two real stages. **16 algorithm roles reuse 16 of the existing 78 reference records. No new move sequence, duplicated algorithm record, favorite namespace or solve schema is added.** Full OLL remains 57 and full PLL remains 21. The reference color frame remains yellow U, white D, green F, blue B, red R, orange L.
 
@@ -55,7 +55,7 @@ All transformations still use cubing.js. Enumeration is exhaustive for the speci
 ## Sources and licensing
 
 - [J Perm 2-look OLL](https://jperm.net/algs/2look/oll): stages, edge sequences and holding geometry; seven corner teaching names.
-- [J Perm 2-look PLL](https://jperm.net/algs/2look/pll) and [last-layer guide](https://jperm.net/3x3/cfop/ll): two corner/four edge structure. Teaching variants differ; CubeLab consistently selects T/Y, which the [Speedsolving 2-look PLL reference](https://www.speedsolving.com/wiki/index.php/2-Look_PLL) lists among valid alternatives.
+- [J Perm 2-look PLL](https://jperm.net/algs/2look/pll) and [last-layer guide](https://jperm.net/3x3/cfop/ll): two corner/four edge structure. Teaching variants differ; A Perm consistently selects T/Y, which the [Speedsolving 2-look PLL reference](https://www.speedsolving.com/wiki/index.php/2-Look_PLL) lists among valid alternatives.
 - [Speedsolving 2-look OLL](https://www.speedsolving.com/wiki/index.php/2-Look_OLL): independent stage definitions, corner cases and partial edge goal.
 - [Existing OLL provenance](OLL_CONTENT.md) and [PLL/method provenance](ALGORITHM_CONTENT.md): every underlying case retains its original source. OLL records remain adapted from Tao Yu's pinned MIT-licensed Alg-Trainer revision; its required notice is unchanged. PLL references retain independent named-case checks. Existing cubing.js MPL notice remains.
 
