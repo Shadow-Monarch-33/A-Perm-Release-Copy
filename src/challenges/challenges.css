@@ -298,8 +298,10 @@
   min-width: 0;
 }
 
-.composer-fields label span,
-.ghost-filter-label span {
+/* Direct children only: a nested span is the dropdown's chosen value, which
+   should keep full-size, full-contrast text instead of looking disabled. */
+.composer-fields label > span,
+.ghost-filter-label > span {
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
@@ -685,6 +687,19 @@
   align-items: center;
   font-size: 13px;
   color: var(--muted);
+  gap: 6px;
+}
+
+/* inline-flex hides the browser's disclosure arrow, so "Scramble preview"
+   looked like a plain label. Draw our own arrow that turns when open. */
+.arena-preview-details summary::before {
+  content: "▸";
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.arena-preview-details[open] summary::before {
+  transform: rotate(90deg);
 }
 
 .challenge-arena .timer-area {
@@ -1157,6 +1172,11 @@
   gap: 6px;
   min-width: 0;
   flex: 1 1 240px;
+}
+
+/* Keep the "3×3×3 PB" badge pill-sized instead of stretching across the card. */
+.pb-ghost-info > .arena-pill {
+  justify-self: start;
 }
 
 .pb-ghost-time {

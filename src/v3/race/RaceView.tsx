@@ -261,6 +261,10 @@ export function RaceView({
                     type="text"
                     id="v3-race-room-code"
                     maxLength={6}
+                    placeholder="ABC123"
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     aria-label="Enter 6-character battle room code"
