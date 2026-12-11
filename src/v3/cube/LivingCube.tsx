@@ -8,6 +8,7 @@ import { Puzzle3DScramble, previewPuzzle3D } from "./Puzzle3DScramble";
 import { ClockScramble } from "./ClockScramble";
 import "./puzzleScramblePreview.css";
 
+const spaciousPreviewQuery = "(min-width: 1120px) and (min-height: 690px)";
 const largeNetEvents = new Set<EventId>(["444", "555", "666", "777", "444bf", "555bf"]);
 
 export function LivingCube({
@@ -39,6 +40,17 @@ export function LivingCube({
       ? window.matchMedia("(max-width: 767px)").matches
       : false,
   );
+  const [isSpacious, setIsSpacious] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia(spaciousPreviewQuery).matches,
+  );
+  useEffect(() => {
+    if (!compact) return;
+    const media = window.matchMedia(spaciousPreviewQuery);
+    const sync = () => setIsSpacious(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [compact]);
   const [choices, setChoices] = useState<Partial<Record<EventId, boolean>>>({});
   const [unavailable3D, setUnavailable3D] = useState<Partial<Record<EventId, boolean>>>({});
   const other3DPuzzle = previewPuzzle3D[eventId as keyof typeof previewPuzzle3D];
@@ -80,7 +92,7 @@ export function LivingCube({
           stagePreset={stagePreset}
           snapSolvedSerial={snapSolvedSerial}
           suspended={suspended}
-          size={compact ? 112 : isMobileViewport ? 120 : 156}
+          size={compact ? (isSpacious ? 139 : 112) : isMobileViewport ? 120 : 156}
           ariaLabel={ariaLabel}
         />
       ) : renderOther3D ? (

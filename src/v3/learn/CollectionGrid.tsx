@@ -212,16 +212,15 @@ export function CollectionGrid({
 
   return (
     <div className="v3-collection-view" data-testid={`v3-collection-${collection}`}>
-      <div className="v3-learn-breadcrumb">
-        <button type="button" className="v3-link-btn" onClick={onBack}>
-          <ArrowLeft size={15} />
-          <span>{backLabel}</span>
-        </button>
-      </div>
-
       <header className="v3-section-head">
         <div>
-          <h1 data-v3-screen-heading>{collectionTitle(collection)}</h1>
+          <div className="v3-title-back">
+            <button type="button" className="v3-link-btn v3-back-btn" onClick={onBack}>
+              <ArrowLeft size={15} />
+              <span>{backLabel}</span>
+            </button>
+            <h1 data-v3-screen-heading>{collectionTitle(collection)}</h1>
+          </div>
           <p className="v3-section-sub">
             {importedLoading
               ? "Loading verified cases…"

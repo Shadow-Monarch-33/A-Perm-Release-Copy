@@ -67,7 +67,8 @@ export const PLL_NAMES: readonly NamedAlg[] = pllCases
   .map((item) => ({
     name: `${item.name}-Perm`,
     alg: item.variants[0].notation,
-    keys: [`${item.name} perm`, `pll ${item.name}`, `${item.name} pll`],
+    keys: [`${item.name} perm`, `pll ${item.name}`, `${item.name} pll`,
+      ...(item.name === "Jb" ? ["j perm", "pll j", "j pll"] : [])],
     solvesCase: true,
   }));
 

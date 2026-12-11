@@ -1,0 +1,125 @@
+/* Learn's local design system: neutral paper and wells, a single status accent,
+   three radii, and separate roles for labels, instructions and notation. */
+.v3-learn-page {
+  --learn-paper: var(--v3-surface);
+  --learn-well: var(--v3-well);
+  --learn-rule: var(--v3-line);
+  --learn-ink: var(--v3-ink);
+  --learn-copy: var(--v3-ink-2);
+  --learn-accent: var(--v3-green);
+  --learn-chosen: color-mix(in srgb, var(--learn-accent) 10%, var(--learn-paper));
+  --learn-gap: 8px;
+  --learn-pad: 16px;
+  --learn-space: 24px;
+  --learn-radius-control: 8px;
+  --learn-radius-card: 8px;
+  --learn-radius-panel: 12px;
+  --learn-heading: 720 clamp(28px, 4vw, 46px)/1.08 var(--v3-font-display);
+  --learn-section-type: 700 clamp(17px, 2.2vw, 23px)/1.2 var(--v3-font-display);
+  --learn-body: 14px;
+}
+.v3-stage-container.v3-learn-page {
+  max-width: 1440px;
+  padding-block-start: clamp(10px, 1.6dvh, 16px);
+  padding-inline: clamp(12px, 3vw, 36px);
+}
+.v3-learn-page :is(.v3-ledger-header, .v3-alg-workbench-head, .v3-section-head, .v3-case-detail-head) h1 {
+  color: var(--learn-ink);
+  font: var(--learn-heading);
+}
+.v3-learn-page :is(.v3-stage-lead, .v3-section-sub, .v3-ledger-desc, .v3-notation-intro) {
+  color: var(--learn-copy);
+  font-size: var(--learn-body);
+  line-height: 1.45;
+}
+.v3-learn-page :is(.v3-ledger-section-head, .v3-method-stage-body, .v3-notation-reference-head) h2 {
+  font: var(--learn-section-type);
+}
+.v3-learn-page :is(.v3-notation-player, .v3-notation-reference, .v3-alg-trigger-panel,
+.v3-alg-playground, .v3-method-cube-panel, .v3-method-stage-body) {
+  border: 1px solid var(--learn-rule);
+  border-radius: var(--learn-radius-panel);
+  background: var(--learn-paper);
+  box-shadow: none;
+}
+.v3-learn-page :is(.v3-method-stage-body, .v3-method-cube-panel) {
+  min-width: 0;
+  padding: var(--learn-pad);
+}
+.v3-learn-page :is(.v3-notation-player-cube, .v3-stage-cube-viewport, .v3-case-start-diagram) {
+  border-radius: var(--learn-radius-card);
+  background: var(--learn-well);
+}
+.v3-learn-page :is(.v3-stage-step, .v3-notation-move, .v3-stage-example-row, .v3-case-tile) {
+  border-radius: var(--learn-radius-card);
+  box-shadow: none;
+}
+.v3-learn-page :is(.v3-filter-pill, .v3-pill-btn, .v3-stage-view-btn, .v3-notation-switcher > button) {
+  border-radius: var(--learn-radius-control);
+}
+.v3-learn-page :is(.v3-stage-step.is-active, .v3-filter-pill.is-active, .v3-stage-example-row.is-selected,
+.v3-notation-move[aria-pressed="true"], .v3-notation-switcher > button[aria-pressed="true"]) {
+  background: var(--learn-chosen);
+  border-color: var(--learn-accent);
+  color: var(--learn-ink);
+}
+.v3-learn-page :is(button, a, input):focus-visible {
+  outline: 2px solid var(--learn-accent);
+  outline-offset: 2px;
+}
+
+/* The index reads like a contents page, not several boxes inside boxes. */
+.v3-learn-page .v3-learn-ledger { gap: var(--learn-space); }
+.v3-learn-page .v3-ledger-section {
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--learn-rule);
+  border-radius: 0;
+  padding: var(--learn-pad) 0 0;
+}
+.v3-learn-page .v3-ledger-card { border-radius: var(--learn-radius-card); background: var(--learn-paper); }
+.v3-learn-page .v3-ledger-card[data-coming-soon] { background: transparent; }
+
+/* Workflow: filter cases, compare their diagrams, open one to inspect its moves. */
+.v3-learn-page .v3-collection-toolbar {
+  padding-block: var(--learn-gap);
+  border-block: 1px solid var(--learn-rule);
+}
+.v3-learn-page .v3-primary-alg-block {
+  padding: var(--learn-pad);
+  border-radius: var(--learn-radius-card);
+  background: var(--learn-well);
+  border: 1px solid var(--learn-rule);
+}
+.v3-learn-page .v3-primary-alg { overflow-wrap: anywhere; }
+@media (min-width: 960px) {
+  .v3-learn-page { --learn-pad: 24px; --learn-space: 32px; }
+}
+@media (max-width: 460px) {
+  .v3-learn-page { --learn-pad: 12px; --learn-space: 16px; }
+  .v3-learn-page .v3-detail-topbar { flex-wrap: wrap; }
+  .v3-learn-page .v3-case-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v3-learn-page :is(.v3-case-tile-wrap,.v3-case-tile-info) { min-width: 0; }
+}
+
+/* Keep the cube and the written instructions paired, but let each read calmly. */
+.v3-learn-page .v3-method-stage-body {
+  align-content: start;
+}
+.v3-learn-page .v3-learn-sheet-label {
+  margin: 0 0 6px;
+  color: var(--learn-copy);
+  font: 650 12px/1.3 var(--v3-font-display);
+}
+.v3-learn-page .v3-stage-ctas {
+  padding-top: var(--learn-gap);
+  border-block-start: 1px solid var(--learn-rule);
+}
+.v3-learn-page .v3-learn-recognition-cue {
+  padding-block: var(--learn-gap);
+  border-block-end: 1px solid var(--learn-rule);
+}
+.v3-learn-page .v3-learn-recognition-cue .v3-case-cue { margin: 0; }
+.v3-learn-page .v3-case-detail-hero > .v3-case-start-diagram {
+  border: 1px solid var(--learn-rule);
+}

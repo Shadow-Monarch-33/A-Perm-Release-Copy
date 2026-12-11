@@ -20,10 +20,10 @@ test.describe("A Perm V3 Phase 3: editorial link removal & mobile Train layout",
     for (const route of routes) {
       await page.goto(route);
       await page.waitForTimeout(300);
-      const hrefs = await page.evaluate(() =>
-        Array.from(document.querySelectorAll("a[href]")).map((a) =>
-          a.getAttribute("href") ?? "",
-        ),
+      // Hidden workspaces and closed dialogs stay mounted. Only check links
+      // someone can actually see on the current screen.
+      const hrefs = await page.locator("a[href]:visible").evaluateAll(links =>
+        links.map(link => link.getAttribute("href") ?? ""),
       );
       for (const href of hrefs) {
         expect(href, `Unexpected editorial link on ${route}: ${href}`).not.toMatch(

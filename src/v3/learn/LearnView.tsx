@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import type { ExecutionTarget } from "../../execution/exercises";
@@ -15,6 +16,7 @@ import { CollectionGrid } from "./CollectionGrid";
 import { CaseDetailView } from "./CaseDetailView";
 import { NotationView } from "./NotationView";
 import { NOTATION_PATH } from "./notation";
+import "./learnWorkbench.css";
 import { AlgorithmBasicsView } from "./AlgorithmBasicsView";
 import { ALGORITHM_BASICS_PATH } from "./algorithmBasics";
 import { isLearnCollectionId, type LearnCollectionId } from "./CaseVisual";
@@ -127,6 +129,12 @@ export function LearnView({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const learnPage = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (!visible) return;
+    const main = learnPage.current?.closest(".v3-main");
+    if (main) main.scrollTop = 0;
+  }, [location.pathname, visible]);
 
   const route = parseLearnRoute(location.pathname, location.search);
   const workshopPaused = route.view === "method" && isComingSoonWorkshop(route.methodId);
@@ -161,6 +169,7 @@ export function LearnView({
 
   return (
     <section
+      ref={learnPage}
       className="v3-stage-container v3-learn-page"
       hidden={!visible}
       data-testid="v3-screen-learn"

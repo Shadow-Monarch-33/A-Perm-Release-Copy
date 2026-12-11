@@ -21,6 +21,7 @@ export function CubeAlgPlayer({
   onClose,
   quarterMs = 900,
   halfMs = 1400,
+  cubeSize = 150,
 }: {
   title: string;
   subtitle?: string;
@@ -30,6 +31,7 @@ export function CubeAlgPlayer({
   onClose: () => void;
   quarterMs?: number;
   halfMs?: number;
+  cubeSize?: number;
 }) {
   const moves = useMemo(() => algMoves(alg), [alg]);
   // Index of the move being turned, and how far through it we are (0 → 1).
@@ -115,7 +117,7 @@ export function CubeAlgPlayer({
         <TactileCube3D
           stagePreset="solved"
           setupAlg={setupAlg}
-          size={150}
+          size={cubeSize}
           learnStyle
           testId="v3-notation-cube"
           ariaLabel={`3D cube doing ${label}. Drag to look around.`}

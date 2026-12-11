@@ -39,3 +39,25 @@ test("notation fits a narrow mobile view", async ({ page }) => {
   await guide.getByRole("button", { name: "Rotations", exact: true }).click();
   await expect(guide.getByTestId("v3-notation-move-z2")).toBeVisible();
 });
+
+test("compact laptop notation fits a three-column desk with an inline back arrow", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto("/#/learn/notation");
+  const guide = page.getByTestId("v3-learn-notation");
+  const [left, center, right, back, heading] = await Promise.all([
+    guide.getByRole("region", { name: "Move families" }).boundingBox(),
+    guide.getByRole("complementary", { name: "3D preview" }).boundingBox(),
+    guide.getByRole("region", { name: "Face turns" }).boundingBox(),
+    guide.getByRole("button", { name: "Back to Learn" }).boundingBox(),
+    guide.getByRole("heading", { name: "Cube notation" }).boundingBox(),
+  ]);
+  expect(left!.x + left!.width).toBeLessThan(center!.x);
+  expect(center!.x + center!.width).toBeLessThan(right!.x);
+  expect(center!.width).toBeGreaterThan(right!.width);
+  expect(Math.abs(back!.y + back!.height / 2 - heading!.y - heading!.height / 2)).toBeLessThan(2);
+  await guide.getByTestId("v3-notation-move-B2").click();
+  await expect(guide.getByTestId("v3-cube-alg-player")).toHaveAttribute("data-alg", "B2");
+  expect(await page.locator(".v3-main").evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await guide.getByRole("button", { name: "Back to Learn" }).click();
+  await expect(page.getByTestId("v3-learn-notation-card")).toBeVisible();
+});

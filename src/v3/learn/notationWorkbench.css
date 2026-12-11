@@ -1,0 +1,115 @@
+/* Cube Notation uses the same three-part desk as Algorithm Basics. */
+.v3-notation-title {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 4px 8px;
+}
+.v3-notation-title h1 {
+  margin: 0;
+  font: 720 clamp(28px, 4vw, 46px)/1.08 var(--v3-font-display);
+  letter-spacing: -.045em;
+}
+.v3-notation-title p { grid-column: 2; margin: 0; }
+.v3-notation-guide { display: grid; gap: clamp(12px, 1.5vw, 20px); }
+.v3-notation-guide :is(.v3-notation-workbench, .v3-notation-workbench.has-player) {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-areas: "stage" "families" "reference";
+  align-items: stretch;
+  gap: clamp(12px, 1.5vw, 20px);
+  padding-bottom: 0;
+}
+.v3-notation-guide .v3-notation-stage { grid-area: stage; min-width: 0; }
+.v3-notation-guide .v3-notation-reference { grid-area: reference; min-width: 0; }
+.v3-notation-guide .v3-notation-families {
+  grid-area: families;
+  padding: clamp(10px, 1.5vw, 22px);
+  min-width: 0;
+  background: var(--v3-surface);
+  border: 1px solid var(--v3-line);
+  border-radius: 14px;
+}
+.v3-notation-guide .v3-notation-player {
+  position: static;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  max-height: none;
+  overflow: visible;
+  box-shadow: none;
+  padding: clamp(10px, 1.5vw, 22px);
+  border-radius: 14px;
+  background: var(--v3-surface);
+}
+.v3-notation-guide .v3-notation-player-head,
+.v3-notation-guide .v3-notation-player-foot { min-height: 34px; align-items: center; }
+.v3-notation-guide .v3-notation-player-cube {
+  height: clamp(133px, 27dvh, 195px);
+  contain: layout paint;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--v3-well);
+  border: 1px solid var(--v3-line);
+}
+.v3-notation-guide .v3-notation-family-label {
+  margin-bottom: 8px;
+  color: var(--v3-ink);
+  font: 700 1rem/1.2 var(--v3-font-display);
+}
+.v3-notation-guide .v3-notation-switcher { margin: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.v3-notation-guide .v3-notation-reference-head { margin: 0 0 10px; padding: 0; border: 0; }
+.v3-notation-guide .v3-notation-moves { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.v3-notation-guide .v3-notation-move {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 38px;
+  padding: 4px;
+  text-align: center;
+}
+.v3-notation-guide .v3-notation-cheatsheet { display: none; }
+@media (min-width: 1000px) {
+  .v3-notation-guide :is(.v3-notation-workbench, .v3-notation-workbench.has-player) {
+    grid-template-columns: clamp(170px, 18vw, 240px) minmax(0,1fr) clamp(240px, 24vw, 310px);
+    grid-template-areas: "families stage reference";
+  }
+  .v3-notation-guide .v3-notation-player { height: 100%; }
+  .v3-notation-guide .v3-notation-player-cube { height: auto; }
+  .v3-notation-guide .v3-notation-switcher { grid-template-columns: 1fr; }
+  .v3-notation-guide .v3-notation-switcher > button { min-height: 38px; }
+  .v3-notation-guide .v3-notation-reference { display: grid; grid-template-rows: auto minmax(0,1fr); }
+  .v3-notation-guide .v3-notation-reference .v3-notation-moves { align-content: stretch; grid-auto-rows: minmax(38px,1fr); }
+  .v3-notation-guide .v3-notation-cheatsheet {
+    display: grid;
+    gap: 8px;
+    margin-block-start: 14px;
+    padding-block-start: 12px;
+    border-top: 1px solid var(--v3-line);
+  }
+  .v3-notation-cheatsheet h2 { margin: 0; font: 700 .95rem/1.2 var(--v3-font-display); }
+  .v3-notation-cheatsheet dl { display: grid; gap: 5px; margin: 0; }
+  .v3-notation-cheatsheet dl > div { display: flex; align-items: center; gap: 7px; }
+  .v3-notation-cheatsheet dt { min-width: 29px; text-align: center; border-radius: 5px; background: var(--v3-green-soft); color: var(--v3-green); padding: 2px 4px; }
+  .v3-notation-cheatsheet dd { margin: 0; color: var(--v3-muted); font-size: .8rem; }
+  .v3-notation-cheatsheet .v3-notation-next { display: flex; align-items: center; gap: 6px; padding-top: 7px; color: var(--v3-green); font-size: .8rem; font-weight: 650; }
+  .v3-notation-cheatsheet .v3-notation-next > svg { flex: none; }
+}
+@media (min-width: 1000px) and (min-height: 570px) {
+  .v3-main:has(.v3-notation-guide) { overflow: hidden; }
+  .v3-stage-container.v3-learn-page:has(.v3-notation-guide) { flex: 1 1 0; min-height: 0; padding-bottom: 10px; }
+  .v3-notation-guide { height: 100%; grid-template-rows: auto minmax(0,1fr); }
+  .v3-notation-guide :is(.v3-notation-workbench,.v3-notation-workbench.has-player) { min-height: 0; grid-template-rows: minmax(0,1fr); }
+}
+@media (min-width: 1000px) and (max-height: 650px) {
+  .v3-notation-guide .v3-notation-reference { padding: 12px; }
+  .v3-notation-guide .v3-notation-reference-head p { font-size: 12px; }
+  .v3-notation-guide .v3-notation-player-cube > * { transform: scale(.8); }
+}
+@media (max-width: 999px) {
+  .v3-notation-guide .v3-notation-stage { position: sticky; top: 4px; z-index: 2; }
+  .v3-notation-guide .v3-notation-player-cube > * { transform: scale(.62); }
+  .v3-notation-guide .v3-notation-reference button { scroll-margin-block-start: min(48dvh, 310px); }
+}
+@media (max-height: 490px) and (max-width: 999px) {
+  .v3-notation-guide .v3-notation-stage { position: static; }
+}

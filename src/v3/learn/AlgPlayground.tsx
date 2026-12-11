@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Play, Undo2, X } from "lucide-react";
+import { loadAlgRecognizer, type createAlgRecognizer } from "./algRecognition";
 import { loadImported } from "../../imports/runtime";
 import { PLAYGROUND_EXAMPLES, invertMoves, parsePlaygroundAlg } from "./algInput";
 import {
@@ -24,7 +25,11 @@ function statusText(parsed: { moves: string[]; alg: string; name?: string }): st
  */
 export function AlgPlayground({
   onPlay,
+  text,
+  setText,
 }: {
+  text: string;
+  setText: (value: string) => void;
   /**
    * `name` is set when a name like "sexy" was typed. `undoes` is set when
    * playing an inverse: the alg it undoes is done first.
@@ -32,7 +37,6 @@ export function AlgPlayground({
   onPlay: (play: { alg: string; name?: string; undoes?: string; solvesCase?: boolean }) => void;
 }) {
   const inputId = useId();
-  const [text, setText] = useState("");
   const [loaded, setLoaded] = useState<readonly NamedAlg[][]>([]);
   const names = useMemo(
     () =>
@@ -41,7 +45,21 @@ export function AlgPlayground({
         : BUILT_IN_NAMES,
     [loaded],
   );
-  const parsed = useMemo(() => parsePlaygroundAlg(text, names), [text, names]);
+  const [recognize, setRecognize] = useState<ReturnType<typeof createAlgRecognizer>>();
+  const parsed = useMemo(() => {
+    const result = parsePlaygroundAlg(text, names);
+    if (!result.ok || result.name || !recognize) return result;
+    const name = recognize(result.alg);
+    return name ? { ...result, name, solvesCase: true } : result;
+  }, [text, names, recognize]);
+
+  useEffect(() => {
+    let stale = false;
+    void loadAlgRecognizer().then((lookup) => {
+      if (!stale) setRecognize(() => lookup);
+    }, () => { /* Valid moves remain playable if case recognition is unavailable. */ });
+    return () => { stale = true; };
+  }, []);
 
   // F2L and friends live in separate files; load them so their names work too.
   useEffect(() => {
@@ -70,8 +88,7 @@ export function AlgPlayground({
     >
       <h2 id={`${inputId}-title`}>Alg Playground</h2>
       <p className="v3-notation-intro">
-        Type any algorithm, with spaces between the moves, or a name like sexy, and watch it
-        on the 3D cube.
+        Enter moves separated by spaces, or try a case name like Jb-Perm or OLL 43.
       </p>
       <form
         className="v3-alg-playground-form"
@@ -80,22 +97,36 @@ export function AlgPlayground({
           if (parsed.ok) onPlay({ alg: parsed.alg, name: parsed.name, solvesCase: parsed.solvesCase });
         }}
       >
-        <label htmlFor={inputId} className="sr-only">Algorithm</label>
-        <input
-          id={inputId}
-          className="v3-alg-playground-input"
-          type="text"
-          value={text}
-          placeholder="e.g. R U R' U' or sexy"
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={`${inputId}-status`}
-          data-testid="v3-alg-playground-input"
-          onChange={(event) => setText(event.target.value)}
-        />
+        <label htmlFor={inputId} className="v3-alg-input-label">Algorithm</label>
+        <div className="v3-alg-input-wrap">
+          <input
+            id={inputId}
+            className="v3-alg-playground-input"
+            type="text"
+            value={text}
+            placeholder="e.g. R U R' U' or sexy"
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={`${inputId}-status`}
+            data-testid="v3-alg-playground-input"
+            onChange={(event) => setText(event.target.value)}
+          />
+          {text && (
+            <button
+              type="button"
+              className="v3-alg-clear"
+              aria-label="Clear algorithm"
+              title="Clear algorithm"
+              data-testid="v3-alg-playground-clear"
+              onClick={() => setText("")}
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <button
           type="submit"
           className="v3-btn-primary v3-alg-playground-play"
@@ -121,17 +152,6 @@ export function AlgPlayground({
           <Undo2 size={15} aria-hidden="true" />
           <span>Inverse</span>
         </button>
-        {text && (
-          <button
-            type="button"
-            className="v3-link-btn"
-            data-testid="v3-alg-playground-clear"
-            onClick={() => setText("")}
-          >
-            <X size={14} aria-hidden="true" />
-            <span>Clear</span>
-          </button>
-        )}
       </form>
       <p
         id={`${inputId}-status`}

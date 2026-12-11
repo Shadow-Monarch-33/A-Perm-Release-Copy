@@ -401,7 +401,7 @@ export function MethodOverview({
   if (!method || stages.length === 0 || !activeStage) {
     return (
       <div className="v3-learn-fallback">
-        <button type="button" className="v3-btn-ghost" onClick={onBack}>
+        <button type="button" className="v3-link-btn v3-back-btn" onClick={onBack}>
           <ArrowLeft size={15} />
           <span>Back to Learn</span>
         </button>
@@ -421,16 +421,15 @@ export function MethodOverview({
 
   return (
     <div className="v3-method-overview" data-testid={`v3-method-overview-${method.id}`}>
-      <div className="v3-learn-breadcrumb">
-        <button type="button" className="v3-link-btn" onClick={onBack}>
-          <ArrowLeft size={15} />
-          <span>All Methods</span>
-        </button>
-      </div>
-
       <header className="v3-section-head">
         <div>
-          <h1 data-v3-screen-heading>{method.name}</h1>
+          <div className="v3-title-back">
+            <button type="button" className="v3-link-btn v3-back-btn" onClick={onBack}>
+              <ArrowLeft size={15} />
+              <span>All Methods</span>
+            </button>
+            <h1 data-v3-screen-heading>{method.name}</h1>
+          </div>
           <p className="v3-section-sub">{method.description}</p>
         </div>
       </header>
@@ -465,6 +464,7 @@ export function MethodOverview({
         />
 
         <article className="v3-method-stage-body">
+          <p className="v3-learn-sheet-label">Stage brief</p>
           <h2>{activeStage.title}</h2>
           <p className="v3-stage-lead">{activeStage.description}</p>
 

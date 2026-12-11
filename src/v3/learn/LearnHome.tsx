@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Lock } from "lucide-react";
 import { LearnCubeThumbnail } from "./LearnCubeThumbnail";
 import type { StagePresetId } from "../cube/stagePresets";
 import { isComingSoonWorkshop, WORKSHOPS, workshopPreviewEnabled } from "./workshopAvailability";
@@ -39,10 +39,11 @@ export function LearnHome({
     <div className="v3-learn-ledger" data-testid="v3-learn-home">
       <header className="v3-ledger-header">
         <h1 data-v3-screen-heading>Learn</h1>
+        <p>Read the moves, learn a method, or jump straight to a case.</p>
       </header>
 
       <section className="v3-ledger-section" aria-label="Algorithm case sets">
-        <h2>Quick Case Sets</h2>
+        <header className="v3-ledger-section-head"><h2>Quick Case Sets</h2><p>Your most-used cases first.</p></header>
         <div className="v3-ledger-cases">
           {quickCaseSets.map((item) => (
             <button
@@ -61,7 +62,7 @@ export function LearnHome({
       </section>
 
       <section className="v3-ledger-section" aria-label="Basics">
-        <h2>Basics</h2>
+        <header className="v3-ledger-section-head"><h2>Basics</h2><p>Get comfortable with the moves.</p></header>
         <div className="v3-ledger-core">
           <button
             type="button"
@@ -69,6 +70,11 @@ export function LearnHome({
             data-testid="v3-learn-notation-card"
             onClick={onOpenNotation}
           >
+            <span className="v3-ledger-basis-icon" data-art="notation">
+              <svg viewBox="0 0 30 30" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="8" width="17" height="17" rx="4" /><path d="M9 21v-9h5a2.5 2.5 0 0 1 0 5H9m4 0 4 4M21 5a5 5 0 0 1 5 5m-2.5-1.5L26 11l2.2-2.5" />
+              </svg>
+            </span>
             <span className="v3-ledger-method-copy">
               <span className="v3-ledger-title">Cube notation</span>
               <span className="v3-ledger-desc">How to read moves like R, U', M2 and x.</span>
@@ -81,9 +87,15 @@ export function LearnHome({
             data-testid="v3-learn-algorithm-basics-card"
             onClick={onOpenAlgorithmBasics}
           >
+            <span className="v3-ledger-basis-icon" data-art="algorithm">
+              <svg viewBox="0 0 30 30" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 3.5 21.5 7v7L15 17.5 8.5 14V7L15 3.5ZM8.5 7l6.5 3.5L21.5 7M15 10.5v7M15 17.5V21M6 21h18" />
+                <rect x="3.5" y="22" width="5" height="5" rx="1" /><rect x="12.5" y="22" width="5" height="5" rx="1" /><rect x="21.5" y="22" width="5" height="5" rx="1" />
+              </svg>
+            </span>
             <span className="v3-ledger-method-copy">
               <span className="v3-ledger-title">Algorithm Basics</span>
-              <span className="v3-ledger-desc">Short triggers like R U R' U' that show up everywhere.</span>
+              <span className="v3-ledger-desc">Play common triggers or test an algorithm on the 3D cube.</span>
             </span>
             <ChevronRight size={15} className="v3-ledger-arrow" aria-hidden="true" />
           </button>
@@ -91,7 +103,7 @@ export function LearnHome({
       </section>
 
       <section className="v3-ledger-section" aria-label="Core solving methods">
-        <h2>Core Methods</h2>
+        <header className="v3-ledger-section-head"><h2>Core Methods</h2><p>Pick a way to solve.</p></header>
         <div className="v3-ledger-core">
           {CORE_METHODS.map((method) => (
             <button
@@ -118,8 +130,10 @@ export function LearnHome({
       </section>
 
       <section className="v3-ledger-section" aria-label="More Methods">
-        <h2>More Methods</h2>
-        {!workshopPreviewEnabled && <h3 className="v3-ledger-coming-soon">Coming soon</h3>}
+        <header className="v3-ledger-section-head">
+          <h2>More Methods</h2>
+          {!workshopPreviewEnabled && <h3 className="v3-ledger-coming-soon"><Lock size={13} aria-hidden="true" />Coming soon</h3>}
+        </header>
         <div className="v3-ledger-workshops">
           {WORKSHOPS.map((workshop) => {
             const copy = (

@@ -237,7 +237,7 @@ export function CaseDetailView({
     return (
       <div className="v3-case-detail" data-testid="v3-case-detail-loading">
         <div className="v3-learn-breadcrumb">
-          <button type="button" className="v3-link-btn" onClick={onBack}>
+          <button type="button" className="v3-link-btn v3-back-btn" onClick={onBack}>
             <ArrowLeft size={15} />
             <span>{collectionTitle(collection)}</span>
           </button>
@@ -254,7 +254,7 @@ export function CaseDetailView({
     return (
       <div className="v3-case-detail">
         <div className="v3-learn-breadcrumb">
-          <button type="button" className="v3-link-btn" onClick={onBack}>
+          <button type="button" className="v3-link-btn v3-back-btn" onClick={onBack}>
             <ArrowLeft size={15} />
             <span>{collectionTitle(collection)}</span>
           </button>
@@ -277,7 +277,7 @@ export function CaseDetailView({
   if (!current) {
     return (
       <div className="v3-case-detail">
-        <button type="button" className="v3-link-btn" onClick={onBack}>
+        <button type="button" className="v3-link-btn v3-back-btn" onClick={onBack}>
           <ArrowLeft size={15} />
           <span>Back to {collectionTitle(collection)}</span>
         </button>
@@ -313,11 +313,6 @@ export function CaseDetailView({
   return (
     <div className="v3-case-detail" data-testid={`v3-case-detail-${current.id}`}>
       <div className="v3-detail-topbar">
-        <button type="button" className="v3-link-btn" onClick={onBack}>
-          <ArrowLeft size={15} />
-          <span>{collectionTitle(collection)}</span>
-        </button>
-
         <div className="v3-detail-nav">
           <button
             type="button"
@@ -345,7 +340,13 @@ export function CaseDetailView({
       <header className="v3-case-detail-head">
         <div>
           <span className="v3-case-group-label">{current.subgroup}</span>
-          <h1 data-v3-screen-heading>{current.title}</h1>
+          <div className="v3-title-back">
+            <button type="button" className="v3-link-btn v3-back-btn" onClick={onBack}>
+              <ArrowLeft size={15} />
+              <span>{collectionTitle(collection)}</span>
+            </button>
+            <h1 data-v3-screen-heading>{current.title}</h1>
+          </div>
         </div>
         <button
           type="button"
@@ -394,7 +395,10 @@ export function CaseDetailView({
             </code>
           </div>
 
-          <p className="v3-case-cue">{current.classification}</p>
+          <div className="v3-learn-recognition-cue">
+            <p className="v3-learn-sheet-label">How to spot it</p>
+            <p className="v3-case-cue">{current.classification}</p>
+          </div>
 
           <dl className="v3-case-specs">
             {setup && (
