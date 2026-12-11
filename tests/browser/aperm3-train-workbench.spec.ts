@@ -52,9 +52,9 @@ test("Recall still reveals, grades, and keeps a completed answer", async ({ page
   await expect(page.getByTestId("v3-recall-answer")).toBeVisible();
   await page.getByTestId("v3-recall-got-btn").click();
   await expect(page.getByTestId("v3-recall-reveal-btn")).toBeVisible();
-  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 solved");
+  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 answered");
   await page.reload();
-  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 solved");
+  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 answered");
 });
 
 test("Train fills a large desktop without tinting the diagram before or after an answer", async ({ page }) => {

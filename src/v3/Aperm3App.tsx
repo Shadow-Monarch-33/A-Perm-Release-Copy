@@ -28,7 +28,7 @@ import { useSolves } from "../hooks/useSolves";
 import { useSessions } from "../hooks/useSessions";
 import { defaultSessionId, type Solve } from "../data/solves";
 import { latestScrambleRequest } from "../core/scramble";
-import type { EventId } from "../core/events";
+import { getPuzzle, type EventId } from "../core/events";
 import type { Penalty } from "../core/penalties";
 import { generateCubingHandle, isValidCubingHandle } from "../core/pseudonym";
 import { usePublicationSync } from "../community/usePublicationSync";
@@ -379,6 +379,31 @@ export default function Aperm3App() {
     accountDrawerOpen,
     coordinator,
   ]);
+
+  // Name the browser tab after the screen, so tabs, history and screen
+  // readers say "Learn" or "Train" instead of always "3×3 Timer".
+  useEffect(() => {
+    const screen = onLegalRoute
+      ? "Legal & privacy"
+      : publicCardId
+        ? "Cuber profile"
+        : onKeyboardRoute
+          ? "Keyboard Cube"
+          : onSocialRoute
+            ? "Social"
+            : mode === "learn"
+              ? "Learn"
+              : mode === "train"
+                ? "Train"
+                : mode === "race"
+                  ? "Race"
+                  : mode === "me"
+                    ? "Profile"
+                    : specialEvent
+                      ? "Solve"
+                      : `${getPuzzle(currentEvent).shortName} Timer`;
+    document.title = `A Perm · ${screen}`;
+  }, [mode, onLegalRoute, publicCardId, onKeyboardRoute, onSocialRoute, specialEvent, currentEvent]);
 
   const onSolveScreen = mode === "solve" && !isSecondaryRoute && !onKeyboardRoute;
   const onRegularSolveScreen = onSolveScreen && !specialEvent;

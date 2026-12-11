@@ -271,7 +271,13 @@ export function CollectionGrid({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search case, number, or Sune…"
+            placeholder={
+              collection === "oll"
+                ? "Search case, number, or Sune…"
+                : collection === "pll"
+                  ? "Search case or name, like T or Ua…"
+                  : "Search cases or moves…"
+            }
             aria-label="Search cases"
             data-testid="v3-collection-search"
           />

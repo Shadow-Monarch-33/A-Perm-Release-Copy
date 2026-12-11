@@ -819,7 +819,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
                 )}
                 <div className="v3-train-meta-strip">
                   <span className="v3-mono">
-                    {practiceStats?.answered ?? 0} solved
+                    {practiceStats?.answered ?? 0} answered
                   </span>
                   {practiceStats?.percent !== null && practiceStats?.percent !== undefined && (
                     <>

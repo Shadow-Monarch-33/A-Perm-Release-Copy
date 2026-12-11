@@ -333,15 +333,16 @@ export function Settings({
           <h3 id="data-settings">Data &amp; application</h3>
           <p className="settings-note">
             By default your solves stay in this browser with no account, cookies,
-            or tracking. Only opt-in Community highlights and Multiplayer Battles
-            send data to A Perm servers. Export a backup to safeguard local data.
+            or tracking. Only opt-in features (account sync, Community
+            highlights and online Battles) send data to A Perm servers. Export a
+            backup to safeguard local data.
           </p>
           {open && (
             <Suspense fallback={<p className="settings-note">Loading backup tools…</p>}>
               <DataTransfer onImported={onDataImported} />
             </Suspense>
           )}
-          <p className="app-version">A Perm 2.0 (Beta) · Timer &amp; algorithm library</p>
+          <p className="app-version">A Perm (Beta) · Timer &amp; algorithm library</p>
           <p className="settings-note wca-disclaimer">
             A Perm is an independent, unofficial speedcubing tool and is not
             affiliated with or endorsed by the World Cube Association (WCA).

@@ -87,9 +87,9 @@ test("Train tabs have a keyboard path and Recall reveals without auto-grading", 
   await page.getByTestId("v3-recall-reveal-btn").click();
   await expect(page.getByTestId("v3-recall-answer")).toBeVisible();
   await expect(scratchpad).toHaveValue("R U R'");
-  await expect(page.locator(".v3-train-meta-strip")).toContainText("0 solved");
+  await expect(page.locator(".v3-train-meta-strip")).toContainText("0 answered");
   await page.getByTestId("v3-recall-got-btn").click();
-  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 solved");
+  await expect(page.locator(".v3-train-meta-strip")).toContainText("1 answered");
 });
 
 test("Recognition keeps an interrupted answer but excludes its response time", async ({ page }) => {
