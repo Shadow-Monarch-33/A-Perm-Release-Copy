@@ -129,6 +129,7 @@ export default function Aperm3App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [nestedHistoryDialog, setNestedHistoryDialog] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [restoreSocialSession, setRestoreSocialSession] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>("login");
   const [accountDrawerMode, setAccountDrawerMode] = useState<"manage" | "logout" | null>(null);
   const accountDrawerOpen = accountDrawerMode !== null;
@@ -405,6 +406,7 @@ export default function Aperm3App() {
     void routerNavigate(`/profile/social?tab=${tab}`);
   };
   const openSocialSignIn = () => {
+    setRestoreSocialSession(account?.scope.kind === "account");
     setAuthModalMode("login");
     setAuthModalOpen(true);
   };
@@ -713,7 +715,11 @@ export default function Aperm3App() {
         <AccountDialog
           open={authModalOpen}
           initialMode={authModalMode}
-          onClose={() => setAuthModalOpen(false)}
+          reauthenticate={restoreSocialSession}
+          onClose={() => {
+            setRestoreSocialSession(false);
+            setAuthModalOpen(false);
+          }}
         />
 
         <AccountDrawer

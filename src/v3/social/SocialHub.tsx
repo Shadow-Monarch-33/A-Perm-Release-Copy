@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router";
 import {
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
+import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { socialApi, type ListKind } from "./socialApi";
 import {
   LoadState,
@@ -49,13 +50,54 @@ const requestTypes = [
 export function SocialHub(props: SocialProps & { initialTab?: SocialTab }) {
   const scope = useOptionalAccount()?.scope;
   const viewer = scope?.kind === "account" ? scope.accountId : null;
-  return <Hub key={viewer ?? "guest"} viewer={viewer} {...props} />;
+  return viewer ? (
+    <SignedInSocial key={viewer} viewer={viewer} {...props} />
+  ) : (
+    <Hub key="guest" viewer={null} access="guest" {...props} />
+  );
 }
+type SocialAccess = "guest" | "checking" | "ready" | "sign-in" | "unavailable";
+
+function SignedInSocial({
+  viewer,
+  ...props
+}: { viewer: string; initialTab?: SocialTab } & SocialProps) {
+  // A saved device profile can outlast its cloud session. Do not discard that
+  // profile or issue authenticated RPCs as a guest while Auth is starting.
+  const [access, setAccess] = useState<SocialAccess>("checking");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    void getSupabaseClient()
+      .then((client) => {
+        if (!active) return;
+        const { data } = client.auth.onAuthStateChange((_event, session) => {
+          if (active) setAccess(session?.user?.id === viewer ? "ready" : "sign-in");
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+      })
+      .catch(() => { if (active) setAccess("unavailable"); });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, [viewer, attempt]);
+  return (
+    <Hub viewer={viewer} access={access} onRetryAccess={() => {
+      setAccess("checking");
+      setAttempt((count) => count + 1);
+    }} {...props} />
+  );
+}
+
 function Hub({
   viewer,
+  access,
+  onRetryAccess,
   initialTab = "friends",
   ...props
-}: { viewer: string | null; initialTab?: SocialTab } & SocialProps) {
+}: { viewer: string | null; access: SocialAccess; onRetryAccess?: () => void; initialTab?: SocialTab } & SocialProps) {
   const tab = initialTab;
   const navigate = useNavigate();
   const location = useLocation();
@@ -68,11 +110,12 @@ function Hub({
       : "incoming_friends",
   );
   const refresh = () => bump((v) => v + 1);
-  const me = useLoad(JSON.stringify([viewer, prefRev]), () =>
-    viewer ? socialApi.me() : Promise.resolve(null),
+  const cloudViewer = access === "ready" ? viewer : null;
+  const me = useLoad(JSON.stringify([cloudViewer, prefRev]), () =>
+    cloudViewer ? socialApi.me() : Promise.resolve(null),
   );
-  useInboxSignal(viewer, refresh);
-  const active = Boolean(viewer && me.data);
+  useInboxSignal(cloudViewer, refresh);
+  const active = Boolean(cloudViewer && me.data);
   const attention = useLoad(
     JSON.stringify([viewer, active, revision]),
     async () => {
@@ -148,7 +191,18 @@ function Hub({
           </nav>
         )}
       </header>
-      {!viewer ? (
+      {access === "checking" ? (
+        <div className="soc-state" role="status">Checking your session…</div>
+      ) : access === "unavailable" ? (
+        <LoadState error="Can’t reach account services right now." retry={onRetryAccess ?? (() => {})} />
+      ) : access === "sign-in" ? (
+        <div className="soc-pane soc-state social-guest">
+          <LockKeyhole size={29} aria-hidden="true" />
+          <strong>Sign in again to open Social.</strong>
+          <p>Your local solves are still on this device.</p>
+          <button type="button" className="soc-primary" onClick={props.onSignIn}>Sign in</button>
+        </div>
+      ) : !viewer ? (
         <div className="soc-pane soc-state social-guest">
           <UsersRound size={29} />
           <strong>Find the people you cube with.</strong>

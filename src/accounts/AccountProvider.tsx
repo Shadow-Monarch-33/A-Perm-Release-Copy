@@ -81,7 +81,7 @@ export interface AccountContextValue {
   signUpWithPassword: (email: string, password: string, username: string, displayName: string) => Promise<void>;
   verifySignUpOtp: (email: string, token: string) => Promise<void>;
   resendSignUpOtp: (email: string) => Promise<void>;
-  signInWithPassword: (identifier: string, password: string) => Promise<void>;
+  signInWithPassword: (identifier: string, password: string, expectedAccountId?: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   verifyRecoveryAndSetPassword: (
     email: string,
@@ -495,8 +495,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithPassword = useCallback(
-    async (identifier: string, password: string) => {
-      const client = await getSupabaseClient();
+    async (identifier: string, password: string, expectedAccountId?: string) => {
+      const client = expectedAccountId
+        ? await createEphemeralSupabaseClient()
+        : await getSupabaseClient();
       const login = normalizeLoginIdentifier(identifier);
       const { data, error } = login.includes("@")
         ? await client.auth.signInWithPassword({ email: login, password })
@@ -519,6 +521,20 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (!user?.id || !data.session) {
         throw new Error("Sign-in succeeded without an active session.");
       }
+      if (expectedAccountId) {
+        const saved = controller.getScope();
+        if (user.id !== expectedAccountId ||
+            saved.kind !== "account" || saved.accountId !== expectedAccountId) {
+          await client.auth.signOut({ scope: "local" }).catch(() => {});
+          throw new Error("Sign in with the original account to keep this device profile.");
+        }
+        const currentClient = await getSupabaseClient();
+        const { error: restoreError } = await currentClient.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+        if (restoreError) throw restoreError;
+      }
       await enterVerifiedSession(
         user.id,
         user.email ?? "",
@@ -526,7 +542,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         user.created_at,
       );
     },
-    [enterVerifiedSession],
+    [controller, enterVerifiedSession],
   );
 
   const sendPasswordReset = useCallback(async (email: string) => {

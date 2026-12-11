@@ -52,14 +52,18 @@ const MIN_PASSWORD_LENGTH = 8;
 export function AccountDialog({
   open,
   initialMode = "login",
+  reauthenticate = false,
   onClose,
 }: {
   open: boolean;
   initialMode?: AuthModalMode;
+  reauthenticate?: boolean;
   onClose: () => void;
 }) {
   const account = useOptionalAccount();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const reconnect = reauthenticate && account?.scope.kind === "account" ? account.scope : null;
+  const canOpen = open && Boolean(reconnect || account?.scope.kind === "guest");
 
   const [mode, setMode] = useState<InternalAuthMode>(initialMode);
   const [step, setStep] = useState<"form" | "confirm">("form");
@@ -77,7 +81,7 @@ export function AccountDialog({
   const [resendCooldown, setResendCooldown] = useState(0);
 
   useDialogFocus({
-    open: Boolean(open && account && account.scope.kind === "guest"),
+    open: canOpen,
     containerRef: dialogRef,
     disabled: busy,
     onClose,
@@ -108,14 +112,15 @@ export function AccountDialog({
     return () => window.clearTimeout(t);
   }, [resendCooldown]);
 
-  if (!open || !account || account.scope.kind !== "guest") return null;
+  if (!canOpen || !account) return null;
+  const loginIdentifier = reconnect?.email ?? identifier;
 
   const activeError = error || account.oauthError;
   const activeNotice = notice || account.oauthNotice;
 
   function switchAuthMode(nextMode: InternalAuthMode) {
     if (busy) return;
-    if (nextMode === "forgot" && identifier.includes("@")) setEmail(identifier.trim());
+    if (nextMode === "forgot" && loginIdentifier.includes("@")) setEmail(loginIdentifier.trim());
     if (nextMode === "login" && email) setIdentifier(email.trim());
     setMode(nextMode);
     setStep("form");
@@ -161,7 +166,7 @@ export function AccountDialog({
     account.clearOAuthFeedback();
     setBusy(true);
     try {
-      await account.signInWithPassword(identifier, password);
+      await account.signInWithPassword(loginIdentifier, password, reconnect?.accountId);
       setPassword("");
       onClose();
     } catch (err) {
@@ -170,7 +175,7 @@ export function AccountDialog({
       if (/email not confirmed/i.test(msg)) {
         setError("Confirm your email address before logging in.");
       } else if (/invalid login credentials/i.test(msg)) {
-        setError(normalizeLoginIdentifier(identifier).includes("@") ? "Invalid email or password." : "Invalid username or password.");
+        setError(normalizeLoginIdentifier(loginIdentifier).includes("@") ? "Invalid email or password." : "Invalid username or password.");
       } else {
         setError(msg || "Could not log in. Check your sign-in details.");
       }
@@ -330,7 +335,7 @@ export function AccountDialog({
     { id: "google", label: "Continue with Google", icon: <GoogleColorIcon /> },
     { id: "github", label: "Continue with GitHub", icon: <GitHubMark /> },
   ];
-  const visibleProviders = showUnconfiguredOAuth
+  const visibleProviders = reconnect ? [] : showUnconfiguredOAuth
     ? providerList
     : providerList.filter((p) => account.oauthProviders[p.id]);
   const anyOAuthDisabled = visibleProviders.some(
@@ -344,7 +349,7 @@ export function AccountDialog({
         : "Create account"
       : mode === "forgot"
         ? "Reset password"
-        : "Log in";
+        : reconnect ? "Sign in again" : "Log in";
 
   return (
     <div
@@ -412,7 +417,8 @@ export function AccountDialog({
                         autoCapitalize="none"
                         spellCheck={false}
                         required
-                        value={identifier}
+                        value={loginIdentifier}
+                        readOnly={Boolean(reconnect)}
                         onChange={(e) => setIdentifier(e.target.value)}
                         placeholder="Email or username"
                         autoComplete="username"
@@ -457,18 +463,20 @@ export function AccountDialog({
                     </button>
                   </form>
 
-                  <p className="v3-auth-cross-link">
-                    <span>Don&apos;t have an account?</span>{" "}
-                    <button
-                      type="button"
-                      className="v3-link-btn"
-                      data-testid="v3-auth-switch-signup"
-                      disabled={busy}
-                      onClick={() => switchAuthMode("signup")}
-                    >
-                      Sign up
-                    </button>
-                  </p>
+                  {!reconnect && (
+                    <p className="v3-auth-cross-link">
+                      <span>Don&apos;t have an account?</span>{" "}
+                      <button
+                        type="button"
+                        className="v3-link-btn"
+                        data-testid="v3-auth-switch-signup"
+                        disabled={busy}
+                        onClick={() => switchAuthMode("signup")}
+                      >
+                        Sign up
+                      </button>
+                    </p>
+                  )}
                 </>
               )}
 
@@ -642,7 +650,8 @@ export function AccountDialog({
                         data-testid="v3-account-reset-email-input"
                         type="email"
                         required
-                        value={email}
+                        value={reconnect?.email ?? email}
+                        readOnly={Boolean(reconnect)}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Email"
                         autoComplete="email"
