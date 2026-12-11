@@ -91,9 +91,24 @@ async function call<T>(
 ): Promise<T> {
   const c = await getSupabaseClient();
   const { data, error } = await c.rpc(name, args);
-  if (error)
-    throw new Error(error.message || "Couldn’t reach A Perm. Try again.");
+  if (error) throw new Error(friendlyRpcError(error));
   return data as T;
+}
+
+/**
+ * Keep messages our own database functions raise (like "handle taken"), but
+ * never show people raw server internals such as "Could not find the
+ * function public.social_profile(p_handle) in the schema cache".
+ */
+export function friendlyRpcError(error: { message?: string; code?: string }): string {
+  const message = error.message ?? "";
+  if (error.code === "PGRST202" || /schema cache/i.test(message)) {
+    return "This feature isn’t available on the server yet. Try again later.";
+  }
+  if (!message || /failed to fetch|networkerror|load failed/i.test(message)) {
+    return "Couldn’t reach A Perm. Check your connection and try again.";
+  }
+  return message;
 }
 export const socialApi = {
   me: () => call<Settings | null>("social_me"),
