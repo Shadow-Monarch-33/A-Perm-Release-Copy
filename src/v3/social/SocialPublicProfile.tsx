@@ -195,17 +195,20 @@ function PublicContent({
   // PublicContent is keyed by viewer and handle, so this never spans accounts.
   const rechecking = !result.error && result.data === undefined && Boolean(result.previousData);
   const p = rechecking ? result.previousData : result.data;
+  const backToSocial = (
+    <a href="#/profile/social?tab=friends" className="v3-back-btn" title="Back to Social">
+        <ArrowLeft size={15} aria-hidden="true" /><span>Social</span>
+      </a>
+  );
   return (
     <section className="soc-shell soc-passport" aria-label="Cuber profile" data-testid="social-public-profile">
-      <a href="#/profile/social?tab=friends" className="soc-back">
-        <ArrowLeft size={15} /> Social
-      </a>
+      {(result.error || p === undefined || rechecking) && backToSocial}
       {result.error || p === undefined ? (
         <LoadState error={result.error} retry={result.retry} />
       ) : p === null ? (
         <div className="soc-pane soc-state">
           <LockKeyhole size={24} />
-          <h1>Profile unavailable</h1>
+          <div className="v3-title-back">{backToSocial}<h1>Profile unavailable</h1></div>
           <p>This link doesn’t lead to a profile you can view.</p>
           {viewer && <a href="#/profile/social?tab=discover">Find cubers</a>}
         </div>
@@ -229,7 +232,7 @@ function PublicContent({
                   <Avatar person={p} viewer={viewer} />
                 </ProfileActivityAvatar>
                 <div className="soc-id-name">
-                  <h1>{p.displayName || p.handle}</h1>
+                  <div className="v3-title-back">{backToSocial}<h1>{p.displayName || p.handle}</h1></div>
                   <div className="soc-id-handle"><span>@{p.username ?? p.handle}</span>{p.activity && <ProfileActivityLabel activity={p.activity} />}</div>
                 </div>
               </div>

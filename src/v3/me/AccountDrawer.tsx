@@ -39,6 +39,8 @@ export function AccountDrawer({
   const drawerRef = useRef<HTMLDivElement>(null);
 
   const [busy, setBusy] = useState(false);
+  const [manualSync, setManualSync] = useState(false);
+  const [importPreviewFailed, setImportPreviewFailed] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
@@ -71,18 +73,32 @@ export function AccountDrawer({
       setDeleteOtpSent(false);
       setDeleteOtp("");
       setDeleteConfirmText("");
+      setSelectedCategories(new Set());
+      setImportResult(null);
     }
   }, [open]);
 
+  const previewGuestImport = account?.previewImport;
+  const activeAccountId = account?.scope.kind === "account" ? account.scope.accountId : null;
+  const dataVersion = account?.dataVersion;
   useEffect(() => {
-    if (!open || logoutOnly || !account || account.scope.kind !== "account") {
+    if (!open || logoutOnly || !previewGuestImport || !activeAccountId) {
       setImportPreview(null);
+      setImportPreviewFailed(false);
       return;
     }
-    void account.previewImport().then((preview) => {
+    let cancelled = false;
+    void previewGuestImport().then((preview) => {
+      if (cancelled) return;
       setImportPreview(preview);
+      setImportPreviewFailed(false);
+    }).catch(() => {
+      if (cancelled) return;
+      setImportPreview(null);
+      setImportPreviewFailed(true);
     });
-  }, [open, logoutOnly, account, account?.scope.kind, account?.dataVersion]);
+    return () => { cancelled = true; };
+  }, [open, logoutOnly, previewGuestImport, activeAccountId, dataVersion]);
 
   if (!open || !account || account.scope.kind !== "account") return null;
 
@@ -97,6 +113,36 @@ export function AccountDrawer({
   );
   const unsyncedCount = account.outboxOps.length - conflictedOps.length;
   const hasPending = account.outboxOps.length > 0;
+
+  async function handleSyncNow() {
+    if (!account || manualSync || busy) return;
+    setManualSync(true);
+    setError("");
+    setNotice("");
+    try {
+      if (!(await account.syncNow())) {
+        setError("Couldn't sync just now. Your changes are still saved on this device.");
+      }
+    } catch {
+      setError("Couldn't sync just now. Your changes are still saved on this device.");
+    } finally {
+      setManualSync(false);
+    }
+  }
+
+  async function handleConflict(opId: string, choice: "accept_server" | "reapply_local") {
+    if (!account || busy || manualSync) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await account.resolveConflict(opId, choice);
+    } catch {
+      setError("Couldn't resolve this conflict. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleRunImport() {
     if (!account || selectedCategories.size === 0) return;
@@ -264,9 +310,9 @@ export function AccountDrawer({
                 <strong data-testid="v3-account-masked-email">
                   {maskEmail(account.scope.email)}
                 </strong>
-                <p className="v3-muted-note" data-testid="v3-account-sync-status">
-                  {account.syncStatus.label}
-                  {account.syncStatus.errorMessage
+                <p className="v3-muted-note" data-testid="v3-account-sync-status" role="status" aria-live="polite">
+                  {manualSync ? "Syncing…" : account.syncStatus.label}
+                  {!manualSync && account.syncStatus.errorMessage
                     ? ` — ${account.syncStatus.errorMessage}`
                     : ""}
                 </p>
@@ -275,12 +321,13 @@ export function AccountDrawer({
                 type="button"
                 className="v3-pill-btn"
                 data-testid="v3-account-sync-now"
-                disabled={busy}
-                onClick={() => void account.syncNow()}
+                disabled={busy || manualSync || account.syncStatus.state === "offline"}
+                onClick={() => void handleSyncNow()}
               >
                 <RefreshCw size={13} aria-hidden="true" />
                 <span>
-                  {account.syncStatus.state === "needs_attention"
+                  {manualSync ? "Syncing…" : account.syncStatus.state === "offline"
+                    ? "Offline" : account.syncStatus.state === "needs_attention"
                     ? "Retry sync"
                     : "Sync now"}
                 </span>
@@ -299,18 +346,16 @@ export function AccountDrawer({
                       <button
                         type="button"
                         className="v3-pill-btn"
-                        onClick={() =>
-                          void account.resolveConflict(op.opId, "accept_server")
-                        }
+                        disabled={busy || manualSync || account.syncStatus.state === "offline"}
+                        onClick={() => void handleConflict(op.opId, "accept_server")}
                       >
                         Keep server
                       </button>
                       <button
                         type="button"
                         className="v3-pill-btn"
-                        onClick={() =>
-                          void account.resolveConflict(op.opId, "reapply_local")
-                        }
+                        disabled={busy || manualSync || account.syncStatus.state === "offline"}
+                        onClick={() => void handleConflict(op.opId, "reapply_local")}
                       >
                         Reapply mine
                       </button>
@@ -320,6 +365,9 @@ export function AccountDrawer({
               </div>
             )}
 
+            {importPreviewFailed && (
+              <p className="v3-muted-note">Couldn’t check this device’s guest data. Reopen Account to try again.</p>
+            )}
             {importPreview && importPreview.totalEligible > 0 && (
               <div className="v3-account-import" data-testid="v3-account-import-box">
                 <h4>Device guest data</h4>

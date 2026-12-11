@@ -19,7 +19,7 @@ test.describe("V3 Private Profile Dashboard & Avatar Cropper", () => {
     await expect(page.locator(".v3-practice-calendar-subtitle")).toHaveText("0 solves in the last year");
     await expect(page.getByRole("progressbar", { name: "Weekly solve goal" })).toHaveCount(0);
 
-    await expect(page.getByTestId("v3-profile-email")).toHaveText("On this device · Local storage");
+    await expect(page.getByTestId("v3-profile-email")).toHaveText("On this device");
     const about = page.getByRole("textbox", { name: "About me", exact: true });
     await expect(about).toHaveAttribute("placeholder", "Mostly 3×3, learning full PLL, chasing sub-15.");
     await expect(about).toHaveValue("");
@@ -345,6 +345,14 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await activityTrigger.focus();
       await ownerPage.keyboard.press("Enter");
       await expect(ownerPage.getByRole("button", { name: /^Automatic/ })).toBeFocused();
+      const marks = await ownerPage.getByRole("group", { name: "Choose activity" }).locator("[data-mode]").evaluateAll(elements =>
+        Object.fromEntries(elements.map(element => {
+          const style = getComputedStyle(element);
+          return [element.getAttribute("data-mode"), [style.borderRadius, style.clipPath].join(" / ")];
+        })),
+      );
+      expect(marks.online).toBe("50% / none");
+      expect(new Set(["automatic", "online", "idle", "away", "invisible"].map(mode => marks[mode])).size).toBe(5);
       await ownerPage.keyboard.press("ArrowDown");
       await expect(ownerPage.getByRole("button", { name: /^Online/ })).toBeFocused();
       await ownerPage.keyboard.press("Escape");
@@ -358,7 +366,12 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await expect(ownerActivity).toHaveText("Away");
 
       const photo = ownerPage.getByTestId("v3-profile-avatar");
-      const initialPhotoBox = await photo.boundingBox();
+      const photoLayout = () => photo.evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        const card = element.closest(".v3-owner-identity-card")!.getBoundingClientRect();
+        return [bounds.x - card.x, bounds.y - card.y, bounds.width, bounds.height].map(value => Math.round(value * 100) / 100);
+      });
+      const initialPhotoBox = await photoLayout();
       await expect(photo).toHaveCSS("width", "74px");
       await expect(ownerPage.getByTestId("v3-profile-avatar-upload-btn").locator(".lucide-pencil")).toBeVisible();
       const noteText = "Trying Roux and aiming for a sub-15 personal best";
@@ -405,7 +418,13 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
         await expect(button.locator("[data-result-sticker]")).toHaveAttribute("fill", color);
       }
       const cubingBox = (await cubingGroup.boundingBox())!;
-      expect(cubingBox.y + cubingBox.height).toBeLessThanOrEqual(pickerGrid.y + 1);
+      expect(Math.abs(cubingBox.y - pickerGrid.y)).toBeLessThanOrEqual(1);
+      const viewport = picker.locator('[data-epr-part="viewport"]');
+      await viewport.evaluate(element => { element.scrollTop = 160; });
+      await expect.poll(async () => (await cubingGroup.boundingBox())!.y).toBeLessThan(pickerGrid.y - 50);
+      expect((await search.boundingBox())?.y).toBeCloseTo(pickerTop.y, 0);
+      expect((await picker.locator('[data-epr-part="category-nav"]').boundingBox())?.y).toBeCloseTo(categoryBar.y, 0);
+      await viewport.evaluate(element => { element.scrollTop = 0; });
       expect(cubingBox.x + cubingBox.width).toBeLessThanOrEqual(320);
       await search.fill("3x3");
       await expect(cubingGroup.getByRole("button")).toHaveCount(1);
@@ -422,7 +441,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await ownerPage.getByRole("button", { name: "Save status" }).click();
       expect((await saveStatus).request().postDataJSON()).toMatchObject({ p_duration_minutes: 180, p_note: fullNote });
       await expect(ownerNote.locator(".v3-profile-note-full")).toHaveText(noteText);
-      expect(await photo.boundingBox()).toEqual(initialPhotoBox);
+      expect(await photoLayout()).toEqual(initialPhotoBox);
 
       const checkNoteLayout = async (page: import("@playwright/test").Page, noteId: string, heading: import("@playwright/test").Locator) => {
         const note = page.getByTestId(noteId);
@@ -433,6 +452,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
         await expect(note.locator(".v3-profile-note-full")).toHaveText(noteText);
         await expect(label).toHaveCSS("text-overflow", "ellipsis");
         expect(await label.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+        await note.scrollIntoViewIfNeeded();
         const noteBox = (await note.boundingBox())!;
         const badge = note.locator(".v3-profile-note-sticker");
         await expect(badge).toHaveText(sticker);
@@ -497,7 +517,9 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       const ownerHeading = ownerPage.getByTestId("v3-profile-heading-name");
       await checkNoteLayout(ownerPage, "v3-profile-status-note", ownerHeading);
       await ownerPage.setViewportSize({ width: 1280, height: 800 });
-      await ownerPage.getByRole("button", { name: "Switch to dark theme" }).click();
+      await ownerPage.getByTestId("v3-topbar-account-btn").click();
+      await ownerPage.getByRole("menuitem", { name: "Switch to dark theme" }).click();
+      await ownerPage.keyboard.press("Escape");
       await expect(photo).toHaveCSS("width", "88px");
       await checkNoteLayout(ownerPage, "v3-profile-status-note", ownerHeading);
       await ownerPage.setViewportSize({ width: 320, height: 800 });
@@ -777,7 +799,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(pageA2.getByTestId("v3-profile-avatar-img")).toHaveCount(0);
     await expect(photoA2).toHaveCount(0);
     await expect(topbarA2).toHaveAttribute("title", "Account");
-    await expect(pageA2.getByTestId("v3-profile-email")).toHaveText("On this device · Local storage");
+    await expect(pageA2.getByTestId("v3-profile-email")).toHaveText("On this device");
     await topbarA2.click();
     await expect(pageA2.getByRole("menuitem", { name: "Log out" })).toHaveCount(0);
     await pageA2.reload();

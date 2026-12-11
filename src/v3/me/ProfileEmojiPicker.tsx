@@ -49,16 +49,16 @@ export default function ProfileEmojiPicker({ onSelect, onClose }: {
           <X size={15} aria-hidden="true" />
         </button>
       </div>
-      {cubing.length > 0 && <section className="v3-cubing-emoji-section" aria-label="Cubing">
-        <h3>Cubing</h3>
-        <div className="v3-cubing-emoji-grid">
-          {cubing.map(({ value, label }) => <button type="button" key={value}
-            title={label} aria-label={label} onClick={() => onSelect(value)}>
-            <CubingStatusSticker value={value} decorative />
-          </button>)}
-        </div>
-      </section>}
       <Picker.Viewport className="v3-mac-emoji-viewport">
+        {cubing.length > 0 && <section className="v3-cubing-emoji-section" aria-label="Cubing">
+          <h3>Cubing</h3>
+          <div className="v3-cubing-emoji-grid">
+            {cubing.map(({ value, label }) => <button type="button" key={value}
+              title={label} aria-label={label} onClick={() => onSelect(value)}>
+              <CubingStatusSticker value={value} decorative />
+            </button>)}
+          </div>
+        </section>}
         <Picker.List />
         {!cubing.length && <Picker.Empty />}
         <Picker.Loading />

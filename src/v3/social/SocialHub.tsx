@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useLocation } from "react-router";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Bell,
   Box,
   CheckCheck,
   Compass,
@@ -13,9 +12,10 @@ import {
   UserRound,
   UserRoundPlus,
   UsersRound,
+  type LucideIcon,
 } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
-import { getSupabaseClient } from "../../accounts/supabaseClient";
+import { useSocialSession } from "./useSocialSession";
 import { socialApi, type ListKind } from "./socialApi";
 import {
   LoadState,
@@ -26,7 +26,6 @@ import {
 } from "./shared";
 import { People } from "./People";
 import { Privacy } from "./Privacy";
-import { Inbox } from "./Inbox";
 import "./hub.css";
 
 const names = {
@@ -35,7 +34,6 @@ const names = {
   followers: "Followers",
   requests: "Requests",
   discover: "Find cubers",
-  notifications: "Notifications",
   privacy: "Privacy",
   blocked: "Blocked",
 } as const;
@@ -62,33 +60,8 @@ function SignedInSocial({
   viewer,
   ...props
 }: { viewer: string; initialTab?: SocialTab } & SocialProps) {
-  // A saved device profile can outlast its cloud session. Do not discard that
-  // profile or issue authenticated RPCs as a guest while Auth is starting.
-  const [access, setAccess] = useState<SocialAccess>("checking");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    let unsubscribe: (() => void) | undefined;
-    void getSupabaseClient()
-      .then((client) => {
-        if (!active) return;
-        const { data } = client.auth.onAuthStateChange((_event, session) => {
-          if (active) setAccess(session?.user?.id === viewer ? "ready" : "sign-in");
-        });
-        unsubscribe = () => data.subscription.unsubscribe();
-      })
-      .catch(() => { if (active) setAccess("unavailable"); });
-    return () => {
-      active = false;
-      unsubscribe?.();
-    };
-  }, [viewer, attempt]);
-  return (
-    <Hub viewer={viewer} access={access} onRetryAccess={() => {
-      setAccess("checking");
-      setAttempt((count) => count + 1);
-    }} {...props} />
-  );
+  const { state, retry } = useSocialSession(viewer);
+  return <Hub viewer={viewer} access={state} onRetryAccess={retry} {...props} />;
 }
 
 function Hub({
@@ -120,14 +93,12 @@ function Hub({
     JSON.stringify([viewer, active, revision]),
     async () => {
       if (!active) return null;
-      const [friends, follows, notices] = await Promise.all([
+      const [friends, follows] = await Promise.all([
         socialApi.people("incoming_friends"),
         socialApi.people("incoming_follows"),
-        socialApi.inbox(),
       ]);
       return {
         pending: Boolean(friends.length || follows.length),
-        unread: notices.some((n) => !n.readAt),
         hasFriends: friends.length > 0,
       };
     },
@@ -145,7 +116,7 @@ function Hub({
         (incomingFollows ? "&kind=incoming_follows" : ""),
     );
   };
-  const button = (t: SocialTab, Icon?: typeof Bell, dot = false) => (
+  const button = (t: SocialTab, Icon?: LucideIcon, dot = false) => (
     <button
       type="button"
       key={t}
@@ -165,29 +136,26 @@ function Hub({
   };
   return (
     <section className="soc-shell social-workspace" aria-label="Social">
-      <div className="social-path">
-        <a href="#/profile">
-          <ArrowLeft size={14} />
-          Profile
-        </a>
-        {me.data && (
+      {me.data && <div className="social-path">
           <a href={socialUrl(me.data.handle)}>
             @{me.data.username ?? me.data.handle}
             <ArrowUpRight size={13} />
           </a>
-        )}
-      </div>
+      </div>}
       <header className="social-mast">
-        <div className="social-title">
+        <div className="social-title v3-title-back">
+        <a href="#/profile" className="v3-back-btn" title="Back to Profile">
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Profile</span>
+        </a>
           <span className="social-mark" aria-hidden="true">
             <Box />
           </span>
           <h1>Social</h1>
         </div>
         {active && (
-          <nav className="social-tools" aria-label="Discovery and inbox">
+          <nav className="social-tools" aria-label="Discovery">
             {button("discover", Compass)}
-            {button("notifications", Bell, attention.data?.unread)}
           </nav>
         )}
       </header>
@@ -204,11 +172,10 @@ function Hub({
         </div>
       ) : !viewer ? (
         <div className="soc-pane soc-state social-guest">
-          <UsersRound size={29} />
+          <UsersRound size={29} aria-hidden="true" />
           <strong>Find the people you cube with.</strong>
           <p>
-            Sign in for friends, follows, and Battle invites. Guest solves stay
-            on this device.
+            Sign in to add friends and send Battle invites. You can still solve without an account.
           </p>
           <button className="soc-primary" onClick={props.onSignIn}>
             Sign in
@@ -254,14 +221,6 @@ function Hub({
             )}
             {tab === "privacy" ? (
               <Privacy settings={me.data} onSave={onSave} />
-            ) : tab === "notifications" ? (
-              <Inbox
-                viewer={viewer}
-                revision={revision}
-                onChanged={refresh}
-                onSignIn={props.onSignIn}
-                onJoinBattle={props.onJoinBattle}
-              />
             ) : (
               <>
                 {tab === "requests" && (

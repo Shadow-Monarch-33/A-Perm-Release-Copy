@@ -345,6 +345,7 @@
    ========================================================================== */
 
 .v3-main {
+  padding: 0;
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
@@ -352,6 +353,24 @@
   flex-direction: column;
   overflow-x: clip;
   overflow-y: auto;
+}
+
+/* Crossfade the workspace only; the timer, shell, and route state stay mounted. */
+:root:has(.v3-shell .v3-main) { view-transition-name: none; }
+.v3-shell .v3-main { view-transition-name: aperm-screen; }
+::view-transition { pointer-events: none; }
+::view-transition-group(aperm-screen) { animation-duration: 190ms; pointer-events: none; }
+::view-transition-old(aperm-screen) {
+  animation: aperm-screen-out 140ms ease-out both;
+}
+::view-transition-new(aperm-screen) {
+  animation: aperm-screen-in 190ms cubic-bezier(.2,.7,.25,1) both;
+}
+@keyframes aperm-screen-out { to { opacity: 0; transform: translateY(-2px); } }
+@keyframes aperm-screen-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .v3-shell .v3-main { view-transition-name: none; }
+  ::view-transition-group(aperm-screen), ::view-transition-old(aperm-screen), ::view-transition-new(aperm-screen) { animation: none; }
 }
 
 .v3-shell[data-v3-mode="solve"]:not([data-v3-secondary="true"]) .v3-main {
@@ -362,7 +381,7 @@
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 20px 24px 64px;
+  padding: 14px 24px 64px;
 }
 
 /* ==========================================================================
@@ -699,9 +718,9 @@
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1560px;
   margin: 0 auto;
-  padding: 6px 24px 20px;
+  padding: 6px clamp(20px, 3vw, 44px) 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -713,8 +732,7 @@
 
 @media (min-width: 960px) {
   .v3-solve-page {
-    /* Use some of the empty space below the workspace to center the digits. */
-    padding-bottom: calc(20px + clamp(0px, 30dvh - 186px, 84px));
+    padding-bottom: clamp(18px, 3dvh, 30px);
   }
 }
 
@@ -820,7 +838,7 @@
 
 .v3-solve-center {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1500px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
@@ -1697,6 +1715,36 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.v3-shell .v3-back-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v3-ink-2);
+  text-decoration: none;
+  cursor: pointer;
+}
+.v3-shell .v3-back-btn:hover:not(:disabled) { background: var(--v3-well); color: var(--v3-ink); }
+.v3-shell .v3-back-btn:focus-visible { outline: 2px solid var(--v3-green); outline-offset: 2px; }
+.v3-shell .v3-back-btn:disabled { opacity: .45; cursor: not-allowed; }
+.v3-shell .v3-back-btn > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.v3-learn-breadcrumb:has(.v3-back-btn) { margin-bottom: 4px; }
 
 .v3-btn-primary,
 .v3-btn-secondary {
@@ -4323,8 +4371,15 @@
 }
 
 .v3-practice-calendar {
-  --v3-calendar-cell: clamp(10px, calc((100cqi - 214px) / 54), 15px);
-  --v3-calendar-gap: 3px;
+  --v3-calendar-columns: 53;
+  --v3-calendar-days-width: clamp(28px, 3cqi, 40px);
+  --v3-calendar-frame-gap: 8px;
+  --v3-calendar-gap: clamp(2px, .27cqi, 5px);
+  --v3-calendar-cell: clamp(10px, calc(
+    (100cqi - var(--v3-calendar-days-width) - var(--v3-calendar-frame-gap) - 8px
+      - (var(--v3-calendar-columns) - 1) * var(--v3-calendar-gap))
+    / var(--v3-calendar-columns)
+  ), 28px);
   min-width: 0;
   container-type: inline-size;
 }
@@ -4405,8 +4460,8 @@
 
 .v3-practice-calendar-frame {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: var(--v3-calendar-days-width) minmax(0, 1fr);
+  gap: var(--v3-calendar-frame-gap);
 }
 
 .v3-practice-calendar-days,
@@ -4420,7 +4475,7 @@
 
 .v3-practice-calendar-days,
 .v3-practice-calendar-month {
-  font-size: 11px;
+  font-size: clamp(11px, 1cqi, 13px);
   line-height: 1;
   color: var(--v3-muted);
 }
@@ -4442,8 +4497,9 @@
 
 .v3-profile-heatmap {
   width: max-content;
+  grid-template-columns: repeat(var(--v3-calendar-columns), var(--v3-calendar-cell));
   margin-right: auto;
-  padding-inline: 2px 16px;
+  padding-inline: 2px 6px;
   user-select: none;
 }
 
@@ -5748,6 +5804,28 @@
 :is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="away"] { background: var(--v3-blue); }
 :is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="dnd"] { background: var(--v3-red); }
 
+/* Presence has a shape as well as a color. Online and Offline stay circular. */
+.v3-shell .v3-presence-mark[data-mode="automatic"] {
+  border-radius: 0;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+}
+.v3-shell :is(.v3-presence-mark[data-mode="idle"],
+  .v3-topbar-activity-dot[data-activity="idle"], .v3-profile-activity-dot[data-activity="idle"]) {
+  border-radius: 0;
+  clip-path: polygon(50% 3%, 98% 89%, 2% 89%);
+}
+.v3-shell :is(.v3-presence-mark[data-mode="away"],
+  .v3-topbar-activity-dot[data-activity="away"], .v3-profile-activity-dot[data-activity="away"]) {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.v3-shell :is(.v3-presence-mark[data-mode="dnd"],
+  .v3-topbar-activity-dot[data-activity="dnd"], .v3-profile-activity-dot[data-activity="dnd"]) {
+  border-radius: 0;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+.v3-shell .v3-presence-mark[data-mode="invisible"] { border-radius: 2px; }
+
 .v3-profile-activity-label {
   color: var(--v3-muted);
   font-size: .78rem;
@@ -5787,8 +5865,26 @@
   background: var(--v3-green-soft);
   border-color: color-mix(in srgb, var(--v3-green) 32%, var(--v3-line));
 }
-.v3-profile-page .v3-profile-inbox-entry { width: 36px; justify-content: center; padding-inline: 6px; }
 
 /* Special-event records are static, with wrapping labels on narrow screens. */
 .v3-profile-special-table :is(th, td) { white-space: normal; }
 .v3-profile-special-table tbody tr { cursor: default; }
+
+
+@media (min-width: 1080px) and (min-height: 690px) {
+  .v3-solve-page { gap: clamp(9px, 1.3dvh, 15px); }
+  .v3-solve-page .v3-solve-context :is(.v3-pill-btn, .v3-history-trigger-btn) {
+    min-height: clamp(36px, 5.2dvh, 47px);
+  }
+  .v3-solve-page .v3-scramble-hero { padding: clamp(9px, 1.5dvh, 16px) 16px; }
+  .v3-solve-page .v3-scramble-text:not(.long-scramble) { font-size: clamp(1.15rem, 1.85vw, 1.65rem); }
+  .v3-solve-page .timer-area:not(.immersive-timer) { min-height: clamp(228px, 43dvh, 468px); }
+  .v3-solve-page .timer-area:not(.immersive-timer) .timer-digits:not(.minutes) {
+    font-size: clamp(4rem, min(17vw, 26dvh, 27cqi), 14rem);
+  }
+  .v3-solve-page .v3-cube-companion { padding: clamp(14px, 2dvh, 24px); }
+  .v3-solve-page .v3-baseline-strip { padding: 9px 17px; }
+}
+
+.v3-title-back { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v3-title-back > .v3-back-btn { flex-shrink: 0; }

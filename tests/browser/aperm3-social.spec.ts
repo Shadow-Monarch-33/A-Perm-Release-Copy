@@ -6,7 +6,7 @@ const apiUrl = process.env.SOCIAL_SUPABASE_URL;
 const anonKey = process.env.SOCIAL_SUPABASE_ANON_KEY;
 const appUrl = process.env.PLAYWRIGHT_BASE_URL;
 // This suite creates synthetic accounts in the disposable database. Never let it target a hosted database.
-const allowed = apiUrl === "http://127.0.0.1:56421" && (appUrl === "http://127.0.0.1:6142" || appUrl === "http://127.0.0.1:6152") && Boolean(anonKey);
+const allowed = apiUrl === "http://127.0.0.1:56421" && (appUrl === "http://127.0.0.1:6142" || appUrl === "http://127.0.0.1:6162") && Boolean(anonKey);
 
 async function mailboxCode(email: string) {
   for (let i = 0; i < 50; i++) {
@@ -36,7 +36,7 @@ async function login(page: Page, email: string, password: string) {
 }
 
 test.describe("Social V1 against the isolated Auth and database", () => {
-  test.skip(!allowed, "Use the separate local Social V1 test services at 56421 and 6152 (6142 for the original comparison).");
+  test.skip(!allowed, "Use the separate local Social V1 test services at 56421 and 6162 (6142 for the original comparison).");
 
   test("real cubers use the profile to discover, follow and become friends; a guest stays offline-first", async ({ browser }, info) => {
     test.setTimeout(90_000);
@@ -72,10 +72,15 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       const cp = await onboarding.newPage();
       await login(cp, c.email, c.password);
       await cp.getByRole("navigation", { name: "Mobile modes" }).getByRole("button", { name: "Social", exact: true }).click();
-      await expect(cp.getByRole("heading", { name: "Choose your cubing handle" })).toBeVisible();
+      await expect(cp.getByRole("heading", { name: "Set up Social" })).toBeVisible();
+      await expect(cp.getByRole("link", { name: "Set username in Profile" })).toBeVisible();
+      await expect(cp.getByRole("textbox", { name: "Handle", exact: true })).toHaveCount(0);
       await expect(cp.getByRole("textbox", { name: "Display name", exact: true })).toHaveCount(0);
       await expect(cp.getByRole("combobox", { name: "Profile visibility", exact: true })).toHaveCount(0);
-      await cp.getByRole("textbox", { name: "Handle", exact: true }).fill(c.handle);
+      const claim = await c.client.rpc("account_set_username", { p_username: c.handle });
+      if (claim.error) throw claim.error;
+      await cp.reload();
+      await expect(cp.getByRole("checkbox", { name: "Show me in cuber search" })).not.toBeChecked();
       await cp.getByRole("button", { name: "Continue", exact: true }).click();
       await expect(cp.getByRole("heading", { name: "Friends", exact: true })).toBeVisible();
       expect(await cp.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -116,13 +121,12 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await login(ap, a.email, a.password);
       await login(bp, b.email, b.password);
       await ap.goto("/#/race");
-      const friendShortcuts = ap.locator(".race-exchange-people");
-      await expect(friendShortcuts.getByRole("link", { name: "Friends", exact: true })).toBeVisible();
-      await friendShortcuts.getByRole("link", { name: "Invitations", exact: true }).click();
-      await expect(ap.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
+      await ap.getByTestId("v3-topbar-notifications").click();
+      await expect(ap.getByRole("dialog", { name: "Notifications", exact: true })).toBeVisible();
       await ap.goto("/#/profile");
       await ap.getByRole("button", { name: "Find cubers", exact: true }).click();
       await expect(ap).toHaveURL(/profile\/social/);
+      await expect(ap.locator(".social-workspace").getByRole("button", { name: "Notifications", exact: true })).toHaveCount(0);
       const rail = await ap.locator(".social-rail").boundingBox();
       const panel = await ap.locator(".social-main").boundingBox();
       expect(rail).not.toBeNull();
@@ -147,7 +151,8 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await secondTab.goto(`/#/u/${b.handle}`);
       await expect(secondTab.getByRole("heading", { name: b.displayName, exact: true })).toBeVisible();
 
-      await bp.goto("/#/profile/social?tab=notifications");
+      await bp.goto("/#/profile/social?tab=friends");
+      await bp.getByTestId("v3-topbar-notifications").click();
       const request = bp.getByRole("button", { name: /^Accept( friend| request)?$/i }).first();
       await expect(request).toBeVisible();
       await bp.screenshot({ path: info.outputPath("social-action-inbox-mobile.png"), fullPage: true });
@@ -204,7 +209,8 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await expect(bp.locator("html")).toHaveAttribute("data-theme", "dark");
       await bp.screenshot({ path: info.outputPath("social-friends-mobile-dark.png"), fullPage: true });
       if (process.env.RUN_SOCIAL_BATTLE === "1") {
-        await bp.goto("/#/profile/social?tab=notifications");
+        await bp.goto("/#/profile/social?tab=friends");
+      await bp.getByTestId("v3-topbar-notifications").click();
         await expect(bp.getByRole("heading", { name: "Notifications" })).toBeVisible();
         await ap.getByRole("button", { name: "Challenge", exact: true }).click();
         await expect(ap.getByTestId("mp-room-code")).toBeVisible({ timeout: 15_000 });
@@ -214,7 +220,8 @@ test.describe("Social V1 against the isolated Auth and database", () => {
         await expect(bp.getByTestId("mp-room-code")).toContainText(roomCode!);
 
         await ap.goto(`/#/u/${b.handle}`);
-        await bp.goto("/#/profile/social?tab=notifications");
+        await bp.goto("/#/profile/social?tab=friends");
+      await bp.getByTestId("v3-topbar-notifications").click();
         await ap.getByRole("button", { name: "Challenge", exact: true }).click();
         const invitation = bp.locator('[data-notice-kind="battle_invite"]');
         await expect(invitation).toBeVisible({ timeout: 15_000 });

@@ -1,8 +1,9 @@
+import { V3TimerAppearance } from "../components/TimerReadout";
 import { PuzzleSelector } from "../components/PuzzleSelector";
 import { SpecialSolveWorkspace } from "./solve/special/SpecialSolveWorkspace";
 import type { PendingEventId } from "../core/events";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { NavigationGuard } from "../app/NavigationGuard";
 import { UpdateNotice } from "../pwa/UpdateNotice";
@@ -59,7 +60,7 @@ const KEYBOARD_PATH = "/solve/keyboard";
 const SocialHub = lazy(() => import("./social").then(({ SocialHub }) => ({ default: SocialHub })));
 const SocialPublicProfile = lazy(() => import("./social").then(({ SocialPublicProfile }) => ({ default: SocialPublicProfile })));
 const legacyCardIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const peopleTabs = ["friends", "following", "followers", "requests", "discover", "notifications", "privacy", "blocked"] as const;
+const peopleTabs = ["friends", "following", "followers", "requests", "discover", "privacy", "blocked"] as const;
 
 const LegalPage = lazy(() =>
   import("../legal/LegalPage").catch(() => ({
@@ -331,9 +332,13 @@ export default function Aperm3App() {
     [activity.isLocked, publication, routerNavigate],
   );
 
-  // Sync page focus on mode switches and route entry
+  // Let dialogs restore focus to their opener. Only a different route should
+  // move focus to a page heading (or the Solve surface).
+  const focusedRoute = useRef("");
+  const focusRoute = location.pathname + (onSocialRoute ? location.search : "");
   useEffect(() => {
     if (
+      focusedRoute.current === focusRoute ||
       activity.hasActiveTimer ||
       settingsOpen ||
       sessionOpen ||
@@ -348,15 +353,17 @@ export default function Aperm3App() {
     if (mode === "solve" && !isSecondaryRoute && !onKeyboardRoute) {
       if (specialEvent) return;
       const id = requestAnimationFrame(() => {
+        focusedRoute.current = focusRoute;
         focusTimerSurface(coordinator, "solo-timer");
       });
       return () => cancelAnimationFrame(id);
     }
     const id = requestAnimationFrame(() => {
-      const heading = document.querySelector<HTMLElement>(
-        "[data-v3-screen-heading], [data-route-heading], h1",
-      );
+      const heading = Array.from(document.querySelectorAll<HTMLElement>(
+        ".v3-main [data-v3-screen-heading], .v3-main [data-route-heading], .v3-main h1",
+      )).find((candidate) => candidate.getClientRects().length > 0);
       if (heading) {
+        focusedRoute.current = focusRoute;
         if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
         heading.focus({ preventScroll: true });
       }
@@ -367,7 +374,7 @@ export default function Aperm3App() {
     isSecondaryRoute,
     onSocialRoute,
     onKeyboardRoute,
-    peopleTab,
+    focusRoute,
     specialEvent,
     activity.hasActiveTimer,
     settingsOpen,
@@ -437,6 +444,7 @@ export default function Aperm3App() {
   };
 
   return (
+    <V3TimerAppearance.Provider value>
     <LivingCubeProvider>
       <V3Shell
         mode={mode}
@@ -451,6 +459,7 @@ export default function Aperm3App() {
           publication.flushPending();
           routerNavigate("/profile");
         }}
+        onSignInForNotifications={openSocialSignIn}
         onToggleTheme={() =>
           update({ theme: theme === "light" ? "dark" : "light" })
         }
@@ -623,6 +632,7 @@ export default function Aperm3App() {
             sessions={sessions.sessions}
             currentEvent={currentEvent}
             onOpenSettings={() => setSettingsOpen(true)}
+            onOpenAccount={() => setAccountDrawerMode("manage")}
             onOpenAuth={(nextMode) => {
               setAuthModalMode(nextMode);
               setAuthModalOpen(true);
@@ -635,11 +645,6 @@ export default function Aperm3App() {
                   <Search size={15} aria-hidden />
                   <span>Find cubers</span>
                 </button>
-                {presenceAccountId && (
-                  <button type="button" className="v3-pill-btn v3-profile-inbox-entry" aria-label="Notifications" onClick={() => openSocial("notifications")}>
-                    <Bell size={15} aria-hidden />
-                  </button>
-                )}
               </>
             }
           >
@@ -759,5 +764,6 @@ export default function Aperm3App() {
         />
       </V3Shell>
     </LivingCubeProvider>
+    </V3TimerAppearance.Provider>
   );
 }

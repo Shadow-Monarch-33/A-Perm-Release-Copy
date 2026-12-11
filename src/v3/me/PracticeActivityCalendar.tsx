@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { ActivityDayCell } from "./profileInsights";
 
@@ -53,7 +53,7 @@ export function PracticeActivityCalendar({ days, rangeLabel }: { days: ActivityD
   }, [days]);
 
   return (
-    <div className="v3-practice-calendar">
+    <div className="v3-practice-calendar" style={{ "--v3-calendar-columns": Math.max(1, columns) } as CSSProperties}>
       <div className="v3-practice-calendar-frame">
         <div className="v3-practice-calendar-days" aria-hidden="true">
           {DAYS.map((weekday, index) => (
@@ -91,7 +91,6 @@ export function PracticeActivityCalendar({ days, rangeLabel }: { days: ActivityD
         >
           <div
             className="v3-profile-heatmap"
-            style={{ gridTemplateColumns: `repeat(${Math.max(1, columns)}, var(--v3-calendar-cell))` }}
             dir="ltr"
             aria-hidden="true"
           >

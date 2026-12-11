@@ -23,10 +23,11 @@ const names: Record<string, string> = {
 };
 
 export function Inbox({
-  viewer, revision, onChanged, onSignIn, onJoinBattle,
+  viewer, revision, onChanged, onSignIn, onJoinBattle, compact = false,
 }: {
   viewer: string;
   revision: number;
+  compact?: boolean;
   onChanged: () => void;
 } & Pick<SocialProps, "onSignIn" | "onJoinBattle">) {
   const [page, setPage] = useState(0);
@@ -100,8 +101,8 @@ export function Inbox({
       )}
       {items.length === 0 && (
         <div className="soc-state">
-          <Bell size={25} aria-hidden="true" /><strong>No notifications.</strong>
-          <span>Requests and Battle invites will appear here.</span>
+          <Bell size={25} aria-hidden="true" /><strong>{compact ? "Quiet for now." : "No notifications."}</strong>
+          <span>{compact ? "Friend requests and Battle invites will land here." : "Requests and Battle invites will appear here."}</span>
         </div>
       )}
       {[...groups.entries()].map(([group, rows]) => (

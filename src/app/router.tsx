@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { createHashRouter, useLocation, useNavigate } from "react-router";
+import { createHashRouter, parsePath, useLocation, useNavigate } from "react-router";
 import { useOptionalAccount } from "../accounts/AccountProvider";
 import Aperm3App from "../v3/Aperm3App";
 import { resolveLegacyEntry, setPendingShareHash } from "./legacyLinks";
@@ -155,5 +155,25 @@ export function createAppRouter() {
       ],
     },
   ];
-  return createHashRouter(routes);
+  const router = createHashRouter(routes);
+  const navigate = router.navigate.bind(router);
+  // Give buttons, router links, and programmatic navigation the same motion.
+  // Let the router own history, pending loads, and the native snapshot timing.
+  router.navigate = (to: Parameters<typeof router.navigate>[0] | number, options?: Parameters<typeof router.navigate>[1]) => {
+    if (typeof to === "number") return navigate(to);
+    const target = typeof to === "string" ? parsePath(to) : to ?? {};
+    const current = router.state.location;
+    const isNewPath = target.pathname && target.pathname !== "." && target.pathname !== current.pathname;
+    const isSocialTab = (!target.pathname || target.pathname === current.pathname) &&
+      current.pathname === "/profile/social" &&
+      new URLSearchParams(target.search).get("tab") !== new URLSearchParams(current.search).get("tab");
+    if (
+      options?.viewTransition !== undefined || options?.replace || (options && "formMethod" in options) ||
+      (!isNewPath && !isSocialTab) ||
+      typeof document.startViewTransition !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) return navigate(to, options);
+    return navigate(to, { ...options, viewTransition: true });
+  };
+  return router;
 }

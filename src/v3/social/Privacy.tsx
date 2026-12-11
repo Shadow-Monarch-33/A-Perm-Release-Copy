@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, EyeOff, LockKeyhole } from "lucide-react";
+import { EyeOff, LockKeyhole } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { useAccountIdentity } from "../me/accountUsername";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
@@ -27,141 +27,69 @@ const labels: Record<string, string> = {
   public: "Public",
   private: "Private",
 };
-function HandleSetup({ onSave }: { onSave: () => void }) {
-  const inputId = useId();
+function SocialSetup({ onSave }: { onSave: () => void }) {
   const headingId = useId();
   const scope = useOptionalAccount()?.scope;
   const { identity, retry } = useAccountIdentity(scope?.kind === "account" ? scope.accountId : null);
-  const registeredName = identity?.username ?? "";
-  const [handle, setHandle] = useState("");
+  const username = identity?.username;
   const [discoverable, setDiscoverable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const sending = useRef(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (sending.current) return;
-    if (identity === undefined || identity === null) return;
-    const normalized = (registeredName || handle).trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,24}$/.test(normalized)) {
-      setError("Use 3–24 letters, numbers or underscores.");
-      return;
-    }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!username || sending.current) return;
     sending.current = true;
     setBusy(true);
     setError("");
     try {
       await socialApi.save({
         ...initial,
-        handle: normalized,
-        displayName: identity.displayName?.trim() || registeredName || normalized,
+        handle: username.toLowerCase(),
+        displayName: identity?.displayName?.trim() || username,
         discoverable,
       });
       notifyCuberCardChanged();
       onSave();
-    } catch (e) {
-      const message = errorText(e);
-      setError(
-        message === "Handle unavailable."
-          ? "That handle is unavailable. Try another."
-          : message,
-      );
+    } catch (failure) {
+      setError(errorText(failure));
     } finally {
       sending.current = false;
       setBusy(false);
     }
   }
+
   return (
-    <form
-      className="soc-handle-setup"
-      aria-labelledby={headingId}
-      onSubmit={submit}
-      data-testid="social-handle-setup"
-    >
-      <div className="soc-handle-banner" aria-hidden="true">
-        <span>
-          A Perm <b>/</b> Cuber ID
-        </span>
-        <svg viewBox="0 0 120 92" focusable="false">
-          <g
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          >
-            <path d="M60 4 105 28v42L60 94 15 70V28zM15 28l45 24 45-24M60 52v42" />
-            <path d="M30 20l45 24v42M45 12l45 24v42M75 12 30 36v42M90 20 45 44v42M15 42l45 24 45-24M15 56l45 24 45-24" />
-          </g>
-          <path d="m60 35 15-8 15 8-15 8z" fill="currentColor" opacity=".7" />
-        </svg>
-      </div>
+    <form className="soc-handle-setup" aria-labelledby={headingId} onSubmit={submit} data-testid="social-handle-setup">
       <div className="soc-handle-content">
-        <h2 id={headingId}>{registeredName ? "Set up Social" : "Choose your cubing handle"}</h2>
-        {identity === undefined && <p role="status">Checking your username…</p>}
-        {identity === null && <p role="alert">Could not load your username. <button type="button" onClick={retry}>Retry</button></p>}
-        {registeredName ? (
-          <p className="soc-handle-registered">You’ll use <strong>@{registeredName}</strong>. You can edit it in <a href="#/profile">Profile</a>.</p>
-        ) : identity && <div className="soc-handle-field">
-          <label htmlFor={inputId}>Handle</label>
-          <div className="soc-handle-input">
-            <span aria-hidden="true">@</span>
-            <input
-              type="text"
-              id={inputId}
-              name="handle"
-              required
-              minLength={3}
-              maxLength={24}
-              pattern="[a-z0-9_]{3,24}"
-              autoCapitalize="none"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="cube_runner"
-              value={handle}
-              aria-describedby={
-                inputId + "-hint" + (error ? " " + inputId + "-error" : "")
-              }
-              onChange={(e) => {
-                setHandle(e.target.value.toLowerCase().replace(/^@/, ""));
-                setError("");
-              }}
-            />
-          </div>
-          <small id={inputId + "-hint"}>
-            3–24 letters, numbers or underscores.
-          </small>
-          {error && (
-            <p
-              role="alert"
-              id={inputId + "-error"}
-              className="soc-handle-error"
-            >
-              {error}
-            </p>
-          )}
-        </div>}
-        <label className="soc-handle-discovery">
-          <input
-            type="checkbox"
-            checked={discoverable}
-            onChange={(e) => setDiscoverable(e.target.checked)}
-          />
-          Show me in cuber search
-        </label>
-        <button
-          className="soc-primary soc-handle-continue"
-          type="submit"
-          disabled={busy || !identity}
-        >
-          {busy ? "Saving…" : "Continue"}{" "}
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
+        <h2 id={headingId}>Set up Social</h2>
+        {identity === undefined ? (
+          <p role="status">Checking your username…</p>
+        ) : identity === null ? (
+          <p role="alert">Could not load your username. <button type="button" onClick={retry}>Retry</button></p>
+        ) : !username ? (
+          <>
+            <p>Social uses your account username.</p>
+            <a href="#/profile">Set username in Profile</a>
+          </>
+        ) : (
+          <>
+            <p className="soc-handle-registered">Continue as <strong>@{username}</strong>.</p>
+            <label className="soc-handle-discovery">
+              <input type="checkbox" checked={discoverable} onChange={(event) => setDiscoverable(event.target.checked)} />
+              Show me in cuber search
+            </label>
+            {error && <p className="soc-handle-error" role="alert">{error}</p>}
+            <button className="soc-primary soc-handle-continue" type="submit" disabled={busy}>
+              {busy ? "Saving…" : "Continue"}
+            </button>
+          </>
+        )}
       </div>
       <footer className="soc-handle-private">
         <LockKeyhole size={15} aria-hidden="true" />
-        <span>
-          Your profile starts private. Change who can see it anytime in Privacy.
-        </span>
+        <span>Your profile starts private. You can change that in Privacy.</span>
       </footer>
     </form>
   );
@@ -177,7 +105,7 @@ export function Privacy({
   return settings ? (
     <PrivacySettings settings={settings} onSave={onSave} />
   ) : (
-    <HandleSetup onSave={onSave} />
+    <SocialSetup onSave={onSave} />
   );
 }
 

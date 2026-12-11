@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
-import { BarChart3, ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import type { ComponentProps } from "react";
 import type { LegalSection, ProgressRouteSubview } from "../../app/routePaths";
 
@@ -40,7 +40,7 @@ export function ProfileAnalytics({ onGoToSolve, onAnalyticsDialog, onOpenLegal, 
   }, [currentEvent, expanded, sessions, solves, subview]);
   return (
     <>
-      <section className="v3-surface-card v3-profile-card" aria-label="Analytics">
+      <section className="v3-surface-card v3-profile-card v3-profile-analytics" aria-label="Analytics">
         <div className="v3-profile-card-head">
           <h3>Analytics</h3>
           <button
@@ -54,14 +54,14 @@ export function ProfileAnalytics({ onGoToSolve, onAnalyticsDialog, onOpenLegal, 
               if (expanded && subview !== "summary") onSubviewChange("summary");
             }}
           >
-            <BarChart3 size={15} aria-hidden="true" />
-            <span>{expanded ? "Hide Full Analytics" : "Open Full Analytics"}</span>
+            <span>{expanded ? "Hide analytics" : "Show analytics"}</span>
             {expanded ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
           </button>
         </div>
         {expanded && (
           <div id={panelId} className="v3-me-analytics-panel" data-testid="v3-profile-analytics-panel">
-            {recap?.bestSession && (
+            {recap && (recap.bestSession || recap.recent.length > 0) && <div className="v3-analytics-recap">
+            {recap.bestSession && (
               <section className="v3-me-pillar v3-surface-muted" aria-label="Best session">
                 <h4>Best session · {getPuzzle(currentEvent).name}</h4>
                 <strong>{recap.bestSession.name}</strong>
@@ -84,6 +84,7 @@ export function ProfileAnalytics({ onGoToSolve, onAnalyticsDialog, onOpenLegal, 
                 </ul>
               </section>
             )}
+            </div>}
             <Suspense fallback={<p role="status">Loading full analytics…</p>}>
               <Analytics
                 {...analytics}

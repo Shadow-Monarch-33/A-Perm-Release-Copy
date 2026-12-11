@@ -168,7 +168,9 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const guestPage = await guestCtx.newPage();
     const supabaseRequests: string[] = [];
     guestPage.on("request", (req) => {
-      if (req.url().includes("55421")) supabaseRequests.push(req.url());
+      if (new URL(req.url()).origin === (process.env.SUPABASE_TEST_API_URL ?? "http://127.0.0.1:55421")) {
+        supabaseRequests.push(req.url());
+      }
     });
     await recordSolve(guestPage);
     await guestPage.goto("/#/me");
@@ -182,11 +184,11 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(guestPage.locator('.v3-topbar button[aria-label="Settings"]')).toHaveCount(0);
     await expect(guestPage.getByText("Sync my solves")).toHaveCount(0);
 
-    // Guest Account dropdown -> compact menu (2 rows: Profile, Settings), Settings closes dropdown & restores focus on Escape; Profile route reachable
+    // Guest Account dropdown -> compact menu (Profile, Settings, Theme), Settings closes dropdown & restores focus on Escape; Profile route reachable
     await guestPage.getByTestId("v3-topbar-account-btn").click();
     const guestMenu = guestPage.getByTestId("v3-account-menu");
     await expect(guestMenu).toBeVisible();
-    await expect(guestMenu.getByRole("menuitem")).toHaveCount(2);
+    await expect(guestMenu.getByRole("menuitem")).toHaveCount(3);
     const guestMenuBox = await guestMenu.boundingBox();
     expect(guestMenuBox?.width ?? 0).toBeGreaterThanOrEqual(170);
     expect(guestMenuBox?.width ?? 0).toBeLessThanOrEqual(195);
@@ -243,13 +245,13 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const signupBox = await guestPage.getByTestId("v3-topbar-signup-btn").boundingBox();
     expect(loginBox?.height).toBeCloseTo(signupBox?.height ?? 0, 1);
     const topbarBorders = await guestPage.evaluate(() =>
-      ["v3-topbar-login-btn", "v3-topbar-signup-btn", "v3-theme-toggle", "v3-topbar-account-btn"].map((id) => {
+      ["v3-topbar-login-btn", "v3-topbar-signup-btn", "v3-topbar-account-btn"].map((id) => {
         const el = document.querySelector(`[data-testid="${id}"]`);
         const cs = el ? getComputedStyle(el) : null;
         return cs ? parseFloat(cs.borderTopWidth) > 0 && cs.borderTopColor !== "rgba(0, 0, 0, 0)" : false;
       }),
     );
-    expect(topbarBorders).toEqual([true, true, true, true]);
+    expect(topbarBorders).toEqual([true, true, true]);
 
     // Check 320px responsive Sign Up / Log In modal & cross-link mode switch + mismatch validation
     await guestPage.getByTestId("v3-topbar-signup-btn").click();
@@ -351,19 +353,21 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const scrambleBox = await desktopPage.getByTestId("v3-scramble-text").boundingBox();
     const timerBox = await desktopPage.locator("#timer").boundingBox();
     const cubeBox = await desktopPage.locator(".v3-cube-companion").boundingBox();
+    const digitsBox = await desktopPage.getByTestId("timer-digits").boundingBox();
     expect(scrambleBox).toBeTruthy();
     expect(timerBox).toBeTruthy();
     expect(cubeBox).toBeTruthy();
+    expect(digitsBox).toBeTruthy();
     expect(scrambleBox!.width).toBeGreaterThanOrEqual(360);
     expect(timerBox!.y).toBeGreaterThanOrEqual(
       scrambleBox!.y + scrambleBox!.height + 6,
     );
     const overlapsHorizontally =
-      timerBox!.x < cubeBox!.x + cubeBox!.width &&
-      timerBox!.x + timerBox!.width > cubeBox!.x;
+      digitsBox!.x < cubeBox!.x + cubeBox!.width &&
+      digitsBox!.x + digitsBox!.width > cubeBox!.x;
     const overlapsVertically =
-      timerBox!.y < cubeBox!.y + cubeBox!.height &&
-      timerBox!.y + timerBox!.height > cubeBox!.y;
+      digitsBox!.y < cubeBox!.y + cubeBox!.height &&
+      digitsBox!.y + digitsBox!.height > cubeBox!.y;
     expect(overlapsHorizontally && overlapsVertically).toBe(false);
     await desktopPage.screenshot({ path: "test-results/solve-desktop-1280.png" });
     await desktopCtx.close();
@@ -400,12 +404,17 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(pageA.getByTestId("v2-blocked-signed-in")).toBeVisible();
 
     // Offline solve on A through reload, then reconnect
+    await pageA.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === "activated", { timeout: 15000 });
+    if (!(await pageA.evaluate(() => Boolean(navigator.serviceWorker.controller)))) {
+      await pageA.reload();
+    }
+    await pageA.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await ctxA.setOffline(true);
     await recordSolve(pageA);
     await pageA.reload();
     await pageA.goto("/#/me");
     await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("2");
-    await expect(pageA.getByTestId("v3-profile-email")).toContainText("Offline");
+    await expect(pageA.getByTestId("v3-profile-sync-link")).toHaveAttribute("data-sync-state", "offline");
 
     await ctxA.setOffline(false);
     await openAccountDrawerFromTopbar(pageA);
@@ -590,7 +599,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     // 6. Cross-tab BroadcastChannel sign-out still works after offline/online toggle
     const pageA2 = await ctxA.newPage();
     await pageA2.goto("/#/me");
-    await expect(pageA2.getByTestId("v3-profile-email")).toContainText(
+    await expect(pageA2.getByTestId("v3-profile-sync-link")).toContainText(
       "Synced",
       { timeout: 10000 },
     );
@@ -672,7 +681,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageA.getByTestId("v3-topbar-account-btn").click();
     const signedInMenu = pageA.getByTestId("v3-account-menu");
     await expect(signedInMenu).toBeVisible();
-    await expect(signedInMenu.getByRole("menuitem")).toHaveCount(4);
+    await expect(signedInMenu.getByRole("menuitem")).toHaveCount(5);
     await expect(signedInMenu.getByRole("menuitem", { name: "Log out" })).toBeVisible();
     const signedInMenuBox = await signedInMenu.boundingBox();
     expect(signedInMenuBox?.width ?? 0).toBeGreaterThanOrEqual(170);

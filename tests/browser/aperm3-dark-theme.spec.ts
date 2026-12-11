@@ -15,8 +15,20 @@ test("V3 dark theme separates graphite surfaces and readable controls from selec
   const root = page.locator("html");
   const main = page.locator(".v3-main");
   const light = await main.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const accountMenu = page.getByTestId("v3-topbar-account-btn");
+  await expect(page.locator(".v3-top-actions > [data-testid='v3-theme-toggle']")).toHaveCount(0);
+  await accountMenu.focus();
+  await accountMenu.press("ArrowDown");
   const theme = page.getByTestId("v3-theme-toggle");
-  await theme.click();
+  await expect(page.getByRole("menuitem", { name: "Profile" })).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(theme).toBeFocused();
+  await theme.press("Enter");
+  await expect(theme).toBeFocused();
+  await expect(theme).toHaveText("Switch to light theme");
+  await expect(page.getByTestId("v3-account-menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(accountMenu).toBeFocused();
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(main).toHaveCSS("background-color", "rgb(17, 19, 21)");
   await expect(page.locator(".v3-scramble-hero")).toHaveCSS("background-color", "rgb(24, 26, 30)");
@@ -73,6 +85,7 @@ test("V3 dark theme separates graphite surfaces and readable controls from selec
   expect(new Set(levels).size).toBe(5);
 
   await page.goto("/#/solve");
+  await accountMenu.click();
   await theme.click();
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(main).toHaveCSS("background-color", light);
@@ -96,7 +109,9 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     }));
     const light = await colors();
     expect(light.map(([, bg]) => bg)).toEqual(["rgb(36, 72, 204)", "rgb(255, 148, 127)", "rgb(163, 239, 192)"]);
+    await page.getByTestId("v3-topbar-account-btn").click();
     await page.getByTestId("v3-theme-toggle").click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect.poll(colors).not.toEqual(light);
     const dark = await colors();
@@ -117,7 +132,9 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     await expect(selected).toBeVisible();
     const [verdictInk, verdictBackground] = await selected.evaluate(read);
     expect(ratio(verdictInk, verdictBackground)).toBeGreaterThanOrEqual(4.5);
+    await page.getByTestId("v3-topbar-account-btn").click();
     await page.getByTestId("v3-theme-toggle").click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.goto("/#/train");
     await expect.poll(colors).toEqual(light);

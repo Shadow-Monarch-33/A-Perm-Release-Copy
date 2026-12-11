@@ -234,7 +234,9 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     // Navigate to ME and toggle theme
     await page.goto("/#/me");
     await expect(page.getByTestId("v3-screen-profile")).toBeVisible();
+    await page.getByTestId("v3-topbar-account-btn").click();
     await page.getByTestId("v3-theme-toggle").click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     // Progressive Analytics disclosure mounts full Analytics cleanly
@@ -307,12 +309,16 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     expect(maskedBg).toBe("#4b4f47");
 
     // Dark mode also uses the lighter warm neutral token for masked pieces
+    await page.getByTestId("v3-topbar-account-btn").click();
     await page.getByTestId("v3-theme-toggle").click();
+    await page.keyboard.press("Escape");
     const maskedBgDark = await page
       .locator(".v3-shell")
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--cube-unoriented").trim());
     expect(maskedBgDark).toBe("#444840");
+    await page.getByTestId("v3-topbar-account-btn").click();
     await page.getByTestId("v3-theme-toggle").click();
+    await page.keyboard.press("Escape");
 
     // Case Detail Play 3D & Train CTA
     await page.getByTestId("v3-case-tile-cmll-o1").click();
@@ -352,7 +358,9 @@ test.describe("A Perm 3.0 Playground Prototype", () => {
     await expect(page.getByTestId("v3-open-stage-collection-pll")).toBeVisible();
 
     // Dark mode + 390px mobile responsive check
+    await page.getByTestId("v3-topbar-account-btn").click();
     await page.getByTestId("v3-theme-toggle").click();
+    await page.keyboard.press("Escape");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.setViewportSize({ width: 390, height: 844 });
     const noOverflow390 = await page.evaluate(

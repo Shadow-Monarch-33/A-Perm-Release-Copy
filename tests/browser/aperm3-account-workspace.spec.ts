@@ -1,0 +1,87 @@
+import { expect, test } from "@playwright/test";
+
+test("Profile fills the workspace and guest auth remains keyboard accessible", async ({ page }) => {
+  for (const width of [320, 1280, 1920]) {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
+    await page.goto("/#/profile");
+    const profile = page.getByTestId("v3-screen-profile");
+    await expect(profile.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+    expect(await profile.evaluate((el) =>
+      el.clientWidth === el.parentElement?.clientWidth && el.scrollWidth === el.clientWidth,
+    )).toBe(true);
+    await expect(profile.getByTestId("v3-profile-email")).toHaveText("On this device");
+    const widthUse = await profile.getByTestId("v3-profile-heatmap").evaluate(frame => ({
+      viewport: frame.clientWidth,
+      plot: frame.querySelector(".v3-profile-heatmap")!.getBoundingClientRect().width,
+    }));
+    if (width === 320) {
+      expect(widthUse.plot).toBeGreaterThan(widthUse.viewport);
+    } else {
+      expect(widthUse.plot / widthUse.viewport).toBeGreaterThan(.98);
+      expect(widthUse.plot).toBeLessThanOrEqual(widthUse.viewport + 1);
+    }
+    const trigger = page.getByTestId("v3-topbar-signup-btn");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByTestId("v3-account-dialog");
+    await expect(dialog).toBeVisible();
+    if (!(await dialog.getByTestId("v3-account-unconfigured").isVisible())) {
+      await expect(dialog.getByPlaceholder("Username", { exact: true })).toBeVisible();
+      await dialog.getByTestId("v3-auth-switch-login").click();
+      await expect(dialog.getByPlaceholder("Email or username")).toBeFocused();
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test("Account sync entry reports offline and can sync again after reconnecting", async ({ page, context }) => {
+  test.skip(process.env.RUN_SUPABASE_E2E !== "1", "Requires a disposable Supabase + Mailpit instance");
+  const mailpit = process.env.SUPABASE_MAILPIT_URL ?? "http://127.0.0.1:56424";
+  const suffix = crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+  const email = `drawer-${suffix}@example.test`;
+  const password = "CubingDrawer123!";
+  await page.goto("/#/profile");
+  await page.getByTestId("v3-topbar-signup-btn").click();
+  await page.getByTestId("v3-account-username-input").fill(`drawer_${suffix}`);
+  await page.getByTestId("v3-account-display-name-input").fill("Drawer Test");
+  await page.getByTestId("v3-account-email-input").fill(email);
+  await page.getByTestId("v3-account-password-input").fill(password);
+  await page.getByTestId("v3-account-confirm-password-input").fill(password);
+  await page.getByTestId("v3-account-signup-submit").click();
+  const otp = page.getByTestId("v3-account-otp-input");
+  await expect(otp).toBeVisible();
+  let code = "";
+  await expect.poll(async () => {
+    const messages = await fetch(`${mailpit}/api/v1/messages`).then((r) => r.json()) as {
+      messages?: Array<{ ID: string; To?: Array<{ Address: string }> }>;
+    };
+    const message = messages.messages?.find((msg) => msg.To?.some((addr) => addr.Address === email));
+    if (!message) return "";
+    const body = await fetch(`${mailpit}/api/v1/message/${message.ID}`).then((r) => r.json()) as {
+      HTML?: string;
+      Text?: string;
+    };
+    code = `${body.Text ?? ""} ${body.HTML ?? ""}`.match(/\b\d{6}\b/)?.[0] ?? "";
+    return code;
+  }).toMatch(/^\d{6}$/);
+  await otp.fill(code);
+  await page.getByTestId("v3-account-verify-otp").click();
+  const launcher = page.getByTestId("v3-profile-sync-link");
+  await expect(launcher).toContainText("Synced", { timeout: 15000 });
+  await launcher.click();
+  const drawer = page.getByTestId("v3-account-drawer");
+  const sync = drawer.getByTestId("v3-account-sync-now");
+  const syncStatus = drawer.getByTestId("v3-account-sync-status");
+  await expect(syncStatus).toContainText("Synced");
+  await context.setOffline(true);
+  await expect(syncStatus).toContainText("Offline");
+  await expect(sync).toBeDisabled();
+  await context.setOffline(false);
+  await expect(sync).toBeEnabled();
+  await sync.click();
+  await expect(syncStatus).toContainText("Synced");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+});

@@ -84,7 +84,8 @@ Before enabling accounts in production:
 
 #### Local Google and GitHub sign-in
 
-- Use `http://127.0.0.1:6122/` for the local A Perm preview and `http://127.0.0.1:55421/auth/v1/callback` as the exact redirect URI in Google and GitHub. The app returns to `/?aperm_auth_callback=1` after sign-in. Do not mix `localhost` with `127.0.0.1` for the app origin.
+- Use `http://127.0.0.1:6152/` (or the older `http://127.0.0.1:6122/`) for the app preview. The app returns to `/?aperm_auth_callback=1`; this app return URL is separate from the provider callback `http://127.0.0.1:55421/auth/v1/callback` registered in Google or GitHub. Do not mix `localhost` with `127.0.0.1` for the app origin. Changes to `auth.additional_redirect_urls` take effect after a local Supabase stop/start using the updated configuration; do not reset the database.
+- If email/password works but username/password reports the sign-in service is unavailable, confirm the running Edge runtime serves `username-password`. A runtime mounted to an older checkout may only serve `delete-account`. From the current checkout, `supabase functions serve` refreshes the local Edge runner without resetting the database.
 - Register Google as a Web application in a test project and GitHub as an OAuth App without Device Flow. No repository or Google API access is required.
 - In the ignored root `.env`, set `APERM_GOOGLE_CLIENT_ID`, `APERM_GOOGLE_CLIENT_SECRET`, `APERM_GITHUB_CLIENT_ID`, and `APERM_GITHUB_CLIENT_SECRET` for the providers you want to enable. Never use a `VITE_` prefix for secrets.
 - Enable the corresponding provider in `supabase/config.toml` locally, restart local Supabase (stop/start, **not** db reset), and add `VITE_SUPABASE_OAUTH_GOOGLE=true` and/or `VITE_SUPABASE_OAUTH_GITHUB=true` to the preview environment. Restart Vite. Do not commit flips to the local provider defaults.

@@ -1,0 +1,212 @@
+/* Profile and its account surfaces share a restrained, matte workspace. */
+.v3-shell :is(.v3-profile-page, .v3-account-dialog, .v3-account-drawer) {
+  --v3-surface: #fcfcfa;
+  --v3-raised: #fcfcfa;
+  --v3-well: #f3f3ef;
+  --v3-line: #deded7;
+  --v3-line-strong: #c9c9c0;
+  --v3-muted: #5d6058;
+}
+:root[data-theme="dark"] .v3-shell :is(.v3-profile-page, .v3-account-dialog, .v3-account-drawer) {
+  --v3-surface: #121417;
+  --v3-raised: #121417;
+  --v3-well: #0b0c0e;
+  --v3-line: #22252a;
+  --v3-line-strong: #363a41;
+  --v3-muted: #a1a6af;
+}
+
+.v3-main > .v3-profile-page {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 16px clamp(12px, 3vw, 48px) 32px;
+  gap: 16px;
+  background: var(--v3-well);
+}
+.v3-shell .v3-profile-page :is(.v3-surface-card, .v3-profile-kpi) {
+  background: var(--v3-surface);
+  border: 1px solid var(--v3-line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.v3-shell .v3-profile-page :is(h1, h2, h3),
+.v3-shell :is(.v3-account-dialog, .v3-account-drawer) :is(h2, h3, h4) {
+  letter-spacing: -.02em;
+}
+.v3-shell .v3-profile-page .v3-owner-identity-card { padding: clamp(16px, 2vw, 24px); gap: 16px; }
+.v3-shell .v3-profile-page .v3-profile-meta { font-size: 12px; }
+.v3-shell .v3-profile-page :is(.v3-profile-kpi-value, .v3-profile-record-time, .v3-profile-stat-value) {
+  font-family: var(--v3-font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.v3-shell .v3-profile-page :is(.v3-profile-chip, .v3-profile-private-badge) { border-radius: 6px; }
+.v3-profile-sync-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v3-muted);
+  font: inherit;
+  font-size: 12px;
+}
+button.v3-profile-sync-link { cursor: pointer; }
+.v3-profile-sync-link > span:first-child {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.v3-profile-sync-link[data-sync-state="synced"] > span:first-child { background: var(--v3-green); }
+.v3-profile-sync-link:is(:hover, :focus-visible) { border-color: var(--v3-line-strong); color: var(--v3-ink); }
+
+.v3-shell .v3-dialog-backdrop:has(.v3-account-dialog),
+.v3-shell .v3-drawer-backdrop:has(.v3-account-drawer) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.v3-shell :is(.v3-account-dialog, .v3-account-drawer) {
+  border-radius: 8px;
+  box-shadow: none;
+}
+.v3-shell :is(.v3-account-dialog, .v3-account-drawer) :is(.v3-muted-note, .v3-drawer-label) { font-size: 12px; }
+.v3-shell :is(.v3-profile-page, .v3-account-dialog, .v3-account-drawer) :is(.v3-pill-btn, .v3-auth-field > input, .v3-auth-field > textarea) {
+  border-radius: 6px;
+}
+.v3-shell :is(.v3-profile-page, .v3-account-dialog, .v3-account-drawer) :is(button, a, input, textarea):focus-visible {
+  outline: 2px solid var(--v3-green);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v3-shell :is(.v3-profile-page, .v3-account-dialog, .v3-account-drawer) :is(.v3-pill-btn, .v3-profile-sync-link) {
+    transition: background-color 150ms, color 150ms, border-color 150ms;
+  }
+}
+
+/* Embedded analytics shares the Profile canvas, not the legacy Progress page width. */
+.v3-profile-analytics {
+  min-width: 0;
+}
+.v3-profile-analytics .v3-disclosure-btn {
+  border-radius: 6px;
+  padding: 8px;
+}
+.v3-profile-analytics .v3-me-analytics-panel {
+  --surface: var(--v3-surface);
+  --bg-surface: var(--v3-surface);
+  --subtle: var(--v3-well);
+  --border: var(--v3-line);
+  --border-subtle: var(--v3-line);
+  --line: var(--v3-line);
+  --ink: var(--v3-ink);
+  --text-primary: var(--v3-ink);
+  --text-secondary: var(--v3-ink-2);
+  --muted: var(--v3-muted);
+  --text-muted: var(--v3-muted);
+  --accent: var(--v3-green);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding: 0;
+  gap: 16px;
+  border: 0;
+  overflow: visible;
+}
+.v3-analytics-recap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@media (min-width: 760px) {
+  .v3-analytics-recap:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+.v3-profile-analytics .v3-analytics-recap > * {
+  min-width: 0;
+  padding: 12px;
+  background: var(--v3-well);
+  border: 1px solid var(--v3-line);
+  border-radius: 8px;
+}
+.v3-profile-analytics .analytics-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.v3-profile-analytics .analytics-header {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding-block-end: 8px;
+}
+.v3-profile-analytics .analytics-header .ui-screen-header { margin: 0; gap: 8px; }
+.v3-profile-analytics .analytics-header .ui-screen-subtitle { display: none; }
+.v3-profile-analytics :is(.analytics-scope-strip, .analytics-card, .kpi-card,
+  .analytics-empty, .progress-sessions-panel, .progress-summary-next, .chart-inspector) {
+  min-width: 0;
+  border-radius: 8px;
+  border-color: var(--v3-line);
+  background-color: var(--v3-well);
+  box-shadow: none;
+}
+.v3-profile-analytics :is(.analytics-card, .progress-sessions-panel, .progress-summary-next) {
+  padding: 12px;
+  gap: 8px;
+}
+.v3-profile-analytics .analytics-controls { gap: 8px; }
+.v3-profile-analytics .analytics-pill-group { padding: 4px; border-radius: 8px; }
+.v3-profile-analytics .analytics-pill.active {
+  color: var(--v3-green);
+  box-shadow: none;
+}
+.v3-profile-analytics .analytics-empty { padding: 24px 12px; }
+.v3-profile-analytics .analytics-empty-icon { display: none; }
+.v3-profile-analytics :is(.analytics-scope-banner, .analytics-recording-badge,
+  .analytics-card-sub, .kpi-label, .kpi-sub, .comparison-select-label) {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.v3-profile-analytics .kpi-label { text-transform: none; letter-spacing: 0; }
+.v3-profile-analytics :is(.kpi-value, .kpi-sub, .chart-inspector, .chart-data-table,
+  .comparison-val, .chart-axis-label, .progress-session-meta .muted) {
+  font-family: var(--v3-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.v3-profile-analytics .analytics-kpi-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.v3-profile-analytics .kpi-card { gap: 4px; padding: 8px 12px; overflow-wrap: anywhere; }
+.v3-profile-analytics :is(.analytics-charts-stack, .analytics-charts-two-col) { gap: 8px; }
+.v3-profile-analytics .chart-frame { min-width: 0; }
+.v3-profile-analytics .analytics-svg { width: 100%; max-width: none; }
+.v3-profile-analytics .chart-table-scroll { max-width: 100%; }
+@media (min-width: 800px) {
+  .v3-profile-analytics .analytics-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .v3-profile-analytics .analytics-card { padding: 16px; }
+}
+@media (min-width: 1520px) {
+  .v3-profile-analytics .analytics-kpi-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .v3-profile-analytics .analytics-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .v3-profile-analytics .analytics-pill-group { justify-self: start; flex-wrap: wrap; }
+  .v3-profile-analytics .progress-subview-tabs [role="tablist"] { flex-wrap: wrap; }
+  .v3-profile-analytics .progress-subview-tabs [role="tab"] { padding-inline: 8px; }
+  .v3-profile-analytics .comparison-row { overflow-wrap: anywhere; }
+}
+.v3-profile-analytics .v3-me-recent-list { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.v3-profile-analytics .v3-me-recent-item { min-width: 0; gap: 8px; padding: 4px 8px; }
+.v3-profile-analytics .v3-me-recent-time { flex: none; min-width: 48px; }
+.v3-profile-analytics .v3-me-recent-scramble { min-width: 0; color: var(--v3-muted); }

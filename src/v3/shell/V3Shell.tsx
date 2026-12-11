@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -21,6 +22,8 @@ import {
   UserCircle,
   UsersRound,
 } from "lucide-react";
+import { useLocation, useViewTransitionState } from "react-router";
+import { NotificationBell } from "./NotificationBell";
 import { APermWordmark } from "./APermWordmark";
 import type { V3Mode } from "../../app/routePaths";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
@@ -59,6 +62,7 @@ export function V3Shell({
   onToggleTheme,
   onOpenSettings,
   onOpenAuth,
+  onSignInForNotifications,
   onOpenAccountDrawer,
   onOpenLogout,
   children,
@@ -75,10 +79,30 @@ export function V3Shell({
   onToggleTheme: () => void;
   onOpenSettings: () => void;
   onOpenAuth: (mode: "signup" | "login") => void;
+  onSignInForNotifications: () => void;
   onOpenAccountDrawer: () => void;
   onOpenLogout: () => void;
   children: ReactNode;
 }) {
+  const location = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const routeKey = location.pathname + (location.pathname === "/profile/social" ? location.search : "");
+  const lastScreen = useRef(routeKey);
+  const transitionInProgress = useViewTransitionState(location.pathname);
+  useLayoutEffect(() => {
+    if (lastScreen.current === routeKey) return;
+    lastScreen.current = routeKey;
+    const page = main.current;
+    if (!page) return;
+    page.scrollTop = 0;
+    if (transitionInProgress || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Also soften browser-history entries with no native transition and older browsers.
+    const reveal = page.animate(
+      [{ opacity: 0.75, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }],
+      { duration: 170, easing: "cubic-bezier(.2,.7,.25,1)" },
+    );
+    return () => reveal.cancel();
+  }, [routeKey, transitionInProgress]);
   const account = useOptionalAccount();
   const activeScope = account?.scope.kind === "account" ? account.scope : null;
   const isSignedIn = Boolean(activeScope);
@@ -265,20 +289,10 @@ export function V3Shell({
             </div>
           )}
 
-          <button
-            type="button"
-            className="v3-icon-btn"
-            disabled={locked}
-            onClick={onToggleTheme}
-            aria-label={
-              theme === "light"
-                ? "Switch to dark theme"
-                : "Switch to light theme"
-            }
-            data-testid="v3-theme-toggle"
-          >
-            {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
-          </button>
+          {signedInId && (
+            <NotificationBell key={signedInId + location.key} viewer={signedInId}
+              disabled={locked || receded} onSignIn={onSignInForNotifications} />
+          )}
 
           <div className="v3-account-menu-wrap" ref={menuWrapRef}>
             <button
@@ -371,6 +385,17 @@ export function V3Shell({
                   <span>Settings</span>
                 </button>
 
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="v3-account-menu-item"
+                  data-testid="v3-theme-toggle"
+                  onClick={onToggleTheme}
+                >
+                  {theme === "light" ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
+                  <span>{theme === "light" ? "Switch to dark theme" : "Switch to light theme"}</span>
+                </button>
+
                 {isSignedIn && (
                   <button
                     type="button"
@@ -411,7 +436,7 @@ export function V3Shell({
         </div>
       </header>
 
-      <main className="v3-main">{children}</main>
+      <main className="v3-main" ref={main}>{children}</main>
 
       <nav className="v3-mobile-nav" aria-label="Mobile modes">
         {V3_DESTINATIONS.map(({ id, label, ariaLabel, Icon }) => {

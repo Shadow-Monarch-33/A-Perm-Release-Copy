@@ -72,6 +72,7 @@ import { CuberPresenceMenu, CuberStatusEditor, ProfileActivityAvatar, ProfileDia
 import { ACTIVITY_LABEL, useOwnedStatusNote, type CuberActivity, type CuberActivityPreference } from "./publicCuberCards";
 
 import { methodsForPuzzle } from "./profileMethodPresets";
+import "./profileWorkspace.css";
 import { ProfileTrendChart } from "./ProfileTrendChart";
 
 export function ProfileView({
@@ -83,6 +84,7 @@ export function ProfileView({
   currentEvent = "333",
   onOpenSettings,
   onOpenAuth,
+  onOpenAccount,
   onGoToSolve,
   onGoToLearn,
   socialActions,
@@ -96,6 +98,7 @@ export function ProfileView({
   currentEvent?: EventId;
   onOpenSettings: () => void;
   onOpenAuth: (mode: AuthModalMode) => void;
+  onOpenAccount?: () => void;
   onGoToSolve?: () => void;
   onGoToLearn?: () => void;
   socialActions?: ReactNode;
@@ -551,11 +554,6 @@ export function ProfileView({
       <header className="v3-me-head">
         <div>
           <h1 data-v3-screen-heading>Profile</h1>
-          <p className="v3-section-sub">
-            {isSignedIn
-              ? "Private cuber dashboard, preferences, and event personal bests."
-              : "Private local cuber dashboard on this device."}
-          </p>
         </div>
 
         <div className="v3-me-head-controls">
@@ -596,10 +594,19 @@ export function ProfileView({
               </div>
               {identity?.username && <p className="v3-profile-owner-handle" data-testid="v3-profile-username">@{identity.username}</p>}
               <p className="v3-profile-meta" data-testid="v3-profile-email">
-                {activeScope && account
-                  ? `${activeScope.email} · ${account.syncStatus.label}`
-                  : "On this device · Local storage"}
+                {activeScope ? activeScope.email : "On this device"}
               </p>
+              {activeScope && account && (onOpenAccount ? (
+                <button type="button" className="v3-profile-sync-link"
+                  data-testid="v3-profile-sync-link" data-sync-state={account.syncStatus.state} onClick={onOpenAccount}>
+                  <span aria-hidden="true" />{account.syncStatus.label}
+                  <span className="v3-sr-only">. Open account and sync settings</span>
+                </button>
+              ) : (
+                <span className="v3-profile-sync-link" data-sync-state={account.syncStatus.state}>
+                  <span aria-hidden="true" />{account.syncStatus.label}
+                </span>
+              ))}
               {prefs.bio && <p className="v3-profile-bio-preview">{prefs.bio}</p>}
             </div>
 
