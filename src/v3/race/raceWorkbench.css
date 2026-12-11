@@ -5,10 +5,6 @@
   --race-work-surface: #edf4ee;
   --race-wash: color-mix(in srgb, var(--race-ink) 8%, var(--v3-surface));
   --race-rule: color-mix(in srgb, var(--race-ink) 33%, var(--v3-line));
-  --race-console: #0a2018;
-  --race-console-digits: #a4f3cc;
-  --race-console-hint: #c2dfd1;
-  --race-console-line: #457760;
 }
 
 :root[data-theme="dark"] .v3-race-page {
@@ -241,38 +237,11 @@
   outline-offset: 2px;
 }
 
-/* Keep the running timer a solid, readable instrument. Reserve warning colors for timer states. */
-.v3-race-page .battle-race-timer .timer-area {
-  background: var(--race-console);
-  border: 1px solid var(--race-console-line);
-  border-radius: 10px;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--race-console) 80%, #000);
-}
-
-.v3-race-page .battle-race-timer .timer-area.immersive-timer {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.v3-race-page .battle-race-timer .timer-area:focus-visible { outline: 2px solid var(--race-console-digits); outline-offset: -4px; }
-
-.v3-race-page .battle-race-timer .timer-digits {
-  color: var(--race-console-digits);
-  font-weight: 700;
-  font-family: var(--v3-font-mono);
-  letter-spacing: -.075em;
-}
-
-.v3-race-page .battle-race-timer :is(.timer-status, .timer-hint, .inspection-warning, .interruption) { color: var(--race-console-hint); }
-.v3-race-page .battle-race-timer .timer-hint kbd { background: transparent; color: inherit; border-color: var(--race-console-line); }
-.v3-race-page .battle-race-timer .timer-area.arming .timer-digits { color: #f4dd9d; }
-.v3-race-page .battle-race-timer .timer-area.ready .timer-digits { color: #a6f9ce; }
-.v3-race-page .battle-race-timer .timer-area.inspection.plus .timer-digits { color: #ffce82; }
-.v3-race-page .battle-race-timer .timer-area.inspection.dnf .timer-digits { color: #ffa3ab; }
+.v3-race-page .battle-race-timer,
+.v3-race-page .battle-waiting-timer { min-height: 0; }
 
 @media (min-width: 768px) {
-  .v3-race-page[data-race-view="hub"]:not([hidden]) { padding-block-start: clamp(18px, 3dvh, 32px); }
+  .v3-race-page[data-race-view="hub"]:not([hidden]) { padding-block-start: clamp(12px, 2dvh, 20px); }
 }
 
 /* Keep the wayfinding next to the work instead of using a second top bar. */
@@ -285,7 +254,7 @@
     align-content: start;
     align-items: start;
     gap: clamp(18px, 3vw, 42px);
-    padding-block-start: 22px;
+    padding-block-start: 14px;
   }
 
   .v3-race-page > .v3-race-subnav {
@@ -510,31 +479,148 @@
 
 /* A portable race can be opened without visiting its sender's URL. On short
    screens the existing Ghost and Challenges views keep their link controls. */
-.v3-race-exchange { display: none; }
-@media (min-width: 880px) and (min-height: 740px) {
-  .v3-race-page[data-race-view="hub"]:not([hidden]) {
-    grid-template-areas: "title title" "play ways" "exchange exchange";
-  }
+
+
+
   .v3-race-exchange {
     grid-area: exchange; display: flex; align-items: stretch; min-width: 0;
     border-top: 2px solid var(--race-rule); padding-top: clamp(10px, 1.5vh, 16px);
     gap: clamp(16px, 3vw, 40px);
   }
-  .race-exchange-import { flex: 1.48 1 0; min-width: 0; }
-  .race-exchange-people { flex: 1 1 0; min-width: 0; }
+  .race-exchange-import { flex: 1 1 100%; min-width: 0; }
   .v3-race-exchange h2 { display: flex; align-items: center; gap: 9px; color: var(--v3-ink);
     font: 700 clamp(1.12rem,1.7vw,1.45rem)/1.2 var(--v3-font-display); margin: 0 0 12px; }
   .v3-race-exchange h2 svg { color: var(--race-ink); }
-  .race-exchange-import form { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; max-width: 64rem; }
+  .race-exchange-import form { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; }
   .race-exchange-import label { color: var(--v3-ink-2); font-size: .83rem; font-weight: 650; }
-  .race-exchange-input,.race-exchange-people > div { display: flex; align-items: center; gap: 8px; }
+  .race-exchange-input { display: flex; align-items: center; gap: 8px; }
   .race-exchange-input { flex: 1 1 220px; }
   .race-exchange-input input { min-width: 0; width: 100%; height: 39px; border: 1px solid var(--race-rule);
     background: var(--v3-well); color: var(--v3-ink); border-radius: 7px; padding-inline: 12px; font: inherit; }
-  .race-exchange-input button,.race-exchange-people a { display: inline-flex; align-items: center; justify-content: center;
+  .race-exchange-input button { display: inline-flex; align-items: center; justify-content: center;
     gap: 8px; min-height: 39px; border: 1px solid var(--race-rule); border-radius: 7px; padding-inline: 12px;
     color: var(--race-ink); text-decoration: none; font-size: .86rem; font-weight: 650; background: var(--v3-surface); }
   .race-exchange-import form p { width: 100%; margin: 0; color: var(--v3-ink-2); }
   .race-exchange-input button:disabled { opacity: .55; }
-  .race-exchange-people a:hover { background: var(--race-wash); }
+
+/* The landing is a lobby, not an active timer. Each mode has its own workspace. */
+.v3-race-page[data-race-view="hub"]:not([hidden]) {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-areas: "title" "ways" "exchange";
+  gap: clamp(14px, 2.7vh, 28px);
+}
+.v3-race-page .v3-race-hub { grid-template-columns: minmax(0,1fr); }
+.v3-race-page .v3-race-hero.v3-surface-card { height: 100%; grid-template-rows: 1fr auto; }
+.v3-race-page .v3-race-entry-row { grid-template-columns: minmax(0,1fr) auto; align-content: center; gap: 14px; padding-block: clamp(12px,2.4vh,28px); }
+.v3-race-page .v3-race-entry-row p,.v3-race-page .v3-race-tile small { color: var(--v3-ink-2); font-size: .87rem; line-height: 1.4; }
+.v3-race-page .v3-race-entry-row p { margin: 5px 0 0; }
+.v3-race-page .v3-race-entry-row .v3-btn-primary { justify-self: end; gap: 12px; }
+.v3-race-page .v3-race-join-form { grid-template-columns: auto minmax(0,1fr); min-height: 56px; }
+.v3-race-page .v3-race-join-form button:disabled { opacity: .5; }
+.v3-race-page .v3-race-tile small { display: block; margin-top: 3px; }
+.v3-race-page .v3-race-grid .v3-race-tile { text-align: left; }
+.v3-race-exchange { flex-wrap: wrap; }
+@media (max-width: 680px) {
+  .v3-race-page .v3-race-hub { grid-template-columns: minmax(0,1fr); }
+  .v3-race-page .v3-race-entry-row { grid-template-columns: minmax(0,1fr) auto; }
+  .v3-race-page .v3-race-entry-row p { display:none; }
+  .v3-race-exchange { display:grid; gap: 16px; padding-bottom: 14px; }
+  .race-exchange-input { flex-basis:100%; }
+}
+
+/* Keep the lobby actionable on short phones without hiding the link import. */
+@media (max-width: 680px) and (max-height: 680px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) {
+    padding-block-start: 12px;
+    padding-block-end: calc(var(--v3-mobile-nav-h) + env(safe-area-inset-bottom, 0px) + 6px);
+    gap: 8px;
+  }
+  .v3-race-page .v3-race-hub-heading h1 { font-size: 29px; }
+  .v3-race-page .v3-race-hub { gap: 8px; }
+  .v3-race-page :is(.v3-race-entry-row, .v3-race-join-form) { min-height: 48px; padding: 6px 10px; gap: 7px; }
+  .v3-race-page .v3-race-grid .v3-race-tile { min-height: 44px; }
+  .v3-race-page .v3-race-tile small { display: none; }
+  .v3-race-exchange { gap: 8px; padding-block: 8px 0; }
+  .v3-race-exchange h2 { font-size: 17px; margin-block-end: 6px; }
+  .race-exchange-import label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+
+.v3-race-page .v3-race-hub-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.v3-race-friend-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.v3-race-friend-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding-inline: 12px;
+  white-space: nowrap;
+  color: var(--race-ink);
+  background: var(--v3-surface);
+  border: 1px solid var(--race-rule);
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 650;
+}
+.v3-race-friend-actions a:hover { background: var(--race-wash); }
+.v3-race-friend-actions a:focus-visible { outline: 2px solid var(--race-ink); outline-offset: 2px; }
+@media (min-width: 740px) {
+  .v3-race-page .v3-race-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; }
+  .v3-race-page .v3-race-grid .v3-race-tile { min-height: 66px; }
+  .v3-race-page .v3-race-grid .v3-race-tile + .v3-race-tile { border-top: 0; border-inline-start: 1px solid var(--v3-line); }
+  .v3-race-page .v3-race-grid .v3-race-tile:first-child { border-radius: 11px 0 0 11px; }
+  .v3-race-page .v3-race-grid .v3-race-tile:last-child { border-radius: 0 11px 11px 0; }
+}
+@media (max-width: 680px) {
+  .v3-race-friend-actions a { min-height: 36px; padding-inline: 8px; font-size: .78rem; }
+}
+
+/* Let available height grow the lobby rows, not the page's scroll range. */
+.v3-race-page[data-race-view="hub"]:not([hidden]) {
+  flex: 1 0 auto;
+  grid-template-rows: auto minmax(min-content, 1fr) minmax(min-content, clamp(82px, 17dvh, 160px));
+  align-items: stretch;
+  align-content: stretch;
+}
+.v3-race-page .v3-race-hub {
+  grid-template-rows: minmax(min-content, 1.72fr) minmax(min-content, 1.28fr);
+}
+.v3-race-page .v3-race-hero.v3-surface-card {
+  grid-template-rows: minmax(min-content, 2fr) minmax(min-content, 1fr);
+}
+.v3-race-page .v3-race-exchange {
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) { padding-block-end: clamp(16px, 3.2dvh, 36px); }
+}
+
+/* The stacked phone cards already have a taller minimum; don't use desktop
+   fractions to allocate extra height before their minimums are met. */
+@media (max-width: 739px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+  .v3-race-page .v3-race-hub,
+  .v3-race-page .v3-race-hero.v3-surface-card { grid-template-rows: auto auto; }
+}
+@media (min-width: 740px) and (max-height: 660px) {
+  .v3-race-page[data-race-view="hub"]:not([hidden]) {
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+  }
+  .v3-race-page .v3-race-hub {
+    grid-template-rows: minmax(min-content, 1fr) clamp(66px, 14dvh, 92px);
+  }
+  .v3-race-page .v3-race-hero.v3-surface-card {
+    grid-template-rows: minmax(min-content, 1fr) auto;
+  }
 }

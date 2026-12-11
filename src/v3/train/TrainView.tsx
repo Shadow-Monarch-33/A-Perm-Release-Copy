@@ -687,7 +687,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     >
       <header className="v3-train-head">
         <div className="v3-train-heading">
-          <button type="button" className="v3-icon-btn v3-train-back" aria-label="Back to Train home"
+          <button type="button" className="v3-back-btn v3-train-back" aria-label="Back to Train home"
             title="Back to Train home" disabled={executionActive || execHistory.pending || store.pending}
             onClick={() => { if (!executionActiveRef.current) navigate("/train"); }}>
             <ArrowLeft size={16} aria-hidden="true" />

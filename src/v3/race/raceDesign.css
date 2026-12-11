@@ -1,0 +1,64 @@
+/* Race design tokens. Shared with no other screen; timed digits and their mini
+   timer treatment stay owned by the existing timing components. */
+.v3-race-page {
+  --race-paper: var(--v3-surface);
+  --race-recess: var(--v3-well);
+  --race-text: var(--v3-ink);
+  --race-copy: var(--v3-ink-2);
+  --race-border: var(--v3-line-strong);
+  --race-selected: color-mix(in srgb, var(--race-ink) 9%, var(--race-paper));
+  --race-space-1: 4px;
+  --race-space-2: 8px;
+  --race-space-3: 12px;
+  --race-space-4: 16px;
+  --race-space-6: 24px;
+  --race-control-r: 8px;
+  --race-panel-r: 12px;
+  --race-heading-font: 740 clamp(1.8rem, 3.8vw, 3.3rem)/1.05 var(--v3-font-display);
+  --race-section-font: 720 clamp(1rem, 2.2vw, 1.6rem)/1.12 var(--v3-font-display);
+  --race-copy-size: .875rem;
+  --race-code-font: 650 .875rem/1.15 var(--v3-font-mono);
+}
+.v3-race-page .v3-race-hub-heading h1 { font: var(--race-heading-font); }
+.v3-race-page :is(.v3-race-hero h2, .v3-race-exchange h2) { font: var(--race-section-font); }
+.v3-race-page .v3-race-battle-intro { display:flex; align-items:center; gap: var(--race-space-3); min-width:0; }
+.v3-race-page .v3-race-battle-intro > svg { color: var(--race-ink); flex-shrink: 0; }
+.v3-race-page .v3-race-hero.v3-surface-card {
+  border: 1px solid var(--race-border);
+  border-radius: var(--race-panel-r);
+  background: var(--race-paper);
+  box-shadow: none;
+}
+.v3-race-page .v3-race-join-form {
+  background: var(--race-recess);
+  border-top-color: var(--race-border);
+}
+.v3-race-page :is(.v3-race-join-form > label, .race-exchange-import label, .v3-race-tile small, .v3-race-entry-row p) {
+  color: var(--race-copy);
+  font-size: var(--race-copy-size);
+}
+.v3-race-page .v3-race-code-input { font: var(--race-code-font); }
+.v3-race-page .v3-race-grid .v3-race-tile:is(:hover,:focus-visible) { background: var(--race-selected); }
+.v3-race-page .v3-race-exchange { border-top: 1px solid var(--race-border); }
+.v3-race-page :is(.battle-entry-panel, .battle-nickname-bar, .battle-scoreboard, .daily-hero, .challenge-composer, .ghost-panel, .ghost-target-banner, .community-card, .community-controls-bar, .pb-ghost-card) {
+  background: var(--race-paper);
+  border-color: var(--race-border);
+  border-radius: var(--race-panel-r);
+  box-shadow: none;
+}
+.v3-race-page :is(.battle-tab, .ghost-tab, .mode-option, .community-filter-pill, .v3-race-subnav .v3-filter-pill, .v3-race-friend-actions a, .race-exchange-input input, .race-exchange-input button, .v3-race-code-input) {
+  border-radius: var(--race-control-r);
+}
+.v3-race-page :is(.battle-tab.active, .ghost-tab.is-active, .mode-option.is-selected, .community-filter-pill.is-active, .v3-race-subnav .v3-filter-pill.is-active) {
+  background: var(--race-selected);
+  color: var(--race-text);
+  border-color: var(--race-ink);
+  box-shadow: none;
+}
+.v3-race-page :is(.battle-tab, .ghost-tab, .mode-option, .community-filter-pill, .v3-race-subnav button, .race-exchange-input input, .race-exchange-input button):focus-visible {
+  outline: 2px solid var(--race-ink);
+  outline-offset: 2px;
+}
+@media (max-width: 385px) {
+  .v3-race-page .v3-race-battle-intro > svg { display: none; }
+}

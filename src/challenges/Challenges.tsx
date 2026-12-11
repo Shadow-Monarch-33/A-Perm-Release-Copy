@@ -4,23 +4,20 @@ import {
   Calendar,
   Check,
   Copy,
-  Flag,
+  TrendingDown,
   Link2,
   Play,
-  Sparkles,
   Target,
-  Zap,
 } from "lucide-react";
 import { getPuzzle, PUZZLES, type EventId } from "../core/events";
-import { effectiveResult } from "../core/penalties";
 import { formatStatistic } from "../core/statistics";
 import type { Preferences } from "../data/preferences";
 import type { Solve } from "../data/solves";
 import { Arena } from "./Arena";
 import {
   fresh,
-  ghostFromSolve,
-  personalBest,
+  challengeTitle,
+  isChallengeTarget,
   reserve,
   score,
   type Definition,
@@ -33,28 +30,24 @@ import { exportEntry, parseShare, shareLink } from "./sharing";
 import { useChallenges } from "./useChallenges";
 import "./challenges.css";
 
+type NewChallengeKind = "negative-split" | "time-call";
+
 const CHALLENGE_MODES: {
-  id: Exclude<Kind, "ghost" | "daily">;
+  id: NewChallengeKind;
   label: string;
   summary: string;
-  icon: typeof Zap;
+  icon: typeof Target;
 }[] = [
   {
-    id: "sprint",
-    label: "Single Sprint",
-    summary: "Fastest valid solve of 5 fixed scrambles",
-    icon: Zap,
+    id: "negative-split",
+    label: challengeTitle["negative-split"],
+    summary: "Three solves. Each must be faster than the last.",
+    icon: TrendingDown,
   },
   {
-    id: "ao5",
-    label: "Ao5 Duel",
-    summary: "WCA trimmed average of 5 fixed scrambles",
-    icon: Flag,
-  },
-  {
-    id: "pb",
-    label: "PB Hunt",
-    summary: "1 attempt to beat your recorded personal best",
+    id: "time-call",
+    label: challengeTitle["time-call"],
+    summary: "Set a target and get as close as you can without a live clock.",
     icon: Target,
   },
 ];
@@ -65,7 +58,6 @@ function todayUtc(): string {
 
 export default function Challenges({
   preferences,
-  solves,
   visible,
   onActive,
   embeddedInRace = false,
@@ -86,7 +78,9 @@ export default function Challenges({
   const store = useChallenges(embeddedInRace);
   const { activate } = store;
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [mode, setMode] = useState<Exclude<Kind, "ghost" | "daily">>("sprint");
+  const [mode, setMode] = useState<NewChallengeKind>("negative-split");
+  const [targetSeconds, setTargetSeconds] = useState("20");
+  const targetMs = Math.round(Number(targetSeconds) * 1000);
   const [eventId, setEventId] = useState<EventId>(preferences.currentEvent ?? "333");
   const [dailyEvent, setDailyEvent] = useState<EventId>(
     dailyEvents.includes(preferences.currentEvent)
@@ -111,7 +105,6 @@ export default function Challenges({
     () => store.rows.filter((e) => e.definition.kind !== "ghost"),
     [store.rows],
   );
-  const pbSolve = useMemo(() => personalBest(solves, eventId), [solves, eventId]);
 
   const utcDate = todayUtc();
   const todayDailyId = dailyDefinition(dailyEvent, utcDate).id;
@@ -153,29 +146,14 @@ export default function Challenges({
   }
 
   async function openOrCreateEntry(
-    targetKind: Kind,
+    targetKind: NewChallengeKind | Extract<Kind, 'daily'>,
     targetEvent: EventId,
   ) {
     setBusy(true);
     setError("");
     try {
       const rows = embeddedInRace ? await activate() : store.rows;
-      const ghost =
-        targetKind === "pb"
-          ? pbSolve
-            ? ghostFromSolve(pbSolve, "My PB")
-            : undefined
-          : undefined;
-      if (targetKind === "pb" && !ghost) {
-        throw new Error(
-          `No eligible ${getPuzzle(targetEvent).name} PB with a scramble yet. Complete a solo solve first.`,
-        );
-      }
-      const def = await createDefinition(
-        targetKind,
-        ghost ? ghost.eventId : targetEvent,
-        ghost,
-      );
+      const def = await createDefinition(targetKind, targetEvent, undefined, targetMs);
       const existing = rows.find((r) => r.definition.id === def.id);
       if (existing) {
         const ready =
@@ -326,7 +304,7 @@ export default function Challenges({
         <div>
           <h1>Challenges</h1>
           <p className="challenges-subtitle">
-            Fixed-scramble sprints, Ao5 duels, PB hunts, and the shared UTC Daily.
+            Try a different kind of solve, or take on today’s shared scrambles.
           </p>
         </div>
         <button
@@ -363,17 +341,14 @@ export default function Challenges({
                 : "Shared challenge ready"}
             </strong>
             <p>
-              {incomingShare.definition.kind === "ao5"
-                ? "Ao5 Duel"
-                : incomingShare.definition.kind === "daily"
-                  ? "Daily Challenge"
-                  : "Single Sprint"}{" "}
+              {challengeTitle[incomingShare.definition.kind]}{" "}
               · {getPuzzle(incomingShare.definition.eventId).name}
               {incomingShare.peer
-                ? ` · Target ${formatStatistic(
+                ? ` · Score to beat ${formatStatistic(
                     score(
                       incomingShare.definition.kind,
                       incomingShare.peer.results,
+                      incomingShare.definition.targetMs,
                     ),
                   )}`
                 : ""}
@@ -538,22 +513,13 @@ export default function Challenges({
             </label>
           </div>
 
-          {mode === "pb" && (
-            <div className="pb-target-preview" data-testid="pb-target-preview">
-              {pbSolve ? (
-                <>
-                  <Sparkles size={16} />
-                  <span>
-                    Target PB: <strong>{effectiveResult(pbSolve).label}</strong> ·{" "}
-                    {new Date(pbSolve.completedAt).toLocaleDateString()}
-                  </span>
-                </>
-              ) : (
-                <span>
-                  No recorded {getPuzzle(eventId).name} PB yet. Complete a solo solve
-                  on the Timer first.
-                </span>
-              )}
+          {mode === "time-call" && (
+            <div className="composer-fields">
+              <label>
+                <span>Target time (seconds)</span>
+                <input type="number" min="0.1" max="3600" step="0.01" inputMode="decimal"
+                  value={targetSeconds} onChange={(event) => setTargetSeconds(event.target.value)} />
+              </label>
             </div>
           )}
 
@@ -565,7 +531,7 @@ export default function Challenges({
               store.loading ||
               store.pending ||
               !!store.draft ||
-              (mode === "pb" && !pbSolve)
+              (mode === "time-call" && !isChallengeTarget(targetMs))
             }
             onClick={() => void openOrCreateEntry(mode, eventId)}
           >
@@ -583,7 +549,7 @@ export default function Challenges({
           {challengeRows.length === 0 ? (
             <div className="challenges-empty">
               <p>No challenges yet.</p>
-              <span>Start a Daily, Single Sprint, Ao5 Duel, or PB Hunt to see results here.</span>
+              <span>Start a challenge to see your results here.</span>
             </div>
           ) : (
             <ol className="challenge-history-list">
@@ -597,6 +563,7 @@ export default function Challenges({
                       score(
                         entry.definition.kind,
                         entry.attempts.map((a) => a.result!),
+                        entry.definition.targetMs,
                       ),
                     )
                   : null;
@@ -611,13 +578,7 @@ export default function Challenges({
                     >
                       <div className="history-row-top">
                         <span className="history-kind">
-                          {entry.definition.kind === "ao5"
-                            ? "Ao5 Duel"
-                            : entry.definition.kind === "daily"
-                              ? "Daily"
-                              : entry.definition.kind === "pb"
-                                ? "PB Hunt"
-                                : "Sprint"}
+                          {challengeTitle[entry.definition.kind]}
                         </span>
                         <span className="history-event">
                           {getPuzzle(entry.definition.eventId).name}

@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Inbox, Link2, UsersRound } from "lucide-react";
-import { useNavigate } from "react-router";
+import { ArrowRight, Link2, UsersRound } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { normalizeShareHash, setPendingShareHash } from "../../app/legacyLinks";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 
+export function RaceFriendAction() {
+  const signedIn = useOptionalAccount()?.scope.kind === "account";
+  return (
+    <div className="v3-race-friend-actions">
+      <Link className="v3-race-friend-cta" to={signedIn ? "/profile/social?tab=friends" : "/race/battle"}>
+        <UsersRound aria-hidden="true" size={17} /> Race a friend
+      </Link>
+    </div>
+  );
+}
+
 export function RaceExchange() {
-  const account = useOptionalAccount();
-  const signedIn = account?.scope.kind === "account";
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -57,13 +66,6 @@ export function RaceExchange() {
           {error && <p id="race-share-error" role="alert">{error}</p>}
         </form>
       </div>
-      {signedIn && <div className="race-exchange-people">
-        <h2><UsersRound aria-hidden="true" size={20}/>Race a friend</h2>
-        <div>
-          <a href="#/profile/social?tab=friends">Friends <ArrowRight aria-hidden="true" size={15}/></a>
-          <a href="#/profile/social?tab=notifications"><Inbox aria-hidden="true" size={15}/>Invitations</a>
-        </div>
-      </div>}
     </section>
   );
 }

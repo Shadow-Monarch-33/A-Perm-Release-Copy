@@ -1,3 +1,4 @@
+import { PassiveMiniTimer } from "../../../components/TimerReadout";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SpecialAttemptInput } from "./specialHistory";
 import { FMC_LIMIT_MS, FMC_TEXT_LIMIT, fmcClock, gradeFmc, newFmcScramble } from "./fmcEngine";
@@ -133,7 +134,7 @@ export function FmcPractice({ onSave, onActiveChange }: {
       </button></div>
     </section> : <>
       <section className="special-panel special-stack" aria-label="Attempt clock and scramble">
-        <span className="special-timer" role="timer" aria-label="Time remaining">{fmcClock(remaining)}</span>
+        <PassiveMiniTimer label="Time remaining" value={fmcClock(remaining)} phase={remaining <= 300000 ? "late" : "running"} />
         {!lock && remaining <= 300000 && <small role="status">Five minutes or less remaining</small>}
         <div><small>Scramble</small><p className="special-scramble">{sheet.scramble}</p></div>
       </section>

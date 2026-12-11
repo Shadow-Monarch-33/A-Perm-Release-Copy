@@ -1,3 +1,4 @@
+import { TimerDigits, TimerStatus } from "../../../components/TimerReadout";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, History as HistoryIcon, Keyboard as KeyboardIcon, Shuffle, X } from "lucide-react";
 import { cube3x3x3 } from "cubing/puzzles";
@@ -174,7 +175,7 @@ export default function KeyboardSolve({ scope, enabled, onBack, preferences }: {
 
   return <section className="v3-stage-container keyboard-solve" aria-label="Keyboard Cube">
     <header className="keyboard-heading">
-      <button type="button" className="v3-pill-btn" onClick={onBack} disabled={active}><ArrowLeft size={15} aria-hidden /> Back to timer</button>
+      <button type="button" className="v3-back-btn" onClick={onBack} disabled={active} title="Back to timer"><ArrowLeft size={15} aria-hidden /><span>Back to timer</span></button>
       <h1 className="v3-sr-only" data-route-heading ref={heading} tabIndex={-1}>Keyboard Cube</h1>
       <button type="button" className="v3-pill-btn" aria-pressed={inspection} disabled={Boolean(run && phase !== "finished") || isLoading || !enabled} onClick={() => setInspection(x=>!x)}>Inspection {inspection ? "on" : "off"}</button>
       <button type="button" className="v3-pill-btn keyboard-history-trigger"
@@ -198,9 +199,10 @@ export default function KeyboardSolve({ scope, enabled, onBack, preferences }: {
           playback={playback} onPlaybackFinish={onPlaybackFinish}
           onReady={() => setCubeReady(true)} onError={() => { cancel(); setCubeReady(false); setCubeError(true); }} />
           : <div className="keyboard-view-error"><p>3D view unavailable.</p><button type="button" className="v3-pill-btn" onClick={() => {setCubeError(false);reloadViewer(n=>n+1);}}>Retry view</button></div>}
-        <div className="keyboard-clock">
-          <span role="status">{phase === "finished" ? "Complete" : phase === "running" ? "Solving" : phase === "inspection" ? (lateInspection && inspectionWarnings ? "Inspection · time low" : "Inspection") : phase === "ready" ? "First turn starts timer" : phase === "scrambling" ? "Scrambling…" : ready ? "Space to scramble" : "Loading cube"}</span>
-          <strong aria-label="Keyboard cube time">{time}</strong>
+        <div className="keyboard-clock aperm-keyboard-clock" data-active={ready && phase !== "scrambling"}
+          data-inspection-tone={phase === "inspection" ? (lateInspection ? "late" : "normal") : undefined}>
+          <TimerStatus live announce>{phase === "finished" ? "Complete" : phase === "running" ? "Solving" : phase === "inspection" ? (lateInspection && inspectionWarnings ? "Inspection · time low" : "Inspection") : phase === "ready" ? "First turn starts timer" : phase === "scrambling" ? "Scrambling…" : ready ? "Space to scramble" : "Loading cube"}</TimerStatus>
+          <TimerDigits as="strong" value={time} label="Keyboard cube time" />
           <small>{run?.turnCount ?? 0} turns{run?.timeline.length ? ` · ${prettyMove(run.timeline[run.timeline.length-1])}` : ""}</small>
         </div>
       </div>

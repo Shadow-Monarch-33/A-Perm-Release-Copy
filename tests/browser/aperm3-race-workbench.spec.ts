@@ -14,7 +14,9 @@ async function fitsBeforeDock(control: Locator, withoutScroll = false) {
 }
 
 for (const { width, height, scheme } of [
+  { width: 1440, height: 1000, scheme: "dark" },
   { width: 1280, height: 720, scheme: "dark" },
+  { width: 1024, height: 600, scheme: "light" },
   { width: 320, height: 568, scheme: "light" },
 ] as const) {
   test(`Race hub fits at ${width}×${height} in ${scheme} mode`, async ({ page }) => {
@@ -23,23 +25,38 @@ for (const { width, height, scheme } of [
     await page.goto("/#/race");
     const hub = page.getByTestId("v3-race-hub");
     await expect(page.getByRole("heading", { name: "Race", exact: true })).toBeVisible();
-    const daily = page.getByRole("region", { name: "Daily Challenge" });
-    await expect(daily.getByRole("button", { name: "Start Daily" })).toBeVisible();
-    await expect(page.getByTestId("arena-state-pill")).toHaveCount(0);
-    await expect.poll(() => fitsBeforeDock(daily)).toBe(true);
-    const composer = page.getByRole("region", { name: "Create a challenge" });
-    if (width === 320) await expect(composer).toBeHidden();
-    else await expect(composer.getByRole("button", { name: "Start Challenge", exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Daily Challenge" })).toHaveCount(0);
+    await expect(page.getByTestId("v3-race-code-join-btn")).toBeDisabled();
+    await expect(page.getByLabel("Challenge or ghost link")).toBeVisible();
     await expect(hub.getByTestId("v3-race-enter-battle")).toBeVisible();
     const community = hub.getByTestId("v3-race-card-community");
     await expect(community).toBeVisible();
-    await expect.poll(() => fitsBeforeDock(community, true)).toBe(true);
+    await expect.poll(() => fitsBeforeDock(page.getByRole("button", { name: "Preview" }), true)).toBe(true);
 
     const modes = hub.getByRole("navigation", { name: "Other race modes" });
     await expect(modes.getByRole("button")).toHaveCount(3);
     await expect(modes.getByRole("button", { name: "Ghost Race", exact: true })).toBeVisible();
     await expect(modes.getByRole("button", { name: "Challenges", exact: true })).toBeVisible();
     await expect(modes.getByRole("button", { name: "Community Highlights", exact: true })).toBeVisible();
+    const [title, friend, live, modesBox, shared] = await Promise.all([
+      page.getByRole("heading", { name: "Race", exact: true }).boundingBox(),
+      page.getByRole("link", { name: "Race a friend" }).boundingBox(),
+      hub.getByRole("region", { name: "Live 1v1 Battle" }).boundingBox(),
+      modes.boundingBox(),
+      page.getByRole("region", { name: "Shared races" }).boundingBox(),
+    ]);
+    expect(friend!.x).toBeGreaterThan(title!.x + title!.width);
+    expect(Math.abs(friend!.x + friend!.width - (live!.x + live!.width))).toBeLessThan(3);
+    expect(modesBox!.y).toBeGreaterThan(live!.y + live!.height - 1);
+    expect(shared!.y).toBeGreaterThan(modesBox!.y + modesBox!.height - 1);
+    expect(Math.abs(modesBox!.width - live!.width)).toBeLessThan(2);
+    expect(await page.locator(".v3-main").evaluate((element, sharedBottom) =>
+      element.getBoundingClientRect().bottom - sharedBottom, shared!.y + shared!.height)).toBeLessThan(width > 680 ? 40 : 90);
+    await expect(hub.getByRole("link", { name: "Invitations" })).toHaveCount(0);
+
+    await page.getByRole("link", { name: "Race a friend" }).click();
+    await expect(page).toHaveURL(/#\/race\/battle$/);
+
   });
 }
 
@@ -92,6 +109,7 @@ test("wide Race subviews put the mode rail beside the workspace", async ({ page 
 test("the Race desk opens and resumes the Daily without reserving a second attempt", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/#/race");
+  await page.getByTestId("v3-race-card-challenges").click();
   const daily = page.getByRole("region", { name: "Daily Challenge" });
   await daily.getByRole("button", { name: "Start Daily" }).click();
   await expect(page).toHaveURL(/#\/race\/challenges$/);
@@ -100,6 +118,7 @@ test("the Race desk opens and resumes the Daily without reserving a second attem
 
   await page.getByRole("button", { name: "All challenges" }).click();
   await page.getByTestId("v3-race-back-hub").click();
+  await page.getByTestId("v3-race-card-challenges").click();
   const resume = daily.getByRole("button", { name: "Continue", exact: true });
   await expect(resume).toBeEnabled();
   await page.reload();
@@ -119,21 +138,23 @@ test("the Race desk opens and resumes the Daily without reserving a second attem
       return entries.map((entry) => entry.attempts.map((attempt) => attempt.status));
     } finally { db.close(); }
   });
-  expect(attempts).toEqual([["reserved"]]);
+  // Reloading the full workspace marks the single recovered reservation pending.
+  expect(attempts).toEqual([["pending"]]);
   await resume.click();
   await expect(page.getByTestId("arena-state-pill")).toHaveText("Pending confirmation");
   await expect(page.getByText(/Attempt 1 of 5/)).toBeVisible();
 });
 
-test("a custom challenge selected on the desktop Race desk opens in the existing arena", async ({ page }) => {
+test("a custom challenge selected through the Race hub opens in the existing arena", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#/race");
+  await page.getByTestId("v3-race-card-challenges").click();
   const composer = page.getByRole("region", { name: "Create a challenge" });
-  await composer.getByRole("radio", { name: "Ao5 Duel" }).click();
+  await composer.getByRole("radio", { name: "Negative Split" }).click();
   await composer.getByRole("button", { name: "Start Challenge", exact: true }).click();
   await expect(page).toHaveURL(/#\/race\/challenges$/);
   await expect(page.getByTestId("arena-state-pill")).toHaveText("Reserved");
-  await expect(page.getByText(/Attempt 1 of 5/)).toBeVisible();
+  await expect(page.getByText(/Attempt 1 of 3/)).toBeVisible();
 });
 
 test("Race setup can select Square-1 for a new attempt", async ({ page }) => {
@@ -150,4 +171,28 @@ test("Race setup can select Square-1 for a new attempt", async ({ page }) => {
     await page.getByRole("option", { name: "Square-1", exact: true }).click();
     await expect(picker).toHaveText("Square-1");
   }
+});
+
+test("the signed-in notification shortcut stays in the global top bar", async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("aperm-active-account-v1", JSON.stringify({
+      accountId: "00000000-0000-4000-8000-000000000016",
+      email: "race-preview@local.test", displayName: "Long Test Cuber Name", generation: 1,
+    }));
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#/race");
+  const bar = page.locator(".v3-topbar");
+  const bell = bar.getByRole("button", { name: "Notifications", exact: true });
+  await expect(bell).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Race a friend" })).toHaveAttribute("href", "#/profile/social?tab=friends");
+  expect(await bar.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await bell.click();
+  await expect(page).toHaveURL(/#\/race$/);
+  const panel = page.getByRole("dialog", { name: "Notifications" });
+  await expect(panel).toBeInViewport();
+  await expect(panel.getByText("Sign in again to see your notifications.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(bell).toBeFocused();
 });

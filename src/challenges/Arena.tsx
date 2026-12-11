@@ -9,6 +9,7 @@ import { effectiveResult, type Penalty } from "../core/penalties";
 import { formatStatistic } from "../core/statistics";
 import { formatTime } from "../core/timer";
 import {
+  challengeTitle,
   compare,
   confirm,
   reserve,
@@ -35,21 +36,6 @@ function getAo5TrimmedIndices(results: Result[]): { bestIdx: number; worstIdx: n
     worstIdx = bestIdx === 0 ? 1 : 0;
   }
   return { bestIdx, worstIdx };
-}
-
-function formatKindLabel(kind: Entry["definition"]["kind"]): string {
-  switch (kind) {
-    case "ghost":
-      return "Ghost Race";
-    case "pb":
-      return "PB Hunt";
-    case "daily":
-      return "Daily Challenge";
-    case "ao5":
-      return "Ao5 Duel";
-    case "sprint":
-      return "Single Sprint";
-  }
 }
 
 export function Arena({
@@ -115,7 +101,7 @@ export function Arena({
   const confirmedResults = entry.attempts
     .filter((a) => a.status === "confirmed")
     .map((a) => a.result!);
-  const finalValue = entry.completedAt ? score(d.kind, confirmedResults) : null;
+  const finalValue = entry.completedAt ? score(d.kind, confirmedResults, d.targetMs) : null;
   const trimmed =
     entry.completedAt && (d.kind === "ao5" || d.kind === "daily")
       ? getAo5TrimmedIndices(confirmedResults)
@@ -136,7 +122,7 @@ export function Arena({
         <button
           type="button"
           disabled={timerActive || busy}
-          className="arena-back-btn"
+          className="arena-back-btn v3-back-btn"
           onClick={back}
         >
           <ArrowLeft size={16} />
@@ -144,7 +130,7 @@ export function Arena({
         </button>
 
         <div className="arena-meta">
-          <h2>{formatKindLabel(d.kind)}</h2>
+          <h2>{challengeTitle[d.kind]}</h2>
           <span className="arena-pill">{puzzleName}</span>
           <span
             className={`arena-pill arena-state-pill ${
@@ -222,6 +208,12 @@ export function Arena({
         </ol>
       )}
 
+      {d.kind === "negative-split" && !entry.completedAt && (
+        <p className="arena-note">Make each solve faster than the previous one. A clean run is scored by total time.</p>
+      )}
+      {d.kind === "time-call" && !entry.completedAt && (
+        <p className="arena-note">Aim for <strong>{formatTime(d.targetMs!)}</strong> on all three solves. The live clock stays hidden.</p>
+      )}
       {d.ghost && (
         <div className="ghost-target-banner" data-testid="ghost-target-banner">
           <div className="ghost-target-who">
@@ -269,7 +261,7 @@ export function Arena({
               enabled={visible && !busy}
               visible={visible}
               mode={d.kind === "ghost" ? "ghost" : "challenge"}
-              preferences={preferences}
+              preferences={d.kind === 'time-call' ? { ...preferences, hideRunningTime: true } : preferences}
               pendingSolve={pending}
               onActiveChange={setTimerActive}
               onSolveStopped={(durationMs, inspectionPenalty) =>
@@ -318,12 +310,17 @@ export function Arena({
                   ? "WCA Ao5"
                   : d.kind === "sprint"
                     ? "Best Single"
-                    : "Your Result"}
+                    : d.kind === "time-call" ? "Average off target"
+                      : d.kind === "negative-split" ? "Total time" : "Your Result"}
               </span>
             </div>
             <strong className="result-hero-value">
               {formatStatistic(finalValue)}
             </strong>
+            {d.kind === "negative-split" && finalValue === "DNF" && (
+              <p className="result-outcome">To qualify, all three solves must count and each must be faster than the last.</p>
+            )}
+            {d.kind === "time-call" && <p className="result-outcome">Target: {formatTime(d.targetMs!)} · Lower is better</p>}
             {d.ghost && (
               <p className="result-outcome" data-testid="ghost-outcome">
                 {compare(finalValue, d.ghost.effective ?? "DNF")}
@@ -331,9 +328,9 @@ export function Arena({
             )}
             {entry.peer && (
               <p className="result-outcome">
-                {compare(finalValue, score(d.kind, entry.peer.results))} ·{" "}
+                {compare(finalValue, score(d.kind, entry.peer.results, d.targetMs))} ·{" "}
                 {entry.peer.nickname}:{" "}
-                {formatStatistic(score(d.kind, entry.peer.results))}
+                {formatStatistic(score(d.kind, entry.peer.results, d.targetMs))}
               </p>
             )}
           </div>

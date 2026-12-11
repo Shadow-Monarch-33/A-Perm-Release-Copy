@@ -1,0 +1,65 @@
+/* A compact copy of the Solve timer's hierarchy, type and state colors. */
+.v3-shell .aperm-mini-timer.aperm-mini-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(126px, 23dvh, 212px);
+  padding: 12px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+.v3-shell .aperm-mini-timer.aperm-mini-timer > :empty { display: none; }
+.v3-shell .aperm-mini-timer.aperm-mini-timer:focus-visible { outline: 2px solid var(--v3-green); outline-offset: 1px; }
+.v3-shell .aperm-mini-timer.aperm-mini-timer.arming { background: var(--v3-amber-soft); border-color: var(--v3-amber); }
+.v3-shell .aperm-mini-timer.aperm-mini-timer.ready { background: var(--v3-green-soft); border-color: var(--v3-green); }
+.v3-shell :is(.aperm-mini-timer.aperm-mini-timer, .aperm-keyboard-clock) .timer-digits {
+  color: var(--v3-ink);
+  font: 600 var(--mini-digits-size, clamp(2.9rem, min(12vw, 15dvh), 6.25rem))/1 var(--v3-font-mono);
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.v3-shell .aperm-mini-timer.aperm-mini-timer .timer-digits.minutes {
+  font-size: clamp(2.25rem, min(9vw, 12dvh), 5.1rem);
+}
+.v3-shell .aperm-mini-timer.aperm-mini-timer .timer-digits.hidden-time { font-size: clamp(1.7rem, 5.7vw, 3.6rem); color: var(--v3-muted); }
+.v3-shell .aperm-mini-timer.aperm-mini-timer .timer-status,
+.v3-shell .aperm-keyboard-clock .timer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  color: var(--v3-muted);
+  font: 500 13px/1.25 var(--font-sans, system-ui);
+}
+.v3-shell :is(.aperm-mini-timer.aperm-mini-timer, .aperm-keyboard-clock) .status-dot {
+  flex: none; width: 7px; height: 7px; padding: 0; border-radius: 50%; background: var(--v3-line-strong);
+}
+.v3-shell :is(.aperm-mini-timer.aperm-mini-timer[data-timer-ready="true"], .aperm-mini-timer[data-mini-phase="running"], .aperm-keyboard-clock[data-active="true"]) .status-dot { background: var(--v3-green); }
+.v3-shell .aperm-mini-timer.aperm-mini-timer :is(.timer-hint, .inspection-warning, .interruption) {
+  margin: 0;
+  color: var(--v3-muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+.v3-shell .aperm-mini-timer.aperm-mini-timer kbd { color: var(--v3-ink-2); background: var(--v3-surface); border-color: var(--v3-line); }
+.v3-shell .aperm-mini-timer.aperm-mini-timer :is(.timer-digits, .timer-status) { text-align: center; }
+.v3-shell .aperm-mini-timer.aperm-mini-timer.arming .timer-digits { color: var(--v3-amber); }
+.v3-shell .aperm-mini-timer.aperm-mini-timer.ready .timer-digits,
+.v3-shell :is(.aperm-mini-timer.aperm-mini-timer, .aperm-keyboard-clock)[data-inspection-tone="normal"] .timer-digits { color: var(--v3-green); }
+.v3-shell .aperm-mini-timer.aperm-mini-timer:is([data-inspection-tone="late"], [data-mini-phase="late"]) .timer-digits,
+.v3-shell .aperm-keyboard-clock[data-inspection-tone="late"] .timer-digits { color: var(--v3-red); }
+
+.v3-shell .aperm-mini-timer.aperm-passive-clock { min-height: clamp(110px, 17dvh, 158px); }
+.v3-shell .aperm-keyboard-clock .timer-status { justify-content: end; text-align: right; font-size: clamp(.62rem, 1.4vw, .82rem); }
+@media (max-width: 520px) {
+  .v3-shell .aperm-mini-timer.aperm-mini-timer { min-height: 120px; padding-block: 8px; gap: 5px; }
+}

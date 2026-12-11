@@ -30,5 +30,6 @@ test("spacious Race opens shared records locally without reserving an attempt", 
   }
   expect(external).toEqual([]);
   await page.setViewportSize({ width: 320, height: 568 });
-  await expect(exchange).toBeHidden();
+  await expect(exchange).toBeVisible();
+  await expect(input).toBeInViewport();
 });

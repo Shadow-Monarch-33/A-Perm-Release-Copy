@@ -1,3 +1,4 @@
+import { PassiveMiniTimer } from "../../../components/TimerReadout";
 import { useEffect, useRef, useState } from 'react';
 import './multiBld.css';
 import type { SpecialAttemptInput } from './specialHistory';
@@ -146,7 +147,7 @@ export function MultiBldPractice({ onSave, onActiveChange }: Props) {
     </div>}
     {phase === 'running' && <div className="special-panel">
       <h2 className="special-heading">{total} cubes · Multi-Blind</h2>
-      <div className="special-timer" role="timer" aria-label="Elapsed time">{multiBldClock(elapsed)}</div>
+      <PassiveMiniTimer label="Elapsed time" value={multiBldClock(elapsed)} phase={limit - elapsed <= 60000 ? "late" : "running"} />
       <p className="special-summary">Limit {multiBldClock(limit)}</p>
       <div className="special-actions">
         <button type="button" className="v3-pill-btn multi-bld-primary" onClick={finish}>Finish attempt</button>{discard}
@@ -154,7 +155,7 @@ export function MultiBldPractice({ onSave, onActiveChange }: Props) {
     </div>}
     {phase === 'review' && <div className="special-panel">
       <h2 className="special-heading">{elapsed >= limit ? 'Time limit reached' : 'Score attempt'}</h2>
-      <div className="special-timer" aria-label="Attempt time">{multiBldClock(result?.durationMs ?? elapsed)}</div>
+      <PassiveMiniTimer label="Attempt time" value={multiBldClock(result?.durationMs ?? elapsed)} phase="stopped" />
       <div className="multi-bld-score-fields"><label className="special-field">Cubes solved (of {total})
         <input type="number" min="0" max={total} step="1" inputMode="numeric" value={solvedText}
           onChange={e => setSolvedText(e.target.value)} /></label>

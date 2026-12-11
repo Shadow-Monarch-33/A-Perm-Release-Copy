@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useContext, useEffect, useRef, type RefObject } from "react";
 import {
   formatTime,
   INSPECTION_ALERT_MS,
@@ -6,6 +6,7 @@ import {
   inspectionStage,
   type TimerState,
 } from "../core/timer";
+import { TimerDigits, TimerStatus, V3TimerAppearance } from "./TimerReadout";
 import { effectiveResult } from "../core/penalties";
 
 const labels = {
@@ -39,6 +40,7 @@ export function TimerFace({
   warnings,
   stoppedResult,
   surfaceRef,
+  embedded = false,
 }: {
   state: TimerState;
   kind?: "solve" | "execution";
@@ -49,11 +51,13 @@ export function TimerFace({
   hideRunningTime: boolean;
   warnings: boolean;
   stoppedResult?: string;
+  embedded?: boolean;
   surfaceRef?: RefObject<HTMLDivElement | null>;
 }) {
+  const mini = useContext(V3TimerAppearance) && (embedded || kind === "execution");
   const inspecting = isInspecting(state);
   const isImmersive =
-    kind === "solve" && (inspecting || state.phase === "running");
+    !mini && kind === "solve" && (inspecting || state.phase === "running");
   const activePointerRef = useRef<number | null>(null);
   const phaseRef = useRef(state.phase);
   phaseRef.current = state.phase;
@@ -137,7 +141,8 @@ export function TimerFace({
     <div
       ref={surfaceRef}
       id={kind === "execution" ? "execution-timer" : "timer"}
-      className={`timer-area ${displayPhase} ${isImmersive ? "immersive-timer" : ""} ${inspecting ? "inspection" : ""} ${inspecting ? penalty : ""}`}
+      className={`timer-area ${displayPhase} ${isImmersive ? "immersive-timer" : ""} ${mini ? "aperm-mini-timer" : ""} ${inspecting ? "inspection" : ""} ${inspecting ? penalty : ""}`}
+      data-timer-presentation={mini ? "mini" : undefined}
       data-timer-ready={enabled ? "true" : "false"}
       data-immersive={isImmersive ? "true" : "false"}
       data-phase={state.phase}
@@ -174,19 +179,8 @@ export function TimerFace({
       }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div
-        className={`timer-status ${isImmersive ? "sr-only" : ""}`}
-        aria-live="polite"
-      >
-        <span className="status-dot" />
-        {readinessMessage}
-      </div>
-      <div
-        className={`timer-digits ${isImmersive ? "immersive-digits" : ""} ${value.includes(":") ? "minutes" : ""} ${value === "Solving" ? "hidden-time" : ""}`}
-        data-testid="timer-digits"
-      >
-        {value}
-      </div>
+      <TimerStatus as="div" live hidden={isImmersive}>{readinessMessage}</TimerStatus>
+      <TimerDigits value={value} immersive={isImmersive} />
       <span className="sr-only" aria-live="polite">
         {state.phase === "stopped" ? `Result ${value}` : ""}
       </span>

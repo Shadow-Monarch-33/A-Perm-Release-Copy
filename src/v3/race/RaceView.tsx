@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Flag, Ghost, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Flag, Ghost, Timer, Users } from "lucide-react";
 import { normalizePathname, v3RoomCodeFromPathname } from "../../app/routePaths";
 import { parseRoomQuery, peekLegacyShareType } from "../../app/legacyLinks";
 import type { Preferences } from "../../data/preferences";
@@ -8,8 +8,9 @@ import type { SolvingSession } from "../../data/sessions";
 import type { Solve } from "../../data/solves";
 import type { PublicSolve } from "../../challenges/communityApi";
 import { ChallengesLoader } from "../../challenges/ChallengesLoader";
-import { RaceExchange } from "./RaceExchange";
+import { RaceExchange, RaceFriendAction } from "./RaceExchange";
 import "./raceWorkbench.css";
+import "./raceDesign.css";
 
 const Multiplayer = lazy(() =>
   import("../../multiplayer/Multiplayer").catch(() => ({
@@ -40,9 +41,9 @@ const CommunityHighlights = lazy(() =>
 export type V3RaceSubview = "hub" | "battle" | "ghost" | "challenges" | "community";
 
 const SOLO_MODES = [
-  { id: "ghost", title: "Ghost Race", Icon: Ghost },
-  { id: "challenges", title: "Challenges", Icon: Flag },
-  { id: "community", title: "Community Highlights", Icon: Users },
+  { id: "ghost", title: "Ghost Race", hint: "Chase a recorded solve.", Icon: Ghost },
+  { id: "challenges", title: "Challenges", hint: "Try today’s Daily or pick a challenge.", Icon: Flag },
+  { id: "community", title: "Community Highlights", hint: "Browse solves from other cubers.", Icon: Users },
 ] as const;
 
 export function raceViewFromRoute({
@@ -124,10 +125,6 @@ export function RaceView({
     [location.pathname, location.search, incomingShareHash],
   );
 
-  const hubVisible = visible && view === "hub";
-  const stillOnHub = useRef(hubVisible);
-  stillOnHub.current = hubVisible;
-
   const [joinCode, setJoinCode] = useState("");
   const [liveVisited, setLiveVisited] = useState(view === "battle");
   const [ghostVisited, setGhostVisited] = useState(view === "ghost");
@@ -163,8 +160,6 @@ export function RaceView({
     const cleaned = joinCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (cleaned.length === 6) {
       navigate(`/race/battle/${cleaned}`);
-    } else {
-      navigate("/race/battle");
     }
   }
 
@@ -178,6 +173,7 @@ export function RaceView({
       {view === "hub" && (
         <header className="v3-section-head v3-race-hub-heading">
           <h1 data-v3-screen-heading>Race</h1>
+          <RaceFriendAction />
         </header>
       )}
 
@@ -185,8 +181,9 @@ export function RaceView({
         <div className="v3-race-subnav">
           <button
             type="button"
-            className="v3-link-btn"
+            className="v3-link-btn v3-back-btn"
             aria-label="Race Hub"
+            title="Back to Race Hub"
             data-testid="v3-race-back-hub"
             onClick={() => navigate("/race")}
           >
@@ -218,16 +215,12 @@ export function RaceView({
         </div>
       )}
 
-      {(challengesVisited || hubVisible || view === "challenges") && (
-        <div hidden={view !== "challenges" && !hubVisible} className="v3-race-pane v3-race-daily-workspace">
+      {(challengesVisited || view === "challenges") && (
+        <div hidden={view !== "challenges"} className="v3-race-pane v3-race-daily-workspace">
           <ChallengesLoader
             preferences={preferences}
             solves={solves}
-            visible={visible && (view === "challenges" || hubVisible)}
-            embeddedInRace={view === "hub"}
-            onOpenWorkspace={() => {
-              if (stillOnHub.current) navigate("/race/challenges");
-            }}
+            visible={visible && view === "challenges"}
             onActive={onRaceTimerActive}
             onOpenSettings={onOpenSettings}
             incomingShareHash={incomingShareHash}
@@ -242,7 +235,7 @@ export function RaceView({
           <section className="v3-race-live-section" aria-labelledby="race-live-title">
             <div className="v3-race-hero v3-surface-card">
               <div className="v3-race-entry-row">
-                <h2 id="race-live-title">Live 1v1 Battle</h2>
+                <div className="v3-race-battle-intro"><Timer size={25} aria-hidden="true" /><div><h2 id="race-live-title">Live 1v1 Battle</h2><p>Race another cuber on the same scramble.</p></div></div>
                 <button
                   type="button"
                   className="v3-btn-primary"
@@ -261,12 +254,14 @@ export function RaceView({
                     type="text"
                     id="v3-race-room-code"
                     maxLength={6}
+                    pattern="[A-Z0-9]{6}"
+                    required
                     placeholder="ABC123"
                     autoComplete="off"
                     autoCapitalize="characters"
                     spellCheck={false}
                     value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
                     aria-label="Enter 6-character battle room code"
                     className="v3-race-code-input v3-mono"
                     data-testid="v3-race-code-input"
@@ -274,6 +269,7 @@ export function RaceView({
                   <button
                     type="submit"
                     className="v3-btn-secondary"
+                    disabled={joinCode.length !== 6}
                     data-testid="v3-race-code-join-btn"
                   >
                     Join
@@ -285,17 +281,18 @@ export function RaceView({
 
           <section className="v3-race-solo-section" aria-label="Solo and community race modes">
             <div className="v3-race-grid" role="navigation" aria-label="Other race modes">
-              {SOLO_MODES.map(({ id, title, Icon }) => (
+              {SOLO_MODES.map(({ id, title, hint, Icon }) => (
                 <button
                   key={id}
                   type="button"
                   className="v3-race-tile v3-surface-muted"
+                  aria-label={title}
                   data-race-destination={id}
                   data-testid={`v3-race-card-${id}`}
                   onClick={() => navigate(`/race/${id}`)}
                 >
                   <Icon className="v3-race-mode-icon" size={21} aria-hidden="true" />
-                  <strong>{title}</strong>
+                  <span><strong>{title}</strong><small>{hint}</small></span>
                   <ArrowRight size={16} className="v3-tile-arrow" aria-hidden="true" />
                 </button>
               ))}

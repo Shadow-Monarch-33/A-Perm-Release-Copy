@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useContext, useEffect, useRef } from "react";
 import { effectiveResult, type Penalty } from "../core/penalties";
 import { formatTime, isInspecting } from "../core/timer";
 import type { Preferences } from "../data/preferences";
 import { useTimer, type UseTimerOptions } from "../hooks/useTimer";
+import { PassiveMiniTimer, V3TimerAppearance } from "../components/TimerReadout";
 import { TimerFace } from "../components/TimerFace";
 import { useTimerInput } from "../input/useTimerInput";
 import type { RoundSubmission } from "./types";
@@ -59,6 +60,7 @@ export function RaceTimer({
   onEscapePress?: () => void;
   targetMs?: number;
 }) {
+  const mini = useContext(V3TimerAppearance);
   const canTime = enabled && !submittedResult && !pendingSolve && !serverSubmitted;
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const lastReportedRef = useRef<string>("");
@@ -160,12 +162,17 @@ export function RaceTimer({
           : "";
     return (
       <div className="battle-waiting-timer" data-testid="mp-submitted-time">
-        <span className="battle-waiting-label">
-          {inspectionDnfNotice ? "Inspection DNF" : "Confirmed time"}
-        </span>
-        <strong className={`battle-waiting-value tabular-nums ${penaltyClass}`}>
-          {formatted ? formatted.label : "Submitted"}
-        </strong>
+        {mini ? (
+          <PassiveMiniTimer label={inspectionDnfNotice ? "Inspection DNF" : "Confirmed time"}
+            value={formatted?.label ?? "Submitted"} phase={penaltyClass === "penalty-dnf" ? "late" : "stopped"} />
+        ) : <>
+          <span className="battle-waiting-label">
+            {inspectionDnfNotice ? "Inspection DNF" : "Confirmed time"}
+          </span>
+          <strong className={`battle-waiting-value tabular-nums ${penaltyClass}`}>
+            {formatted ? formatted.label : "Submitted"}
+          </strong>
+        </>}
         {inspectionDnfNotice && (
           <p
             className="battle-inspection-dnf-note"
@@ -193,10 +200,15 @@ export function RaceTimer({
           : "";
     return (
       <div className="battle-waiting-timer" data-testid="mp-submitted-time">
-        <span className="battle-waiting-label">Your time</span>
-        <strong className={`battle-waiting-value tabular-nums ${penaltyClass}`}>
-          {formatted.label}
-        </strong>
+        {mini ? (
+          <PassiveMiniTimer label="Your time" value={formatted.label}
+            phase={penaltyClass === "penalty-dnf" ? "late" : "stopped"} />
+        ) : <>
+          <span className="battle-waiting-label">Your time</span>
+          <strong className={`battle-waiting-value tabular-nums ${penaltyClass}`}>
+            {formatted.label}
+          </strong>
+        </>}
         {pendingSolve.inspectionPenalty === "+2" && (
           <span className="battle-inspection-badge">Inspection +2 applied</span>
         )}
@@ -245,6 +257,7 @@ export function RaceTimer({
     <div className="battle-race-timer">
       {targetMs!==undefined&&<p className="ghost-time-indicator" aria-live="off">{timer.state.phase==='running'?(timer.state.elapsed>=targetMs?'Ghost target time reached':`Time until ghost finishes: ${((targetMs-timer.state.elapsed)/1000).toFixed(1)}s`):`Ghost target: ${formatTime(targetMs)}`}</p>}
       <TimerFace
+        embedded
         surfaceRef={surfaceRef}
         state={timer.state}
         enabled={canTime}

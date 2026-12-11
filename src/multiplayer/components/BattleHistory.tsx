@@ -69,7 +69,7 @@ export function BattleHistory({
           <div className="battle-detail-top">
             <button
               type="button"
-              className="battle-ghost-btn"
+              className="battle-ghost-btn v3-back-btn"
               onClick={() => onSelectBattle(null)}
             >
               <ArrowLeft size={14} />
