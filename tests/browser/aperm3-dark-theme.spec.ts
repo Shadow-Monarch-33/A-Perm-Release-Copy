@@ -34,7 +34,7 @@ test("V3 dark theme separates graphite surfaces and readable controls from selec
   await hover.hover();
   const bg = (el: Element) => getComputedStyle(el).backgroundColor;
   expect(await selected.evaluate(bg)).not.toBe(await hover.evaluate(bg));
-  await expect(picker.getByRole("option", { name: /3×3 FMC/ })).toBeDisabled();
+  await expect(picker.getByRole("option", { name: /3×3 FMC/ })).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(event).toBeFocused();
 

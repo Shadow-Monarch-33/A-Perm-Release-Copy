@@ -267,3 +267,124 @@
 }
 
 .v3-alg-playground-example:hover { border-color: var(--v3-line-strong); color: var(--v3-ink); }
+
+/* The notation guide uses the same solid surfaces and mint selection as Learn. */
+.v3-notation-guide { --notation-accent: var(--v3-green); }
+
+.v3-notation-switcher {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.v3-notation-switcher > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px 6px;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 12px;
+  background: var(--v3-surface);
+  color: var(--v3-ink-2);
+  font: 650 13px/1.2 var(--v3-font-display);
+  cursor: pointer;
+}
+
+.v3-notation-switcher > button[aria-pressed="true"],
+.v3-notation-guide .v3-notation-move[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--notation-accent) 11%, var(--v3-surface));
+  border-color: var(--notation-accent);
+  color: var(--v3-ink);
+  box-shadow: none;
+}
+
+.v3-notation-guide button:focus-visible {
+  outline: 2px solid var(--notation-accent);
+  outline-offset: 2px;
+}
+
+.v3-notation-view.v3-notation-workbench { gap: 16px; }
+
+.v3-notation-reference,
+.v3-notation-hint {
+  min-width: 0;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 16px;
+  background: var(--v3-surface);
+}
+
+.v3-notation-reference { padding: clamp(12px, 2vw, 22px); }
+.v3-notation-reference-head { margin-bottom: 18px; }
+
+.v3-notation-reference h2,
+.v3-notation-hint h2 {
+  margin: 0 0 6px;
+  color: var(--v3-ink);
+  font: 700 19px/1.18 var(--v3-font-display);
+}
+
+.v3-notation-guide .v3-notation-moves { max-width: none; }
+.v3-notation-guide .v3-notation-move { background: var(--v3-well); }
+.v3-notation-guide .v3-notation-move-name {
+  font: 700 clamp(19px, 3vw, 24px)/1.12 var(--v3-font-mono, monospace);
+}
+.v3-notation-guide .v3-notation-move-meaning { color: var(--v3-ink-2); }
+
+.v3-notation-hint {
+  display: none;
+  justify-items: center;
+  align-content: center;
+  min-height: 296px;
+  text-align: center;
+  padding: 20px;
+}
+
+.v3-notation-hint-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--notation-accent) 12%, var(--v3-well));
+  color: var(--notation-accent);
+}
+
+.v3-notation-hint p { margin: 0; color: var(--v3-ink-2); font-size: 13px; }
+
+.v3-notation-guide .v3-notation-player-cube {
+  background: var(--v3-well);
+  border-radius: 11px;
+}
+
+.v3-notation-guide .v3-notation-player-close { width: 38px; height: 38px; }
+
+@media (hover: hover) {
+  .v3-notation-switcher > button:hover,
+  .v3-notation-guide .v3-notation-move.is-playable:hover { border-color: var(--notation-accent); }
+}
+
+@media (max-width: 899px) {
+  .v3-notation-guide .v3-notation-player { max-height: 56dvh; overflow: auto; }
+  .v3-notation-guide .v3-notation-player-cube { height: clamp(128px, 26dvh, 180px); }
+}
+
+@media (max-width: 520px) {
+  .v3-notation-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v3-notation-guide .v3-notation-moves { gap: 6px; }
+  .v3-notation-guide .v3-notation-move { padding: 8px 7px; }
+  .v3-notation-guide .v3-notation-move-meaning { font-size: 12px; }
+}
+
+@media (min-width: 900px) {
+  .v3-notation-view.v3-notation-workbench {
+    grid-template-columns: minmax(0, 1fr) clamp(235px, 27vw, 310px);
+  }
+
+  .v3-notation-guide .v3-notation-player,
+  .v3-notation-hint { position: sticky; top: 88px; }
+  .v3-notation-hint { display: grid; }
+}

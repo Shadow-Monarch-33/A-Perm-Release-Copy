@@ -136,12 +136,12 @@ export function LearnView({
   // Which method page a collection/case should go "up" to (see learnParents.ts).
   const fromParam = new URLSearchParams(location.search).get("from");
   const parent =
-    route.view === "collection" || route.view === "case"
+    (route.view === "collection" || route.view === "case") && fromParam !== "learn"
       ? resolveLearnParent(route.collection, fromParam)
       : undefined;
   const fromQueryValue =
     route.view === "collection" || route.view === "case"
-      ? learnParentQueryValue(route.collection, parent)
+      ? fromParam === "learn" ? "learn" : learnParentQueryValue(route.collection, parent)
       : undefined;
 
   function openCollection(collectionId: string, from?: LearnParent) {
@@ -149,7 +149,7 @@ export function LearnView({
     // from a particular case does not train the quick-set ranking.
     recordQuickCaseSetOpen(quickCaseKey, collectionId);
     const fromValue = isLearnCollectionId(collectionId)
-      ? learnParentQueryValue(collectionId, from)
+      ? from ? learnParentQueryValue(collectionId, from) : "learn"
       : undefined;
     navigate(`/learn/${encodeURIComponent(collectionId)}${learnQuery({ from: fromValue })}`);
   }
@@ -175,7 +175,7 @@ export function LearnView({
         />
       )}
 
-{route.view === "notation" && <NotationView onBack={() => navigate("/learn")} />}
+      {route.view === "notation" && <NotationView onBack={() => navigate("/learn")} />}
 
       {route.view === "algorithm-basics" && (
         <AlgorithmBasicsView onBack={() => navigate("/learn")} />

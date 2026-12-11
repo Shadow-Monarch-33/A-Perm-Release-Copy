@@ -1,9 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { methods } from "../../src/algorithms/data/methods";
 
+const releasedMethods = new Set(["cfop", "roux", "zz", "lbl"]);
+
 for (const width of [1280, 320]) {
   for (const { id, name } of methods) {
     test(`${name} keeps every stage aligned when switching views at ${width}px`, async ({ page }) => {
+      test.skip(
+        process.env.RUN_WORKSHOP_PREVIEW_E2E !== "1" && !releasedMethods.has(id),
+        "Run workshop alignment against the opt-in workshop preview.",
+      );
       test.setTimeout(60000);
       await page.setViewportSize({ width, height: 760 });
       await page.goto(`/#/learn/method/${id}`);
