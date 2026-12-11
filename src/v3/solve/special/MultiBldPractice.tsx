@@ -9,7 +9,8 @@ type Props = {
   onActiveChange: (active: boolean) => void;
 };
 
-const parseCount = (raw: string) => /^\d+$/.test(raw.trim()) && Number.isSafeInteger(Number(raw)) ? Number(raw) : NaN;
+const MAX_CUBES = 100;
+const parseCount =(raw: string) => /^\d+$/.test(raw.trim()) && Number.isSafeInteger(Number(raw)) ? Number(raw) : NaN;
 async function drawBlindScramble() {
   const { randomScrambleForEvent } = await import('cubing/scramble');
   return (await randomScrambleForEvent('333mbf')).toString();
@@ -34,7 +35,10 @@ export function MultiBldPractice({ onSave, onActiveChange }: Props) {
   const activeCallback = useRef(onActiveChange);
   activeCallback.current = onActiveChange;
   const total = parseCount(count);
-  const possible = total >= 2;
+  // Each cube needs its own scramble drawn one at a time, so keep the setup
+  // to a realistic size (the world record is in the 60s).
+  const tooMany = total > MAX_CUBES;
+  const possible = total >= 2 && !tooMany;
   const limit = possible ? multiBldLimitMs(total) : 0;
   const solved = parseCount(solvedText);
   const penalties = parseCount(penaltyText.trim() === '' ? '0' : penaltyText);
@@ -123,9 +127,10 @@ export function MultiBldPractice({ onSave, onActiveChange }: Props) {
     {phase === 'setup' && <div className="special-panel">
       <h2 className="special-heading">Set up attempt</h2>
       <label className="special-field">Cubes to attempt
-        <input type="number" min="2" step="1" inputMode="numeric" value={count} disabled={busy}
+        <input type="number" min="2" max={MAX_CUBES} step="1" inputMode="numeric" value={count} disabled={busy}
           onChange={e => { setCount(e.target.value); setError(''); }} /></label>
-      <p className="special-summary">{possible ? multiBldClock(limit) + ' limit · memo and execution combined' : 'Choose at least 2 cubes.'}</p>
+      <p className="special-summary">{possible ? multiBldClock(limit) + ' limit · memo and execution combined'
+        : tooMany ? `Choose ${MAX_CUBES} cubes or fewer.` : 'Choose at least 2 cubes.'}</p>
       <button type="button" className="v3-pill-btn multi-bld-primary" disabled={busy || !possible} onClick={draw}>{busy ? 'Preparing…' : 'Prepare scrambles'}</button>
     </div>}
     {phase === 'scrambling' && <div className="special-panel">

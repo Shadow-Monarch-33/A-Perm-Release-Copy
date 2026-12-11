@@ -70,6 +70,14 @@ export function SolveStage({
   const [snapSolvedSerial, setSnapSolvedSerial] = useState(0);
   const snappedSolveIdsRef = useRef<Set<string>>(new Set());
 
+  // Switching puzzle starts fresh: don't keep showing the last puzzle's time.
+  const shownEventRef = useRef(eventId);
+  useEffect(() => {
+    if (shownEventRef.current === eventId) return;
+    shownEventRef.current = eventId;
+    timer.controls.clearResult();
+  }, [eventId, timer.controls]);
+
   useTimerInput({
     id: "solo-timer",
     mode: "solo",

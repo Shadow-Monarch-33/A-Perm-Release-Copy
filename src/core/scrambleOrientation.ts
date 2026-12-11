@@ -17,6 +17,6 @@ export function getScrambleOrientation(event: EventId | PendingEventId): Scrambl
     case "fto":
       return { text: "White on top, green in front.", rule: "4d6", draft: true };
     default:
-      return { text: "White on top, darkest adjacent green in front.", rule: "4d1" };
+      return { text: "White on top, green in front.", rule: "4d1" };
   }
 }

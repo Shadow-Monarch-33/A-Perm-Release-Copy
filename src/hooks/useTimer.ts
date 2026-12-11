@@ -272,6 +272,18 @@ export function useTimer(
     tick() {
       send("tick");
     },
+    /**
+     * Put a finished timer back to 0.00 (e.g. after switching puzzle), so the
+     * previous puzzle's time is not shown above an empty session. Keeps
+     * stoppedAt so the short re-press guard after a stop still applies.
+     */
+    clearResult() {
+      if (current.current.phase !== "stopped") return;
+      const cleared = { ...initialTimer, stoppedAt: current.current.stoppedAt };
+      current.current = cleared;
+      setState(cleared);
+      setStoppedManualPenalty("none");
+    },
   }).current;
 
   useEffect(() => {

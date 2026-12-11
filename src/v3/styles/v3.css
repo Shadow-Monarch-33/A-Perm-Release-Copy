@@ -1250,6 +1250,10 @@
 }
 
 .v3-drawer .history {
+  /* The legacy timer page pads and borders .history; the drawer lines it up
+     with the PB/Ao5/Ao12 cards instead. */
+  padding: 0;
+  border: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
