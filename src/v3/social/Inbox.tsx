@@ -91,23 +91,23 @@ export function Inbox({
   return (
     <div className="soc-inbox" data-testid="social-inbox">
       {error && <p className="soc-inbox-error" role="alert">{error}</p>}
-      {items.length > 0 && (
-        <div className="soc-inbox-toolbar">
-          <button type="button" disabled={pending.size > 0}
-            onClick={() => void act("all", () => socialApi.read(null))}>
-            <CheckCheck size={15} aria-hidden="true" /> Mark all read
-          </button>
-        </div>
-      )}
       {items.length === 0 && (
         <div className="soc-state">
           <Bell size={25} aria-hidden="true" /><strong>{compact ? "Quiet for now." : "No notifications."}</strong>
           <span>{compact ? "Follow requests and Battle invites will land here." : "Requests and Battle invites will appear here."}</span>
         </div>
       )}
-      {[...groups.entries()].map(([group, rows]) => (
+      {[...groups.entries()].map(([group, rows], index) => (
         <section key={group} className="soc-inbox-group" aria-label={group}>
-          <h3>{group}</h3>
+          <div className="soc-inbox-group-head">
+            <h3>{group}</h3>
+            {index === 0 && <div className="soc-inbox-toolbar">
+              <button type="button" disabled={pending.size > 0}
+                onClick={() => void act("all", () => socialApi.read(null))}>
+                <CheckCheck size={14} aria-hidden="true" /> Mark all read
+              </button>
+            </div>}
+          </div>
           <ul className="soc-inbox-list">
             {rows.map(n => {
               const person = n.actor;

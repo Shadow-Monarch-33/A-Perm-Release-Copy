@@ -290,7 +290,7 @@ export function V3Shell({
           )}
 
           {signedInId && (
-            <NotificationBell key={signedInId + location.key} viewer={signedInId}
+            <NotificationBell key={signedInId + location.pathname} viewer={signedInId}
               disabled={locked || receded} onSignIn={onSignInForNotifications} />
           )}
 

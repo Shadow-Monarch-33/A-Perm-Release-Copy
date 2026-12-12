@@ -1,5 +1,7 @@
 .v3-notifications { position: relative; display: flex; flex: none; }
 .v3-icon-btn.v3-topbar-notifications {
+  position: relative;
+  overflow: visible;
   border-color: transparent;
   background: var(--v3-green-soft);
   color: var(--v3-green);
@@ -8,6 +10,23 @@
   border-color: transparent;
   background: color-mix(in srgb, var(--v3-green) 21%, var(--v3-surface));
   color: var(--v3-green);
+}
+.v3-notification-badge {
+  position: absolute;
+  inset: -4px -5px auto auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #c62835;
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--v3-surface);
+  font-size: 10px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
 }
 .v3-topbar .v3-notification-panel.soc-shell {
   position: absolute;
@@ -30,19 +49,88 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--v3-line);
-  padding: 8px 12px 8px 16px;
+  padding: 10px 12px 10px 16px;
 }
-.v3-notification-heading h2 { margin: 0; font-size: 1.15rem; }
-.v3-notification-panel .v3-notification-close {
+.v3-notification-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+.v3-topbar .v3-notification-panel button.v3-notification-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v3-muted);
+}
+.v3-topbar .v3-notification-panel button.v3-notification-close:is(:hover,:focus-visible) {
+  background: var(--v3-well);
+  color: var(--v3-ink);
+}
+.v3-notification-body { overflow-y: auto; min-width: 0; padding: 5px 10px 10px; overscroll-behavior: contain; }
+.v3-notification-body .soc-state { min-height: 132px; }
+.v3-notification-body .soc-inbox { gap: 6px; }
+.v3-notification-body .soc-inbox-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 7px;
+}
+.v3-notification-body .soc-inbox-group-head h3 { margin: 0; }
+.v3-notification-body .soc-inbox-toolbar button {
+  min-height: 30px;
   border-color: transparent;
   background: transparent;
-  padding-inline: 8px;
+  padding: 4px 6px;
+  color: var(--v3-ink-2);
 }
-.v3-notification-body { overflow-y: auto; min-width: 0; padding: 10px 16px 14px; overscroll-behavior: contain; }
-.v3-notification-body .soc-state { min-height: 164px; }
-.v3-notification-body .soc-inbox { gap: 10px; }
-.v3-notification-body .soc-inbox-toolbar button { min-height: 31px; }
-.v3-notification-body .soc-inbox .soc-inbox-list li[data-unread="true"] { border-top-color: color-mix(in srgb,var(--v3-green) 32%,var(--v3-line)); }
+.v3-notification-body .soc-inbox-toolbar button:hover { background: var(--v3-well); color: var(--v3-ink); }
+.v3-notification-body .soc-inbox-list li {
+  --avatar-size: 32px;
+  min-height: 57px;
+  padding: 9px 7px 9px 48px;
+  border-top-color: var(--v3-line);
+  column-gap: 5px;
+}
+.v3-notification-body .soc-inbox-list li[data-unread="true"] {
+  background: color-mix(in srgb, var(--v3-green) 5%, transparent);
+}
+.v3-notification-body .soc-inbox-actor { font-size: .82rem; }
+.v3-notification-body .soc-inbox-actor .soc-mini-avatar { inset: 10px auto auto 8px; }
+.v3-notification-body .soc-inbox-copy {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+}
+.v3-notification-body .soc-inbox-copy p { margin: 0; font-size: .8rem; }
+.v3-notification-body .soc-inbox-copy time { white-space: nowrap; font-size: .72rem; }
+.v3-notification-body .soc-inbox-controls { margin-inline-start: 0; padding-top: 6px; }
+.v3-notification-body .soc-inbox-list button.soc-inbox-read {
+  grid-row: 1;
+  min-width: 27px;
+  min-height: 0;
+  padding: 0 4px;
+  align-self: stretch;
+}
+@media (pointer: coarse) {
+  .v3-notification-body .soc-inbox-list button.soc-inbox-read {
+    grid-row: 1 / 3;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .v3-notification-body .soc-inbox-list li[data-unread="true"] .soc-inbox-copy { grid-column: 1; }
+}
 @media (max-width: 600px) {
   .v3-topbar .v3-notification-panel.soc-shell {
     position: fixed;

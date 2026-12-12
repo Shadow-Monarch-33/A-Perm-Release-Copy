@@ -1,31 +1,43 @@
 /* Owner-only identity card: private identity and activity above link sharing. */
 .v3-owner-identity-card {
-  padding: clamp(16px, 2.5vw, 26px);
+  padding: clamp(16px, 2.5vw, 30px);
   border-radius: 14px;
   gap: 18px;
 }
 
 .v3-owner-identity-card .v3-profile-hero-top {
   grid-template-columns: max-content minmax(0, 1fr) auto;
-  align-items: start;
-  gap: clamp(16px, 2.4vw, 28px);
+  align-items: center;
+  gap: clamp(16px, 3vw, 36px);
 }
 
 .v3-owner-identity-card .v3-profile-avatar-lg {
-  width: 88px;
-  height: 88px;
-  font-size: 1.45rem;
+  width: clamp(100px, 9.8vw, 136px);
+  height: clamp(100px, 9.8vw, 136px);
+  font-size: clamp(1.7rem, 3vw, 2.45rem);
 }
 
-.v3-owner-identity-card .v3-profile-hero-summary { gap: 12px; }
+.v3-owner-identity-card .v3-profile-hero-summary { gap: 16px; min-width: 0; }
 .v3-owner-identity-card .v3-profile-meta { margin-top: 7px; }
 .v3-owner-identity-card .v3-profile-bio-preview { margin-top: 9px; }
-.v3-owner-identity-card .v3-profile-name-row h2 { font-size: 1.12rem; }
+.v3-owner-identity-card .v3-profile-name-row h2 {
+  font-size: clamp(1.4rem, 2.35vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.v3-owner-identity-card .v3-profile-owner-handle { font-size: clamp(.9rem, 1.25vw, 1.08rem); }
+.v3-owner-identity-card .v3-profile-meta { font-size: clamp(.83rem, 1.15vw, .98rem); }
+.v3-owner-identity-card :is(.v3-profile-chip, .v3-profile-private-badge, .v3-profile-sync-link) {
+  font-size: clamp(.76rem, 1vw, .89rem);
+}
+.v3-owner-identity-card .v3-profile-chip { padding: 6px 11px; }
 .v3-owner-identity-card .v3-profile-meta,
 .v3-owner-identity-card .v3-profile-bio-preview { max-width: 60ch; overflow-wrap: anywhere; }
 .v3-owner-identity-card .v3-profile-chip:nth-child(2) { background: transparent; }
 
 .v3-owner-actions {
+  align-self: start;
   display: grid;
   justify-items: end;
   align-content: start;
@@ -45,7 +57,8 @@
 }
 
 @media (max-width: 699px) {
-  .v3-owner-identity-card .v3-profile-avatar-lg { width: 74px; height: 74px; }
+  .v3-owner-identity-card .v3-profile-avatar-lg { width: 78px; height: 78px; }
+  .v3-owner-identity-card .v3-profile-hero-summary { gap: 10px; }
 }
 
 .v3-profile-avatar-stack {
@@ -488,3 +501,46 @@ p.v3-profile-note-bubble:focus {
   background: var(--v3-blue-soft);
 }
 .v3-cubing-emoji-grid button:focus-visible { outline: 1px solid var(--v3-blue); outline-offset: 1px; }
+
+/* Size the status stack with the larger profile photo, not the legacy mini card. */
+.v3-owner-identity-card {
+  --profile-status-width: clamp(120px, 10.8vw, 148px);
+  --profile-note-height: clamp(34px, 3vw, 40px);
+  --profile-status-font: clamp(.8rem, 1.15vw, .96rem);
+}
+.v3-owner-identity-card .v3-profile-avatar-stack { gap: 16px; }
+.v3-owner-identity-card .v3-profile-avatar-block { gap: 10px; }
+.v3-owner-identity-card .v3-profile-note-slot {
+  width: var(--profile-status-width);
+  height: var(--profile-note-height);
+  --v3-note-expanded: min(270px, calc(100vw - 54px));
+}
+.v3-owner-identity-card .v3-profile-note-bubble {
+  min-height: var(--profile-note-height);
+  padding-inline: 10px;
+  font-size: var(--profile-status-font);
+}
+.v3-owner-identity-card .v3-profile-note-full { max-width: calc(var(--v3-note-expanded) - 22px); }
+.v3-owner-identity-card .v3-profile-note-sticker { font-size: clamp(18px, 1.8vw, 24px); }
+.v3-owner-identity-card .v3-profile-note-bubble::before {
+  inset-inline-start: calc(var(--profile-status-width) / 2 - 4px);
+}
+.v3-owner-identity-card .v3-profile-note-bubble::after {
+  inset-inline-start: calc(var(--profile-status-width) / 2 - 13px);
+}
+.v3-owner-identity-card .v3-presence-menu .v3-presence-trigger {
+  min-width: calc(var(--profile-status-width) - 12px);
+  min-height: 34px;
+  padding-inline: 10px;
+  gap: 8px;
+  font-size: var(--profile-status-font);
+}
+.v3-owner-identity-card .v3-presence-trigger .v3-presence-mark { width: 10px; height: 10px; }
+.v3-owner-identity-card .v3-profile-activity-label { font-size: var(--profile-status-font); }
+@media (max-width: 699px) {
+  .v3-owner-identity-card { --profile-status-width: 92px; --profile-note-height: 32px; }
+  .v3-owner-identity-card .v3-profile-avatar-stack { gap: 13px; }
+}
+@media (pointer: coarse) {
+  .v3-owner-identity-card .v3-presence-menu .v3-presence-trigger { min-height: 44px; }
+}

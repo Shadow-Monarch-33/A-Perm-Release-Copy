@@ -5,12 +5,17 @@ import { LoadState, useInboxSignal } from "./shared";
 import { useSocialSession } from "./useSocialSession";
 import "./social.css";
 
-export default function NotificationInbox({ viewer, onSignIn }: { viewer: string; onSignIn: () => void }) {
+export default function NotificationInbox({ viewer, onSignIn, onChanged }: { viewer: string; onSignIn: () => void; onChanged?: () => void }) {
   const {state, retry} = useSocialSession(viewer);
   const [revision, setRevision] = useState(0);
   const refresh = () => setRevision(value => value + 1);
 
   useInboxSignal(state === "ready" ? viewer : null, refresh);
+
+  function afterChange() {
+    refresh();
+    onChanged?.();
+  }
 
   if (state === "unavailable") return <LoadState error="Can’t reach your inbox right now." retry={retry} />;
   if (state === "checking") return <LoadState retry={retry}>Opening your inbox…</LoadState>;
@@ -21,5 +26,5 @@ export default function NotificationInbox({ viewer, onSignIn }: { viewer: string
       <button type="button" className="soc-primary" onClick={onSignIn}>Sign in</button>
     </div>
   );
-  return <Inbox viewer={viewer} revision={revision} onChanged={refresh} onSignIn={onSignIn} compact />;
+  return <Inbox viewer={viewer} revision={revision} onChanged={afterChange} onSignIn={onSignIn} compact />;
 }

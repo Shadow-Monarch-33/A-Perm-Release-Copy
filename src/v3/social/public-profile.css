@@ -1,7 +1,7 @@
 /* Read-only projection of the owner workspace. Relationship controls stay Social. */
 .soc-cuber-profile .v3-me-head-controls a { text-decoration: none; }
 .soc-cuber-profile .v3-profile-hero-card { min-block-size: 208px; }
-.soc-cuber-profile .v3-profile-hero-top { align-self: start; }
+.soc-cuber-profile .v3-profile-hero-top { align-self: center; }
 .soc-cuber-profile .soc-cuber-actions { padding: 0; gap: 0; }
 .soc-cuber-profile .soc-cuber-calendar-masked .v3-practice-calendar { opacity: .52; }
 .soc-cuber-profile .soc-cuber-calendar-masked .v3-practice-calendar-footer { visibility: hidden; }

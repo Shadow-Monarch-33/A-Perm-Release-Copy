@@ -138,6 +138,7 @@ export const socialApi = {
   act: (target: string, action: Action) =>
     call<void>("social_act", { p_target: target, p_action: action }),
   declineInvite: (id: string) => call<void>("social_decline_invite", { p_id: id }),
+  unreadCount: () => call<number>("social_unread_count"),
   inbox: (offset = 0) => observePeople(() => call<Notice[]>("social_inbox", { p_offset: offset }), notices => notices.map(n => n.actor)),
   read: (id: string | null) => call<void>("social_mark_read", { p_id: id }),
 };
