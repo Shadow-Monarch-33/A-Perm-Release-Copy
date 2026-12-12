@@ -40,6 +40,15 @@ describe("shared social interactions",()=>{
     expect(workingRelation("a",server)).toBeUndefined();
     expect(server.relationship.following).toBe("pending");
   });
+  it("predicts mutual follow-back for pending or accepted incoming follows", () => {
+    const p = person("private", "private");
+    for (const followsYou of ["pending", "accepted"] as const) {
+      p.relationship = { ...p.relationship, followsYou };
+      expect(predictRelationship(p, "follow")).toMatchObject({ following: "accepted", followsYou: "accepted", friend: "friends" });
+    }
+    p.relationship = { ...p.relationship, followsYou: "accepted", following: "accepted", friend: "friends", legacyFriend: false };
+    expect(predictRelationship(p, "unfollow")).toMatchObject({ following: "none", friend: "none" });
+  });
   it("removing friendship and following affect independent axes",()=>{
     const p=person("pal");p.relationship={...p.relationship,friend:"friends",following:"accepted"};
     expect(predictRelationship(p,"remove_friend")).toMatchObject({friend:"none",following:"accepted"});

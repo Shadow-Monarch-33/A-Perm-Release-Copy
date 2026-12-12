@@ -82,6 +82,19 @@ Before enabling accounts in production:
 3. Set the Auth Site URL and exact application redirect allowlist to the deployed A Perm origin (including its root path). Register the hosted Supabase callback (`https://<project-ref>.supabase.co/auth/v1/callback`) with each provider. Use OAuth clients separate from local development. Store provider secrets in Supabase Auth, never in Vite/Vercel frontend environment variables. Enable the relevant `VITE_SUPABASE_OAUTH_GOOGLE` / `VITE_SUPABASE_OAUTH_GITHUB` flag only once its provider is configured.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel and add the exact `https://<project-ref>.supabase.co` origin to `vercel.json` `connect-src`.
 
+#### Hosted Social and Friend Battle
+
+Apply the private Social bootstrap migration before serving the new frontend. Opening Social for an account with a username creates a private, non-searchable profile; the search toggle remains opt-in in Social → Privacy.
+
+Friend Battle notifications are disabled by default. To enable them on an environment that already has working rooms and hosted authentication:
+
+1. Deploy the `social-battle` Edge Function with `--no-verify-jwt`. The function itself verifies the user's Supabase access token against Auth and checks the friendship and blocks on the server before creating or joining a room.
+2. On that Supabase project only, set `APERM_SOCIAL_BATTLE_ORIGIN` to the exact HTTPS app origin and `APERM_SOCIAL_BATTLE_WORKER_URL` to the exact HTTPS Race Worker origin, both without a path or trailing slash. Keep the isolated local test flag off.
+3. Rebuild the frontend with `VITE_SOCIAL_BATTLE_ENABLED=true` only after the function is ready. Verify two signed-in friends can send and accept an invite from the top-bar bell, and that signed-out users and nonfriends cannot send or accept one.
+
+If the Race host rejects requests from Supabase egress, enable the signed browser room handoff. Provision the same new random server-only key as `SOCIAL_ROOM_PROOF_KEY` on the Worker and `APERM_SOCIAL_ROOM_PROOF_KEY` on Supabase, then build with `VITE_SOCIAL_ROOM_PROOF=true`. No key goes in Vite or git. The signed receipt binds the room to the sender and recipient for two minutes; Supabase still authenticates the caller and checks the underlying friendship. Verify that a tampered receipt is rejected and the intended invitee joins the same room.
+
+
 #### Local Google and GitHub sign-in
 
 - Use `http://127.0.0.1:6152/` (or the older `http://127.0.0.1:6122/`) for the app preview. The app returns to `/?aperm_auth_callback=1`; this app return URL is separate from the provider callback `http://127.0.0.1:55421/auth/v1/callback` registered in Google or GitHub. Do not mix `localhost` with `127.0.0.1` for the app origin. Changes to `auth.additional_redirect_urls` take effect after a local Supabase stop/start using the updated configuration; do not reset the database.

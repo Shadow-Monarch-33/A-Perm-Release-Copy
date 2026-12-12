@@ -68,7 +68,7 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
     expect((await a.c.from("social_inbox_signals").insert({recipient_id:b.id})).error).toBeTruthy();
     expect((await a.c.from("public_cuber_cards").select("*").eq("owner_id",b.id)).data).toEqual([]);
   });
-  it("keeps following/friendship independent; approvals, cancellation, presence and recipient-only inbox updates",async()=>{
+  it("makes accepted reciprocal follows friends; preserves approvals, presence, and recipient-only invalidation",async()=>{
     await save(b,{visibility:"private"});
     await Promise.all([act(a,b,"follow"),act(a,b,"follow")]);
     expect((await profile(a.c,b)).relationship.following).toBe("pending");
@@ -80,26 +80,19 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
     expect(await signal(b)).toBeGreaterThan(before);
     expect((await c.c.from("social_inbox_signals").select("*").eq("recipient_id",b.id)).data).toEqual([]);
     await act(b,a,"accept_follow");
-    expect((await profile(a.c,b))).toMatchObject({limited:false,statusNote:"Cubing now",stats:null,calendar:[],relationship:{following:"accepted",friend:"none"}});
-    await act(b,a,"follow"); // A private; B's separate outgoing direction is pending.
-    expect((await profile(a.c,b)).relationship.followsYou).toBe("pending");
-    await act(a,b,"accept_follow");
-    await act(b,a,"request_friend"); await act(a,b,"decline_friend");
-    expect((await profile(b.c,a)).relationship.friend).toBe("none");
-    await act(a,b,"request_friend"); const preCancel=await signal(b);
-    await act(a,b,"cancel_friend"); expect(await signal(b)).toBeGreaterThan(preCancel);
-    await Promise.all([act(a,b,"request_friend"),act(b,a,"request_friend")]);
+    expect((await profile(a.c,b))).toMatchObject({limited:true,statusNote:"",stats:null,calendar:null,relationship:{following:"accepted",friend:"none"}});
+    await act(b,a,"follow");
+    expect((await profile(a.c,b))).toMatchObject({limited:false,statusNote:"Cubing now",stats:null,calendar:[],relationship:{following:"accepted",followsYou:"accepted",friend:"friends",legacyFriend:false}});
     expect((await people(a,"friends")).filter((p:{id:string})=>p.id===b.id)).toHaveLength(1);
-    expect((await profile(a.c,b)).relationship.friend).toBe("friends");
-    await act(a,b,"unfollow"); expect((await profile(a.c,b))).toMatchObject({relationship:{following:"none",friend:"friends"},calendar:null});
-    await act(b,a,"remove_friend"); expect((await profile(b.c,a)).relationship.following).toBe("accepted");
-    await act(a,b,"request_friend"); await Promise.all([act(b,a,"accept_friend"),act(b,a,"accept_friend")]);
+    await act(a,b,"unfollow");
+    expect((await profile(a.c,b))).toMatchObject({limited:true,relationship:{following:"none",followsYou:"accepted",friend:"none"},calendar:null});
+    await act(a,b,"follow"); // An existing reverse follow immediately re-establishes mutual consent.
     expect((await people(b,"friends")).filter((p:{id:string})=>p.id===a.id)).toHaveLength(1);
-    await act(a,b,"follow"); await act(b,a,"accept_follow");
     await rpc(b.c,"set_cuber_activity",{p_owner_id:b.id,p_mode:"invisible"});
     expect((await profile(a.c,b)).activity).toBe("offline");
   });
   it("projects only synced results, with correct penalties, DNF trim, and separate calendar/stat audiences",async()=>{
+    await save(b,{visibility:"public",statsAudience:"followers",calendarAudience:"everyone"});
     const base=Date.now()-60000;
     const ops=Array.from({length:5},(_,i)=>({opId:randomUUID(),kind:"solve",entityId:"s"+i,mutation:"create",
       payload:{id:"s"+i,eventId:"333",duration:(i+10)*1000,completedAt:base+i,
@@ -109,11 +102,15 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
     expect(got.stats.events[0]).toMatchObject({eventId:"333",count:5,pbMs:10000,ao5Ms:12667,ao12Ms:null,trendMs:[10000,11000,14000,13000]});
     expect(got.calendar[0].count).toBe(5);
     expect(JSON.stringify(got)).not.toContain("NEVER_RETURN_SCRAMBLE");
-    expect((await profile(c.c,b)).stats).toBeNull(); expect((await profile(c.c,b)).calendar).toBeNull();
+    expect((await profile(c.c,b)).stats).toBeNull(); expect((await profile(c.c,b)).calendar[0].count).toBe(5);
     await rpc(b.c,"sync_push",{ops:[{opId:randomUUID(),kind:"solve",entityId:"s2",mutation:"delete"}]});
     expect((await profile(a.c,b)).stats.events[0]).toMatchObject({count:4,ao5Ms:null});
-    await act(b,a,"remove_follower");
+    await save(b,{calendarAudience:"only_me"});
     expect((await profile(a.c,b)).calendar).toBeNull(); expect((await profile(a.c,b)).stats).not.toBeNull();
+    await act(b,a,"remove_follower");
+    expect((await profile(a.c,b)).stats).toBeNull();
+    await save(b,{visibility:"private"});
+    await act(a,b,"follow");
   });
   it("filters selected avatar, applies bilateral blocks to projection/list/search/old links, and preserves handle redirects",async()=>{
     const image=b.id+"/avatar-12345.png";
@@ -146,20 +143,21 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
       expect(await people(a,"search",{p_query:h})).toEqual([]); expect(await people(b,"friends")).toEqual([]);
       expect((await inbox(a)).find((n:{actor:{id:string}})=>n.actor.id===b.id)).toBeUndefined();
       expect((await a.c.storage.from("avatars").download(image)).error).toBeTruthy();
-      await expect(act(a,b,"request_friend")).rejects.toThrow(/unavailable/i);
+      await expect(act(a,b,"follow")).rejects.toThrow(/unavailable/i);
       expect((await people(b,"blocked"))[0].id).toBe(a.id); await act(b,a,"unblock");
       expect((await profile(a.c,b)).relationship).toMatchObject({following:"none",followsYou:"none",friend:"none"});
-      await save(b,{requests:"nobody"});
-      await expect(act(a,b,"request_friend")).rejects.toThrow(/not accepting/i);
-      await save(b,{requests:"followers"}); await expect(act(a,b,"request_friend")).rejects.toThrow(/not accepting/i);
-      await act(a,b,"follow"); await act(b,a,"accept_follow"); await act(a,b,"request_friend");
+      await expect(act(a,b,"request_friend")).rejects.toThrow(/Follow each other/i);
+      await Promise.all([act(a,b,"follow"),act(b,a,"follow")]);
+      expect((await profile(a.c,b)).relationship).toMatchObject({following:"accepted",followsYou:"accepted",friend:"friends",legacyFriend:false});
     } finally { await b.c.storage.from("avatars").remove([image]); }
   });
   it("does not expose private lists; public lists omit people who opted out of discovery, and blocks beat public access",async()=>{
     await save(a,{visibility:"public",discoverable:true,listsAudience:"everyone"});
     await save(c,{visibility:"public",discoverable:true}); await act(c,a,"follow"); await act(d,a,"follow");
-    expect((await people(b,"followers",{p_owner:a.handle})).map((p:{id:string})=>p.id)).not.toContain(d.id);
-    expect((await profile(b.c,a)).counts.followers).toBe(1);
+    const visibleFollowers = (await people(b,"followers",{p_owner:a.handle})).map((p:{id:string})=>p.id);
+    expect(visibleFollowers).toContain(c.id);
+    expect(visibleFollowers).not.toContain(d.id);
+    expect((await profile(b.c,a)).counts.followers).toBe(visibleFollowers.length);
     await act(a,c,"block"); expect(await profile(c.c,a)).toBeNull(); expect(await people(c,"followers",{p_owner:a.handle})).toEqual([]);
     expect((await profile(guest,a)).bio).toBe(""); // signed-out visitors only have the intentional public projection
     const deletedHandle=d.handle;

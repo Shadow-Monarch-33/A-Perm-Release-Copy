@@ -102,7 +102,7 @@ export function Inbox({
       {items.length === 0 && (
         <div className="soc-state">
           <Bell size={25} aria-hidden="true" /><strong>{compact ? "Quiet for now." : "No notifications."}</strong>
-          <span>{compact ? "Friend requests and Battle invites will land here." : "Requests and Battle invites will appear here."}</span>
+          <span>{compact ? "Follow requests and Battle invites will land here." : "Requests and Battle invites will appear here."}</span>
         </div>
       )}
       {[...groups.entries()].map(([group, rows]) => (

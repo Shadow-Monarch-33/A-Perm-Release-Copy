@@ -1,63 +1,50 @@
 import { expect, type Page } from "@playwright/test";
 
-// Reuse the isolated social scenario's authenticated browser contexts and
-// existing mutual friendship. Following remains a separate relationship.
-export async function checkSocialPrivacy(
-  follower: Page,
-  owner: Page,
-  ownerHandle: string,
-) {
+// Reuse the authenticated contexts and mutual follows from the main scenario.
+export async function checkSocialPrivacy(follower: Page, owner: Page, ownerHandle: string, followerHandle: string) {
   await owner.goto("/#/profile/social?tab=privacy");
-  const visibility = owner.getByRole("combobox", {
-    name: "Profile visibility",
-  });
+  const consent = owner.getByRole("checkbox", { name: "Apply these sharing rules when I save" });
+  const visibility = owner.getByRole("combobox", { name: "Profile visibility" });
+  const save = owner.getByRole("button", { name: "Save changes", exact: true });
+  await expect(visibility).toBeVisible();
+  await expect(consent).not.toBeChecked();
   await visibility.click();
   await owner.getByRole("option", { name: "Private", exact: true }).click();
-  await owner
-    .getByRole("button", { name: "Save changes", exact: true })
-    .click();
+  await save.click();
+  await expect(owner.getByRole("alert")).toContainText("Confirm the new sharing rules");
+  await owner.reload();
+  await expect(visibility).toHaveAttribute("data-value", "public");
+  await visibility.click();
+  await owner.getByRole("option", { name: "Private", exact: true }).click();
+  await consent.check();
+  await save.click();
   await expect(owner.getByText("Saved.", { exact: true })).toBeVisible();
   await owner.reload();
   await expect(visibility).toHaveAttribute("data-value", "private");
 
+  await owner.goto("/#/u/" + followerHandle);
+  await owner.getByRole("button", { name: "Following", exact: true }).click();
+  await expect(owner.getByRole("button", { name: "Follow back", exact: true })).toBeVisible();
   await follower.goto("/#/u/" + ownerHandle);
-  const more = follower
-    .getByRole("button", { name: /More actions for/ })
-    .first();
-  await more.click();
-  await follower
-    .getByRole("button", { name: "Unfollow", exact: true })
-    .first()
-    .click();
-  await follower
-    .getByRole("button", { name: "Follow", exact: true })
-    .first()
-    .click();
-  await expect(
-    follower.getByRole("button", {
-      name: "Cancel follow request",
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(follower.getByRole("heading", { name: "Solve stats are private", exact: true })).toBeVisible();
+  await expect(follower.getByRole("button", { name: /^(Challenge|Race by code)$/ })).toHaveCount(0);
+
+  await follower.getByRole("button", { name: "Following", exact: true }).click();
+  await follower.getByRole("button", { name: "Follow", exact: true }).click();
+  await expect(follower.getByRole("button", { name: "Cancel follow request", exact: true })).toBeVisible();
 
   await owner.goto("/#/profile/social?tab=requests");
-  await owner
-    .getByRole("button", { name: "Received follows", exact: true })
-    .click();
-  await owner
-    .getByRole("button", { name: "Approve follow", exact: true })
-    .first()
-    .click();
-  await expect(
-    owner.getByText("No pending followers.", { exact: true }),
-  ).toBeVisible();
+  await expect(owner.getByRole("button", { name: "Follow back", exact: true })).toBeVisible();
+  await owner.getByRole("button", { name: "Approve follow", exact: true }).click();
+  await expect(owner.getByText("No pending followers.", { exact: true })).toBeVisible();
   await follower.reload();
-  await expect(
-    follower
-      .locator(".soc-public-head")
-      .getByText("Following", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    follower.locator(".soc-public-head").getByText("Friends", { exact: true }),
-  ).toBeVisible();
+  await expect(follower.getByRole("button", { name: "Following", exact: true })).toBeVisible();
+  await expect(follower.getByRole("button", { name: /^(Challenge|Race by code)$/ })).toHaveCount(0);
+
+  await owner.goto("/#/u/" + followerHandle);
+  await owner.getByRole("button", { name: "Follow back", exact: true }).click();
+  await expect(owner.getByText("Mutual", { exact: true })).toBeVisible();
+  await follower.reload();
+  await expect(follower.getByText("Mutual", { exact: true })).toBeVisible();
+  await expect(follower.getByLabel("Solve records")).toBeVisible();
 }

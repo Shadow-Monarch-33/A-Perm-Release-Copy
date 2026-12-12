@@ -84,6 +84,7 @@ export default function Aperm3App() {
   const onProfileRoute = isProfilePath(location.pathname);
   const publicCardId = /^\/u\/([^/]+)\/?$/.exec(location.pathname)?.[1];
   const onSocialRoute = /^\/profile\/social\/?$/.test(location.pathname);
+  const onSocialProfileRoute = Boolean(publicCardId && !legacyCardIdPattern.test(publicCardId));
   const isSecondaryRoute = onLegalRoute || Boolean(publicCardId);
   const requestedPeopleTab = new URLSearchParams(location.search).get("tab");
   const peopleTab = peopleTabs.find((tab) => tab === requestedPeopleTab) ?? "discover";
@@ -327,7 +328,7 @@ export default function Aperm3App() {
     (nextMode: V3Mode) => {
       if (activity.isLocked) return;
       publication.flushPending();
-      routerNavigate(nextMode === "me" ? "/profile/social?tab=friends" : pathForV3Mode(nextMode));
+      routerNavigate(nextMode === "me" ? "/profile/social?tab=following" : pathForV3Mode(nextMode));
     },
     [activity.isLocked, publication, routerNavigate],
   );
@@ -447,10 +448,10 @@ export default function Aperm3App() {
     <V3TimerAppearance.Provider value>
     <LivingCubeProvider>
       <V3Shell
-        mode={mode}
+        mode={onSocialProfileRoute ? "me" : mode}
         receded={activity.hasActiveTimer || battleRoomJoined}
-        isSecondaryRoute={isSecondaryRoute}
-        isSocialRoute={onSocialRoute}
+        isSecondaryRoute={isSecondaryRoute && !onSocialProfileRoute}
+        isSocialRoute={onSocialRoute || onSocialProfileRoute}
         locked={activity.isLocked}
         theme={theme}
         profileActivity={profileActivity}

@@ -154,11 +154,13 @@ async function parseJsonResponse<T>(res: Response): Promise<T> {
 export async function createRoomHttp(
   nickname: string,
   eventId: EventId,
+  social?: { actor: string; recipient: string },
 ): Promise<{
   roomCode: string;
   participantId: string;
   participantToken: string;
   state: PublicRoomState;
+  socialProof?: string;
 }> {
   const baseUrl = resolveMultiplayerBaseUrl();
   if (!baseUrl) {
@@ -173,7 +175,7 @@ export async function createRoomHttp(
     res = await fetch(`${baseUrl}/api/rooms`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nickname, eventId }),
+      body: JSON.stringify({ nickname, eventId, ...(social ? { socialActor: social.actor, socialRecipient: social.recipient } : {}) }),
     });
   } catch {
     throw new MultiplayerApiError(

@@ -81,10 +81,8 @@ test("registration claims the username, case-only changes work, and either login
     await expect(page.getByTestId("v3-profile-username")).toHaveText("@" + chosen.toUpperCase());
 
     await page.goto("/#/profile/social");
-    await expect(page.getByRole("heading", { name: "Set up Social", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Handle", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("checkbox", { name: "Show me in cuber search" })).not.toBeChecked();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "@" + chosen.toUpperCase(), exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 

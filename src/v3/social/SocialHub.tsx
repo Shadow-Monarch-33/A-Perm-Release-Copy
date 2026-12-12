@@ -25,11 +25,10 @@ import {
   type SocialProps,
 } from "./shared";
 import { People } from "./People";
-import { Privacy } from "./Privacy";
+import { Privacy, SocialUsernameRequired } from "./Privacy";
 import "./hub.css";
 
 const names = {
-  friends: "Friends",
   following: "Following",
   followers: "Followers",
   requests: "Requests",
@@ -37,12 +36,12 @@ const names = {
   privacy: "Privacy",
   blocked: "Blocked",
 } as const;
-export type SocialTab = keyof typeof names;
+export type SocialTab = keyof typeof names | "friends";
 const requestTypes = [
-  ["incoming_friends", "Received friends"],
-  ["incoming_follows", "Received follows"],
-  ["outgoing_friends", "Sent friends"],
-  ["outgoing_follows", "Sent follows"],
+  ["incoming_follows", "Received"],
+  ["outgoing_follows", "Sent"],
+  ["incoming_friends", "Earlier friend requests"],
+  ["outgoing_friends", "Earlier sent requests"],
 ] as const;
 
 export function SocialHub(props: SocialProps & { initialTab?: SocialTab }) {
@@ -68,24 +67,23 @@ function Hub({
   viewer,
   access,
   onRetryAccess,
-  initialTab = "friends",
+  initialTab = "following",
   ...props
 }: { viewer: string | null; access: SocialAccess; onRetryAccess?: () => void; initialTab?: SocialTab } & SocialProps) {
-  const tab = initialTab;
+  const tab = initialTab === "friends" ? "following" : initialTab;
   const navigate = useNavigate();
   const location = useLocation();
   const [revision, bump] = useState(0);
   const [prefRev, setPrefRev] = useState(0);
   const [saved, setSaved] = useState(false);
+  const requestKind = new URLSearchParams(location.search).get("kind");
   const [requestType, setRequestType] = useState<ListKind>(
-    new URLSearchParams(location.search).get("kind") === "incoming_follows"
-      ? "incoming_follows"
-      : "incoming_friends",
+    requestTypes.find(([kind]) => kind === requestKind)?.[0] ?? "incoming_follows",
   );
   const refresh = () => bump((v) => v + 1);
   const cloudViewer = access === "ready" ? viewer : null;
   const me = useLoad(JSON.stringify([cloudViewer, prefRev]), () =>
-    cloudViewer ? socialApi.me() : Promise.resolve(null),
+    cloudViewer ? socialApi.ensurePrivate() : Promise.resolve(null),
   );
   useInboxSignal(cloudViewer, refresh);
   const active = Boolean(cloudViewer && me.data);
@@ -93,30 +91,25 @@ function Hub({
     JSON.stringify([viewer, active, revision]),
     async () => {
       if (!active) return null;
-      const [friends, follows] = await Promise.all([
+      const [incomingFriends, outgoingFriends, follows] = await Promise.all([
         socialApi.people("incoming_friends"),
+        socialApi.people("outgoing_friends"),
         socialApi.people("incoming_follows"),
       ]);
       return {
-        pending: Boolean(friends.length || follows.length),
-        hasFriends: friends.length > 0,
+        pending: Boolean(incomingFriends.length || follows.length),
+        incomingLegacy: incomingFriends.length > 0,
+        outgoingLegacy: outgoingFriends.length > 0,
       };
     },
   );
-  const select = (t: SocialTab) => {
+  const select = (t: keyof typeof names) => {
     if (t === tab) return;
     setSaved(false);
-    const incomingFollows =
-      t === "requests" && attention.data?.pending && !attention.data.hasFriends;
-    if (t === "requests")
-      setRequestType(incomingFollows ? "incoming_follows" : "incoming_friends");
-    void navigate(
-      "/profile/social?tab=" +
-        t +
-        (incomingFollows ? "&kind=incoming_follows" : ""),
-    );
+    if (t === "requests") setRequestType("incoming_follows");
+    void navigate("/profile/social?tab=" + t);
   };
-  const button = (t: SocialTab, Icon?: LucideIcon, dot = false) => (
+  const button = (t: keyof typeof names, Icon?: LucideIcon, dot = false) => (
     <button
       type="button"
       key={t}
@@ -175,7 +168,7 @@ function Hub({
           <UsersRound size={29} aria-hidden="true" />
           <strong>Find the people you cube with.</strong>
           <p>
-            Sign in to add friends and send Battle invites. You can still solve without an account.
+            Sign in to follow cubers and send Battle invites. You can still solve without an account.
           </p>
           <button className="soc-primary" onClick={props.onSignIn}>
             Sign in
@@ -184,12 +177,11 @@ function Hub({
       ) : me.error || me.data === undefined ? (
         <LoadState error={me.error} retry={me.retry} />
       ) : !me.data ? (
-        <Privacy settings={null} onSave={onSave} />
+        <SocialUsernameRequired />
       ) : (
         <div className="social-desk">
           <aside className="social-rail" aria-label="Social navigation">
             <nav className="social-segments" aria-label="Your connections">
-              {button("friends", UsersRound)}
               {button("following", UserRoundPlus)}
               {button("followers", UserRound)}
               {button("requests", CheckCheck, attention.data?.pending)}
@@ -208,7 +200,7 @@ function Hub({
               <h2 id="social-section-title">{names[tab]}</h2>
               {saved && tab === "privacy" && <span role="status">Saved.</span>}
             </header>
-            {attention.data?.pending && tab === "friends" && (
+            {attention.data?.pending && tab === "following" && (
               <button
                 type="button"
                 className="social-request-callout"
@@ -225,7 +217,10 @@ function Hub({
               <>
                 {tab === "requests" && (
                   <nav className="soc-subnav" aria-label="Request type">
-                    {requestTypes.map(([k, label]) => (
+                    {requestTypes.filter(([k]) => k === requestType ||
+                      (k !== "incoming_friends" && k !== "outgoing_friends") ||
+                      (k === "incoming_friends" ? attention.data?.incomingLegacy : attention.data?.outgoingLegacy)
+                    ).map(([k, label]) => (
                       <button
                         key={k}
                         aria-pressed={requestType === k}
@@ -249,7 +244,7 @@ function Hub({
                   revision={revision}
                   onChanged={refresh}
                   onDiscover={
-                    tab === "friends" || tab === "following"
+                    tab === "following"
                       ? () => select("discover")
                       : undefined
                   }

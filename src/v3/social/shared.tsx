@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useSyncExternalStore, useId, type ReactNode } from "react";
-import { UserRound, RefreshCw, UserRoundPlus, Check, Clock3, Plus, MoreHorizontal, Swords, X } from "lucide-react";
+import { UserRound, RefreshCw, Check, Clock3, Plus, MoreHorizontal, Swords, X } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { ProfileDialog } from "../me/PublicCuberCard";
 import { blobToDataUrl } from "../me/avatarCrop";
@@ -7,7 +7,6 @@ import { ACTIVITY_LABEL } from "../me/publicCuberCards";
 import { useNavigate } from "react-router";
 import {
   socialBattleAvailable,
-  socialBattleUnavailableReason,
   challengeSocialFriend,
 } from "../../multiplayer/socialBattle";
 import { socialApi, type Person, type Action } from "./socialApi";
@@ -224,6 +223,11 @@ export function RelationshipControls({
   const busy = checking || !!working || challenging;
   const r = working?.next || person.relationship;
   const verified = person.relationship;
+  const isMutual = r.following === "accepted" && r.followsYou === "accepted";
+  const verifiedMutual = verified.following === "accepted" && verified.followsYou === "accepted";
+  const isLegacyFriend = r.legacyFriend ?? (r.friend === "friends" && !isMutual);
+  const canChallenge = verifiedMutual;
+  const challengeReady = Boolean(onChallenge || socialBattleAvailable);
   useEffect(() => {
     if (!more) return;
     const outside = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node)) setMore(false); };
@@ -239,7 +243,7 @@ export function RelationshipControls({
   }, [more]);
   async function challenge() {
     if (!viewer) { onSignIn(); return; }
-    if (busy || verified.friend !== "friends") return;
+    if (busy || !canChallenge) return;
     setChallenging(true); setError("");
     try {
       if (onChallenge) await onChallenge(person.id);
@@ -262,32 +266,34 @@ export function RelationshipControls({
   const follow = () => {
     if (r.following === "accepted") buttons.push({ action:"unfollow", label:"Following", hint:"Unfollow", tone:"state" });
     else if (r.following === "pending") buttons.push({ action:"unfollow", label:"Requested", hint:"Cancel follow request", tone:"state" });
-    else buttons.push({ action:"follow", label:r.followsYou === "accepted" ? "Follow back" : "Follow", tone:"accent" });
+    else buttons.push({ action:"follow", label:r.followsYou !== "none" ? "Follow back" : "Follow", tone:"accent" });
   };
-  const friend = () => {
-    if (r.friend === "received") buttons.push({ action:"accept_friend", label:"Accept friend", tone:"accent" }, { action:"decline_friend", label:"Decline request", tone:"quiet" });
-    else if (r.friend === "sent") buttons.push({ action:"cancel_friend", label:"Friend requested", hint:"Cancel friend request", tone:"state" });
-    else if (r.friend !== "friends") buttons.push({ action:"request_friend", label:"Add friend" });
+  const legacyFriendRequest = () => buttons.push(
+    { action:"accept_friend", label:"Accept earlier request", tone:"accent" },
+    { action:"decline_friend", label:"Decline request", tone:"quiet" },
+  );
+  const followRequest = () => {
+    if (r.following === "none") buttons.push({ action:"follow", label:"Follow back", tone:"accent" });
+    buttons.push({ action:"accept_follow", label:"Approve follow" }, { action:"decline_follow", label:"Decline follow", tone:"quiet" });
   };
-  const followRequest = () => buttons.push({ action:"accept_follow", label:"Approve follow", tone:"accent" }, { action:"decline_follow", label:"Decline follow", tone:"quiet" });
   const notice = kind?.startsWith("notice_");
   const blocked = kind === "blocked";
   if (blocked) buttons.push({ action:"unblock", label:"Unblock", confirm:"They’ll be able to interact with you again, subject to your privacy settings." });
   else if (kind === "notice_follow" || kind === "incoming_follows") { if (r.followsYou === "pending") followRequest(); }
-  else if (kind === "notice_friend" || kind === "incoming_friends") { if (r.friend === "received" || working) friend(); }
+  else if (kind === "notice_friend" || kind === "incoming_friends") { if (r.friend === "received" || working) legacyFriendRequest(); }
   else if (kind === "notice_follower") follow();
   else if (kind === "outgoing_friends") buttons.push({ action:"cancel_friend", label:"Cancel request" });
   else if (kind === "outgoing_follows") buttons.push({ action:"unfollow", label:"Cancel follow request" });
-  else { follow(); friend(); }
+  else follow();
   if (!blocked && !notice && viewer) {
     if (r.following === "accepted") extra.push({action:"unfollow", label:"Unfollow"});
-    if (r.friend === "friends") extra.push({action:"remove_friend", label:"Remove friend", confirm:"This removes your friendship, but doesn’t change who you follow."});
+    if (isLegacyFriend) extra.push({action:"remove_friend", label:"Remove earlier friendship", confirm:"This removes the earlier friendship, but doesn’t change who you follow."});
     if (r.friend === "sent") extra.push({action:"cancel_friend", label:"Cancel friend request"});
     if (r.followsYou === "accepted" && (full || kind === "followers")) extra.push({action:"remove_follower", label:"Remove follower", confirm:"They’ll no longer have follower access to your profile."});
     extra.push({action:"block", label:"Block", confirm:"This removes your connections, requests and invitations. Neither of you will be able to view the other’s profile."});
   }
   const btn = (c: Control, overflow = false) => {
-    const Icon = c.action === "follow" ? Plus : c.action === "request_friend" ? UserRoundPlus : c.label === "Requested" || c.action === "cancel_friend" ? Clock3 : ["unfollow","accept_follow","accept_friend"].includes(c.action) ? Check : c.action.startsWith("decline") ? X : undefined;
+    const Icon = c.action === "follow" ? Plus : c.label === "Requested" || c.action === "cancel_friend" ? Clock3 : ["unfollow","accept_follow","accept_friend"].includes(c.action) ? Check : c.action.startsWith("decline") ? X : undefined;
     return <button key={c.action} type="button" data-social-action={c.action} data-tone={c.tone}
       disabled={busy} title={c.hint} aria-label={c.label === "Requested" ? c.hint : undefined}
       onClick={() => { if (!viewer) onSignIn(); else if (c.confirm) { setMore(false); setConfirm(c); } else void apply(c); }}>
@@ -297,8 +303,16 @@ export function RelationshipControls({
   return <div className="soc-actions soc-relations" data-relationship-for={person.id} aria-busy={busy}>
     {!checking && <>
     {buttons.map(c => btn(c))}
-    {r.friend === "friends" && !blocked && !notice && <span className="soc-friend-mark"><Check size={13} aria-hidden="true"/> Friends</span>}
-    {verified.friend === "friends" && !blocked && !notice && <button type="button" className="soc-challenge" disabled={busy || !socialBattleAvailable} title={!socialBattleAvailable ? socialBattleUnavailableReason : undefined} onClick={() => void challenge()}><Swords size={15} aria-hidden="true"/>{challenging ? "Opening Battle…" : "Challenge"}</button>}
+    {(isMutual || isLegacyFriend) && !blocked && !notice && <span className="soc-friend-mark"><Check size={13} aria-hidden="true"/> {isMutual ? "Mutual" : "Friends"}</span>}
+    {canChallenge && !blocked && !notice && (
+      <button type="button" className="soc-challenge" disabled={busy} onClick={() => {
+        if (challengeReady) void challenge();
+        else navigate("/race/battle");
+      }}>
+        <Swords size={15} aria-hidden="true" />
+        {challenging ? "Opening Battle…" : challengeReady ? "Challenge" : "Race by code"}
+      </button>
+    )}
     {extra.length > 0 && <div className="soc-more-wrap" ref={menu}>
       <button type="button" ref={trigger} aria-expanded={more} aria-controls={menuId} onClick={() => setMore(!more)}
         className="soc-action-more" aria-label={"More actions for " + (person.displayName || person.handle)}>
@@ -306,7 +320,6 @@ export function RelationshipControls({
       </button>
       {more && <div className="soc-action-menu" id={menuId} aria-label="More actions">{extra.map(c => btn(c, true))}</div>}
     </div>}
-    {verified.friend === "friends" && !socialBattleAvailable && !notice && !blocked && full && <small className="soc-battle-note">{socialBattleUnavailableReason} <a href="#/race">Open Race</a></small>}
     {error && <small className="soc-action-error" role="alert">{error}</small>}
     </>}
     {confirm && <ProfileDialog title={confirm.label + "?"} onClose={() => {setConfirm(null); trigger.current?.focus();}}>

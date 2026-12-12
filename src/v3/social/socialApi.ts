@@ -6,6 +6,7 @@ export type Settings = {
   id: string;
   handle: string;
   username?: string;
+  sharingPolicy?: "legacy" | "profile";
   displayName: string;
   visibility: "public" | "private";
   discoverable: boolean;
@@ -20,6 +21,7 @@ export type Relation = {
   followsYou: "none" | "pending" | "accepted";
   friend: "none" | "sent" | "received" | "friends";
   isSelf: boolean;
+  legacyFriend?: boolean;
 };
 export type Person = {
   id: string;
@@ -54,6 +56,14 @@ export type Action =
   | "remove_friend"
   | "block"
   | "unblock";
+export type ProfileStatsPeriod = "all" | "30d" | "7d";
+export type PublicStatsEvent = {
+  eventId: string;
+  count: number;
+  pbMs: number | null;
+  ao5Ms: number | null;
+  ao12Ms: number | null;
+};
 export type PublicProfile = Person & {
   visibility: "public" | "private";
   limited: boolean;
@@ -64,14 +74,8 @@ export type PublicProfile = Person & {
   statusNote?: string;
   counts: { followers: number; following: number; friends: number } | null;
   stats: {
-    events: {
-      eventId: string;
-      count: number;
-      pbMs: number | null;
-      ao5Ms: number | null;
-      ao12Ms: number | null;
-      trendMs: number[];
-    }[];
+    events: (PublicStatsEvent & { trendMs: number[] })[];
+    periods?: Record<ProfileStatsPeriod, PublicStatsEvent[]>;
     practiceSessions: number;
   } | null;
   calendar: { day: string; count: number }[] | null;
@@ -112,7 +116,10 @@ export function friendlyRpcError(error: { message?: string; code?: string }): st
 }
 export const socialApi = {
   me: () => call<Settings | null>("social_me"),
-  save: (settings: Omit<Settings, "id">) =>
+  ensurePrivate: () => call<Settings | null>("social_ensure_private"),
+  setDiscoverable: (enabled: boolean) =>
+    call<boolean>("social_set_discoverable", { p_enabled: enabled }),
+  save: (settings: Partial<Omit<Settings, "id" | "sharingPolicy">> & { useProfileSharing?: boolean }) =>
     call<Settings>("social_save", { p_settings: settings }),
   profile: (handle: string) =>
     observePeople(() => call<PublicProfile | null>("social_profile", { p_handle: handle }), p => p ? [p] : []),

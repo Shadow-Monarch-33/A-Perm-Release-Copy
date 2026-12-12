@@ -22,8 +22,8 @@ it.skipIf(process.env.RUN_SOCIAL_BATTLE_TESTS !== "1")("sends a real local Battl
   }
   try {
     const [a,b,c] = await Promise.all([user(1),user(2),user(3)]);
-    expect((await a.client.rpc("social_act",{p_target:b.id,p_action:"request_friend"})).error).toBeNull();
-    expect((await b.client.rpc("social_act",{p_target:a.id,p_action:"accept_friend"})).error).toBeNull();
+    expect((await a.client.rpc("social_act",{p_target:b.id,p_action:"follow"})).error).toBeNull();
+    expect((await b.client.rpc("social_act",{p_target:a.id,p_action:"follow"})).error).toBeNull();
     const send=(jwt:string,action:string,subject:string)=>fetch(url+"/functions/v1/social-battle",{method:"POST",headers:{Authorization:"Bearer "+jwt,"Content-Type":"application/json"},body:JSON.stringify({action,subject,nickname:"SwiftCuber123"})});
     expect((await send(a.jwt,"send",c.id)).status).toBe(409);
     const sent=await send(a.jwt,"send",b.id);

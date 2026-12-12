@@ -59,7 +59,7 @@ test.describe("Social V1 against the isolated Auth and database", () => {
         if (activate) {
           const profile = await client.rpc("social_save", { p_settings: {
           handle, displayName, visibility: "public", discoverable: true,
-          statsAudience: "friends", calendarAudience: "friends", presenceAudience: "only_me",
+          statsAudience: "followers", calendarAudience: "followers", presenceAudience: "only_me",
           listsAudience: "friends", requests: "everyone",
         } });
           if (profile.error) throw profile.error;
@@ -72,7 +72,7 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       const cp = await onboarding.newPage();
       await login(cp, c.email, c.password);
       await cp.getByRole("navigation", { name: "Mobile modes" }).getByRole("button", { name: "Social", exact: true }).click();
-      await expect(cp.getByRole("heading", { name: "Set up Social" })).toBeVisible();
+      await expect(cp.getByRole("heading", { name: "Set your username" })).toBeVisible();
       await expect(cp.getByRole("link", { name: "Set username in Profile" })).toBeVisible();
       await expect(cp.getByRole("textbox", { name: "Handle", exact: true })).toHaveCount(0);
       await expect(cp.getByRole("textbox", { name: "Display name", exact: true })).toHaveCount(0);
@@ -80,15 +80,28 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       const claim = await c.client.rpc("account_set_username", { p_username: c.handle });
       if (claim.error) throw claim.error;
       await cp.reload();
-      await expect(cp.getByRole("checkbox", { name: "Show me in cuber search" })).not.toBeChecked();
-      await cp.getByRole("button", { name: "Continue", exact: true }).click();
-      await expect(cp.getByRole("heading", { name: "Friends", exact: true })).toBeVisible();
+      await expect(cp.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
+      await expect(cp.getByRole("heading", { name: "Following", exact: true })).toBeVisible();
       expect(await cp.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       const createdIdentity = await c.client.rpc("social_me");
-      expect(createdIdentity.data).toMatchObject({ handle: c.handle, displayName: c.handle, visibility: "private", discoverable: false, statsAudience: "only_me", calendarAudience: "only_me", presenceAudience: "only_me", listsAudience: "only_me" });
+      expect(createdIdentity.data).toMatchObject({ handle: c.handle, displayName: c.handle, visibility: "private", discoverable: false, statsAudience: "friends", calendarAudience: "friends", presenceAudience: "friends", listsAudience: "only_me", sharingPolicy: "profile" });
       await cp.goto("/#/profile/social?tab=privacy");
       await expect(cp.getByRole("textbox", { name: "Display name", exact: true })).toHaveValue(c.handle);
+      await expect(cp.getByRole("checkbox", { name: "Apply these sharing rules when I save" })).toHaveCount(0);
       await expect(cp.getByRole("combobox", { name: "Profile visibility", exact: true })).toBeVisible();
+      const discoverability = cp.getByRole("checkbox", { name: "Show me in cuber search" });
+      await expect(discoverability).not.toBeChecked();
+      expect((await a.client.rpc("social_people", { p_kind: "search", p_query: c.handle })).data).toEqual([]);
+      await discoverability.click();
+      await expect(discoverability).toBeChecked();
+      await expect.poll(async () => (await a.client.rpc("social_people", { p_kind: "search", p_query: c.handle })).data).toMatchObject([{handle: c.handle}]);
+      await cp.reload();
+      await expect(discoverability).toBeChecked();
+      await discoverability.click();
+      await expect(discoverability).not.toBeChecked();
+      await cp.reload();
+      await expect(discoverability).not.toBeChecked();
+      expect((await a.client.rpc("social_people", { p_kind: "search", p_query: c.handle })).data).toEqual([]);
       const closedProfile = await c.client.rpc("social_save", {
         p_settings: { requests: "nobody", discoverable: false, visibility: "public" },
       });
@@ -146,14 +159,20 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await found.press("Enter");
       await expect(ap).toHaveURL(new RegExp(`/u/${b.handle}`));
       await expect(ap.getByRole("heading", { name: b.displayName, exact: true })).toBeVisible();
+      await expect(ap.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+      await expect(ap.getByRole("heading", { name: "Solve stats are private", exact: true })).toBeVisible();
+      await expect(ap.getByRole("heading", { name: "Practice activity", exact: true })).toBeVisible();
+      await expect(ap.getByRole("region", { name: /Practice activity calendar for/ })).toHaveCount(0);
+      await expect(ap.getByRole("button", { name: "Edit profile", exact: true })).toHaveCount(0);
+      await expect(ap.getByRole("heading", { name: "Analytics", exact: true })).toHaveCount(0);
       await ap.getByRole("button", { name: "Follow", exact: true }).first().click();
-      await ap.getByRole("button", { name: "Add friend", exact: true }).click();
+      await expect(ap.getByRole("button", { name: "Add friend", exact: true })).toHaveCount(0);
       await secondTab.goto(`/#/u/${b.handle}`);
       await expect(secondTab.getByRole("heading", { name: b.displayName, exact: true })).toBeVisible();
 
       await bp.goto("/#/profile/social?tab=friends");
       await bp.getByTestId("v3-topbar-notifications").click();
-      const request = bp.getByRole("button", { name: /^Accept( friend| request)?$/i }).first();
+      const request = bp.getByRole("button", { name: "Follow back", exact: true }).first();
       await expect(request).toBeVisible();
       await bp.screenshot({ path: info.outputPath("social-action-inbox-mobile.png"), fullPage: true });
       await request.click();
@@ -161,23 +180,46 @@ test.describe("Social V1 against the isolated Auth and database", () => {
         await a.client.rpc("social_profile", { p_handle: b.handle })
       ).data?.relationship?.friend).toBe("friends");
 
-      await expect(secondTab.getByRole("button", { name: "Challenge", exact: true })).toBeVisible({ timeout: 20000 });
+      await expect(secondTab.getByRole("button", { name: /^(Challenge|Race by code)$/ })).toBeVisible({ timeout: 20000 });
+      await expect(secondTab.getByLabel("Solve records")).toBeVisible();
+      await secondTab.getByRole("tab", { name: "7 days", exact: true }).click();
+      await expect(secondTab.getByLabel("Solve records").getByText("Period Solves")).toBeVisible();
+      await expect(secondTab.getByRole("region", { name: /Practice activity calendar for/ })).toBeVisible();
+      const socialNav = secondTab.getByRole("navigation", { name: "Primary modes" }).getByRole("button", { name: "Social", exact: true });
+      await expect(socialNav).toHaveAttribute("aria-current", "page");
+      let reloadStarted = false;
+      let resumeProfile!: () => void;
+      const pendingProfile = new Promise<void>((resolve) => { resumeProfile = resolve; });
+      await secondTab.route("**/rest/v1/rpc/social_profile", async (route) => {
+        reloadStarted = true;
+        await pendingProfile;
+        await route.continue();
+      }, { times: 1 });
+      try {
+        await secondTab.evaluate(() => window.dispatchEvent(new Event("focus")));
+        await expect.poll(() => reloadStarted).toBe(true);
+        await expect(secondTab.getByRole("heading", { name: b.displayName, exact: true })).toBeVisible();
+        await expect(secondTab.getByRole("region", { name: /Practice activity calendar for/ })).toBeVisible();
+      } finally {
+        resumeProfile();
+      }
+      await expect(secondTab.getByText("3×3 main. Working on cleaner F2L and a sub-12 average.")).toHaveCount(0);
       await ap.goto(`/#/u/${c.handle}`);
       const endpoint = "**/rest/v1/rpc/social_act";
       let releaseMutation!: () => void;
       const heldMutation = new Promise<void>((resolve) => { releaseMutation = resolve; });
       await ap.route(endpoint, async (route) => {
         await heldMutation;
-        await route.continue();
+        await route.fulfill({ status: 400, json: { code: "P0001", message: "Could not follow. Try again." } });
       }, { times: 1 });
-      await ap.getByRole("button", { name: "Add friend", exact: true }).click();
+      await ap.getByRole("button", { name: "Follow", exact: true }).click();
       try {
-        await expect(ap.getByRole("button", { name: "Friend requested", exact: true })).toBeVisible();
+        await expect(ap.getByRole("button", { name: "Following", exact: true })).toBeDisabled();
       } finally {
         releaseMutation();
       }
-      await expect(ap.getByText(/not accepting friend requests/i)).toBeVisible();
-      await expect(ap.getByRole("button", { name: "Add friend", exact: true })).toBeVisible();
+      await expect(ap.getByText("Could not follow. Try again.")).toBeVisible();
+      await expect(ap.getByRole("button", { name: "Follow", exact: true })).toBeVisible();
       const afterFailure = await a.client.rpc("social_profile", { p_handle: c.handle });
       expect(afterFailure.data.relationship.friend).toBe("none");
       await ap.goto(`/#/u/${b.handle}`);
@@ -241,36 +283,7 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await expect(visitor.locator("#timer")).toBeVisible();
       await expect(visitor.getByTestId("v3-topbar-signup-btn")).toBeVisible();
 
-      await checkSocialPrivacy(ap, bp, b.handle);
-
-      // Remove a friendship without removing the independent, approved follow.
-      await ap.getByRole("button", { name: /more actions for/i }).first().click();
-      await ap.getByRole("button", { name: "Remove friend", exact: true }).click();
-      const remove = ap.getByRole("dialog", { name: "Remove friend?" });
-      const confirmRemoval = remove.getByRole("button", { name: "Remove friend", exact: true });
-      let releaseProfile!: () => void;
-      const pausedProfile = new Promise<void>((resolve) => { releaseProfile = resolve; });
-      await ap.route("**/rest/v1/rpc/social_profile", async (route) => {
-        await pausedProfile;
-        await route.continue();
-      }, { times: 1 });
-      await ap.evaluate(() => window.dispatchEvent(new Event("focus")));
-      try {
-        await expect(ap.getByText("Checking profile access…", { exact: true })).toBeAttached();
-        await expect(ap.getByRole("heading", { name: "Solve stats", exact: true })).toHaveCount(0);
-        await expect(confirmRemoval).toBeVisible();
-        await expect(confirmRemoval).toBeDisabled();
-      } finally {
-        releaseProfile();
-      }
-      await confirmRemoval.click();
-      await expect(ap.locator(".soc-public-head").getByText("Following", { exact: true })).toBeVisible();
-      await expect(ap.getByRole("button", { name: "Challenge", exact: true })).toHaveCount(0);
-
-      await ap.getByRole("button", { name: "Add friend", exact: true }).click();
-      await expect(ap.getByRole("button", { name: "Friend requested", exact: true })).toBeVisible();
-      await ap.getByRole("button", { name: "Friend requested", exact: true }).click();
-      await expect(ap.getByRole("button", { name: "Add friend", exact: true })).toBeVisible();
+      await checkSocialPrivacy(ap, bp, b.handle, a.handle);
 
       await bp.goto(`/#/u/${a.handle}`);
       await bp.getByRole("button", { name: /more actions for/i }).first().click();

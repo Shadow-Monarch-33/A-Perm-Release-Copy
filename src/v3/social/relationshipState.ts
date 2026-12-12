@@ -3,14 +3,18 @@ import type { Action, Person, Relation } from "./socialApi";
 /** Temporary UI state only. Never use this projection to authorize data or Battle. */
 export function predictRelationship(person: Pick<Person, "relationship" | "visibility">, action: Action): Relation {
   const r = person.relationship;
+  const mutual = r.following === "accepted" && r.followsYou === "accepted";
+  const legacy = r.legacyFriend ?? (r.friend === "friends" && !mutual);
   switch (action) {
-    case "follow": return { ...r, following: person.visibility === "public" ? "accepted" : "pending" };
-    case "unfollow": return { ...r, following: "none" };
-    case "accept_follow": return { ...r, followsYou: "accepted" };
-    case "decline_follow": case "remove_follower": return { ...r, followsYou: "none" };
+    case "follow": return r.followsYou !== "none"
+      ? { ...r, following: "accepted", followsYou: "accepted", friend: "friends" }
+      : { ...r, following: person.visibility === "public" ? "accepted" : "pending" };
+    case "unfollow": return { ...r, following: "none", friend: mutual && !legacy ? "none" : r.friend };
+    case "accept_follow": return { ...r, followsYou: "accepted", friend: r.following === "accepted" ? "friends" : r.friend };
+    case "decline_follow": case "remove_follower": return { ...r, followsYou: "none", friend: mutual && !legacy ? "none" : r.friend };
     case "request_friend": return { ...r, friend: r.friend === "received" ? "friends" : "sent" };
-    case "accept_friend": return { ...r, friend: "friends" };
-    case "cancel_friend": case "decline_friend": case "remove_friend": return { ...r, friend: "none" };
+    case "accept_friend": return { ...r, friend: "friends", legacyFriend: true };
+    case "cancel_friend": case "decline_friend": case "remove_friend": return { ...r, friend: mutual ? "friends" : "none", legacyFriend: false };
     default: return r;
   }
 }

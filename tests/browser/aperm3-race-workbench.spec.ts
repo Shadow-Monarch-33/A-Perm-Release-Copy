@@ -185,7 +185,7 @@ test("the signed-in notification shortcut stays in the global top bar", async ({
   const bar = page.locator(".v3-topbar");
   const bell = bar.getByRole("button", { name: "Notifications", exact: true });
   await expect(bell).toBeInViewport();
-  await expect(page.getByRole("link", { name: "Race a friend" })).toHaveAttribute("href", "#/profile/social?tab=friends");
+  await expect(page.getByRole("link", { name: "Race a friend" })).toHaveAttribute("href", "#/profile/social?tab=following");
   expect(await bar.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await bell.click();
   await expect(page).toHaveURL(/#\/race$/);

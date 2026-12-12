@@ -76,6 +76,24 @@ function withCors(
   });
 }
 
+const inviteUuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+async function withSocialRoomProof(response: Response, input: Record<string, unknown>, code: string, secret?: string) {
+  const actor = input.socialActor;
+  const recipient = input.socialRecipient;
+  if (!secret || !response.ok || typeof actor !== "string" || typeof recipient !== "string" ||
+      !inviteUuid.test(actor) || !inviteUuid.test(recipient) || actor === recipient) return response;
+  const expires = Math.floor(Date.now() / 1000) + 120;
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const data = encoder.encode([actor.toLowerCase(), recipient.toLowerCase(), code, expires].join(":"));
+  const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, data));
+  const signature = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+  return Response.json({ ...await response.json() as object, socialProof: expires + "." + signature }, {
+    status: response.status, headers: { "Cache-Control": "no-store" },
+  });
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
@@ -158,7 +176,7 @@ export default {
           }),
         });
         if (res.status !== 409) {
-          return withCors(res, origin, env);
+          return withCors(await withSocialRoomProof(res, parsed, roomCode, env.SOCIAL_ROOM_PROOF_KEY), origin, env);
         }
       }
       return withCors(

@@ -46,4 +46,5 @@ export interface WorkerEnv {
   ENVIRONMENT?: string;
   APP_VERSION?: string;
   ADMIN_MODERATION_TOKEN?: string;
+  SOCIAL_ROOM_PROOF_KEY?: string;
 }

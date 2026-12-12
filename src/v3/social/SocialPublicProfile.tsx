@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Box, Flag, LockKeyhole, Route, X } from "lucide-react";
+import { ArrowLeft, Flame, LockKeyhole, X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { getPuzzle, isEventId } from "../../core/events";
 import { formatTime } from "../../core/timer";
-import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import {
   ProfileActivityAvatar,
   ProfileActivityLabel,
 } from "../me/PublicCuberCard";
 import { PracticeActivityCalendar } from "../me/PracticeActivityCalendar";
 import type { ActivityDayCell } from "../me/profileInsights";
-import { ProfileTrendChart } from "../me/ProfileTrendChart";
 import {
   Avatar,
   LoadState,
@@ -19,129 +17,104 @@ import {
   useLoad,
   type SocialProps,
 } from "./shared";
-import { socialApi, type Action, type PublicProfile } from "./socialApi";
+import { socialApi, type Action, type ProfileStatsPeriod, type PublicProfile } from "./socialApi";
 import { People } from "./People";
+import "../me/profileWorkspace.css";
 import "./public-profile.css";
-const puzzle = (id: string) => (isEventId(id) ? getPuzzle(id).shortName : id);
-function Stats({ stats }: { stats: NonNullable<PublicProfile["stats"]> }) {
+const puzzle = (id: string) => (isEventId(id) ? getPuzzle(id).name : id);
+const periodOptions = [["all", "All time"], ["30d", "30 days"], ["7d", "7 days"]] as const;
+const msPerDay = 86_400_000;
+
+function Records({ stats }: { stats: PublicProfile["stats"] }) {
+  const [period, setPeriod] = useState<ProfileStatsPeriod>("all");
   const [choice, setChoice] = useState("");
-  const event =
-    stats.events.find((e) => e.eventId === choice) || stats.events[0];
-  return (
-    <section className="soc-pane soc-public-stats">
-      <header className="soc-panel-head">
-        <h2>Solve stats</h2>
-        {event && (
-          <ChoiceSelect
-            aria-label="Stats puzzle"
-            value={event.eventId}
-            onValueChange={setChoice}
-          >
-            {stats.events.map((e) => (
-              <ChoiceOption key={e.eventId} value={e.eventId}>
-                {puzzle(e.eventId)}
-              </ChoiceOption>
-            ))}
-          </ChoiceSelect>
-        )}
-      </header>
-      {event ? (
-        <>
-          <dl className="soc-stat-strip">
-            {[
-              ["Solves", event.count],
-              ["PB", event.pbMs === null ? "—" : formatTime(event.pbMs)],
-              ["Ao5", event.ao5Ms === null ? "—" : formatTime(event.ao5Ms)],
-              ["Ao12", event.ao12Ms === null ? "—" : formatTime(event.ao12Ms)],
-            ].map(([k, v]) => (
-              <div key={k} data-metric={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          {event.trendMs.length > 1 && (
-            <ProfileTrendChart
-              points={event.trendMs.map((ms, i) => ({
-                ms,
-                index: i + 1,
-                ao5: null,
-              }))}
-            />
-          )}
-        </>
-      ) : (
-        <p>No synced solves to show yet.</p>
-      )}
-      {stats.practiceSessions > 0 && (
-        <p>
-          {stats.practiceSessions} training session
-          {stats.practiceSessions === 1 ? "" : "s"}
-        </p>
-      )}
-    </section>
-  );
+  const events = stats?.periods?.[period] ?? (period === "all" ? stats?.events : undefined) ?? [];
+  const event = events.find((row) => row.eventId === choice) ?? events[0];
+  const total = events.reduce((count, row) => count + row.count, 0);
+  const format = (value: number | null) => value === null ? "—" : formatTime(value);
+  return <>
+    <div className="v3-profile-controls-bar">
+      <div className="v3-segmented" role="tablist" aria-label="Profile stats period">
+        {periodOptions.map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={id === period}
+            className={`v3-seg-btn ${id === period ? "is-active" : ""}`}
+            disabled={!stats || (id !== "all" && !stats.periods)}
+            onClick={() => setPeriod(id)}>{label}</button>
+        ))}
+      </div>
+      {event && <div className="v3-profile-event-pills" aria-label="Select event">
+        {events.map((row) => <button key={row.eventId} type="button"
+          className={`v3-pill-btn ${event.eventId === row.eventId ? "is-active" : ""}`}
+          aria-pressed={event.eventId === row.eventId}
+          onClick={() => setChoice(row.eventId)}>{puzzle(row.eventId)}</button>)}
+      </div>}
+    </div>
+    {!event ? <article className="v3-surface-card v3-profile-empty-card">
+      <h2>{!stats ? "Solve stats are private" : period === "all" ? "No solves recorded yet" : "No solves in this period"}</h2>
+      <p className="v3-profile-hint">{!stats
+        ? "This cuber hasn’t shared their solve stats with you."
+        : "Synced solves will appear here when they’re available."}</p>
+    </article> : <div className="v3-profile-kpi-grid" aria-label="Solve records">
+      {[
+        [`${puzzle(event.eventId)} Best Single`, format(event.pbMs)],
+        [stats?.periods ? "Best Ao5" : "Ao5", format(event.ao5Ms)],
+        [stats?.periods ? "Best Ao12" : "Ao12", format(event.ao12Ms)],
+        [period === "all" ? "Total Solves" : "Period Solves", total],
+      ].map(([label, value]) => (
+        <div key={label} className="v3-surface-card v3-profile-kpi">
+          <span className="v3-profile-kpi-label">{label}</span>
+          <strong className="v3-profile-kpi-value v3-mono">{value}</strong>
+        </div>
+      ))}
+    </div>}
+  </>;
 }
-function Calendar({ days }: { days: NonNullable<PublicProfile["calendar"]> }) {
-  const values = new Map(days.map((x) => [x.day, x.count]));
-  const today = new Date();
-  const currentYear = today.getUTCFullYear();
-  const years = [
-    ...new Set([
-      currentYear,
-      ...days.map((d) => Number(d.day.slice(0, 4))).filter(Number.isFinite),
-    ]),
-  ].sort((a, b) => b - a);
+
+function Calendar({ days }: { days: PublicProfile["calendar"] }) {
+  const isPrivate = days === null;
+  const values = new Map((days ?? []).map(({day, count}) => [day, count]));
+  const now = new Date();
+  const currentYear = now.getUTCFullYear();
   const [year, setYear] = useState(currentYear);
-  const first = Date.UTC(year, 0, 1);
-  const last = Math.min(
-    Date.UTC(year, 11, 31),
-    Date.UTC(currentYear, today.getUTCMonth(), today.getUTCDate()),
-  );
-  const dayMs = 86400000;
-  const cells: ActivityDayCell[] = Array.from(
-    { length: Math.floor((last - first) / dayMs) + 1 },
-    (_, i) => {
-      const dateKey = new Date(first + i * dayMs).toISOString().slice(0, 10);
-      const count = values.get(dateKey) || 0;
-      return {
-        dateKey,
-        count,
-        level:
-          count === 0
-            ? 0
-            : count <= 3
-              ? 1
-              : count <= 10
-                ? 2
-                : count <= 25
-                  ? 3
-                  : 4,
-      };
-    },
-  );
+  const today = Date.UTC(currentYear, now.getUTCMonth(), now.getUTCDate());
+  const years = [...new Set([currentYear, ...(days ?? []).map(({day}) => Number(day.slice(0, 4))).filter(Number.isFinite)])].sort((a, b) => b - a);
+  const first = year === currentYear ? today - 364 * msPerDay : Date.UTC(year, 0, 1);
+  const last = year === currentYear ? today : Date.UTC(year, 11, 31);
+  const cells: ActivityDayCell[] = Array.from({length: ((last - first) / msPerDay) + 1}, (_, i) => {
+    const dateKey = new Date(first + i * msPerDay).toISOString().slice(0, 10);
+    const count = values.get(dateKey) ?? 0;
+    const level = count === 0 ? 0 : count <= 3 ? 1 : count <= 10 ? 2 : count <= 25 ? 3 : 4;
+    return {dateKey, count, level};
+  });
+  const count = cells.reduce((sum, cell) => sum + cell.count, 0);
+  const active = cells.filter((cell) => cell.count > 0).length;
+  let streak = 0;
+  for (let i = cells.length - (cells.at(-1)?.count ? 1 : 2); i >= 0 && cells[i].count > 0; i--) streak++;
+  const range = year === currentYear ? "the last 365 days" : String(year);
   return (
-    <section className="soc-pane v3-practice-calendar-card">
-      <header className="soc-panel-head">
-        <h2>Practice activity</h2>
-        <ChoiceSelect
-          aria-label="Calendar year"
-          value={year}
-          onValueChange={(s) => setYear(Number(s))}
-        >
-          {years.map((y) => (
-            <ChoiceOption key={y} value={y}>
-              {y}
-            </ChoiceOption>
-          ))}
-        </ChoiceSelect>
-      </header>
-      <PracticeActivityCalendar
-        key={year}
-        days={cells}
-        rangeLabel={String(year)}
-      />
-    </section>
+    <article className="v3-surface-card v3-profile-card v3-practice-calendar-card">
+      <div className="v3-profile-card-head">
+        <div>
+          <h3>Practice activity</h3>
+          <p className="v3-practice-calendar-subtitle">
+            {isPrivate ? "This cuber hasn’t shared their activity calendar." :
+              `${count} ${count === 1 ? "solve" : "solves"} in ${year === currentYear ? "the last year" : year}`}
+          </p>
+        </div>
+        <span className="v3-profile-streak">
+          {isPrivate ? <><LockKeyhole size={14} aria-hidden="true" /> Private</> :
+            <><Flame size={14} aria-hidden="true" /> {year === currentYear && `${streak}d streak · `}{active} active {active === 1 ? "day" : "days"}</>}
+        </span>
+      </div>
+      <div className={`v3-practice-calendar-with-years ${isPrivate ? "soc-cuber-calendar-masked" : ""}`}
+        aria-hidden={isPrivate || undefined} inert={isPrivate || undefined}>
+        <div className="v3-practice-calendar-year-list" role="group" aria-label="Practice activity year">
+          {years.map((y) => <button key={y} type="button" className="v3-practice-calendar-year"
+            aria-pressed={y === year} onClick={() => setYear(y)}>{y}</button>)}
+        </div>
+        <PracticeActivityCalendar key={year} days={cells} rangeLabel={range} />
+      </div>
+    </article>
   );
 }
 export function SocialPublicProfile({
@@ -167,23 +140,23 @@ function PublicContent({
   const [rev, bump] = useState(0);
   const [softRev, reconcile] = useState(0);
   const refresh = (action?: Action) => {
-    // Keep keyboard focus on additive actions; never retain privileged projections
-    // across a removal, an unknown external change, or an account transition.
-    if (action && ["follow", "request_friend", "accept_follow", "accept_friend"].includes(action)) {
-      reconcile((v) => v + 1);
-    } else {
+    // Focus, realtime, and presence refreshes update in place. On a local
+    // removal, immediately clear permissioned panels before revalidation.
+    if (action && ["unfollow", "remove_friend", "remove_follower", "block"].includes(action)) {
       bump((v) => v + 1);
+    } else {
+      reconcile((v) => v + 1);
     }
   };
   const [list, setList] = useState<
-    "friends" | "followers" | "following" | null
+    "followers" | "following" | null
   >(null);
   const result = useLoad(JSON.stringify([handle, viewer, rev]), () => socialApi.profile(handle), softRev);
   useInboxSignal(viewer, refresh);
   // Re-evaluate audience and note/presence expiry even without a realtime inbox event.
   useEffect(() => {
     const tick = () => {
-      if (document.visibilityState === "visible") bump((v) => v + 1);
+      if (document.visibilityState === "visible") reconcile((v) => v + 1);
     };
     const id = window.setInterval(tick, 60000);
     return () => {
@@ -196,60 +169,59 @@ function PublicContent({
   const rechecking = !result.error && result.data === undefined && Boolean(result.previousData);
   const p = rechecking ? result.previousData : result.data;
   const backToSocial = (
-    <a href="#/profile/social?tab=friends" className="v3-back-btn" title="Back to Social">
-        <ArrowLeft size={15} aria-hidden="true" /><span>Social</span>
-      </a>
+    <a href="#/profile/social?tab=following" className="v3-pill-btn" title="Back to Social">
+      <ArrowLeft size={14} aria-hidden="true" /><span>Social</span>
+    </a>
   );
   return (
-    <section className="soc-shell soc-passport" aria-label="Cuber profile" data-testid="social-public-profile">
-      {(result.error || p === undefined || rechecking) && backToSocial}
+    <section className="v3-stage-container v3-profile-page soc-cuber-profile" aria-label="Cuber profile" data-testid="social-public-profile">
+      <header className="v3-me-head">
+        <div><h1 data-v3-screen-heading>Profile</h1></div>
+        <div className="v3-me-head-controls">{backToSocial}</div>
+      </header>
       {result.error || p === undefined ? (
         <LoadState error={result.error} retry={result.retry} />
       ) : p === null ? (
-        <div className="soc-pane soc-state">
+        <div className="v3-surface-card v3-profile-empty-card">
           <LockKeyhole size={24} />
-          <div className="v3-title-back">{backToSocial}<h1>Profile unavailable</h1></div>
+          <h2>Profile unavailable</h2>
           <p>This link doesn’t lead to a profile you can view.</p>
           {viewer && <a href="#/profile/social?tab=discover">Find cubers</a>}
         </div>
       ) : (
         <>
-          <header className="soc-id-card soc-public-head">
-            <div className="soc-id-band" aria-hidden="true">
-              <span>A Perm <b>/</b> Cuber profile</span>
-              <svg viewBox="0 0 150 94" fill="none" focusable="false">
-                <g stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-                  <path d="m79 -10 55 32v60l-55 31-55-31V22zM24 22l55 32 55-32M79 54v59"/>
-                  <path d="m42 12 55 32v59M61 1l55 32v59M98 1 42 33v59M116 12 61 44v59M24 42l55 32 55-32M24 62l55 32 55-32"/>
-                </g>
-                <path fill="currentColor" opacity=".65" d="m44 35 15 9v15l-15-9z"/>
-              </svg>
-            </div>
-            <div className="soc-id-content">
+          <article className="v3-surface-card v3-profile-hero-card v3-owner-identity-card">
+            <div className="v3-profile-hero-top">
               {rechecking ? <p role="status">Checking profile access…</p> : <>
-              <div className="soc-id-who">
-                <ProfileActivityAvatar activity={p.activity || "offline"} showActivityDot={Boolean(p.activity)} note={p.statusNote || undefined}>
-                  <Avatar person={p} viewer={viewer} />
-                </ProfileActivityAvatar>
-                <div className="soc-id-name">
-                  <div className="v3-title-back">{backToSocial}<h1>{p.displayName || p.handle}</h1></div>
-                  <div className="soc-id-handle"><span>@{p.username ?? p.handle}</span>{p.activity && <ProfileActivityLabel activity={p.activity} />}</div>
+                <div className="v3-profile-avatar-block">
+                  <ProfileActivityAvatar activity={p.activity || "offline"} showActivityDot={Boolean(p.activity)} note={p.statusNote || undefined}>
+                    <Avatar person={p} viewer={viewer} />
+                  </ProfileActivityAvatar>
+                  {p.activity && <ProfileActivityLabel activity={p.activity} />}
                 </div>
-              </div>
-              {!p.limited && p.bio && <p className="soc-id-bio">{p.bio}</p>}
-              {!p.limited && (p.favoriteEvent || p.mainMethod || p.weeklyTarget != null) && (
-                <dl className="soc-id-details">
-                  {p.favoriteEvent && <div><dt><Box size={15} />Main puzzle</dt><dd>{puzzle(p.favoriteEvent)}</dd></div>}
-                  {p.mainMethod && <div><dt><Route size={15} />Method</dt><dd>{p.mainMethod}</dd></div>}
-                  {p.weeklyTarget != null && <div><dt><Flag size={15} />Weekly goal</dt><dd>{p.weeklyTarget} solves</dd></div>}
-                </dl>
-              )}
+                <div className="v3-profile-hero-summary">
+                  <div className="v3-profile-identity-text">
+                    <div className="v3-profile-name-row">
+                      <h2>{p.displayName || p.handle}</h2>
+                      {p.visibility === "private" && <span className="v3-profile-private-badge">Private</span>}
+                    </div>
+                    <p className="v3-profile-owner-handle">@{p.username ?? p.handle}</p>
+                  </div>
+                  {!p.limited && (p.favoriteEvent || p.mainMethod) && (
+                    <div className="v3-profile-hero-badges">
+                      {p.favoriteEvent && <span className="v3-profile-chip">Main: <strong>{puzzle(p.favoriteEvent)}</strong></span>}
+                      {p.mainMethod && <span className="v3-profile-chip">Method: <strong>{p.mainMethod}</strong></span>}
+                    </div>
+                  )}
+                </div>
               </>}
-              <RelationshipControls viewer={viewer} person={p} {...props} full refresh={refresh} checking={rechecking} />
+              <div className="v3-owner-actions soc-shell soc-cuber-actions">
+                <RelationshipControls viewer={viewer} person={p} {...props} full refresh={refresh} checking={rechecking} />
+              </div>
             </div>
             {!rechecking && !p.limited && p.counts && (
               <div className="soc-id-counts">
-                {(["friends", "followers", "following"] as const).map(k => {
+                {(["followers", "following"] as const).map(k => {
                   const count = p.counts![k];
                   const label = count === 1 && k !== "following" ? k.slice(0, -1) : k;
                   return viewer ? <button key={k} type="button" onClick={() => setList(list === k ? null : k)} aria-expanded={list === k} aria-controls="soc-id-list">
@@ -258,19 +230,15 @@ function PublicContent({
                 })}
               </div>
             )}
-          </header>
-          {!rechecking && (p.limited ? (
-            <div className="soc-id-private"><LockKeyhole size={19} /><div><strong>Private profile</strong><p>This cuber hasn’t shared their details with you.</p></div></div>
-          ) : (
-            <>
-              {p.counts && viewer && list && <section className="soc-pane soc-id-list" id="soc-id-list" aria-label={list}>
-                <header className="soc-panel-head"><h2>{list[0].toUpperCase() + list.slice(1)}</h2><button type="button" aria-label="Close list" onClick={() => { document.querySelector<HTMLButtonElement>('.soc-id-counts [aria-expanded="true"]')?.focus(); setList(null); }}><X size={16} /></button></header>
-                <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} onChanged={refresh} {...props} />
-              </section>}
-              {p.stats && <Stats stats={p.stats} />}
-              {p.calendar && <Calendar days={p.calendar} />}
-            </>
-          ))}
+          </article>
+          {!rechecking && <>
+            <Records key={String(Boolean(!p.limited && p.stats))} stats={p.limited ? null : p.stats} />
+            <Calendar key={String(Boolean(!p.limited && p.calendar))} days={p.limited ? null : p.calendar} />
+            {!p.limited && p.counts && viewer && list && <section className="soc-shell v3-surface-card v3-profile-card soc-id-list" id="soc-id-list" aria-label={list}>
+              <header className="soc-panel-head"><h2>{list[0].toUpperCase() + list.slice(1)}</h2><button type="button" aria-label="Close list" onClick={() => { document.querySelector<HTMLButtonElement>('.soc-id-counts [aria-expanded="true"]')?.focus(); setList(null); }}><X size={16} /></button></header>
+              <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} onChanged={refresh} {...props} />
+            </section>}
+          </>}
         </>
       )}
     </section>

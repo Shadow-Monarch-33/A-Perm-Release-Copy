@@ -1,7 +1,5 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { EyeOff, LockKeyhole } from "lucide-react";
-import { useOptionalAccount } from "../../accounts/AccountProvider";
-import { useAccountIdentity } from "../me/accountUsername";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { notifyCuberCardChanged } from "../me/publicCuberCards";
 import { socialApi, type Settings } from "./socialApi";
@@ -21,95 +19,25 @@ const initial: Omit<Settings, "id"> = {
 const labels: Record<string, string> = {
   everyone: "Everyone",
   followers: "Accepted followers",
-  friends: "Friends",
+  friends: "Mutuals",
   only_me: "Only me",
   nobody: "Nobody",
   public: "Public",
   private: "Private",
 };
-function SocialSetup({ onSave }: { onSave: () => void }) {
-  const headingId = useId();
-  const scope = useOptionalAccount()?.scope;
-  const { identity, retry } = useAccountIdentity(scope?.kind === "account" ? scope.accountId : null);
-  const username = identity?.username;
-  const [discoverable, setDiscoverable] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const sending = useRef(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!username || sending.current) return;
-    sending.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      await socialApi.save({
-        ...initial,
-        handle: username.toLowerCase(),
-        displayName: identity?.displayName?.trim() || username,
-        discoverable,
-      });
-      notifyCuberCardChanged();
-      onSave();
-    } catch (failure) {
-      setError(errorText(failure));
-    } finally {
-      sending.current = false;
-      setBusy(false);
-    }
-  }
-
+export function SocialUsernameRequired() {
   return (
-    <form className="soc-handle-setup" aria-labelledby={headingId} onSubmit={submit} data-testid="social-handle-setup">
+    <div className="soc-handle-setup" aria-labelledby="social-username-required">
       <div className="soc-handle-content">
-        <h2 id={headingId}>Set up Social</h2>
-        {identity === undefined ? (
-          <p role="status">Checking your username…</p>
-        ) : identity === null ? (
-          <p role="alert">Could not load your username. <button type="button" onClick={retry}>Retry</button></p>
-        ) : !username ? (
-          <>
-            <p>Social uses your account username.</p>
-            <a href="#/profile">Set username in Profile</a>
-          </>
-        ) : (
-          <>
-            <p className="soc-handle-registered">Continue as <strong>@{username}</strong>.</p>
-            <label className="soc-handle-discovery">
-              <input type="checkbox" checked={discoverable} onChange={(event) => setDiscoverable(event.target.checked)} />
-              Show me in cuber search
-            </label>
-            {error && <p className="soc-handle-error" role="alert">{error}</p>}
-            <button className="soc-primary soc-handle-continue" type="submit" disabled={busy}>
-              {busy ? "Saving…" : "Continue"}
-            </button>
-          </>
-        )}
+        <h2 id="social-username-required">Set your username</h2>
+        <p>Social uses your account username. Set it once in Profile.</p>
+        <a href="#/profile">Set username in Profile</a>
       </div>
-      <footer className="soc-handle-private">
-        <LockKeyhole size={15} aria-hidden="true" />
-        <span>Your profile starts private. You can change that in Privacy.</span>
-      </footer>
-    </form>
+    </div>
   );
 }
 
 export function Privacy({
-  settings,
-  onSave,
-}: {
-  settings: Settings | null;
-  onSave: () => void;
-}) {
-  return settings ? (
-    <PrivacySettings settings={settings} onSave={onSave} />
-  ) : (
-    <SocialSetup onSave={onSave} />
-  );
-}
-
-function PrivacySettings({
   settings,
   onSave,
 }: {
@@ -125,25 +53,53 @@ function PrivacySettings({
         ]),
       ) as typeof initial,
   );
+  const [applyProfileRules, setApplyProfileRules] = useState(false);
+  const needsOptIn = settings.sharingPolicy !== "profile";
+  const adoptRules = needsOptIn && applyProfileRules;
+  const usesProfileRules = !needsOptIn || adoptRules;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [discoveryBusy, setDiscoveryBusy] = useState(false);
+  const [discoveryFeedback, setDiscoveryFeedback] = useState<{ text: string; error?: boolean }>();
+  async function changeDiscovery(enabled: boolean) {
+    setDiscoveryBusy(true);
+    setDiscoveryFeedback(undefined);
+    try {
+      const discoverable = await socialApi.setDiscoverable(enabled);
+      setDraft((current) => ({ ...current, discoverable }));
+      setDiscoveryFeedback({ text: discoverable ? "Shown in cuber search." : "Hidden from cuber search." });
+    } catch (failure) {
+      setDiscoveryFeedback({ text: errorText(failure), error: true });
+    } finally {
+      setDiscoveryBusy(false);
+    }
+  }
   const update = <K extends keyof typeof draft>(k: K, v: (typeof draft)[K]) => {
     setDraft((s) => ({ ...s, [k]: v }));
     setError("");
   };
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (needsOptIn && draft.visibility !== settings.visibility && !adoptRules) {
+      setError("Confirm the new sharing rules before changing visibility.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const payload = {
-        ...draft,
-        handle: draft.handle.trim().toLowerCase(),
         displayName: draft.displayName.trim(),
+        visibility: usesProfileRules ? draft.visibility : settings.visibility,
+        statsAudience: draft.statsAudience,
+        calendarAudience: draft.calendarAudience,
+        presenceAudience: draft.presenceAudience,
+        listsAudience: draft.listsAudience,
+        requests: draft.requests,
+        ...(adoptRules ? { useProfileSharing: true } : {}),
       };
       await socialApi.save(payload);
       notifyCuberCardChanged();
-      setDraft(payload);
+      setDraft((current) => ({ ...current, ...payload }));
       onSave();
     } catch (e) {
       setError(errorText(e));
@@ -209,19 +165,31 @@ function PrivacySettings({
       <fieldset>
         <legend>Profile & discovery</legend>
         {control("visibility", "Profile visibility", ["private", "public"])}
+        <p>{draft.visibility === "public"
+          ? "Public: anyone can view your profile, solve stats, practice calendar and activity status, and follow without approval."
+          : "Private: only mutuals can see your full profile, solve stats, practice calendar and activity status. Other follow requests need approval."}</p>
+        {needsOptIn && (
+          <>
+            <label className="soc-check">
+              <input type="checkbox" checked={applyProfileRules} onChange={(e) => {
+                setApplyProfileRules(e.target.checked);
+                setError("");
+              }} />
+              Apply these sharing rules when I save
+            </label>
+            <p>Your current sharing settings stay in place until you confirm and save.</p>
+          </>
+        )}
         <label className="soc-check">
           <input
             type="checkbox"
             checked={draft.discoverable}
-            onChange={(e) => update("discoverable", e.target.checked)}
+            disabled={discoveryBusy || busy}
+            onChange={(e) => void changeDiscovery(e.target.checked)}
           />
           Show me in cuber search
         </label>
-        {control("requests", "Who can send friend requests?", [
-          "everyone",
-          "followers",
-          "nobody",
-        ])}
+        {discoveryFeedback && <p role={discoveryFeedback.error ? "alert" : "status"}>{discoveryFeedback.text}</p>}
       </fieldset>
       <fieldset>
         <legend>What others can see</legend>
@@ -229,13 +197,15 @@ function PrivacySettings({
           <EyeOff size={15} /> Only synced results can be shared. Guest solves
           never appear here on their own.
         </p>
-        {control("statsAudience", "Solve & training statistics", audience)}
-        {control("calendarAudience", "Practice calendar", audience)}
-        {control("presenceAudience", "Activity dot & status", audience)}
-        {control("listsAudience", "Friends & follower lists", audience)}
+        {!usesProfileRules && <>
+          {control("statsAudience", "Solve & training statistics", audience)}
+          {control("calendarAudience", "Practice calendar", audience)}
+          {control("presenceAudience", "Activity dot & status", audience)}
+        </>}
+        {control("listsAudience", "Connections lists", audience)}
       </fieldset>
       <div className="soc-actions">
-        <button className="soc-primary" disabled={busy} type="submit">
+        <button className="soc-primary" disabled={busy || discoveryBusy} type="submit">
           {busy ? "Saving…" : "Save changes"}
         </button>
         {error && <span role="alert">{error}</span>}

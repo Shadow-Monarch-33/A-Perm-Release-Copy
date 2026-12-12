@@ -8,7 +8,7 @@ export function RaceFriendAction() {
   const signedIn = useOptionalAccount()?.scope.kind === "account";
   return (
     <div className="v3-race-friend-actions">
-      <Link className="v3-race-friend-cta" to={signedIn ? "/profile/social?tab=friends" : "/race/battle"}>
+      <Link className="v3-race-friend-cta" to={signedIn ? "/profile/social?tab=following" : "/race/battle"}>
         <UsersRound aria-hidden="true" size={17} /> Race a friend
       </Link>
     </div>
