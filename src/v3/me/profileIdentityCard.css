@@ -581,20 +581,17 @@ p.v3-profile-note-bubble:focus {
   }
 }
 
-.v3-status-preview { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.v3-owner-identity-card.v3-status-preview {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border: 1px solid var(--v3-line);
+  border-radius: 8px;
+  background: var(--v3-well);
+}
 .v3-status-preview-label { color: var(--v3-muted); font-size: .8rem; }
-.v3-status-preview-bubble {
-  min-width: 0; display: inline-flex; gap: 4px; align-items: baseline;
-  padding: 6px 10px; border: 1px solid var(--v3-line-strong); border-radius: 10px;
-  background: var(--v3-raised, var(--v3-well)); color: var(--v3-ink);
-  font-size: .8rem; overflow-wrap: anywhere;
-}
-@media (pointer: coarse) {
-  .v3-status-color span { width: 44px; height: 44px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .v3-status-preview-bubble { transition: background-color 150ms ease, color 150ms ease; }
-}
 
 .v3-presence-popover .v3-presence-mark { width: 15px; height: 15px; box-sizing: border-box; }
 .v3-presence-trigger .v3-presence-mark,

@@ -377,7 +377,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
         return [bounds.x - card.x, bounds.y - card.y, bounds.width, bounds.height].map(value => Math.round(value * 100) / 100);
       });
       const initialPhotoBox = await photoLayout();
-      await expect(photo).toHaveCSS("width", "74px");
+      await expect(photo).toHaveCSS("width", "78px");
       await expect(ownerPage.getByTestId("v3-profile-avatar-upload-btn").locator(".lucide-pencil")).toBeVisible();
       const noteText = "Trying Roux and aiming for a sub-15 personal best";
       const sticker = "🚀";
@@ -387,6 +387,9 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       const chooseEmoji = ownerPage.getByRole("button", { name: "Choose emoji" });
       const editor = ownerPage.getByRole("dialog", { name: "Set a custom status" });
       await expect(chooseEmoji).toBeEnabled();
+      const statusPreview = editor.getByRole("group", { name: "Status preview" });
+      await expect(statusPreview.locator(".v3-profile-avatar-lg")).toHaveCSS("width", await photo.evaluate(e => getComputedStyle(e).width));
+      await expect(statusPreview.getByTestId("v3-draft-status-note")).toContainText("Your status");
       const beforePopup = (await editor.boundingBox())!;
       await chooseEmoji.click();
       const picker = ownerPage.getByRole("group", { name: "Status emoji" });

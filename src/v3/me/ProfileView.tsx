@@ -679,7 +679,9 @@ export function ProfileView({
           <p className="v3-inline-error" role="alert" data-testid="v3-profile-avatar-error">{avatarError}</p>
         )}
         {activeScope && hasSyncedProfile && statusOpen &&
-          <CuberStatusEditor key={activeScope.accountId} accountId={activeScope.accountId} onClose={closeStatus} />}
+          <CuberStatusEditor key={activeScope.accountId} accountId={activeScope.accountId}
+            onClose={closeStatus} activity={profileActivity}
+            avatar={avatarDataUrl ? <img src={avatarDataUrl} alt="Profile photo" className="v3-profile-avatar-img" /> : avatarContent} />}
         {notice && (
           <p className="v3-inline-notice" role="status" data-testid="v3-profile-save-notice">
             {notice}

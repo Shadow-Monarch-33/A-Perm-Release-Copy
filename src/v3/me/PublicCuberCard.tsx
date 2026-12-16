@@ -132,7 +132,9 @@ export function ProfileDialog({ title, onClose, children }: { title: string; onC
   );
 }
 
-export function CuberStatusEditor({ accountId, onClose }: { accountId: string; onClose: () => void }) {
+export function CuberStatusEditor({ accountId, onClose, avatar, activity }: {
+  accountId: string; onClose: () => void; avatar: ReactNode; activity: CuberActivity;
+}) {
   const [ready, setReady] = useState(false);
   const [hasNote, setHasNote] = useState(false);
   const [message, setMessage] = useState("");
@@ -302,12 +304,12 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
             </label>
           ))}
         </fieldset>
-        <div className="v3-status-preview" aria-label="Status preview">
-          <span className="v3-status-preview-label">Preview</span>
-          <span className="v3-status-preview-bubble" style={statusColorStyle(color)}>
-            {emoji && <CubingStatusSticker value={emoji} />}
-            {message.trim() || (!emoji && "Your status")}
-          </span>
+        <div className="v3-owner-identity-card v3-status-preview" role="group" aria-label="Status preview">
+          <span className="v3-status-preview-label" aria-hidden="true">Preview</span>
+          <ProfileActivityAvatar activity={activity} showActivityDot={false}
+            note={composed || "Your status"} noteColor={color} noteTestId="v3-draft-status-note">
+            {avatar}
+          </ProfileActivityAvatar>
         </div>
         <div className="v3-public-note-duration">
           <label>Clear after
