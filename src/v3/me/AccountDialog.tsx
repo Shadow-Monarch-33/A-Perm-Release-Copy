@@ -1,6 +1,7 @@
 import "./accountFeedback.css";
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import type { ComponentProps } from "react";
+import { Eye, EyeOff, X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { normalizeLoginIdentifier } from "../../accounts/loginIdentifier";
 import {
@@ -45,6 +46,22 @@ function GitHubMark() {
         d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.58 7.18 9.97.52.1.72-.23.72-.5 0-.25-.01-1.08-.01-1.96-2.64.49-3.32-.64-3.53-1.23-.12-.3-.63-1.23-1.08-1.48-.37-.2-.89-.69-.01-.7.82-.01 1.41.76 1.61 1.07.94 1.58 2.44 1.14 3.04.86.09-.68.37-1.14.67-1.4-2.33-.26-4.78-1.16-4.78-5.19 0-1.15.41-2.09 1.08-2.82-.11-.26-.47-1.33.1-2.77 0 0 .88-.28 2.89 1.08a10.02 10.02 0 0 1 5.26 0c2.01-1.36 2.89-1.08 2.89-1.08.57 1.44.21 2.51.1 2.77.67.73 1.08 1.66 1.08 2.82 0 4.04-2.46 4.93-4.8 5.19.38.33.71.96.71 1.94 0 1.4-.01 2.53-.01 2.88 0 .28.19.61.72.5A10.51 10.51 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5Z"
       />
     </svg>
+  );
+}
+
+function PasswordField(props: Omit<ComponentProps<"input">, "type">) {
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  const fieldName = props.placeholder === "Confirm Password" ? "confirmation password" : "password";
+  return (
+    <div className="v3-auth-password-field">
+      <input {...props} type={visible ? "text" : "password"} />
+      <button type="button" className="v3-auth-password-toggle" aria-controls={props.id}
+        aria-label={`${visible ? "Hide" : "Show"} ${fieldName}`}
+        onClick={() => setVisible((value) => !value)}>
+        <Icon size={18} aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 
@@ -433,10 +450,9 @@ export function AccountDialog({
                       >
                         Password
                       </label>
-                      <input
+                      <PasswordField
                         id="v3-account-password"
                         data-testid="v3-account-password-input"
-                        type="password"
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -522,10 +538,9 @@ export function AccountDialog({
                       >
                         Password
                       </label>
-                      <input
+                      <PasswordField
                         id="v3-account-password"
                         data-testid="v3-account-password-input"
-                        type="password"
                         required
                         minLength={MIN_PASSWORD_LENGTH}
                         value={password}
@@ -541,10 +556,9 @@ export function AccountDialog({
                       >
                         Confirm Password
                       </label>
-                      <input
+                      <PasswordField
                         id="v3-account-confirm-password"
                         data-testid="v3-account-confirm-password-input"
-                        type="password"
                         required
                         minLength={MIN_PASSWORD_LENGTH}
                         value={confirmPassword}
@@ -722,10 +736,9 @@ export function AccountDialog({
                       >
                         Password
                       </label>
-                      <input
+                      <PasswordField
                         id="v3-account-reset-password"
                         data-testid="v3-account-reset-password-input"
-                        type="password"
                         required
                         minLength={MIN_PASSWORD_LENGTH}
                         value={password}
@@ -741,10 +754,9 @@ export function AccountDialog({
                       >
                         Confirm Password
                       </label>
-                      <input
+                      <PasswordField
                         id="v3-account-reset-confirm"
                         data-testid="v3-account-reset-confirm-input"
-                        type="password"
                         required
                         minLength={MIN_PASSWORD_LENGTH}
                         value={confirmPassword}

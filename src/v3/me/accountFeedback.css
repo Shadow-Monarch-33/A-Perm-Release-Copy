@@ -40,3 +40,19 @@
   -webkit-backdrop-filter: blur(var(--v3-auth-settings-backdrop-blur));
   backdrop-filter: blur(var(--v3-auth-settings-backdrop-blur));
 }
+
+.v3-account-dialog .v3-auth-password-field { position: relative; min-width: 0; }
+.v3-account-dialog .v3-auth-password-field input { width: 100%; padding-inline-end: 46px; }
+.v3-account-dialog .v3-auth-password-toggle {
+  position: absolute;
+  inset: 0 2px 0 auto;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v3-muted);
+  cursor: pointer;
+}
+.v3-account-dialog .v3-auth-password-toggle:is(:hover, :focus-visible) { color: var(--v3-ink); }
