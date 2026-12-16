@@ -6,15 +6,6 @@ on:
     branches: [main, "feature/multiplayer-phase9"]
   deployment_status:
   workflow_dispatch:
-    inputs:
-      frontend_url:
-        description: Deployed frontend URL (e.g. https://aperm.app)
-        required: true
-        type: string
-      api_url:
-        description: Deployed Worker API URL (e.g. https://api.aperm.app)
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -72,17 +63,24 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'deployment_status' &&
        github.event.deployment_status.state == 'success' &&
-       github.event.deployment_status.target_url != '' &&
-       vars.PRODUCTION_API_URL != '')
+       vars.PRODUCTION_FRONTEND_URL != '' &&
+       vars.PRODUCTION_API_URL != '' &&
+       vars.PRODUCTION_SUPABASE_URL != '' &&
+       (github.event.deployment_status.target_url == vars.PRODUCTION_FRONTEND_URL ||
+        github.event.deployment_status.target_url == format('{0}/', vars.PRODUCTION_FRONTEND_URL)))
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
       - name: Run post-deploy smoke checks
         env:
-          FRONTEND_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.frontend_url || github.event.deployment_status.target_url }}
-          API_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.api_url || vars.PRODUCTION_API_URL }}
-        run: node scripts/post-deploy-smoke.mjs --strict-headers
+          FRONTEND_URL: ${{ vars.PRODUCTION_FRONTEND_URL }}
+          API_URL: ${{ vars.PRODUCTION_API_URL }}
+          SUPABASE_URL: ${{ vars.PRODUCTION_SUPABASE_URL }}
+        run: node scripts/post-deploy-smoke.mjs

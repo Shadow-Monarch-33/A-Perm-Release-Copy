@@ -104,6 +104,50 @@ frontend, Worker and Supabase origins should be used.
 
 ## 4. Verify the public beta
 
+Run this only after an operator has approved the three target origins and
+deployed to them. The shell variables below must already contain the exact
+production values from section 3; the smoke script does not read `.env` or
+need any credentials.
+
+```sh
+export FRONTEND_URL="$PROD_ALLOWED_ORIGINS"
+export API_URL="$VITE_MULTIPLAYER_URL"
+export SUPABASE_URL="$VITE_SUPABASE_URL"
+npm run smoke:deploy
+# For a repeatable, read-only uptime check:
+npm run smoke:deploy -- --health-only
+```
+
+The full smoke checks the app and Worker TLS certificate trust and expiry
+(at least seven days remaining), same-host HTTP→HTTPS redirects, frontend
+security headers, exact HTTPS/WSS origins in the browser policy, Worker health
+and CORS, app/manifest/service-worker files, required notices/dataset, and the
+[branded HTTP 404](https://vercel.com/docs/routing/custom-404-pages). It does not
+create rooms, modify Community content, sign in, send mail, or access Supabase
+records. It makes no request to Supabase itself. The health-only command checks
+the frontend HTML and the Worker’s health JSON/CORS and returns a nonzero exit
+code on failure. Use a trusted Node 22+ environment with normal certificate
+validation. A passing smoke does not verify database or Durable Object health,
+browser authentication, or the WebSocket round trip.
+
+To run on GitHub, set the repository variables `PRODUCTION_FRONTEND_URL`,
+`PRODUCTION_API_URL`, and `PRODUCTION_SUPABASE_URL` to the operator-approved
+origins. Manually run **A Perm Release Gate** if the deployment reports an
+immutable Vercel URL rather than the stable app origin. The automatic smoke
+matches a successful deployment to the configured app origin; the event URL
+does not become a request target.
+
+For uptime, use only an operator-approved monitor. Configure reads of
+`GET /` on the frontend (HTTP 200, A Perm HTML) and `GET /api/health`
+on the Worker (HTTP 200, JSON `ok: true` and `service: aperm-multiplayer`).
+A monitor that runs commands can use health-only mode instead. Alert after
+two consecutive failures rather than one transient error, and add a separate
+certificate-expiry alert at seven days where supported. Record the approved
+alert destination, who acknowledges alerts, the backup responder/rollback
+owner, the check interval, and where results are reviewed. Deliver a monitor
+test alert only after approval and record that the operator received it.
+No alert destination or monitor is configured by this repository.
+
 Before inviting users, open the deployed page on desktop and phone. Verify
 the guest timer, solve persistence, offline reload, navigation to the Learn
 placeholder at /#/learn, the closed page on direct and legacy lesson links,

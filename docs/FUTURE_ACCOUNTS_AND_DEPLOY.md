@@ -7,7 +7,7 @@
   - **Frontend host**: Set exact production domain, `VITE_MULTIPLAYER_URL`, and strict `Content-Security-Policy` (`public/_headers` / `vercel.json`) allowing only the exact Worker origin (`https://` and `wss://`) in `connect-src`.
   - **Cloudflare Worker (`worker/`)**: Provision `ROOMS` and `COMMUNITY` SQLite Durable Objects as configured in `worker/wrangler.toml`, set `CORS_ORIGIN` / `ALLOWED_ORIGINS` to the exact frontend origin, and configure any rate-limit or room-cleanup secrets.
   - **Operator & legal notices**: Verify `LegalPage.tsx` operator contact details, privacy notice (if any server-side logs or accounts are enabled), and third-party notices (`public/THIRD_PARTY_NOTICES.txt`, `public/licenses/alg-trainer-MIT.txt`, `public/algorithms/LICENSE-Logiqx.txt`).
-  - **Post-deploy verification**: Run `node scripts/post-deploy-smoke.mjs --strict-headers` against the live frontend and Worker URLs.
+  - **Post-deploy verification**: Follow the read-only smoke and operator sign-off in the [deployment runbook](DEPLOYMENT_RUNBOOK.md#4-verify-the-public-beta).
 
 ---
 

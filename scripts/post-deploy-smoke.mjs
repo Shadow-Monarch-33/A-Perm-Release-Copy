@@ -1,247 +1,186 @@
 #!/usr/bin/env node
-import assert from "node:assert/strict";
+import { connect } from "node:tls";
+import { pathToFileURL } from "node:url";
+import { releaseOrigins } from "./production-origins.mjs";
 
-const frontendUrl = (process.env.FRONTEND_URL ?? "").trim().replace(/\/+$/, "");
-const apiUrl = (process.env.API_URL ?? "").trim().replace(/\/+$/, "");
-const strictHeaders =
-  process.argv.includes("--strict-headers") ||
-  frontendUrl.startsWith("https://");
+const timeoutMs = 10_000;
+const minCertificateDays = 7;
+const dayMs = 86_400_000;
+const redirects = new Set([301, 302, 307, 308]);
 
-if (!frontendUrl || !apiUrl) {
-  console.error(
-    "Usage: FRONTEND_URL=https://aperm.app API_URL=https://api.aperm.app node scripts/post-deploy-smoke.mjs [--strict-headers]",
-  );
-  process.exit(2);
+function requireCheck(condition, message) {
+  if (!condition) throw new Error(message);
 }
 
-const frontendOrigin =
-  (process.env.FRONTEND_ORIGIN ?? "").trim() || new URL(frontendUrl).origin;
-
-async function mustOk(label, url, init) {
-  const res = await fetch(url, init);
-  assert.equal(
-    res.status,
-    200,
-    `${label}: expected 200 from ${url}, got ${res.status}`,
-  );
-  return res;
+export function smokeConfig(env) {
+  const frontend = env.FRONTEND_URL?.trim();
+  const api = env.API_URL?.trim();
+  const supabase = env.SUPABASE_URL?.trim();
+  const errors = [];
+  const origins = releaseOrigins({
+    PROD_ALLOWED_ORIGINS: frontend,
+    VITE_MULTIPLAYER_URL: api,
+    VITE_SUPABASE_URL: supabase,
+  }, errors);
+  requireCheck(origins,
+    "Set FRONTEND_URL, API_URL and SUPABASE_URL to the three distinct, approved HTTPS origins (no paths, trailing slash, or custom ports).");
+  requireCheck(env.NODE_TLS_REJECT_UNAUTHORIZED !== "0", "TLS certificate validation must be enabled.");
+  return { frontend, api, connectSources: origins.connectSrc.split(" ").slice(1) };
 }
 
-async function run() {
-  // 1. Frontend HTML & security headers
-  const rootRes = await mustOk("Frontend root", `${frontendUrl}/`);
-  if (strictHeaders) {
-    assert.equal(
-      rootRes.headers.get("x-content-type-options"),
-      "nosniff",
-      "Missing X-Content-Type-Options: nosniff",
-    );
-    assert.equal(
-      rootRes.headers.get("x-frame-options"),
-      "DENY",
-      "Missing X-Frame-Options: DENY",
-    );
-    const csp = rootRes.headers.get("content-security-policy") ?? "";
-    assert.ok(csp.length > 0, "Missing Content-Security-Policy header");
-    assert.ok(!csp.includes("*"), "CSP header must not contain wildcard '*'");
-  }
-  console.log("[smoke] 1/10 Frontend root & headers OK");
-
-  // 2. PWA & legal/license artifacts
-  await mustOk("Web manifest", `${frontendUrl}/manifest.webmanifest`);
-  await mustOk("Service worker", `${frontendUrl}/sw.js`);
-  const noticesText = await (
-    await mustOk("Third-party notices", `${frontendUrl}/THIRD_PARTY_NOTICES.txt`)
-  ).text();
-  assert.ok(noticesText.includes("A Perm"), "THIRD_PARTY_NOTICES.txt missing A Perm notice");
-  const f2lText = await (
-    await mustOk("Algorithm dataset F2L", `${frontendUrl}/algorithms/f2l-v1.json`)
-  ).text();
-  assert.ok(!f2lText.includes("work/bulk/"), "f2l-v1.json leaked local work/bulk/ path");
-  await mustOk("Logiqx GPL-3.0 license", `${frontendUrl}/algorithms/LICENSE-Logiqx.txt`);
-  console.log("[smoke] 2/10 PWA & license artifacts OK");
-
-  // 3. API health
-  const healthRes = await mustOk("API health", `${apiUrl}/api/health`);
-  const health = await healthRes.json();
-  assert.equal(health.ok, true, "API health ok !== true");
-  assert.equal(typeof health.version, "string", "API health missing version");
-  console.log(`[smoke] 3/10 API health OK (version=${health.version})`);
-
-  // 4. Nonexistent room returns 404 without allocating state
-  const missingRes = await fetch(`${apiUrl}/api/rooms/ZZZZZZ/join`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: frontendOrigin,
-    },
-    body: JSON.stringify({ nickname: "SmokeGuest" }),
-  });
-  assert.equal(missingRes.status, 404, `Missing room expected 404, got ${missingRes.status}`);
-  console.log("[smoke] 4/10 Missing room 404 check OK");
-
-  // 5. Room lifecycle: create -> join -> WS post-connect auth -> ping/pong -> leave_room
-  const createRes = await fetch(`${apiUrl}/api/rooms`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: frontendOrigin,
-    },
-    body: JSON.stringify({ nickname: "SmokeHost", eventId: "333" }),
-  });
-  assert.equal(createRes.status, 201, `Create room expected 201, got ${createRes.status}`);
-  const created = await createRes.json();
-  assert.match(created.roomCode, /^[A-Z0-9]{6}$/, "Invalid created roomCode");
-  assert.ok(created.participantToken, "Missing host participantToken");
-
-  const joinRes = await fetch(`${apiUrl}/api/rooms/${created.roomCode}/join`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: frontendOrigin,
-    },
-    body: JSON.stringify({ nickname: "SmokeGuest" }),
-  });
-  assert.equal(joinRes.status, 200, `Join room expected 200, got ${joinRes.status}`);
-  const joined = await joinRes.json();
-  assert.ok(joined.participantToken, "Missing guest participantToken");
-
-  const wsUrlObj = new URL(`/api/rooms/${created.roomCode}/ws`, `${apiUrl}/`);
-  wsUrlObj.protocol = wsUrlObj.protocol === "https:" ? "wss:" : "ws:";
-  assert.equal(wsUrlObj.search, "", "WS URL must not leak token query params");
-
-  await new Promise((resolve, reject) => {
-    const ws = new WebSocket(wsUrlObj.toString());
-    let sawStateSync = false;
-    let sawPong = false;
-    const timer = setTimeout(() => {
-      try {
-        ws.close();
-      } catch {
-        // ignore
-      }
-      reject(new Error("WebSocket smoke check timed out"));
-    }, 8000);
-
-    ws.addEventListener("open", () => {
-      ws.send(JSON.stringify({ type: "auth", token: created.participantToken }));
-    });
-    ws.addEventListener("message", (event) => {
-      const msg = JSON.parse(String(event.data));
-      if (msg.type === "error") {
-        clearTimeout(timer);
-        ws.close();
-        reject(new Error(`WS error ${msg.code}: ${msg.message}`));
-        return;
-      }
-      if (msg.type === "state_sync" && !sawStateSync) {
-        sawStateSync = true;
-        assert.equal(msg.state?.roomCode, created.roomCode);
-        ws.send(JSON.stringify({ type: "ping", clientTime: Date.now() }));
-      } else if (msg.type === "pong" && !sawPong) {
-        sawPong = true;
-        ws.send(JSON.stringify({ type: "leave_room" }));
-        clearTimeout(timer);
-        ws.close();
-        resolve();
-      }
-    });
-    ws.addEventListener("error", (err) => {
+function trustedCertificateExpiry(origin) {
+  const hostname = new URL(origin).hostname;
+  return new Promise((resolve, reject) => {
+    const socket = connect({ host: hostname, port: 443, servername: hostname, rejectUnauthorized: true, minVersion: "TLSv1.2" });
+    const timer = setTimeout(() => socket.destroy(new Error("TLS connection timed out")), timeoutMs);
+    socket.once("secureConnect", () => {
       clearTimeout(timer);
-      reject(err instanceof Error ? err : new Error("WebSocket error"));
+      const expiry = Date.parse(socket.getPeerCertificate().valid_to);
+      socket.end();
+      resolve(expiry);
     });
+    socket.once("error", (error) => { clearTimeout(timer); reject(error); });
   });
-  console.log(`[smoke] 5/10 Room & WS post-connect auth lifecycle OK (${created.roomCode})`);
-
-  // 6. Community GET strips internal fields
-  const feedRes = await mustOk("Community feed GET", `${apiUrl}/api/community/solves`, {
-    headers: { Origin: frontendOrigin },
-  });
-  const feed = await feedRes.json();
-  assert.ok(Array.isArray(feed.solves), "Community feed solves must be an array");
-  for (const s of feed.solves) {
-    assert.equal("clientSolveId" in s, false, "Community GET leaked clientSolveId");
-    assert.equal("deleteToken" in s, false, "Community GET leaked deleteToken");
-    assert.equal("deleteTokenHash" in s, false, "Community GET leaked deleteTokenHash");
-  }
-  console.log("[smoke] 6/10 Community GET privacy hygiene OK");
-
-  // 7. Community POST invalid scramble rejected with 400 INVALID_SCRAMBLE
-  const badScrambleRes = await fetch(`${apiUrl}/api/community/solves`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: frontendOrigin,
-    },
-    body: JSON.stringify({
-      eventId: "333",
-      scramble: "INVALID SCRAMBLE $$$",
-      durationMs: 9123,
-      inspectionPenalty: "none",
-      manualPenalty: "none",
-      highlightType: "pb",
-      clientSolveId: `smoke-bad-scramble-${Date.now()}`,
-      displayName: "SwiftCuber123",
-    }),
-  });
-  assert.equal(badScrambleRes.status, 400, "Invalid scramble must return 400");
-  const badScrambleBody = await badScrambleRes.json();
-  assert.equal(badScrambleBody.error, "INVALID_SCRAMBLE");
-  console.log("[smoke] 7/10 Community invalid scramble rejection OK");
-
-  // 8. Community POST arbitrary free-text displayName rejected with 400 INVALID_HANDLE
-  const badHandleRes = await fetch(`${apiUrl}/api/community/solves`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: frontendOrigin,
-    },
-    body: JSON.stringify({
-      eventId: "333",
-      scramble: "R U R' U' F2 L D'",
-      durationMs: 9123,
-      inspectionPenalty: "none",
-      manualPenalty: "none",
-      highlightType: "pb",
-      clientSolveId: `smoke-bad-handle-${Date.now()}`,
-      displayName: "Real Name",
-    }),
-  });
-  assert.equal(badHandleRes.status, 400, "Free-text handle must return 400");
-  const badHandleBody = await badHandleRes.json();
-  assert.equal(badHandleBody.error, "INVALID_HANDLE");
-  console.log("[smoke] 8/10 Community handle enforcement OK");
-
-  // 9. Untrusted Origin blocked with 403
-  const evilOriginRes = await fetch(`${apiUrl}/api/rooms`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: "https://evil.example",
-    },
-    body: JSON.stringify({ nickname: "SmokeEvil", eventId: "333" }),
-  });
-  assert.equal(evilOriginRes.status, 403, `Evil origin expected 403, got ${evilOriginRes.status}`);
-  console.log("[smoke] 9/10 Untrusted Origin 403 check OK");
-
-  // 10. Unauthenticated admin moderation DELETE fails closed (401 or 503)
-  const adminRes = await fetch(
-    `${apiUrl}/api/admin/community/solves/smoke-nonexistent`,
-    {
-      method: "DELETE",
-      headers: { Origin: frontendOrigin },
-    },
-  );
-  assert.ok(
-    adminRes.status === 401 || adminRes.status === 503,
-    `Admin DELETE without auth expected 401 or 503, got ${adminRes.status}`,
-  );
-  console.log(`[smoke] 10/10 Admin moderation fail-closed check OK (${adminRes.status})`);
-
-  console.log("\n[smoke] ALL 10 POST-DEPLOY SMOKE CHECKS PASSED.");
 }
 
-run().catch((err) => {
-  console.error("\n[smoke] FAILED:", err);
-  process.exit(1);
-});
+function expectType(response, type, label) {
+  const given = response.headers.get("content-type")?.split(";", 1)[0].toLowerCase();
+  requireCheck((typeof type === "string" ? given === type : type.test(given ?? "")), `${label}: wrong Content-Type.`);
+}
+
+function checkFrontendHeaders(headers, connectSources) {
+  requireCheck(headers.get("x-content-type-options") === "nosniff", "Frontend headers: missing nosniff.");
+  requireCheck(headers.get("x-frame-options") === "DENY", "Frontend headers: missing frame denial.");
+  requireCheck(headers.get("referrer-policy") === "strict-origin-when-cross-origin", "Frontend headers: unexpected Referrer-Policy.");
+  const permissions = headers.get("permissions-policy") ?? "";
+  requireCheck(["camera=()", "microphone=()", "geolocation=()"].every(policy => permissions.split(/ *, */).includes(policy)),
+    "Frontend headers: camera, microphone and geolocation must be disabled.");
+  const hsts = /(?:^|;)\s*max-age\s*=\s*(\d+)(?=\s*(?:;|$))/i.exec(headers.get("strict-transport-security") ?? "");
+  requireCheck(hsts && Number(hsts[1]) >= 31_536_000, "Frontend headers: HSTS needs a lifetime of at least one year.");
+
+  const csp = headers.get("content-security-policy") ?? "";
+  const directives = csp.split(";").map(s => s.trim().split(/\s+/)).filter(([name]) => name);
+  const byName = new Map(directives.map(([name, ...sources]) => [name.toLowerCase(), sources]));
+  requireCheck(directives.length > 0 && byName.size === directives.length && !csp.includes("*"),
+    "Frontend headers: missing, duplicated, or wildcard CSP directive.");
+  const matches = (directive, expected) => {
+    const sources = byName.get(directive) ?? [];
+    return sources.length === expected.length && expected.every(source => sources.includes(source));
+  };
+  requireCheck(matches("connect-src", connectSources), "Frontend headers: connect-src differs from approved Worker and Supabase HTTPS/WSS origins.");
+  requireCheck(matches("default-src", ["'self'"]) && matches("object-src", ["'none'"]) &&
+    matches("frame-ancestors", ["'none'"]) && matches("base-uri", ["'self'"]),
+  "Frontend headers: missing CSP document restrictions.");
+}
+
+/** Only fixed, read-only checks. Dependencies are injectable for network-free testing. */
+export async function runSmoke(config, {
+  fetchImpl = fetch, certificateExpiry = trustedCertificateExpiry, now = Date.now, log = console.log, healthOnly = false,
+} = {}) {
+  async function get(label, url, { status = 200, headers = {} } = {}) {
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        method: "GET", redirect: "manual", signal: AbortSignal.timeout(timeoutMs),
+        headers: { "Cache-Control": "no-cache", ...headers },
+      });
+    } catch {
+      throw new Error(`${label}: connection failed or timed out.`);
+    }
+    requireCheck(response.status === status, `${label}: expected HTTP ${status}, got ${response.status}.`);
+    return response;
+  }
+  async function checkTls(label, origin, path) {
+    let expiry;
+    try {
+      expiry = await certificateExpiry(origin);
+    } catch {
+      throw new Error(`${label}: could not establish a trusted TLS connection.`);
+    }
+    const days = Math.floor((expiry - now()) / dayMs);
+    requireCheck(days >= minCertificateDays, `${label}: certificate expires in less than ${minCertificateDays} days or its expiry is unavailable.`);
+
+    const httpsUrl = origin + path;
+    let response;
+    try {
+      response = await fetchImpl(httpsUrl.replace(/^https:/, "http:"), {
+        method: "GET", redirect: "manual", signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      throw new Error(`${label}: HTTP redirect check could not connect.`);
+    }
+    let location;
+    try { location = new URL(response.headers.get("location")).href; }
+    catch { /* Require an absolute HTTPS redirect below. */ }
+    await response.body?.cancel();
+    requireCheck(redirects.has(response.status) && location === httpsUrl,
+      `${label}: HTTP must redirect to the same host and path on HTTPS.`);
+    log(`[smoke] ${label}: trusted TLS, ${days} certificate days left, HTTPS redirect OK`);
+  }
+
+  if (!healthOnly) {
+    await checkTls("Frontend", config.frontend, "/");
+    await checkTls("Worker", config.api, "/api/health");
+  }
+
+  const root = await get("Frontend root", config.frontend + "/");
+  expectType(root, "text/html", "Frontend root");
+  const html = await root.text();
+  requireCheck(/\bid=["']root["']/.test(html) && /<title>\s*A Perm\b/i.test(html), "Frontend root: A Perm app mount or title is missing.");
+  if (!healthOnly) checkFrontendHeaders(root.headers, config.connectSources);
+  log(`[smoke] Frontend: HTTP 200 and A Perm HTML${healthOnly ? "" : "; expected security headers and browser origins"}`);
+
+  const health = await get("Worker health", config.api + "/api/health", { headers: { Origin: config.frontend } });
+  expectType(health, "application/json", "Worker health");
+  let payload;
+  try { payload = await health.json(); }
+  catch { throw new Error("Worker health: invalid JSON."); }
+  requireCheck(payload?.ok === true && payload.service === "aperm-multiplayer" &&
+    typeof payload.version === "string" && /^[\w.-]{1,64}$/.test(payload.version),
+  "Worker health: unexpected service, status, or version.");
+  requireCheck(health.headers.get("access-control-allow-origin") === config.frontend &&
+    (health.headers.get("vary") ?? "").toLowerCase().split(/\s*,\s*/).includes("origin"),
+  "Worker health: approved browser origin not reflected safely.");
+  log(`[smoke] Worker: healthy (${payload.version}); app origin allowed`);
+
+  if (!healthOnly) {
+    const manifest = await get("Manifest", config.frontend + "/manifest.webmanifest");
+    expectType(manifest, /^application\/(?:manifest\+json|json)$/, "Manifest");
+    let pwa;
+    try { pwa = await manifest.json(); }
+    catch { throw new Error("Manifest: invalid JSON."); }
+    requireCheck(pwa?.name === "A Perm" && pwa.display === "standalone" &&
+      Array.isArray(pwa.icons) && ["192x192", "512x512"].every(size => pwa.icons.some(icon => icon?.sizes === size)),
+    "Manifest: missing A Perm standalone settings or install icons.");
+    const sw = await get("Service worker", config.frontend + "/sw.js");
+    expectType(sw, /^(?:application|text)\/javascript$/, "Service worker");
+    await sw.body?.cancel();
+    const notices = await get("Third-party notices", config.frontend + "/THIRD_PARTY_NOTICES.txt");
+    requireCheck((await notices.text()).includes("A Perm"), "Third-party notices: wrong document.");
+    const data = await get("F2L dataset", config.frontend + "/algorithms/f2l-v1.json");
+    expectType(data, "application/json", "F2L dataset");
+    requireCheck(!(await data.text()).includes("work/bulk/"), "F2L dataset: contains a local workspace path.");
+    const license = await get("GPL license", config.frontend + "/algorithms/LICENSE-Logiqx.txt");
+    requireCheck(/gnu general public license/i.test(await license.text()), "GPL license: wrong document.");
+    log("[smoke] PWA, training dataset and license artifacts served");
+
+    const missing = await get("Missing document", config.frontend + "/aperm-missing-page-check", { status: 404 });
+    expectType(missing, "text/html", "Missing document");
+    requireCheck((await missing.text()).includes("Page not found"), "Missing document: branded fallback is absent.");
+    log("[smoke] Unknown path: branded HTTP 404");
+  }
+
+  log(healthOnly ? "[smoke] PASS: frontend and Worker health." :
+    "[smoke] PASS: read-only hosted checks. Sign off browser, email, Social and Battle flows separately.");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    requireCheck(process.argv.slice(2).every(flag => flag === "--health-only" || flag === "--strict-headers"),
+      "Usage: set FRONTEND_URL, API_URL and SUPABASE_URL, then run npm run smoke:deploy [-- --health-only].");
+    await runSmoke(smokeConfig(process.env), { healthOnly: process.argv.includes("--health-only") });
+  } catch (error) {
+    console.error("[smoke] FAIL:", error instanceof Error ? error.message : "Unexpected check failure.");
+    process.exitCode = 1;
+  }
+}
