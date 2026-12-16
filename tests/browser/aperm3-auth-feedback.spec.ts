@@ -34,3 +34,24 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     else expect(properties).toContain("grid-template-rows");
   });
 }
+
+test("the auth backdrop covers the entire shell, not just page content", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/profile");
+  for (const mode of ["login", "signup"]) {
+    await page.getByTestId(`v3-topbar-${mode}-btn`).click();
+    const dialog = page.getByTestId("v3-account-dialog");
+    await expect(dialog).toBeVisible();
+    expect(await dialog.evaluate((element) => {
+      const backdrop = element.parentElement!;
+      const topbar = document.querySelector(".v3-topbar")!;
+      const rect = topbar.getBoundingClientRect();
+      return {
+        capturesTopbar: backdrop.contains(document.elementFromPoint(20, rect.top + rect.height / 2)),
+        blur: getComputedStyle(backdrop).backdropFilter,
+        panelFilter: getComputedStyle(element).filter,
+      };
+    })).toEqual({ capturesTopbar: true, blur: "blur(12px)", panelFilter: "none" });
+    await page.keyboard.press("Escape");
+  }
+});

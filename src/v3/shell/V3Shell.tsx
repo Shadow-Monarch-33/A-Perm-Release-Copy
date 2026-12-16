@@ -65,6 +65,7 @@ export function V3Shell({
   onSignInForNotifications,
   onOpenAccountDrawer,
   onOpenLogout,
+  authenticationOverlay,
   children,
 }: {
   mode: V3Mode;
@@ -82,6 +83,7 @@ export function V3Shell({
   onSignInForNotifications: () => void;
   onOpenAccountDrawer: () => void;
   onOpenLogout: () => void;
+  authenticationOverlay?: ReactNode;
   children: ReactNode;
 }) {
   const location = useLocation();
@@ -460,6 +462,7 @@ export function V3Shell({
           );
         })}
       </nav>
+      {authenticationOverlay}
     </div>
   );
 }

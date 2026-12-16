@@ -474,6 +474,17 @@ export default function Aperm3App() {
         }}
         onOpenAccountDrawer={() => setAccountDrawerMode("manage")}
         onOpenLogout={() => setAccountDrawerMode("logout")}
+        authenticationOverlay={
+          <AccountDialog
+            open={authModalOpen}
+            initialMode={authModalMode}
+            reauthenticate={restoreSocialSession}
+            onClose={() => {
+              setRestoreSocialSession(false);
+              setAuthModalOpen(false);
+            }}
+          />
+        }
       >
         <NavigationGuard />
         <UpdateNotice />
@@ -756,15 +767,6 @@ export default function Aperm3App() {
             await history.reload();
             sessions.reload();
             window.dispatchEvent(new CustomEvent("aperm:data-imported"));
-          }}
-        />
-        <AccountDialog
-          open={authModalOpen}
-          initialMode={authModalMode}
-          reauthenticate={restoreSocialSession}
-          onClose={() => {
-            setRestoreSocialSession(false);
-            setAuthModalOpen(false);
           }}
         />
 
