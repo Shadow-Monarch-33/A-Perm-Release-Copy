@@ -70,7 +70,7 @@ import {
   type ProfilePreferences,
 } from "./profileStorage";
 import { accountProfileName, getAccountInitials } from "./profileIdentity";
-import { CuberPresenceMenu, CuberStatusEditor, ProfileActivityAvatar, ProfileDialog, PublicCuberCardEditor } from "./PublicCuberCard";
+import { CuberPresenceMenu, CuberStatusEditor, ProfileActivityAvatar, ProfileDialog } from "./PublicCuberCard";
 import { ACTIVITY_LABEL, useOwnedStatusNote, type CuberActivity, type CuberActivityPreference } from "./publicCuberCards";
 
 import { methodsForPuzzle } from "./profileMethodPresets";
@@ -626,8 +626,6 @@ export function ProfileView({
                 <Pencil size={13} aria-hidden="true" />
                 <span>Edit profile</span>
               </button>
-              {activeScope && hasSyncedProfile &&
-                <PublicCuberCardEditor key={activeScope.accountId} accountId={activeScope.accountId} note={statusNote} activity={profileActivity} />}
             </div>
             {activityPreference.error && <p role="alert" className="v3-inline-error">Could not load or save your activity. Try again.</p>}
           </div>

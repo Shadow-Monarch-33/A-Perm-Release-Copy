@@ -289,7 +289,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(page.getByTestId("v3-topbar-auth")).toHaveCount(0, { timeout: 15000 });
   }
 
-  test("Public card is opt-in, limited to public fields, and revocable", async ({ browser }) => {
+  test("Existing public card remains limited and revocable after publishing UI is retired", async ({ browser }) => {
     test.setTimeout(90000);
     const owner = await browser.newContext({ viewport: { width: 320, height: 800 } });
     const visitor = await browser.newContext({ viewport: { width: 390, height: 800 } });
@@ -541,24 +541,28 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
 
 
       const actions = ownerPage.getByRole("group", { name: "Profile actions" });
-      await expect(actions.getByRole("button")).toHaveText(["Edit profile", "Profile link"]);
-      await expect(ownerPage.getByRole("button", { name: "Account & sync", exact: true })).toHaveCount(0);
-      const share = actions.getByRole("button", { name: "Profile link", exact: true });
-      await expect(share).toBeVisible();
-      const loadedLink = ownerPage.waitForResponse((r) => r.url().includes("/rest/v1/public_cuber_cards?") && r.ok());
-      await share.click();
-      await (await loadedLink).finished();
-      let shareDialog = ownerPage.getByRole("dialog", { name: "Public profile" });
-      await expect(shareDialog.getByRole("link", { name: "View public profile" })).toHaveCount(0);
-      await shareDialog.getByRole("textbox", { name: "Public name" }).fill("Public Cuber");
-      await shareDialog.getByRole("button", { name: "Preview", exact: true }).click();
-      await expect(shareDialog.getByLabel("Public card preview")).toContainText("Public Cuber");
-      await shareDialog.getByRole("button", { name: "Publish profile" }).click();
-      const link = shareDialog.getByRole("link", { name: "View public profile" });
-      await expect(link).toBeVisible();
-      const href = (await link.getAttribute("href"))!;
+      await expect(actions.getByRole("button")).toHaveText(["Edit profile"]);
+      const absentLinkResponse = ownerPage.waitForResponse(r => r.url().includes("/rest/v1/public_cuber_cards?"));
+      await ownerPage.getByTestId("v3-profile-sync-link").click();
+      const drawerBeforeFixture = ownerPage.getByTestId("v3-account-drawer");
+      await expect(drawerBeforeFixture).toBeVisible();
+      await absentLinkResponse;
+      await expect(drawerBeforeFixture.getByRole("region", { name: "Old profile link" })).toHaveCount(0);
+      await ownerPage.keyboard.press("Escape");
+      await expect(ownerPage.getByRole("button", { name: "Profile link", exact: true })).toHaveCount(0);
+      // Seed one pre-existing legacy link using the synthetic account in the local test stack.
+      const fixtureRequest = (await saveStatus).request();
+      const endpoint = new URL(fixtureRequest.url());
+      expect(["127.0.0.1", "localhost"]).toContain(endpoint.hostname);
+      const headers = await fixtureRequest.allHeaders();
+      const createdLink = await ownerPage.request.post(new URL("/rest/v1/rpc/save_cuber_profile_link", endpoint).href, {
+        headers: { authorization: headers.authorization!, apikey: headers.apikey! },
+        data: { p_owner_id: fixtureRequest.postDataJSON().p_owner_id, p_name: "Public Cuber" },
+      });
+      expect(createdLink.ok()).toBe(true);
+      const href = `#/u/${await createdLink.json()}`;
+      await ownerPage.evaluate(() => window.dispatchEvent(new Event("aperm:public-card-changed")));
       expect(await ownerPage.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-      await shareDialog.getByRole("button", { name: "Close", exact: true }).click();
 
       const read = visitorPage.waitForResponse((r) => r.url().includes("/rpc/read_cuber_card") && r.ok());
       await visitorPage.goto("/" + href);
@@ -651,12 +655,15 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
         await expect(visitorActivity).toContainText(visitorLabel);
       }
 
-      await ownerPage.getByRole("button", { name: "Profile link", exact: true }).click();
-      shareDialog = ownerPage.getByRole("dialog", { name: "Public profile" });
-      await shareDialog.getByRole("button", { name: "Unpublish", exact: true }).click();
-      await shareDialog.getByRole("button", { name: "Turn off link", exact: true }).click();
-      await expect(shareDialog.getByText("Public link turned off.")).toBeVisible();
-      await shareDialog.getByRole("button", { name: "Close", exact: true }).click();
+      await ownerPage.getByTestId("v3-profile-sync-link").click();
+      const drawer = ownerPage.getByTestId("v3-account-drawer");
+      const legacyLink = drawer.getByRole("region", { name: "Old profile link" });
+      await expect(legacyLink.getByRole("link", { name: "View old link" })).toHaveAttribute("href", href);
+      await expect(drawer.getByRole("button", { name: "Publish profile", exact: true })).toHaveCount(0);
+      await legacyLink.getByRole("button", { name: "Unpublish", exact: true }).click();
+      await legacyLink.getByRole("button", { name: "Turn off link", exact: true }).click();
+      await expect(legacyLink.getByText("Old profile link turned off.")).toBeVisible();
+      await ownerPage.keyboard.press("Escape");
       await expect(ownerNote.locator(".v3-profile-note-full")).toHaveText(noteText);
       await visitorPage.reload();
       await expect(visitorPage.getByRole("heading", { name: "This profile isn’t public" })).toBeVisible();

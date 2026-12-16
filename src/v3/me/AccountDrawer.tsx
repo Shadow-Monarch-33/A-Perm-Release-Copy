@@ -17,6 +17,7 @@ import type {
   ImportPreview,
 } from "../../accounts/types";
 import { useActivity } from "../../app/ActivityProvider";
+import { LegacyProfileLink } from "./PublicCuberCard";
 import { useDialogFocus } from "../components/useDialogFocus";
 
 export function AccountDrawer({
@@ -454,6 +455,8 @@ export function AccountDrawer({
               </button>
             </div>
           </section>
+
+          <LegacyProfileLink key={account.scope.accountId} accountId={account.scope.accountId} />
 
           {/* 3. Settings & Account Management */}
           <section className="v3-drawer-section" aria-label="Settings and data">

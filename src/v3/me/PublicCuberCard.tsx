@@ -1,7 +1,7 @@
 import { STATUS_COLORS, statusColorStyle } from "./statusColor";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
-import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, RotateCcw, SmilePlus, Trash2, User, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, ExternalLink, MessageCirclePlus, Pencil, RotateCcw, SmilePlus, Trash2, User, X } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { getAccountInitials } from "./profileIdentity";
 import { CubingStatusSticker } from "./CubingStatusSticker";
@@ -295,7 +295,7 @@ export function CuberStatusEditor({ accountId, onClose, avatar, activity }: {
             dismissEmojiPicker();
           }}>Remove emoji</button>}
         </div>}
-        <small className="v3-profile-dialog-hint">{length}/60 · Shown to link visitors only if you publish your profile.</small>
+        <small className="v3-profile-dialog-hint">{length}/60 · Who can see this follows your profile privacy settings.</small>
         <fieldset className="v3-status-colors" disabled={!ready || pending}>
           <legend>Status background</legend>
           {([["", "Default"], ...STATUS_COLORS] as const).map(([id, label]) => (
@@ -409,120 +409,62 @@ export function CuberPresenceMenu({
   );
 }
 
-export function PublicCuberCardEditor({ accountId, note, activity }: { accountId: string; note: string; activity: CuberActivity }) {
-  const [open, setOpen] = useState(false);
+/** Existing UUID links stay valid and independently revocable. No new legacy links are published here. */
+export function LegacyProfileLink({ accountId }: { accountId: string }) {
   const [card, setCard] = useState<OwnedCuberCard | null>(null);
-  const [ready, setReady] = useState(false);
-  const [name, setName] = useState("");
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const [confirm, setConfirm] = useState(false);
+  const [revoked, setRevoked] = useState(false);
   const [error, setError] = useState("");
-  const [preview, setPreview] = useState(false);
-  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
 
   useEffect(() => {
     let live = true;
-    setReady(false);
-    setError("");
-    void readOwnedCuberCard(accountId).then((value) => {
-      if (!live) return;
-      setCard(value);
-      setName(value?.display_name ?? "");
-      setReady(true);
-    }).catch(() => { if (live) setError("Could not load link settings."); });
+    void readOwnedCuberCard(accountId)
+      .then((value) => { if (live) setCard(value); })
+      .catch(() => {});
     return () => { live = false; };
-  }, [accountId, open]);
+  }, [accountId]);
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending || !ready || !name.trim()) return;
-    setPending(true);
-    setError("");
-    setMessage("");
-    try {
-      const client = await getSupabaseClient();
-      const { data, error: failure } = await client.rpc("save_cuber_profile_link", { p_owner_id: accountId, p_name: name.trim() });
-      if (failure || typeof data !== "string") throw failure ?? new Error();
-      setCard({ share_id: data, display_name: name.trim() });
-      notifyCuberCardChanged();
-      setMessage(card ? "Public profile updated." : "Public link is on.");
-    } catch {
-      setError("Could not save public profile. Try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function unpublish() {
+  async function revoke() {
     if (!card || pending) return;
     setPending(true);
     setError("");
-    setMessage("");
     try {
       const client = await getSupabaseClient();
       const { error: failure } = await client.rpc("unpublish_cuber_card", { p_share_id: card.share_id });
       if (failure) throw failure;
       setCard(null);
-      setConfirmUnpublish(false);
+      setConfirm(false);
+      setRevoked(true);
       notifyCuberCardChanged();
-      setMessage("Public link turned off.");
     } catch {
-      setError("Could not turn off your public link. Try again.");
+      setError("Could not turn off your old profile link. Try again.");
     } finally {
       setPending(false);
     }
   }
 
-  const href = card ? `#${cardPath(card.share_id)}` : "";
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(new URL(href, location.href).href);
-      setMessage("Link copied.");
-    } catch {
-      setMessage("Open the public profile and copy its address.");
-    }
-  }
-
+  if (!card && !revoked) return null;
   return (
-    <>
-      <button type="button" className="v3-pill-btn v3-profile-share-button" aria-haspopup="dialog"
-        onClick={() => { setMessage(""); setPreview(false); setConfirmUnpublish(false); setOpen(true); }}>
-        {card ? <Globe2 size={14} aria-hidden="true" /> : <LockKeyhole size={14} aria-hidden="true" />}
-        <span>Profile link</span>
-      </button>
-      {open && <ProfileDialog title="Public profile" onClose={() => setOpen(false)}>
-        <p className="v3-profile-dialog-hint">Share a card with your public name, activity, and current status. Your Social privacy settings still apply. This link never includes your photo, email, or solves.</p>
-        <form className="v3-profile-dialog-form" onSubmit={save}>
-          <label>Public name
-            <input className="v3-input" value={name} disabled={!ready || pending} required
-              onChange={(event) => setName(limit(event.target.value))} placeholder="Your cuber name" />
-          </label>
-          {preview && <div className="v3-profile-sharing-preview" aria-label="Public card preview">
-            <ProfileActivityAvatar activity={activity} note={note}>
-              <span aria-hidden="true">{getAccountInitials(name.trim() || "Cuber")}</span>
-            </ProfileActivityAvatar>
-            <div><strong>{name.trim() || "Your public name"}</strong><p>{ACTIVITY_LABEL[activity]}</p></div>
-          </div>}
-          {confirmUnpublish ? (
-            <div className="v3-profile-unpublish-confirm">
-              <p>Turn this link off? Your status stays on your own profile.</p>
-              <button className="v3-pill-btn" type="button" onClick={() => setConfirmUnpublish(false)}>Keep link</button>
-              <button className="v3-pill-btn is-danger" type="button" disabled={pending} onClick={() => void unpublish()}>Turn off link</button>
-            </div>
-          ) : <footer>
-            <button className="v3-pill-btn" type="button" aria-expanded={preview} onClick={() => setPreview(!preview)}>{preview ? "Hide preview" : "Preview"}</button>
-            <button className="v3-btn-primary" type="submit" disabled={!ready || pending || !name.trim()}>{card ? "Save name" : "Publish profile"}</button>
-          </footer>}
-        </form>
-        {card && !confirmUnpublish && <div className="v3-profile-link-tools">
-          <button className="v3-link-btn" type="button" onClick={() => void copyLink()}><Copy size={14} /> Copy link</button>
-          <a className="v3-link-btn" href={href} target="_blank" rel="noreferrer"><ExternalLink size={14} /> View public profile</a>
-          <button className="v3-link-btn" type="button" onClick={() => setConfirmUnpublish(true)}>Unpublish</button>
-        </div>}
-        {message && <p className="v3-profile-dialog-hint" role="status">{message}</p>}
-        {error && <p className="v3-inline-error" role="alert">{error}</p>}
-      </ProfileDialog>}
-    </>
+    <section className="v3-drawer-section" aria-label="Old profile link">
+      <h3 className="v3-drawer-label">Old profile link</h3>
+      {card && <p className="v3-muted-note">This link is separate from your Social profile.</p>}
+      {card && (confirm ? (
+        <div className="v3-account-actions-row">
+          <button className="v3-pill-btn" type="button" disabled={pending} onClick={() => setConfirm(false)}>Keep link</button>
+          <button className="v3-pill-btn is-danger" type="button" disabled={pending} onClick={() => void revoke()}>Turn off link</button>
+        </div>
+      ) : (
+        <div className="v3-account-actions-row">
+          <a className="v3-pill-btn" href={`#${cardPath(card.share_id)}`} target="_blank" rel="noreferrer">
+            <ExternalLink size={14} aria-hidden="true" /> View old link
+          </a>
+          <button className="v3-pill-btn" type="button" onClick={() => setConfirm(true)}>Unpublish</button>
+        </div>
+      ))}
+      {revoked && <p className="v3-muted-note" role="status">Old profile link turned off.</p>}
+      {error && <p className="v3-inline-error" role="alert">{error}</p>}
+    </section>
   );
 }
 
