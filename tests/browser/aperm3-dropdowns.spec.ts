@@ -10,7 +10,7 @@ test("V3 compact event picker groups all events and supports arrow selection and
   const options = picker.getByRole("listbox");
   await expect(options.getByRole("option")).toHaveCount(18);
   await expect(options.getByRole("group", { name: "Blindfolded" })).toBeVisible();
-  await expect(options.getByRole("option", { name: /3×3 FMC/ })).toBeDisabled();
+  await expect(options.getByRole("option", { name: /3×3 FMC/ })).toBeEnabled();
   await expect(options.getByRole("option", { name: "3×3×3", exact: true })).toBeFocused();
 
   const rect = await picker.boundingBox();

@@ -84,9 +84,12 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     await page.goBack();
     await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll\/full\/pll-t$/);
     await expect(page.getByTestId("algorithm-notation")).toHaveText(primaryNotation);
+  });
 
-    // Imported COLL library hides alternative count badges and shows only primary algorithm on detail
+  test("a fresh COLL deep link shows the canonical case algorithms", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto("/#/v2/algorithms/library/coll");
+    await expect(page).toHaveURL(/#\/v2\/algorithms\/library\/coll(?:\/full)?$/);
     await expect(page.locator(".case-tile")).toHaveCount(42, { timeout: 20000 });
     await expect(page.locator(".case-tile").filter({ hasText: /\d+\s+algorithms/i })).toHaveCount(0);
     await page.locator(".case-tile").first().click();

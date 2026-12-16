@@ -22,7 +22,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect.poll(counts).toEqual({});
 
       await region.getByTestId("v3-learn-collection-cmll").click();
-      await expect(page).toHaveURL(/\/learn\/cmll$/);
+      await expect(page).toHaveURL(/\/learn\/cmll\?from=learn$/);
       await page.reload();
       await expect.poll(counts).toEqual({ cmll: 1 });
       await page.goBack();
@@ -36,7 +36,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
       await expect(sets.first()).toHaveAttribute("data-testid", "v3-learn-collection-oll");
 
       await region.getByTestId("v3-learn-collection-cmll").click();
-      await expect(page).toHaveURL(/\/learn\/cmll$/);
+      await expect(page).toHaveURL(/\/learn\/cmll\?from=learn$/);
       await page.goto("/#/learn/f2l");
       await page.goto("/#/learn");
       await page.reload();
