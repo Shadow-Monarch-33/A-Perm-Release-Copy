@@ -220,12 +220,13 @@ export function CuberStatusEditor({ accountId, onClose, avatar, activity }: {
       const removeHeight = removeRow ? removeRow.getBoundingClientRect().height + 7 : 0;
       const desired = Math.min(320, Math.max(228, viewportHeight * .46));
       const above = compose.top - offset - (viewportY + padding) - removeHeight;
-      const height = Math.min(desired, Math.max(192, above), viewportHeight - padding * 2 - removeHeight);
+      const below = viewportY + viewportHeight - padding - compose.bottom - offset - removeHeight;
+      const useAbove = above >= Math.min(228, desired) || above >= below;
+      const height = Math.min(desired, Math.max(160, useAbove ? above : below), viewportHeight - padding * 2 - removeHeight);
       const maxLeft = viewportX + viewportWidth - padding - width;
-      const top = Math.min(
-        Math.max(viewportY + padding, compose.top - height - removeHeight - offset),
-        viewportY + viewportHeight - padding - height - removeHeight,
-      );
+
+      const preferredTop = useAbove ? compose.top - height - removeHeight - offset : compose.bottom + offset;
+      const top = Math.max(viewportY + padding, Math.min(preferredTop, viewportY + viewportHeight - padding - height - removeHeight));
       panel.style.left = `${Math.max(viewportX + padding, Math.min(compose.left, maxLeft))}px`;
       panel.style.top = `${top}px`;
       panel.style.width = `${width}px`;

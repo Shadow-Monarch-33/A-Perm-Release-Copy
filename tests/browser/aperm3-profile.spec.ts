@@ -401,7 +401,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       const controlBox = (await chooseEmoji.boundingBox())!;
       const popup = (await picker.boundingBox())!;
       expect(popup.y).toBeGreaterThanOrEqual(0);
-      expect(popup.y + popup.height).toBeLessThan(controlBox.y);
+      expect(popup.y + popup.height <= controlBox.y || popup.y >= controlBox.y + controlBox.height).toBe(true);
       expect(popup.x + popup.width).toBeLessThanOrEqual(320);
       const pickerTop = (await search.boundingBox())!;
       const pickerGrid = (await picker.locator('[data-epr-part="viewport"]').boundingBox())!;
