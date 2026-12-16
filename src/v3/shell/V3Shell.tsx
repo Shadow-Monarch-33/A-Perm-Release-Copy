@@ -319,12 +319,13 @@ export function V3Shell({
               aria-description={isSignedIn ? `Activity: ${ACTIVITY_LABEL[profileActivity]}` : undefined}
             >
               {isSignedIn && (
-                <span
-                  className="v3-topbar-activity-dot"
-                  data-activity={profileActivity}
-                  data-testid="v3-topbar-activity-dot"
-                  aria-hidden="true"
-                />
+                <span className="v3-topbar-activity-mark" data-activity={profileActivity}
+                  data-testid="v3-topbar-activity-dot" aria-hidden="true">
+                  {(["online", "idle", "away", "dnd", "offline"] as const).map((activity) => (
+                    <span key={activity} className="v3-topbar-activity-dot"
+                      data-activity={activity} data-current={activity === profileActivity} />
+                  ))}
+                </span>
               )}
               {avatarDataUrl ? (
                 <span className="v3-topbar-avatar" aria-hidden="true">

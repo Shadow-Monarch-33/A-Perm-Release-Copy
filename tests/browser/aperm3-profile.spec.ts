@@ -319,7 +319,12 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
           probe.remove();
           return rgb;
         }, color);
-        await expect(topbarDot).toHaveCSS("background-color", expected);
+        await expect(topbarDot).toHaveCSS("width", "14px");
+        const visibleLayer = topbarDot.locator('[data-current="true"]');
+        await expect(visibleLayer).toHaveAttribute("data-activity", activity);
+        await expect(visibleLayer).toHaveCSS("background-color", expected);
+        await expect(visibleLayer).toHaveCSS("transition-duration", "0.18s");
+        await expect(visibleLayer).toHaveCSS("opacity", "1");
       };
       const activityTrigger = ownerPage.getByTestId("v3-profile-activity-trigger");
       const selectActivity = async (mode: string, label: string) => {
@@ -348,10 +353,10 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       const marks = await ownerPage.getByRole("group", { name: "Choose activity" }).locator("[data-mode]").evaluateAll(elements =>
         Object.fromEntries(elements.map(element => {
           const style = getComputedStyle(element);
-          return [element.getAttribute("data-mode"), [style.borderRadius, style.clipPath].join(" / ")];
+          return [element.getAttribute("data-mode"), [style.borderRadius, style.clipPath, style.maskImage, style.borderTopWidth].join(" / ")];
         })),
       );
-      expect(marks.online).toBe("50% / none");
+      expect(marks.online).toBe("50% / none / none / 0px");
       expect(new Set(["automatic", "online", "idle", "away", "invisible"].map(mode => marks[mode])).size).toBe(5);
       await ownerPage.keyboard.press("ArrowDown");
       await expect(ownerPage.getByRole("button", { name: /^Online/ })).toBeFocused();

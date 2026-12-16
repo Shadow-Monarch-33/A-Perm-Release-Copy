@@ -608,4 +608,25 @@ p.v3-profile-note-bubble:focus {
   .v3-status-colors { display: grid; grid-template-columns: repeat(4, 44px); gap: 6px 8px; }
 }
 
-.v3-shell .v3-topbar-activity-dot { width: 11px; height: 11px; }
+/* Layers persist across mode changes: masks stay intact while opacity crossfades. */
+.v3-topbar-activity-mark {
+  width: 14px;
+  height: 14px;
+  position: relative;
+  flex: none;
+  pointer-events: none;
+}
+.v3-topbar-activity-mark > .v3-topbar-activity-dot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.v3-topbar-activity-mark > .v3-topbar-activity-dot[data-current="true"] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .v3-topbar-activity-mark > .v3-topbar-activity-dot { transition: opacity 180ms ease-in-out; }
+}
+
+/* A shallow cloud needs a little optical size; keep the pill's layout fixed. */
+.v3-presence-trigger .v3-presence-mark[data-mode="away"] { transform: scale(1.15); }
