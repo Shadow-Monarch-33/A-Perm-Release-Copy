@@ -599,11 +599,13 @@ p.v3-profile-note-bubble:focus {
 .v3-presence-popover .v3-presence-mark { width: 15px; height: 15px; box-sizing: border-box; }
 .v3-presence-trigger .v3-presence-mark,
 .v3-owner-identity-card .v3-presence-trigger .v3-presence-mark {
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
   box-sizing: border-box;
   flex: none;
 }
 @media (max-width: 340px) and (pointer: coarse) {
   .v3-status-colors { display: grid; grid-template-columns: repeat(4, 44px); gap: 6px 8px; }
 }
+
+.v3-shell .v3-topbar-activity-dot { width: 11px; height: 11px; }
