@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { getPuzzle, isEventId } from "../../core/events";
+import { getPuzzle, isEventId, type EventId } from "../../core/events";
 import { formatTime } from "../../core/timer";
 import { socialApi, type FriendAnalytics as AnalyticsData } from "./socialApi";
 import { LoadState, useLoad } from "./shared";
@@ -40,15 +40,14 @@ function AverageChart({ weeks }: { weeks: AnalyticsData["events"][number]["weeks
   );
 }
 
-export function FriendAnalytics({ handle, revision }: { handle: string; revision: number }) {
+export function FriendAnalytics({ handle, revision, eventId }: { handle: string; revision: number; eventId: EventId }) {
   const [expanded, expand] = useState(false);
-  const [choice, select] = useState("");
   const id = useId();
   // Changing the key clears the old response during access revalidation.
   // In particular, do not display previously loaded numbers after an opt-out.
   const result = useLoad(JSON.stringify([handle, revision]), () => socialApi.friendAnalytics(handle));
   const data = result.data;
-  const event = data?.events.find(row => row.eventId === choice) ?? data?.events[0];
+  const event = data?.events.find(row => row.eventId === eventId);
   const weeks = [...(event?.weeks ?? [])].sort((a, b) => b.weeksAgo - a.weeksAgo);
   if (data === null || (!data && !result.previousData)) return null;
 
@@ -66,14 +65,8 @@ export function FriendAnalytics({ handle, revision }: { handle: string; revision
       </div>
       <div id={`${id}-details`} className="soc-friend-analytics-body" hidden={!expanded}>
         {expanded && (!data ? <LoadState error={result.error} retry={result.retry}>Checking access…</LoadState>
-          : !event || !weeks.length ? <p className="v3-profile-hint">No weekly trends yet. A week appears after 5 valid synced solves in the same event.</p>
+          : !event || !weeks.length ? <p className="v3-profile-hint">No weekly trends for {getPuzzle(eventId).name} yet. A week appears after 5 valid synced solves in the same event.</p>
             : <>
-              {data.events.length > 1 && <div className="v3-profile-event-pills" role="group" aria-label="Analytics event">
-                {data.events.map(row => <button key={row.eventId} type="button"
-                  className={`v3-pill-btn ${event.eventId === row.eventId ? "is-active" : ""}`}
-                  aria-pressed={row.eventId === event.eventId}
-                  onClick={() => select(row.eventId)}>{eventLabel(row.eventId)}</button>)}
-              </div>}
               <AverageChart weeks={weeks} />
               <table className="soc-friend-analytics-table">
                 <caption className="soc-friend-sr-only">{eventLabel(event.eventId)} weekly trends</caption>

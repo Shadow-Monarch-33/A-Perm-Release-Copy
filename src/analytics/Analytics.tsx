@@ -171,11 +171,7 @@ export default function Analytics({
   );
   const controls = (
     <div className="analytics-controls">
-      <PuzzleSelector
-        compact={Boolean(profile)}
-        currentEvent={currentEvent}
-        onSelect={onEventChange}
-      />
+      {!profile && <PuzzleSelector currentEvent={currentEvent} onSelect={onEventChange} />}
 
       <label className="analytics-select-wrap">
         <span>Analysis scope</span>

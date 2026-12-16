@@ -1,3 +1,4 @@
+import { chooseOption } from "./chooseOption";
 import { expect, test } from "@playwright/test";
 
 const base = {
@@ -6,7 +7,7 @@ const base = {
   statusNote: "Learning", statusColor: "mint", activity: "online",
   relationship: { following: "none", followsYou: "none", friend: "none", isSelf: false },
   counts: { followers: 1, following: 2, friends: 0 },
-  stats: { events: [{ eventId: "333", count: 15, pbMs: 10000, ao5Ms: 11000, ao12Ms: 12000 }] },
+  stats: { events: [{ eventId: "333", count: 15, pbMs: 10000, ao5Ms: 11000, ao12Ms: 12000 }, { eventId: "222", count: 3, pbMs: 2000, ao5Ms: null, ao12Ms: null }] },
   calendar: [{ day: new Date().toISOString().slice(0, 10), count: 1 }],
 };
 
@@ -42,6 +43,11 @@ for (const width of [320, 1366]) {
       if (view.profileAccess === "summary") {
         await expect(profile.getByLabel("Solve records").locator(".v3-profile-kpi-label")).toHaveText(["PB", "Ao5", "Ao12", "Total Solves"]);
         await expect(profile.getByRole("tablist", { name: "Profile stats period" })).toHaveCount(0);
+        const picker = profile.getByRole("combobox", { name: "Profile puzzle" });
+        await chooseOption(picker, "222");
+        await expect(profile.getByLabel("Solve records").locator(".v3-profile-kpi-value")).toHaveText(["2.00", "—", "—", "3"]);
+        await chooseOption(picker, "skewb");
+        await expect(profile.getByLabel("Solve records").locator(".v3-profile-kpi-value")).toHaveText(["—", "—", "—", "0"]);
       }
       if (view.profileAccess === "limited") await expect(profile.getByRole("heading", { name: "Solve stats are private" })).toBeVisible();
     }
@@ -149,7 +155,7 @@ for (const width of [320, 1366]) {
     await expect(analytics.getByRole("row", { name: "This week 5 14.1 s" })).toBeVisible();
     await expect(analytics.getByText("Last week", { exact: true })).toHaveCount(0);
     await expect(analytics.locator(".soc-friend-chart-line")).toHaveCount(0); // Do not interpolate across the missing week.
-    await analytics.getByRole("button", { name: "2×2×2" }).click();
+    await chooseOption(page.getByRole("combobox", { name: "Profile puzzle" }), "222");
     await expect(analytics.getByRole("table", { name: "2×2×2 weekly trends" })).toBeVisible();
     await expect(analytics.getByRole("row", { name: "This week 7 1.6 s" })).toBeVisible();
     await expect(analytics.getByText(/sessions|scramble|history/i)).toHaveCount(0);
@@ -167,7 +173,7 @@ for (const width of [320, 1366]) {
     access = "empty";
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await analytics.getByRole("button", { name: "Hide analytics" }).waitFor();
-    await expect(analytics.getByText(/^No weekly trends yet/)).toBeVisible();
+    await expect(analytics.getByText(/^No weekly trends for/)).toBeVisible();
     await expect(analytics.getByRole("table")).toHaveCount(0);
     await page.goto("/#/u/public_cuber");
     await expect(page.getByRole("heading", { name: "Test Cuber" })).toBeVisible();
@@ -176,3 +182,33 @@ for (const width of [320, 1366]) {
     expect(requested).toBe(next + 1);
   });
 }
+
+test("owner overview and Analytics share one puzzle picker without changing Solve", async ({ page }) => {
+  await page.goto("/#/solve");
+  const timer = page.locator("#timer");
+  await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 20000 });
+  await timer.focus();
+  await page.keyboard.down("Space");
+  await expect(timer).toHaveClass(/ready/);
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveClass(/running/);
+  await page.waitForTimeout(180);
+  await page.keyboard.press("Space");
+  await expect(timer).toHaveClass(/stopped/);
+
+  await page.goto("/#/profile");
+  await expect(page.getByTestId("v3-profile-kpi-count")).toHaveText("1");
+  const picker = page.getByRole("combobox", { name: "Profile puzzle" });
+  await page.getByTestId("v3-profile-analytics-toggle").click();
+  const analytics = page.getByTestId("v3-profile-analytics-panel");
+  await chooseOption(picker, "222");
+  await expect(page.getByTestId("v3-profile-kpi-count")).toHaveText("0");
+  await expect(analytics).toContainText("2×2×2");
+  await expect(analytics).toContainText(/No solves/);
+  await expect(page.getByRole("combobox", { name: "Profile puzzle" })).toHaveCount(1);
+  await chooseOption(picker, "333");
+  await expect(page.getByTestId("v3-profile-kpi-count")).toHaveText("1");
+  await chooseOption(picker, "skewb");
+  await page.goto("/#/solve");
+  await expect(page.getByRole("button", { name: /^Select puzzle/ })).toContainText("3×3");
+});

@@ -1,7 +1,8 @@
+import { ProfilePuzzlePicker } from "../me/ProfilePuzzlePicker";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Flame, LockKeyhole, X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
-import { getPuzzle, isEventId } from "../../core/events";
+import { getPuzzle, isEventId, type EventId } from "../../core/events";
 import { formatTime } from "../../core/timer";
 import {
   ProfileActivityAvatar,
@@ -26,13 +27,11 @@ const puzzle = (id: string) => (isEventId(id) ? getPuzzle(id).name : id);
 const periodOptions = [["all", "All time"], ["30d", "30 days"], ["7d", "7 days"]] as const;
 const msPerDay = 86_400_000;
 
-function Records({ stats, compact }: { stats: PublicProfile["stats"]; compact: boolean }) {
+function Records({ stats, compact, selectedEvent, onPuzzleChange, selectable }: { stats: PublicProfile["stats"]; compact: boolean; selectedEvent: EventId; onPuzzleChange: (event: EventId) => void; selectable: boolean }) {
   const [selection, setPeriod] = useState<ProfileStatsPeriod>("all");
   const period = compact ? "all" : selection;
-  const [choice, setChoice] = useState("");
   const events = stats?.periods?.[period] ?? (period === "all" ? stats?.events : undefined) ?? [];
-  const event = events.find((row) => row.eventId === choice) ?? events[0];
-  const total = events.reduce((count, row) => count + row.count, 0);
+  const event = events.find((row) => row.eventId === selectedEvent);
   const format = (value: number | null) => value === null ? "—" : formatTime(value);
   return <>
     <div className="v3-profile-controls-bar">
@@ -44,24 +43,17 @@ function Records({ stats, compact }: { stats: PublicProfile["stats"]; compact: b
             onClick={() => setPeriod(id)}>{label}</button>
         ))}
       </div>}
-      {event && (!compact || events.length > 1) && <div className="v3-profile-event-pills" aria-label="Select event">
-        {events.map((row) => <button key={row.eventId} type="button"
-          className={`v3-pill-btn ${event.eventId === row.eventId ? "is-active" : ""}`}
-          aria-pressed={event.eventId === row.eventId}
-          onClick={() => setChoice(row.eventId)}>{puzzle(row.eventId)}</button>)}
-      </div>}
+      {selectable && <ProfilePuzzlePicker eventId={selectedEvent} onChange={onPuzzleChange} />}
     </div>
-    {!event ? <article className="v3-surface-card v3-profile-empty-card">
-      <h2>{!stats ? "Solve stats are private" : period === "all" ? "No solves recorded yet" : "No solves in this period"}</h2>
-      <p className="v3-profile-hint">{!stats
-        ? "This cuber hasn’t shared their solve stats with you."
-        : "Synced solves will appear here when they’re available."}</p>
+    {!stats ? <article className="v3-surface-card v3-profile-empty-card">
+      <h2>Solve stats are private</h2>
+      <p className="v3-profile-hint">This cuber hasn’t shared their solve stats with you.</p>
     </article> : <div className="v3-profile-kpi-grid" aria-label="Solve records">
       {[
-        [compact ? "PB" : `${puzzle(event.eventId)} Best Single`, format(event.pbMs)],
-        [!compact && stats?.periods ? "Best Ao5" : "Ao5", format(event.ao5Ms)],
-        [!compact && stats?.periods ? "Best Ao12" : "Ao12", format(event.ao12Ms)],
-        [period === "all" ? "Total Solves" : "Period Solves", total],
+        [compact ? "PB" : `${puzzle(selectedEvent)} Best Single`, format(event?.pbMs ?? null)],
+        [!compact && stats?.periods ? "Best Ao5" : "Ao5", format(event?.ao5Ms ?? null)],
+        [!compact && stats?.periods ? "Best Ao12" : "Ao12", format(event?.ao12Ms ?? null)],
+        [period === "all" ? "Total Solves" : "Period Solves", event?.count ?? 0],
       ].map(([label, value]) => (
         <div key={label} className="v3-surface-card v3-profile-kpi">
           <span className="v3-profile-kpi-label">{label}</span>
@@ -121,14 +113,16 @@ function Calendar({ days }: { days: PublicProfile["calendar"] }) {
 }
 export function SocialPublicProfile({
   handle,
+  defaultEvent = "333",
   ...props
-}: { handle: string } & SocialProps) {
+}: { handle: string; defaultEvent?: EventId } & SocialProps) {
   const scope = useOptionalAccount()?.scope;
   const viewer = scope?.kind === "account" ? scope.accountId : null;
   return (
     <PublicContent
       key={(viewer || "guest") + handle}
       handle={handle}
+      defaultEvent={defaultEvent}
       viewer={viewer}
       {...props}
     />
@@ -137,8 +131,10 @@ export function SocialPublicProfile({
 function PublicContent({
   handle,
   viewer,
+  defaultEvent,
   ...props
-}: { handle: string; viewer: string | null } & SocialProps) {
+}: { handle: string; viewer: string | null; defaultEvent: EventId } & SocialProps) {
+  const [selectedEvent, setSelectedEvent] = useState(defaultEvent);
   const [rev, bump] = useState(0);
   const [softRev, reconcile] = useState(0);
   const refresh = (action?: Action) => {
@@ -240,9 +236,9 @@ function PublicContent({
             )}
           </article>
           {!rechecking && <>
-            <Records key={`${fullProfile}:${Boolean(layout !== "limited" && p.stats)}`} compact={!fullProfile} stats={layout === "limited" ? null : p.stats} />
+            <Records key={`${fullProfile}:${Boolean(layout !== "limited" && p.stats)}`} compact={!fullProfile} selectable={Boolean(layout !== "limited" && p.stats) || mutual} selectedEvent={selectedEvent} onPuzzleChange={setSelectedEvent} stats={layout === "limited" ? null : p.stats} />
             {fullProfile && p.calendar && <Calendar days={p.calendar} />}
-            {mutual && <FriendAnalytics handle={p.handle} revision={softRev} />}
+            {mutual && <FriendAnalytics handle={p.handle} revision={softRev} eventId={selectedEvent} />}
             {fullProfile && p.counts && viewer && list && <section className="soc-shell v3-surface-card v3-profile-card soc-id-list" id="soc-id-list" aria-label={list}>
               <header className="soc-panel-head"><h2>{list[0].toUpperCase() + list.slice(1)}</h2><button type="button" aria-label="Close list" onClick={() => { document.querySelector<HTMLButtonElement>('.soc-id-counts [aria-expanded="true"]')?.focus(); setList(null); }}><X size={16} /></button></header>
               <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} onChanged={refresh} {...props} />

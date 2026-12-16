@@ -1,3 +1,4 @@
+import { ProfilePuzzlePicker } from "./ProfilePuzzlePicker";
 import { specialPracticeStats } from "./specialPracticeStats";
 import {
   readSpecialHistory, SPECIAL_PRACTICE_CHANGED, SPECIAL_PRACTICE_STORAGE_KEY,
@@ -83,6 +84,7 @@ export function ProfileView({
   allSolves = [],
   sessions = [],
   currentEvent = "333",
+  onPuzzleChange,
   onBack,
   onOpenSettings,
   onOpenAuth,
@@ -98,6 +100,7 @@ export function ProfileView({
   allSolves?: Solve[];
   sessions?: SolvingSession[];
   currentEvent?: EventId;
+  onPuzzleChange: (event: EventId) => void;
   onBack: () => void;
   onOpenSettings: () => void;
   onOpenAuth: (mode: AuthModalMode) => void;
@@ -179,7 +182,8 @@ export function ProfileView({
   // Dashboard filters
   const [period, setPeriod] = useState<ProfilePeriod>("all");
   const [practiceYearChoice, setPracticeYearChoice] = useState<{ scopeKey: string; year: number } | null>(null);
-  const [selectedEvent, setSelectedEvent] = useState<EventId>(currentEvent);
+  const selectedEvent = currentEvent;
+  const setSelectedEvent = onPuzzleChange;
 
   // Training & Battle data for current scope
   const scopedPracticeRepo = useMemo(
@@ -260,25 +264,6 @@ export function ProfileView({
     () => computeProfileDashboard(allSolves, period),
     [allSolves, period],
   );
-
-  // Ensure selectedEvent always points to an event that has solves (when any exist)
-  useEffect(() => {
-    if (dashboard.eventRows.length === 0) {
-      setSelectedEvent(prefs.favoriteEvent);
-      return;
-    }
-    const hasSelected = dashboard.eventRows.some(
-      (r) => r.eventId === selectedEvent,
-    );
-    if (!hasSelected) {
-      const hasFav = dashboard.eventRows.some(
-        (r) => r.eventId === prefs.favoriteEvent,
-      );
-      setSelectedEvent(
-        hasFav ? prefs.favoriteEvent : dashboard.eventRows[0].eventId,
-      );
-    }
-  }, [dashboard.eventRows, selectedEvent, prefs.favoriteEvent]);
 
   const [specialAttempts, setSpecialAttempts] = useState<SpecialAttempt[]>([]);
   useEffect(() => {
@@ -717,21 +702,7 @@ export function ProfileView({
           ))}
         </div>
 
-        {dashboard.eventRows.length > 0 && (
-          <div className="v3-profile-event-pills" aria-label="Select event">
-            {dashboard.eventRows.map((row) => (
-              <button
-                key={row.eventId}
-                type="button"
-                className={`v3-pill-btn ${selectedEvent === row.eventId ? "is-active" : ""}`}
-                onClick={() => setSelectedEvent(row.eventId)}
-                data-testid={`v3-profile-event-${row.eventId}`}
-              >
-                {row.eventName}
-              </button>
-            ))}
-          </div>
-        )}
+        <ProfilePuzzlePicker eventId={selectedEvent} onChange={setSelectedEvent} />
       </div>
 
       {allSolves.length === 0 ? (
@@ -811,7 +782,7 @@ export function ProfileView({
               className="v3-profile-kpi-value v3-mono"
               data-testid="v3-profile-kpi-count"
             >
-              {dashboard.totalSolvesAllEvents}
+              {selectedEventRow?.totalSolves ?? 0}
             </strong>
           </div>
         </div>

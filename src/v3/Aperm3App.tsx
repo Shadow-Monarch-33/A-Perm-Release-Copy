@@ -128,6 +128,8 @@ export default function Aperm3App() {
   const history = useSolves();
   const currentEvent: EventId = preferences.currentEvent ?? "333";
   const sessions = useSessions(currentEvent, history.solves);
+  const [profilePuzzle, setProfilePuzzle] = useState<EventId | null>(null);
+  const profileEvent = profilePuzzle ?? currentEvent;
 
   const [scramble, setScramble] = useState("");
   const [scrambleLoading, setScrambleLoading] = useState(true);
@@ -649,7 +651,7 @@ export default function Aperm3App() {
           <PublicCuberCardView key={publicCardId} shareId={publicCardId} />
         ) : (
           <Suspense fallback={<p role="status">Loading cuber profile…</p>}>
-            <SocialPublicProfile key={publicCardId} handle={publicCardId} onSignIn={openSocialSignIn} />
+            <SocialPublicProfile key={publicCardId} handle={publicCardId} defaultEvent={currentEvent} onSignIn={openSocialSignIn} />
           </Suspense>
         ))}
 
@@ -670,7 +672,8 @@ export default function Aperm3App() {
             activityPreference={activityPreference}
             allSolves={history.solves}
             sessions={sessions.sessions}
-            currentEvent={currentEvent}
+            currentEvent={profileEvent}
+            onPuzzleChange={setProfilePuzzle}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenAccount={() => setAccountDrawerMode("manage")}
             onOpenAuth={(nextMode) => {
@@ -689,11 +692,11 @@ export default function Aperm3App() {
             }
           >
             <ProfileAnalytics
-              currentEvent={currentEvent}
-              onEventChange={changeEvent}
+              currentEvent={profileEvent}
+              onEventChange={setProfilePuzzle}
               solves={history.solves}
               sessions={sessions.sessions}
-              activeSessionId={sessions.activeSessionId}
+              activeSessionId={sessions.getSessionIdForEvent(profileEvent)}
               onSelectSession={sessions.selectSession}
               onCreateSession={sessions.createSession}
               onRenameSession={sessions.renameSession}
