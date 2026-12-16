@@ -166,7 +166,10 @@ export function createAppRouter() {
   const router = createHashRouter(routes);
   const navigate = router.navigate.bind(router);
   // Give buttons, router links, and programmatic navigation the same motion.
-  // Let the router own history, pending loads, and the native snapshot timing.
+  // The viewport-level native snapshot can cover the fixed mobile dock as the
+  // workspace changes height. On phones V3Shell animates only the live main
+  // element instead, leaving navigation outside the animation and interactive.
+  // On desktop let the router own the native snapshot timing.
   router.navigate = (to: Parameters<typeof router.navigate>[0] | number, options?: Parameters<typeof router.navigate>[1]) => {
     if (typeof to === "number") return navigate(to);
     const target = typeof to === "string" ? parsePath(to) : to ?? {};
@@ -179,6 +182,7 @@ export function createAppRouter() {
       options?.viewTransition !== undefined || options?.replace || (options && "formMethod" in options) ||
       (!isNewPath && !isSocialTab) ||
       typeof document.startViewTransition !== "function" ||
+      window.matchMedia("(max-width: 767px)").matches ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) return navigate(to, options);
     return navigate(to, { ...options, viewTransition: true });
