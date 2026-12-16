@@ -3,6 +3,7 @@ import { createHashRouter, parsePath, useLocation, useNavigate } from "react-rou
 import { useOptionalAccount } from "../accounts/AccountProvider";
 import Aperm3App from "../v3/Aperm3App";
 import { resolveLegacyEntry, setPendingShareHash } from "./legacyLinks";
+import { RouteProblem } from "./RouteProblem";
 
 const LegacyV2App = lazy(() => import("../App"));
 
@@ -10,31 +11,22 @@ const PrimitivesDemo = import.meta.env.DEV
   ? lazy(() => import("../components/ui/PrimitivesDemo"))
   : null;
 
-function LegacyOrFallbackRedirect() {
+function LegacyOrMissing() {
   const location = useLocation();
   const navigate = useNavigate();
+  const hash = window.location.hash || `#${location.pathname}`;
+  const search = window.location.search;
+  const legacy = resolveLegacyEntry(search, hash);
+  const route = legacy?.route;
+  const shareHash = legacy?.shareHash;
 
   useEffect(() => {
-    const rawHash =
-      typeof window !== "undefined" && window.location.hash
-        ? window.location.hash
-        : `#${location.pathname}`;
-    const rawSearch =
-      typeof window !== "undefined" ? window.location.search : location.search;
+    if (!route) return;
+    if (shareHash) setPendingShareHash(shareHash);
+    void navigate(route, { replace: true });
+  }, [route, shareHash, navigate]);
 
-    const resolved = resolveLegacyEntry(rawSearch, rawHash);
-    if (resolved) {
-      if (resolved.shareHash) {
-        setPendingShareHash(resolved.shareHash);
-      }
-      navigate(resolved.route, { replace: true });
-      return;
-    }
-
-    navigate("/solve", { replace: true });
-  }, [location.pathname, location.search, navigate]);
-
-  return null;
+  return route ? null : <RouteProblem missing />;
 }
 
 function BetaLessonClosed() {
@@ -159,11 +151,11 @@ export function createAppRouter() {
         { path: "compete/community", element: null },
         { path: "legal", element: null },
         { path: "legal/:section", element: null },
-        { path: "*", element: <LegacyOrFallbackRedirect /> },
       ],
     },
+    { path: "*", element: <LegacyOrMissing /> },
   ];
-  const router = createHashRouter(routes);
+  const router = createHashRouter([{ errorElement: <RouteProblem />, children: routes }]);
   const navigate = router.navigate.bind(router);
   // Give buttons, router links, and programmatic navigation the same motion.
   // The viewport-level native snapshot can cover the fixed mobile dock as the

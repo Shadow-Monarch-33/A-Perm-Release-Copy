@@ -400,12 +400,60 @@ test('production Challenges create a fixed daily entry and recover it without a 
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/#/v2/timer');await page.getByRole('button',{name:'Compete',exact:true}).first().click();await page.getByLabel('Compete sections').getByRole('button',{name:'Challenges',exact:true}).click();await page.getByRole('button',{name:'Start Daily'}).click();await expect(page.locator('.challenge-arena .timer-area')).toHaveAttribute('aria-disabled','false');await page.reload();await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.locator('.challenge-arena')).toContainText('DNF');await page.getByTestId('mp-result-ok').click();await expect(page.locator('.challenge-arena')).toContainText('Attempt 2 of 5');expect(errors).toEqual([]);
 });
 
-test('production /#/dev/primitives redirects to /#/solve or /#/timer and never renders PrimitivesDemo', async ({
-  page,
-}) => {
-  await page.goto('/#/dev/primitives');
-  await expect(page).toHaveURL(/#\/(solve|timer)/);
-  await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
+test("unknown hash links, including the dev gallery, show a friendly missing page instead of silently opening the timer", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/#/obsolete-screen", "/#/dev/primitives"]) {
+    await page.goto(path);
+    const heading = page.getByRole("heading", { name: "Page not found", exact: true });
+    await expect(heading).toBeVisible();
+    await expect(heading).toBeFocused();
+    await expect(page).toHaveURL(url => url.hash === path.slice(1));
+    await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
+    await expect(page.locator("#timer")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
+  await page.getByRole("link", { name: "Go to Solve" }).press("Enter");
+  await expect(page).toHaveURL(/#\/solve$/);
+  await expect(page.locator("#timer")).toHaveAttribute("data-timer-ready", "true");
+});
+
+test("standalone production 404 document offers Solve with scripting disabled", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, colorScheme: "dark", viewport: { width: 320, height: 640 } });
+  try {
+    const page = await context.newPage();
+    await page.goto("/404.html");
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to Solve" })).toHaveAttribute("href", "/#/solve");
+    await expect(page.locator("script")).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  } finally {
+    await context.close();
+  }
+});
+
+test("a failed screen download has an explicit refresh and preserves a completed solve", async ({ page }) => {
+  await page.goto("/#/solve");
+  const timer = page.locator("#timer");
+  await expect(timer).toHaveAttribute("data-timer-ready", "true");
+  await timer.focus();
+  await page.keyboard.down("Space");
+  await expect(timer).toHaveAttribute("data-phase", "ready");
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveAttribute("data-phase", "running");
+  await page.keyboard.press("Space");
+  await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
+
+  const missingKeyboard = "**/assets/KeyboardSolve-*.js";
+  await page.route(missingKeyboard, route => route.abort("failed"));
+  await page.goto("/#/solve/keyboard");
+  const recovery = page.getByRole("heading", { name: "This screen couldn’t open" });
+  await expect(recovery).toBeFocused();
+  await expect(page.getByText(/Failed to fetch dynamically imported module|Unexpected Application Error/i)).toHaveCount(0);
+  await page.unroute(missingKeyboard);
+  await page.getByRole("button", { name: "Refresh page" }).click();
+  await expect(page.getByRole("heading", { name: "Keyboard Cube", exact: true })).toHaveCount(1);
+  await page.goto("/#/solve");
+  await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
 });
 
 for (const viewport of [{ width: 320, height: 640 }, { width: 640, height: 360 }, { width: 1440, height: 900 }]) {

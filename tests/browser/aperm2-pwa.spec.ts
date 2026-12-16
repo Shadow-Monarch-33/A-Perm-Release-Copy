@@ -102,9 +102,16 @@ test("PWA manifest, raster PNG icons, service worker activation, and offline rel
     await page.goto("/#/v2/algorithms/cfop/pll");
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("#root")).toHaveText("Lmao nice try");
+    const closed = await page.goto("/learn/notation", { waitUntil: "domcontentloaded" });
+    expect(closed?.fromServiceWorker()).toBe(true);
+    await expect(page.locator("#root")).toHaveText("Lmao nice try");
   } finally {
     await context.setOffline(false);
   }
 
+  // Vite's preview serves its own SPA fallback. On the deployed host an
+  // unknown HTTP path must reach the host so it can return the static 404.
+  const missing = await page.goto("/missing-preview-page");
+  expect(missing?.fromServiceWorker()).toBe(false);
   expect(errors).toEqual([]);
 });

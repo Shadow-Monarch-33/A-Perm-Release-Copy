@@ -96,6 +96,10 @@ export default defineConfig({
           },
         ],
         navigateFallback: "index.html",
+        // The app normally navigates in the hash. Only the root and the
+        // documented closed-lesson URLs need the offline app shell.
+        navigateFallbackAllowlist: [/^\/(?:\?|$)/, /^\/(?:v2\/)?(?:learn|algorithms)(?:[/?]|$)/i],
+        navigateFallbackDenylist: [/^\/algorithms\/[^/?]+\.(?:json|txt)(?:\?|$)/i],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
     }),
