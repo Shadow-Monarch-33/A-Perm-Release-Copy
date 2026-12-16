@@ -12,8 +12,36 @@ import { Dialog } from "./ui/Dialog";
 import { useOptionalInputCoordinator } from "../input/InputProvider";
 import { focusTimerSurface, isPointerActivation } from "../input/focus";
 import type { LegalSection } from "../app/routePaths";
+import { applyPwaUpdate, getPwaSnapshot } from "../pwa/register";
 
-const DataTransfer = lazy(() => import("./DataTransfer"));
+function BackupToolsUnavailable() {
+  return (
+    <div className="data-transfer">
+      <p className="settings-note" role="alert">Backup tools couldn’t load.</p>
+      <div className="data-transfer-actions">
+        <button
+          type="button"
+          className="data-transfer-btn"
+          onClick={() => {
+            if (getPwaSnapshot().needRefresh) {
+              void applyPwaUpdate();
+            } else {
+              window.location.reload();
+            }
+          }}
+        >
+          Refresh A Perm
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// A tab left open across a release can still request a previous chunk. Keep the
+// rest of Settings available and let the user choose when to refresh.
+const DataTransfer = lazy(() =>
+  import("./DataTransfer").catch(() => ({ default: BackupToolsUnavailable })),
+);
 
 export function Settings({
   open,

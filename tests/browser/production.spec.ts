@@ -103,6 +103,69 @@ test("Space times a solve after pointer-opened History, while keyboard History r
   await expect(timer).toHaveAttribute("data-phase", "stopped");
 });
 
+test.describe("Settings after a stale bundle", () => {
+  // Exercise the server's fallback response directly, without a prior PWA cache hit.
+  test.use({ serviceWorkers: "block" });
+
+  test("keeps Settings usable and recovers backup tools on deliberate refresh", async ({ page }) => {
+    let staleBundle = true;
+    let staleAssetResponses = 0;
+    let navigations = 0;
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations += 1;
+    });
+    await page.route("**/assets/DataTransfer-*.js", (route) => {
+      if (!staleBundle) return route.continue();
+      staleAssetResponses += 1;
+      return route.fulfill({
+        contentType: "text/html",
+        body: "<!doctype html><title>SPA fallback instead of the previous asset</title>",
+      });
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/#/solve");
+    const timer = page.locator("#timer");
+    await expect(timer).toHaveAttribute("data-timer-ready", "true");
+    await timer.focus();
+    await page.keyboard.down("Space");
+    await expect(timer).toHaveAttribute("data-phase", "ready");
+    await page.keyboard.up("Space");
+    await expect(timer).toHaveAttribute("data-phase", "running");
+    await page.keyboard.press("Space");
+    const history = page.getByTestId("v3-open-history-btn");
+    await expect(history).toHaveAccessibleName("Solve History (1 solves)");
+
+    const openSettings = async () => {
+      await page.getByTestId("v3-topbar-account-btn").click();
+      await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    };
+    await openSettings();
+    const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+    await expect(settings.getByRole("alert")).toHaveText("Backup tools couldn’t load.");
+    expect(staleAssetResponses).toBe(1);
+    await expect(settings.getByRole("heading", { name: "Appearance" })).toBeVisible();
+    await chooseOption(settings.getByLabel("Theme", { exact: true }), "dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(navigations).toBe(1);
+    expect(pageErrors).toEqual([]);
+
+    staleBundle = false;
+    await settings.getByRole("button", { name: "Refresh A Perm" }).click();
+    await expect.poll(() => navigations).toBe(2);
+    await expect(settings).toBeHidden();
+    await expect(history).toHaveAccessibleName("Solve History (1 solves)");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await openSettings();
+    await expect(settings.getByTestId("backup-export-btn")).toBeEnabled();
+    await expect(settings.getByTestId("backup-import-btn")).toBeVisible();
+    await expect(settings.getByRole("alert")).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+  });
+});
+
 test("practice keeps its case diagram and notation if the optional viewer chunk cannot load", async ({ page }) => {
   await page.route("**/CubeViewer-*.js", (route) => route.abort());
   await page.goto("/#/v2/practice/recall");
