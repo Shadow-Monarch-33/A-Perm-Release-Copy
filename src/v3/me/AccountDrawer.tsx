@@ -267,6 +267,7 @@ export function AccountDrawer({
       ref={drawerRef}
       className={`v3-drawer-backdrop${logoutOnly ? " is-logout" : ""}`}
       aria-labelledby="v3-account-drawer-title"
+      tabIndex={-1}
       data-testid="v3-account-drawer"
       onCancel={(e) => {
         e.preventDefault();

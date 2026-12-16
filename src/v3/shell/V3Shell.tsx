@@ -277,7 +277,7 @@ export function V3Shell({
                 className="v3-topbar-login-btn"
                 disabled={locked}
                 onClick={() => onOpenAuth("login")}
-                data-testid="v3-topbar-login-btn"
+                aria-haspopup="dialog" data-testid="v3-topbar-login-btn"
               >
                 Log in
               </button>
@@ -286,7 +286,7 @@ export function V3Shell({
                 className="v3-topbar-signup-btn"
                 disabled={locked}
                 onClick={() => onOpenAuth("signup")}
-                data-testid="v3-topbar-signup-btn"
+                aria-haspopup="dialog" data-testid="v3-topbar-signup-btn"
               >
                 Sign up
               </button>

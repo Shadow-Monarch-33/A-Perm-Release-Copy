@@ -15,6 +15,7 @@ import "./styles/compete.css";
 import "./v3/styles/v3.css";
 import "./v3/styles/dropdowns.css";
 import { InputProvider } from "./input/InputProvider";
+import { installPointerButtonFocus } from "./input/pointerButtonFocus";
 import { ActivityProvider } from "./app/ActivityProvider";
 import { AccountProvider } from "./accounts/AccountProvider";
 import { normalizeLegacyUrlBeforeRouter } from "./app/legacyLinks";
@@ -33,7 +34,8 @@ normalizeLegacyUrlBeforeRouter();
 initPwaRegistration();
 const router = createAppRouter();
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+createRoot(root).render(
   <InputProvider>
     <ActivityProvider>
       <AccountProvider>
@@ -42,3 +44,6 @@ createRoot(document.getElementById("root")!).render(
     </ActivityProvider>
   </InputProvider>,
 );
+
+const uninstallPointerButtonFocus = installPointerButtonFocus();
+import.meta.hot?.dispose(uninstallPointerButtonFocus);

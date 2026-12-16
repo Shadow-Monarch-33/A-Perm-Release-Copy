@@ -554,7 +554,7 @@ export function ProfileView({
             type="button"
             className="v3-pill-btn"
             onClick={onOpenSettings}
-            data-testid="v3-profile-settings-btn"
+            aria-haspopup="dialog" data-testid="v3-profile-settings-btn"
           >
             <SettingsIcon size={14} aria-hidden="true" />
             <span>Settings</span>
@@ -590,7 +590,7 @@ export function ProfileView({
               </p>
               {activeScope && account && (onOpenAccount ? (
                 <button type="button" className="v3-profile-sync-link"
-                  data-testid="v3-profile-sync-link" data-sync-state={account.syncStatus.state} onClick={onOpenAccount}>
+                  aria-haspopup="dialog" data-testid="v3-profile-sync-link" data-sync-state={account.syncStatus.state} onClick={onOpenAccount}>
                   <span aria-hidden="true" />{account.syncStatus.label}
                   <span className="v3-sr-only">. Open account and sync settings</span>
                 </button>
