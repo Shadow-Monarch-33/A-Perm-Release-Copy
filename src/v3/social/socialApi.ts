@@ -9,6 +9,7 @@ export type Settings = {
   sharingPolicy?: "legacy" | "profile";
   profileSummarySharing?: boolean;
   friendAnalyticsSharing?: boolean;
+  friendAnalyticsDefault?: boolean;
   displayName: string;
   visibility: "public" | "private";
   discoverable: boolean;
@@ -130,7 +131,7 @@ export const socialApi = {
     call<boolean>("social_set_friend_analytics", { p_enabled: enabled }),
   friendAnalytics: (handle: string) =>
     call<FriendAnalytics | null>("social_friend_analytics", { p_handle: handle }),
-  save: (settings: Partial<Omit<Settings, "id" | "sharingPolicy" | "profileSummarySharing" | "friendAnalyticsSharing">> & { useProfileSharing?: boolean; useProfileSummarySharing?: boolean }) =>
+  save: (settings: Partial<Omit<Settings, "id" | "sharingPolicy" | "profileSummarySharing" | "friendAnalyticsSharing" | "friendAnalyticsDefault">> & { useProfileSharing?: boolean; useProfileSummarySharing?: boolean }) =>
     call<Settings>("social_save", { p_settings: settings }),
   profile: (handle: string) =>
     observePeople(() => call<PublicProfile | null>("social_profile", { p_handle: handle }), p => p ? [p] : []),

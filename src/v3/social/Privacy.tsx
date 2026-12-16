@@ -228,14 +228,17 @@ export function Privacy({
         {control("listsAudience", "Connections lists", audience)}
         {settings.friendAnalyticsSharing !== undefined && (
           <>
-            <label className="soc-check">
-              <input type="checkbox" checked={settings.friendAnalyticsSharing}
-                disabled={saving} onChange={(e) => void changeFriendAnalytics(e.target.checked)}
-                aria-describedby={analyticsHint} />
-              Share analytics with mutual friends
-            </label>
-            <p id={analyticsHint}>Share weekly averages and solve counts when you both follow each other.
-              Individual solves, scrambles, and sessions stay private. Turn this off anytime.</p>
+            <div>
+              <strong>{settings.friendAnalyticsSharing ? "Weekly trends shared with mutuals" : "Weekly trends are private"}</strong>
+              <p id={analyticsHint}>Only people you follow who also follow you can see weekly averages and solve counts from synced solves.
+                Unfollowing or blocking removes access. Individual solves, scrambles, and sessions stay private.</p>
+              {!settings.friendAnalyticsDefault && (
+                <button type="button" className="v3-pill-btn" disabled={saving} aria-describedby={analyticsHint}
+                  onClick={() => void changeFriendAnalytics(!settings.friendAnalyticsSharing)}>
+                  {settings.friendAnalyticsSharing ? "Stop sharing weekly trends" : "Share weekly trends with mutuals"}
+                </button>
+              )}
+            </div>
             {analyticsFeedback && <p role={analyticsFeedback.error ? "alert" : "status"}>{analyticsFeedback.text}</p>}
           </>
         )}

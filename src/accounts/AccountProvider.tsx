@@ -455,6 +455,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           aperm_username: username.trim(),
           display_name: displayName.trim(),
           aperm_search_listing_v1: true,
+          aperm_mutual_analytics_v1: true,
         } },
       });
       if (error) throw error;

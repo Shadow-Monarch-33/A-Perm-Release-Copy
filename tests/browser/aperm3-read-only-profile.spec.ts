@@ -125,6 +125,7 @@ for (const width of [320, 1366]) {
     let access: "shared" | "off" | "empty" = "shared";
     let requested = 0;
     let finished = 0;
+    let unfollowed = false;
     let unpause: (() => void) | undefined;
     await page.route("**/rest/v1/**", async route => {
       const pathname = new URL(route.request().url()).pathname;
@@ -134,7 +135,15 @@ for (const width of [320, 1366]) {
       }
       if (pathname.endsWith("/social_people")) return route.fulfill({ json: args.p_kind === "following" ? [friend] : [] });
       if (pathname.endsWith("/cuber_activity_preferences")) return route.fulfill({ json: { mode: "idle" } });
+      if (pathname.endsWith("/social_act") && args.p_action === "unfollow") {
+        unfollowed = true;
+        return route.fulfill({ json: null });
+      }
       if (pathname.endsWith("/social_profile")) {
+        if (unfollowed && args.p_handle === friend.handle) return route.fulfill({ json: {
+          ...friend, profileAccess: "summary", limited: true,
+          relationship: { ...base.relationship, followsYou: "accepted" },
+        } });
         const profile = [self, friend, privatePeer, nonmutual].find(({handle}) => handle === args.p_handle);
         return route.fulfill({ json: profile ?? null });
       }
@@ -203,6 +212,15 @@ for (const width of [320, 1366]) {
     await expect(analytics).toHaveCount(0);
     expect(requested).toBe(finished);
     expect(requested).toBe(next + 1);
+
+    access = "shared";
+    await page.goto("/#/u/" + friend.handle);
+    await analytics.getByRole("button", { name: "Show analytics" }).click();
+    await expect(analytics.getByRole("table")).toBeVisible();
+    await page.getByRole("button", { name: "Following", exact: true }).click();
+    await expect(social).toHaveAttribute("data-profile-layout", "summary");
+    await expect(analytics).toHaveCount(0);
+    expect(unfollowed).toBe(true);
   });
 }
 

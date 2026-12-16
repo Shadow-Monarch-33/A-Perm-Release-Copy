@@ -11,7 +11,7 @@ test("Social request tabs restore from history and privacy saves without unmount
   let settings = {
     id, handle: "practice-cuber", displayName: "Practice Cuber",
     visibility: "private", discoverable: false, sharingPolicy: "legacy", profileSummarySharing: false,
-    friendAnalyticsSharing: false,
+    friendAnalyticsSharing: false, friendAnalyticsDefault: false,
     statsAudience: "friends", calendarAudience: "friends", presenceAudience: "friends",
     listsAudience: "only_me", requests: "everyone",
   };
@@ -117,28 +117,39 @@ test("Social request tabs restore from history and privacy saves without unmount
   await expect(list).toHaveCount(0);
   expect(searchSaves).toEqual([true]);
   expect(bootstraps).toBe(beforeSave);
-  const analytics = page.getByRole("checkbox", { name: "Share analytics with mutual friends" });
-  await expect(analytics).not.toBeChecked();
-  await analytics.press("Space");
+  const shareTrends = page.getByRole("button", { name: "Share weekly trends with mutuals" });
+  const stopSharing = page.getByRole("button", { name: "Stop sharing weekly trends" });
+  await expect(shareTrends).toBeVisible();
+  expect(analyticsSaves).toEqual([]);
+  await shareTrends.press("Space");
   await expect(page.getByText("Analytics shared with mutual friends.")).toBeVisible();
-  await expect(analytics).toBeChecked();
+  await expect(stopSharing).toBeVisible();
   await expect(visibility).toHaveText("Private");
   await page.reload();
-  await expect(analytics).toBeChecked();
-  await analytics.click();
+  await expect(stopSharing).toBeVisible();
+  await stopSharing.click();
   await expect(page.getByText("Analytics are private.")).toBeVisible();
-  await expect(analytics).not.toBeChecked();
+  await expect(shareTrends).toBeVisible();
+  expect(analyticsSaves).toEqual([true, false]);
+
+  settings = { ...settings, friendAnalyticsSharing: true, friendAnalyticsDefault: true };
+  await page.reload();
+  await expect(page.getByText("Weekly trends shared with mutuals")).toBeVisible();
+  await expect(page.getByText(/Unfollowing or blocking removes access/)).toBeVisible();
+  await expect(shareTrends).toHaveCount(0);
+  await expect(stopSharing).toHaveCount(0);
   expect(analyticsSaves).toEqual([true, false]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 
-test("new password signup discloses the default cuber listing before sending it", async ({ page }) => {
+test("new password signup discloses cuber listing and mutual trends before sending them", async ({ page }) => {
   await page.goto("/#/profile");
   await page.getByTestId("v3-topbar-signup-btn").click();
   const dialog = page.getByTestId("v3-account-dialog");
   const username = dialog.getByPlaceholder("Username", { exact: true });
   await expect(username).toHaveAccessibleDescription(/Signed-in cubers can find your username and display name in search/);
+  await expect(username).toHaveAccessibleDescription(/Only people you follow who follow you back can see your synced weekly averages and solve counts/);
   await page.route("**/auth/v1/signup", (route) => route.fulfill({
     status: 400,
     json: { message: "Test signup request captured." },
@@ -152,6 +163,7 @@ test("new password signup discloses the default cuber listing before sending it"
   await dialog.getByTestId("v3-account-signup-submit").click();
   expect((await signup).postDataJSON()).toMatchObject({ data: {
     aperm_search_listing_v1: true,
+    aperm_mutual_analytics_v1: true,
     aperm_username: "test_signup_listing",
     display_name: "Signup Listing",
   } });
