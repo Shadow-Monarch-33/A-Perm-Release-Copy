@@ -12,7 +12,7 @@
 .soc-shell .soc-action-more{width:36px}
 .soc-action-error{flex-basis:100%;color:var(--v3-ink);border-inline-start:2px solid #d66b65;padding:3px 7px;line-height:1.4;font-size:.8rem;overflow-wrap:anywhere}
 .soc-person-link:hover strong{text-decoration:underline;text-decoration-color:var(--v3-green);text-underline-offset:3px}
-@media(pointer:coarse){.soc-shell .soc-relations button:not(.aperm-choice-trigger){min-height:42px}.soc-shell .soc-action-more{width:42px}}
+@media(pointer:coarse){.soc-shell .soc-relations button:not(.aperm-choice-trigger){min-height:44px}.soc-shell .soc-action-more{width:44px}}
 @media(prefers-reduced-motion:reduce){.soc-shell .soc-relations button:not(.aperm-choice-trigger){transition:none}.soc-shell .soc-relations button:not(:disabled):active{transform:none}}
 /* The utility menu belongs to the identity row on a phone, not a third line of actions. */
 @media(max-width:700px){

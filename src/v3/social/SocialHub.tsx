@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
 import { useSocialSession } from "./useSocialSession";
-import { socialApi, type ListKind } from "./socialApi";
+import { socialApi, type Settings } from "./socialApi";
 import {
   LoadState,
   socialUrl,
@@ -74,19 +74,18 @@ function Hub({
   const navigate = useNavigate();
   const location = useLocation();
   const [revision, bump] = useState(0);
-  const [prefRev, setPrefRev] = useState(0);
+  const [savedSettings, setSavedSettings] = useState<Partial<Settings>>({});
   const [saved, setSaved] = useState(false);
   const requestKind = new URLSearchParams(location.search).get("kind");
-  const [requestType, setRequestType] = useState<ListKind>(
-    requestTypes.find(([kind]) => kind === requestKind)?.[0] ?? "incoming_follows",
-  );
+  const requestType = requestTypes.find(([kind]) => kind === requestKind)?.[0] ?? "incoming_follows";
   const refresh = () => bump((v) => v + 1);
   const cloudViewer = access === "ready" ? viewer : null;
-  const me = useLoad(JSON.stringify([cloudViewer, prefRev]), () =>
+  const me = useLoad(JSON.stringify([cloudViewer]), () =>
     cloudViewer ? socialApi.ensurePrivate() : Promise.resolve(null),
   );
   useInboxSignal(cloudViewer, refresh);
-  const active = Boolean(cloudViewer && me.data);
+  const settings = me.data ? { ...me.data, ...savedSettings } : null;
+  const active = Boolean(cloudViewer && settings);
   const attention = useLoad(
     JSON.stringify([viewer, active, revision]),
     async () => {
@@ -106,7 +105,6 @@ function Hub({
   const select = (t: keyof typeof names) => {
     if (t === tab) return;
     setSaved(false);
-    if (t === "requests") setRequestType("incoming_follows");
     void navigate("/profile/social?tab=" + t);
   };
   const button = (t: keyof typeof names, Icon?: LucideIcon, dot = false) => (
@@ -122,16 +120,18 @@ function Hub({
       {dot && <i className="social-lamp" aria-label="New activity" />}
     </button>
   );
-  const onSave = () => {
-    setPrefRev((v) => v + 1);
+  const onSave = (next: Settings) => {
+    setSavedSettings(next);
     setSaved(true);
     refresh();
   };
+  const onDiscoveryChange = (discoverable: boolean) =>
+    setSavedSettings((current) => ({ ...current, discoverable }));
   return (
     <section className="soc-shell social-workspace" aria-label="Social">
-      {me.data && <div className="social-path">
-          <a href={socialUrl(me.data.handle)}>
-            @{me.data.username ?? me.data.handle}
+      {settings && <div className="social-path">
+          <a href={socialUrl(settings.handle)}>
+            @{settings.username ?? settings.handle}
             <ArrowUpRight size={13} />
           </a>
       </div>}
@@ -176,7 +176,7 @@ function Hub({
         </div>
       ) : me.error || me.data === undefined ? (
         <LoadState error={me.error} retry={me.retry} />
-      ) : !me.data ? (
+      ) : !settings ? (
         <SocialUsernameRequired />
       ) : (
         <div className="social-desk">
@@ -212,7 +212,7 @@ function Hub({
               </button>
             )}
             {tab === "privacy" ? (
-              <Privacy settings={me.data} onSave={onSave} />
+              <Privacy settings={settings} onSave={onSave} onDiscoveryChange={onDiscoveryChange} />
             ) : (
               <>
                 {tab === "requests" && (
@@ -224,7 +224,9 @@ function Hub({
                       <button
                         key={k}
                         aria-pressed={requestType === k}
-                        onClick={() => setRequestType(k)}
+                        onClick={() => {
+                          if (requestType !== k) void navigate("/profile/social?tab=requests&kind=" + k);
+                        }}
                       >
                         {label}
                       </button>

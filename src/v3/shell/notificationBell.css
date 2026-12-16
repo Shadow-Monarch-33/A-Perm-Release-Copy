@@ -124,6 +124,14 @@
   align-self: stretch;
 }
 @media (pointer: coarse) {
+  .v3-topbar .v3-notification-panel button.v3-notification-close {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .v3-notification-body .soc-inbox-controls .soc-actions > button {
+    min-height: 44px;
+  }
   .v3-notification-body .soc-inbox-list button.soc-inbox-read {
     grid-row: 1 / 3;
     min-width: 44px;

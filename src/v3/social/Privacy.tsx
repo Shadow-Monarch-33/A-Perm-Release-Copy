@@ -40,9 +40,11 @@ export function SocialUsernameRequired() {
 export function Privacy({
   settings,
   onSave,
+  onDiscoveryChange,
 }: {
   settings: Settings;
-  onSave: () => void;
+  onSave: (settings: Settings) => void;
+  onDiscoveryChange: (discoverable: boolean) => void;
 }) {
   const [draft, setDraft] = useState<Omit<Settings, "id">>(
     () =>
@@ -67,6 +69,7 @@ export function Privacy({
     try {
       const discoverable = await socialApi.setDiscoverable(enabled);
       setDraft((current) => ({ ...current, discoverable }));
+      onDiscoveryChange(discoverable);
       setDiscoveryFeedback({ text: discoverable ? "Shown in cuber search." : "Hidden from cuber search." });
     } catch (failure) {
       setDiscoveryFeedback({ text: errorText(failure), error: true });
@@ -97,10 +100,10 @@ export function Privacy({
         requests: draft.requests,
         ...(adoptRules ? { useProfileSharing: true } : {}),
       };
-      await socialApi.save(payload);
+      const saved = await socialApi.save(payload);
       notifyCuberCardChanged();
-      setDraft((current) => ({ ...current, ...payload }));
-      onSave();
+      setDraft(saved);
+      onSave(saved);
     } catch (e) {
       setError(errorText(e));
     } finally {

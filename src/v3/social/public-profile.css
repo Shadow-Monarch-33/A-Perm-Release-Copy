@@ -38,6 +38,12 @@
   font-variant-numeric: tabular-nums;
 }
 .soc-cuber-profile .soc-panel-head { justify-content: space-between; flex-wrap: wrap; }
+
+@media (pointer: coarse) {
+  .soc-cuber-profile :is(.soc-id-counts > button, .soc-id-list .soc-panel-head > button, .v3-me-head-controls > a) {
+    min-height: 44px;
+  }
+}
 @media (max-width: 520px) {
   .soc-cuber-profile .v3-profile-hero-card { min-block-size: 0; }
 }

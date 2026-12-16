@@ -191,8 +191,10 @@ export function PersonName({
         <Avatar person={person} viewer={viewer} />
         {person.activity && (
           <i
-            className="soc-dot"
-            data-status={person.activity}
+            className="soc-dot v3-profile-activity-dot"
+            data-activity={person.activity}
+            aria-label={ACTIVITY_LABEL[person.activity]}
+            role="img"
             title={ACTIVITY_LABEL[person.activity]}
           />
         )}

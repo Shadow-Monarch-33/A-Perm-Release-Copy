@@ -321,27 +321,11 @@
 .soc-initials {
   font-weight: 700;
 }
-.soc-dot {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 11px;
-  height: 11px;
-  border: 2px solid var(--v3-surface);
-  border-radius: 50%;
-  background: #868782;
-}
-.soc-dot[data-status="online"] {
-  background: #21a865;
-}
-.soc-dot[data-status="away"] {
-  background: #4786db;
-}
-.soc-dot[data-status="idle"] {
-  background: #dca221;
-}
-.soc-dot[data-status="dnd"] {
-  background: #d05050;
+.soc-mini-avatar .soc-dot {
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  width: 12px;
+  height: 12px;
 }
 .soc-actions,
 .soc-more,
