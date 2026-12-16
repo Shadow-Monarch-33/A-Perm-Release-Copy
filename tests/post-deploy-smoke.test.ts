@@ -47,9 +47,9 @@ function fixtures(overrides: Record<string, () => Response> = {}) {
       if (!create) throw new Error("Fixture did not authorize this destination.");
       return create();
     }),
-    certificateExpiry: vi.fn(async (origin: string) => {
+    certificateDetails: vi.fn(async (origin: string) => {
       expect([fakeEnv.FRONTEND_URL, fakeEnv.API_URL]).toContain(origin);
-      return now + dayMs * 35;
+      return { expiry: now + dayMs * 35, caChain: { status: "clear", fingerprint: undefined as string | undefined } };
     }),
     log: vi.fn(),
     now: () => now,
@@ -71,7 +71,7 @@ describe("hosted sign-off smoke, using only fixture responses", () => {
   it("uses fixed GETs, validates CORS/CSP, checks the branded 404, and never requests a user record", async () => {
     const deps = fixtures();
     await runSmoke(smokeConfig(fakeEnv), deps);
-    expect(deps.certificateExpiry.mock.calls.flat()).toEqual([fakeEnv.FRONTEND_URL, fakeEnv.API_URL]);
+    expect(deps.certificateDetails.mock.calls.flat()).toEqual([fakeEnv.FRONTEND_URL, fakeEnv.API_URL]);
     const calls = deps.fetchImpl.mock.calls;
     expect(calls).toHaveLength(10);
     expect(new Headers(calls.find(([url]) => url === fakeEnv.API_URL + "/api/health")?.[1]?.headers).get("origin")).toBe(fakeEnv.FRONTEND_URL);
@@ -81,7 +81,7 @@ describe("hosted sign-off smoke, using only fixture responses", () => {
   it("health-only mode reads only frontend and Worker health; it fails when the Worker is not serving health", async () => {
     const deps = fixtures();
     await runSmoke(smokeConfig(fakeEnv), { ...deps, healthOnly: true });
-    expect(deps.certificateExpiry).not.toHaveBeenCalled();
+    expect(deps.certificateDetails).not.toHaveBeenCalled();
     expect(deps.fetchImpl.mock.calls.map(([url]) => url)).toEqual([fakeEnv.FRONTEND_URL + "/", fakeEnv.API_URL + "/api/health"]);
     const down = fixtures({ [fakeEnv.API_URL + "/api/health"]: () => new Response(null, { status: 503 }) });
     await expect(runSmoke(smokeConfig(fakeEnv), { ...down, healthOnly: true })).rejects.toThrow(/Worker health: expected HTTP 200, got 503/);
@@ -92,12 +92,26 @@ describe("hosted sign-off smoke, using only fixture responses", () => {
     await expect(runSmoke(smokeConfig(fakeEnv), wrong)).rejects.toThrow(/same host and path/);
     expect(wrong.fetchImpl.mock.calls.map(([url]) => url)).toEqual(["http://app.aperm.test/"]);
     const expiring = fixtures();
-    expiring.certificateExpiry.mockResolvedValue(now + dayMs);
+    expiring.certificateDetails.mockResolvedValue({ expiry: now + dayMs, caChain: { status: "clear", fingerprint: undefined } });
     await expect(runSmoke(smokeConfig(fakeEnv), expiring)).rejects.toThrow(/certificate expires/);
     expect(expiring.fetchImpl).not.toHaveBeenCalled();
     const untrusted = fixtures();
-    untrusted.certificateExpiry.mockRejectedValue(new Error("synthetic TLS failure"));
+    untrusted.certificateDetails.mockRejectedValue(new Error("synthetic TLS failure"));
     await expect(runSmoke(smokeConfig(fakeEnv), untrusted)).rejects.toThrow(/trusted TLS connection/);
+  });
+
+  it("blocks full sign-off on a P-256 CA or an inconclusive issuer path, not health checks", async () => {
+    const flagged = fixtures();
+    flagged.certificateDetails.mockResolvedValue({ expiry: now + dayMs * 35, caChain: { status: "p256", fingerprint: "00:11:22" } });
+    await expect(runSmoke(smokeConfig(fakeEnv), flagged)).rejects.toThrow(/P-256 CA key.*March 15, 2027/);
+    expect(flagged.fetchImpl).not.toHaveBeenCalled();
+    await runSmoke(smokeConfig(fakeEnv), { ...flagged, healthOnly: true });
+    expect(flagged.fetchImpl).toHaveBeenCalledTimes(2);
+
+    const partial = fixtures();
+    partial.certificateDetails.mockResolvedValueOnce({ expiry: now + dayMs * 35, caChain: { status: "inconclusive", fingerprint: undefined } });
+    await expect(runSmoke(smokeConfig(fakeEnv), partial)).rejects.toThrow(/CA-chain check inconclusive/);
+    expect(partial.log).not.toHaveBeenCalledWith(expect.stringContaining("PASS"));
   });
 
   it("fails clearly when browser origin wiring or missing-route behavior is wrong", async () => {

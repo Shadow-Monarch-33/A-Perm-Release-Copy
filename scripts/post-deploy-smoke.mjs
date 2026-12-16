@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { connect } from "node:tls";
+import * as tls from "node:tls";
 import { pathToFileURL } from "node:url";
 import { releaseOrigins } from "./production-origins.mjs";
+import { inspectPeerCaChain } from "./managed-ca-chain.mjs";
 
 const timeoutMs = 10_000;
 const minCertificateDays = 7;
@@ -28,16 +29,26 @@ export function smokeConfig(env) {
   return { frontend, api, connectSources: origins.connectSrc.split(" ").slice(1) };
 }
 
-function trustedCertificateExpiry(origin) {
+function trustedCertificateDetails(origin) {
   const hostname = new URL(origin).hostname;
   return new Promise((resolve, reject) => {
-    const socket = connect({ host: hostname, port: 443, servername: hostname, rejectUnauthorized: true, minVersion: "TLSv1.2" });
+    const socket = tls.connect({ host: hostname, port: 443, servername: hostname, rejectUnauthorized: true, minVersion: "TLSv1.2" });
     const timer = setTimeout(() => socket.destroy(new Error("TLS connection timed out")), timeoutMs);
     socket.once("secureConnect", () => {
       clearTimeout(timer);
-      const expiry = Date.parse(socket.getPeerCertificate().valid_to);
-      socket.end();
-      resolve(expiry);
+      try {
+        const peer = socket.getPeerCertificate(true);
+        const expiry = Date.parse(peer.valid_to);
+        let caChain = { status: "inconclusive" };
+        try {
+          caChain = inspectPeerCaChain(peer, tls.getCACertificates?.("default") ?? []);
+        } catch { /* Node could confirm TLS without exposing issuer details. */ }
+        resolve({ expiry, caChain });
+      } catch (error) {
+        reject(error);
+      } finally {
+        socket.destroy();
+      }
     });
     socket.once("error", (error) => { clearTimeout(timer); reject(error); });
   });
@@ -75,7 +86,7 @@ function checkFrontendHeaders(headers, connectSources) {
 
 /** Only fixed, read-only checks. Dependencies are injectable for network-free testing. */
 export async function runSmoke(config, {
-  fetchImpl = fetch, certificateExpiry = trustedCertificateExpiry, now = Date.now, log = console.log, healthOnly = false,
+  fetchImpl = fetch, certificateDetails = trustedCertificateDetails, now = Date.now, log = console.log, healthOnly = false,
 } = {}) {
   async function get(label, url, { status = 200, headers = {} } = {}) {
     let response;
@@ -91,14 +102,19 @@ export async function runSmoke(config, {
     return response;
   }
   async function checkTls(label, origin, path) {
-    let expiry;
+    let certificate;
     try {
-      expiry = await certificateExpiry(origin);
+      certificate = await certificateDetails(origin);
     } catch {
       throw new Error(`${label}: could not establish a trusted TLS connection.`);
     }
-    const days = Math.floor((expiry - now()) / dayMs);
+    const days = Math.floor((certificate.expiry - now()) / dayMs);
     requireCheck(days >= minCertificateDays, `${label}: certificate expires in less than ${minCertificateDays} days or its expiry is unavailable.`);
+    if (certificate.caChain?.status === "p256") {
+      throw new Error(`${label}: ECDSA P-256 CA key in the observed TLS chain (SHA-256 ${certificate.caChain.fingerprint}). Ask the hosting provider to verify or replace the public CA chain before March 15, 2027.`);
+    }
+    requireCheck(certificate.caChain?.status === "clear",
+      `${label}: CA-chain check inconclusive; Node did not establish a complete inspectable issuer path. Verify the public chain with the hosting provider before sign-off.`);
 
     const httpsUrl = origin + path;
     let response;
@@ -115,7 +131,7 @@ export async function runSmoke(config, {
     await response.body?.cancel();
     requireCheck(redirects.has(response.status) && location === httpsUrl,
       `${label}: HTTP must redirect to the same host and path on HTTPS.`);
-    log(`[smoke] ${label}: trusted TLS, ${days} certificate days left, HTTPS redirect OK`);
+    log(`[smoke] ${label}: trusted TLS, ${days} certificate days left, no P-256 CA in the inspected Node chain, HTTPS redirect OK`);
   }
 
   if (!healthOnly) {

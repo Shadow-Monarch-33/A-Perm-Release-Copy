@@ -126,9 +126,23 @@ and CORS, app/manifest/service-worker files, required notices/dataset, and the
 create rooms, modify Community content, sign in, send mail, or access Supabase
 records. It makes no request to Supabase itself. The health-only command checks
 the frontend HTML and the Worker’s health JSON/CORS and returns a nonzero exit
-code on failure. Use a trusted Node 22+ environment with normal certificate
+code on failure. Use a current Node 22 (at least 22.15) or newer environment with normal certificate
 validation. A passing smoke does not verify database or Durable Object health,
 browser authentication, or the WebSocket round trip.
+
+The full smoke also checks the Node-observed issuer path on the app and Worker
+for ECDSA P-256 keys in CA certificates. [Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/)
+and [Edge](https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/)
+plan to stop trusting affected public CA chains by March 15, 2027. The CA
+restriction does not target the server leaf key or the negotiated TLS key
+exchange. Chrome explicitly excludes locally trusted private PKIs.
+The script stops full sign-off if it finds an
+affected CA or cannot inspect an issuer path to a local trust anchor. Ask
+the managed hosting provider to verify its public chain if flagged or
+inconclusive. Separately verify the managed Supabase host’s public chain with
+its provider. Record the browser results and repeat after a certificate
+rotation: Node’s observed path is not a guarantee of Chrome/Edge compatibility
+or proof of post-quantum TLS. Health-only mode does not make this check.
 
 To run on GitHub, set the repository variables `PRODUCTION_FRONTEND_URL`,
 `PRODUCTION_API_URL`, and `PRODUCTION_SUPABASE_URL` to the operator-approved
