@@ -363,6 +363,7 @@ export function AccountDialog({
       <div
         ref={dialogRef}
         className="v3-dialog v3-account-dialog"
+        data-auth-mode={mode}
         role="dialog"
         aria-modal="true"
         aria-labelledby="v3-account-dialog-title"
