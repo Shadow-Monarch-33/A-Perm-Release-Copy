@@ -6,15 +6,13 @@ import { notifyCuberCardChanged } from "../me/publicCuberCards";
 import { socialApi, type Settings } from "./socialApi";
 import { errorText, socialUrl } from "./shared";
 import "./handle-setup.css";
-const initial: Omit<Settings, "id"> = {
+const initial: Pick<Settings, "handle" | "displayName" | "visibility" | "statsAudience" | "calendarAudience" | "presenceAudience" | "requests"> = {
   handle: "",
   displayName: "",
   visibility: "private",
-  discoverable: false,
   statsAudience: "only_me",
   calendarAudience: "only_me",
   presenceAudience: "only_me",
-  listsAudience: "only_me",
   requests: "everyone",
 };
 const labels: Record<string, string> = {
@@ -49,7 +47,7 @@ export function Privacy({
   onDiscoveryChange: (discoverable: boolean) => void;
   onFriendAnalyticsChange: (enabled: boolean) => void;
 }) {
-  const [draft, setDraft] = useState<Omit<Settings, "id">>(
+  const [draft, setDraft] = useState<typeof initial>(
     () =>
       Object.fromEntries(
         Object.keys(initial).map((k) => [
@@ -97,6 +95,18 @@ export function Privacy({
       setAnalyticsBusy(false);
     }
   }
+  async function hideConnections() {
+    setBusy(true);
+    setError("");
+    try {
+      const saved = await socialApi.save({ listsAudience: "only_me" });
+      onSave(saved);
+    } catch (failure) {
+      setError(errorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
   const update = <K extends keyof typeof draft>(k: K, v: (typeof draft)[K]) => {
     setDraft((s) => ({ ...s, [k]: v }));
     setError("");
@@ -121,7 +131,6 @@ export function Privacy({
         statsAudience: draft.statsAudience,
         calendarAudience: draft.calendarAudience,
         presenceAudience: draft.presenceAudience,
-        listsAudience: draft.listsAudience,
         requests: draft.requests,
         ...(adoptRules ? { useProfileSharing: true, useProfileSummarySharing: true } : {}),
       };
@@ -141,7 +150,6 @@ export function Privacy({
       | "statsAudience"
       | "calendarAudience"
       | "presenceAudience"
-      | "listsAudience"
       | "requests",
     label: string,
     opts: string[],
@@ -225,7 +233,14 @@ export function Privacy({
           {control("calendarAudience", "Practice calendar", audience)}
           {control("presenceAudience", "Activity dot & status", audience)}
         </>}
-        {control("listsAudience", "Connections lists", audience)}
+        {settings.listsAudience !== "only_me" && (
+          <div>
+            <p>Your followers and following lists are shared under your existing settings.</p>
+            <button type="button" className="v3-pill-btn" disabled={saving} onClick={() => void hideConnections()}>
+              Make connections lists private
+            </button>
+          </div>
+        )}
         {settings.friendAnalyticsSharing !== undefined && (
           <>
             <div>

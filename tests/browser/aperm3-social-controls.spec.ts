@@ -13,7 +13,7 @@ test("Social request tabs restore from history and privacy saves without unmount
     visibility: "private", discoverable: false, sharingPolicy: "legacy", profileSummarySharing: false,
     friendAnalyticsSharing: false, friendAnalyticsDefault: false,
     statsAudience: "friends", calendarAudience: "friends", presenceAudience: "friends",
-    listsAudience: "only_me", requests: "everyone",
+    listsAudience: "friends", requests: "everyone",
   };
   let bootstraps = 0;
   const analyticsSaves: boolean[] = [];
@@ -79,12 +79,17 @@ test("Social request tabs restore from history and privacy saves without unmount
   const list = page.getByRole("button", { name: "List my username" });
   await expect(visibility).toHaveText("Private");
   await expect(list).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Connections lists" })).toHaveCount(0);
+  const hideConnections = page.getByRole("button", { name: "Make connections lists private" });
+  await expect(hideConnections).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /show me in cuber search|apply these sharing rules/i })).toHaveCount(0);
   const beforeSave = bootstraps;
   await save.click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
   expect(privacySaves).toHaveLength(1);
   expect(privacySaves[0]).not.toHaveProperty("useProfileSummarySharing");
+  expect(privacySaves[0]).not.toHaveProperty("listsAudience");
+  expect(settings.listsAudience).toBe("friends");
   expect(searchSaves).toEqual([]);
 
   await chooseOption(visibility, "public");
@@ -117,6 +122,11 @@ test("Social request tabs restore from history and privacy saves without unmount
   await expect(list).toHaveCount(0);
   expect(searchSaves).toEqual([true]);
   expect(bootstraps).toBe(beforeSave);
+  expect(settings.listsAudience).toBe("friends");
+  await hideConnections.click();
+  await expect(hideConnections).toHaveCount(0);
+  expect(privacySaves[3]).toEqual({ listsAudience: "only_me" });
+  expect(settings.listsAudience).toBe("only_me");
   const shareTrends = page.getByRole("button", { name: "Share weekly trends with mutuals" });
   const stopSharing = page.getByRole("button", { name: "Stop sharing weekly trends" });
   await expect(shareTrends).toBeVisible();
