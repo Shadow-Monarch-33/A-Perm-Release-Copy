@@ -36,7 +36,7 @@ test("Profile fills the workspace and guest auth remains keyboard accessible", a
   }
 });
 
-test("Account quietly syncs, shows offline, and only offers Retry for a connection failure", async ({ page, context }) => {
+test("Account quietly syncs, shows offline, and only offers Retry for a connection failure; drawer covers app chrome", async ({ page, context }) => {
   test.skip(process.env.RUN_SUPABASE_E2E !== "1", "Requires a disposable Supabase + Mailpit instance");
   const mailpit = process.env.SUPABASE_MAILPIT_URL ?? "http://127.0.0.1:56424";
   const suffix = crypto.randomUUID().replaceAll("-", "").slice(0, 12);
@@ -102,4 +102,39 @@ test("Account quietly syncs, shows offline, and only offers Retry for a connecti
   await expect(retry).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
+
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    const accountButton = page.getByTestId("v3-topbar-account-btn");
+    const buttons = [accountButton, page.getByTestId("v3-topbar-notifications")];
+    const topbarButtonBounds = await Promise.all(buttons.map((button) => button.boundingBox()));
+    expect(topbarButtonBounds[0]).not.toBeNull();
+    await accountButton.click();
+    await page.getByTestId("v3-account-menu-manage").click();
+    await expect(page.locator("dialog.v3-drawer-backdrop:modal")).toBeVisible();
+    const close = drawer.getByRole("button", { name: "Close account drawer" });
+    await expect(close).toBeFocused();
+    for (const [index, button] of buttons.entries()) {
+      const bounds = topbarButtonBounds[index];
+      if (!bounds) continue; // The bell can be hidden at narrow widths.
+      expect(await button.evaluate((el, point) => {
+        (el as HTMLElement).focus();
+        return document.activeElement !== el &&
+          Boolean(document.elementFromPoint(point.x, point.y)?.closest("dialog.v3-drawer-backdrop"));
+      }, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })).toBe(true);
+    }
+
+    if (width === 320) {
+      await close.click();
+    } else {
+      await drawer.getByTestId("v3-drawer-settings-btn").click();
+      await expect(drawer).toHaveCount(0);
+      const settings = page.getByRole("dialog", { name: "Settings" });
+      await expect(settings).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(settings).toBeHidden();
+    }
+    await expect(drawer).toHaveCount(0);
+    await expect(accountButton).toBeVisible();
+  }
 });

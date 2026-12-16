@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Download,
   LogOut,
@@ -18,7 +18,6 @@ import type {
 } from "../../accounts/types";
 import { useActivity } from "../../app/ActivityProvider";
 import { LegacyProfileLink } from "./PublicCuberCard";
-import { useDialogFocus } from "../components/useDialogFocus";
 
 export function AccountDrawer({
   open,
@@ -37,7 +36,7 @@ export function AccountDrawer({
 }) {
   const account = useOptionalAccount();
   const activity = useActivity();
-  const drawerRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDialogElement>(null);
 
   const [busy, setBusy] = useState(false);
   const [manualSync, setManualSync] = useState(false);
@@ -57,12 +56,14 @@ export function AccountDrawer({
   const [deleteOtp, setDeleteOtp] = useState("");
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
-  useDialogFocus({
-    open: open && account?.scope.kind === "account",
-    containerRef: drawerRef,
-    disabled: busy,
-    onClose,
-  });
+  const drawerOpen = open && account?.scope.kind === "account";
+  useLayoutEffect(() => {
+    const drawer = drawerRef.current;
+    if (!drawerOpen || !drawer) return;
+    // The modal top layer escapes route animation stacking and inerts the app.
+    drawer.showModal();
+    return () => drawer.close();
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (!open) {
@@ -262,22 +263,20 @@ export function AccountDrawer({
   }
 
   return (
-    <div
+    <dialog
+      ref={drawerRef}
       className={`v3-drawer-backdrop${logoutOnly ? " is-logout" : ""}`}
-      role="presentation"
+      aria-labelledby="v3-account-drawer-title"
+      data-testid="v3-account-drawer"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
     >
-      <div
-        ref={drawerRef}
-        className={`v3-account-drawer${logoutOnly ? " is-logout" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="v3-account-drawer-title"
-        tabIndex={-1}
-        data-testid="v3-account-drawer"
-      >
+      <div className={`v3-account-drawer${logoutOnly ? " is-logout" : ""}`}>
         <div className="v3-account-drawer-head">
           <h2 id="v3-account-drawer-title">{logoutOnly ? "Log out?" : "Account"}</h2>
           {!logoutOnly && <button
@@ -675,6 +674,6 @@ export function AccountDrawer({
           )}
         </footer>
       </div>
-    </div>
+    </dialog>
   );
 }

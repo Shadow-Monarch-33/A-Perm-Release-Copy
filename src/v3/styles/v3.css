@@ -5027,7 +5027,16 @@
 .v3-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
   background: rgba(15, 20, 18, 0.38);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -5035,6 +5044,12 @@
   justify-content: flex-end;
   animation: v3BackdropIn 160ms ease-out;
   overscroll-behavior: contain;
+}
+
+:root dialog.v3-drawer-backdrop::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .v3-account-drawer {
