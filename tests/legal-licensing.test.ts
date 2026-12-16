@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import LegalPage from "../src/legal/LegalPage";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   getLegalConfig,
   getLegalConfigIssues,
@@ -29,7 +29,6 @@ describe("Legal config & GPL-3.0 / provenance hygiene", () => {
       VITE_LEGAL_ABUSE_EMAIL: "abuse@aperm.app",
       VITE_LEGAL_EFFECTIVE_DATE: "2026-12-01",
     });
-    expect(configured.governingJurisdiction).toBe("India");
     expect(isLegalConfigReady(configured)).toBe(true);
     expect(getLegalConfigIssues(configured)).toEqual([]);
   });
@@ -47,7 +46,7 @@ describe("Legal config & GPL-3.0 / provenance hygiene", () => {
       createElement(LegalPage, {
         section: "privacy",
         onNavigateSection: noop,
-        onBackToTimer: noop,
+        onBack: noop,
         onOpenSettings: noop,
       }),
     ));
@@ -55,6 +54,35 @@ describe("Legal config & GPL-3.0 / provenance hygiene", () => {
     expect(markup).toContain("only mutual followers");
     expect(markup).toContain("Delete cloud account");
     expect(markup).not.toMatch(/there are no user accounts|does not create accounts/i);
+  });
+
+  it("renders only configured contact addresses as email links and hides raw placeholders", () => {
+    const noop = () => undefined;
+    const renderContact = () => renderToStaticMarkup(createElement(MemoryRouter, null,
+      createElement(LegalPage, {
+        section: "contact",
+        onNavigateSection: noop,
+        onBack: noop,
+        onOpenSettings: noop,
+      }),
+    ));
+    try {
+      vi.stubEnv("VITE_LEGAL_OPERATOR_NAME", "");
+      vi.stubEnv("VITE_LEGAL_PRIVACY_EMAIL", "");
+      vi.stubEnv("VITE_LEGAL_ABUSE_EMAIL", "");
+      vi.stubEnv("VITE_LEGAL_EFFECTIVE_DATE", "");
+      expect(renderContact()).not.toMatch(/mailto:|VITE_LEGAL|_PENDING/);
+      vi.stubEnv("VITE_LEGAL_OPERATOR_NAME", "Fixture maintainer");
+      vi.stubEnv("VITE_LEGAL_PRIVACY_EMAIL", "privacy+fixture@aperm.test");
+      vi.stubEnv("VITE_LEGAL_ABUSE_EMAIL", "");
+      vi.stubEnv("VITE_LEGAL_EFFECTIVE_DATE", "2026-12-16");
+      const configured = renderContact();
+      expect(configured).toContain("mailto:privacy%2Bfixture@aperm.test");
+      expect(configured).toMatch(/datetime="2026-12-16"/i);
+      expect(configured).not.toMatch(/_PENDING|mailto:abuse/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("ships clean algorithm provenance without local work/bulk paths and maintains updated THIRD_PARTY_NOTICES.txt", () => {

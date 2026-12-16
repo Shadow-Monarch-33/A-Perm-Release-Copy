@@ -92,14 +92,19 @@ export default function Aperm3App() {
     path: { pathname: string; search: string; hash: string };
     state: unknown;
   }>({ path: { pathname: "/solve", search: "", hash: "" }, state: null });
+  const legalBackTarget = useRef(profileBackTarget.current);
   useEffect(() => {
     const { pathname, search, hash, state } = location;
-    // Analytics tabs are part of Profile, so navigating among them never
-    // changes where the inline Back button takes you.
-    if (!onOwnerProfileRoute && !isLegacyV3ProfilePath(pathname)) {
-      profileBackTarget.current = { path: { pathname, search, hash }, state };
+    const current = { path: { pathname, search, hash }, state };
+    if (!onLegalRoute) legalBackTarget.current = current;
+    const legalFromOwnerProfile = onLegalRoute &&
+      isProfilePath(legalBackTarget.current.path.pathname) &&
+      !/^\/profile\/social\/?$/.test(legalBackTarget.current.path.pathname);
+    // Analytics tabs and legal pages opened from Profile keep its original Back destination.
+    if (!onOwnerProfileRoute && !legalFromOwnerProfile && !isLegacyV3ProfilePath(pathname)) {
+      profileBackTarget.current = current;
     }
-  }, [location, onOwnerProfileRoute]);
+  }, [location, onLegalRoute, onOwnerProfileRoute]);
   const onSocialProfileRoute = Boolean(publicCardId && !legacyCardIdPattern.test(publicCardId));
   const isSecondaryRoute = onLegalRoute || Boolean(publicCardId);
   const requestedPeopleTab = new URLSearchParams(location.search).get("tab");
@@ -623,14 +628,17 @@ export default function Aperm3App() {
         />
 
         {onLegalRoute && (
-          <div className="v3-stage-container">
+          <div className="v3-stage-container v3-legal-stage">
             <Suspense fallback={<p role="status">Loading legal details…</p>}>
               <LegalPage
                 section={legalSection}
                 onNavigateSection={(next: LegalSection) =>
-                  routerNavigate(pathForLegalSection(next))
+                  routerNavigate({ pathname: pathForLegalSection(next), search: location.search })
                 }
-                onBackToTimer={() => routerNavigate("/solve")}
+                onBack={() => {
+                  const { path, state } = legalBackTarget.current;
+                  routerNavigate(path, { replace: true, state });
+                }}
                 onOpenSettings={() => setSettingsOpen(true)}
               />
             </Suspense>

@@ -1,89 +1,152 @@
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { ArrowLeft, Check, Copy } from "lucide-react";
 import type { LegalSection } from "../app/routePaths";
 import {
   getLegalConfig,
-  getLegalConfigIssues,
+  isPlaceholderValue,
   isValidContactEmail,
+  isValidLegalEffectiveDate,
+  type LegalConfig,
 } from "./config";
 import "./legal.css";
 
-const SECTIONS: readonly { id: LegalSection; label: string }[] = [
-  { id: "privacy", label: "Privacy" },
-  { id: "terms", label: "Terms (Beta)" },
-  { id: "community", label: "Community Rules" },
-  { id: "licenses", label: "Open Source & Licenses" },
-  { id: "contact", label: "Contact & Removal" },
-];
+const SECTIONS = [
+  { id: "privacy", label: "Privacy", title: "Privacy policy", intro: "What stays on your device, what gets shared, and how to remove it." },
+  { id: "terms", label: "Terms (Beta)", title: "Terms of use", intro: "What to expect from the beta and how to use A Perm responsibly." },
+  { id: "community", label: "Community Rules", title: "Community rules", intro: "A few ground rules for Social, Community, and live Battles." },
+  { id: "licenses", label: "Open Source & Licenses", title: "Open source & licenses", intro: "The packages, fonts, and algorithm data A Perm uses." },
+  { id: "contact", label: "Contact & Removal", title: "Contact & removal", intro: "Find the right route for an account, privacy, or content concern." },
+] as const satisfies readonly { id: LegalSection; label: string; title: string; intro: string }[];
 
-export default function LegalPage({
-  section,
-  onNavigateSection,
-  onBackToTimer,
+const HIGHLIGHT_ID = /^[A-Za-z0-9_-]{1,100}$/;
+
+function PublishedEmail({ value }: { value: string }) {
+  if (!isValidContactEmail(value)) return <span>Not available in this preview.</span>;
+  const address = value.trim();
+  const [local, domain] = address.split("@");
+  return <a className="legal-inline-link" href={`mailto:${encodeURIComponent(local)}@${encodeURIComponent(domain)}`}>{address}</a>;
+}
+
+function Contact({
+  config,
+  reportId,
   onOpenSettings,
 }: {
-  section: LegalSection;
-  onNavigateSection: (next: LegalSection) => void;
-  onBackToTimer: () => void;
+  config: LegalConfig;
+  reportId: string;
   onOpenSettings: () => void;
 }) {
-  const location = useLocation();
-  const cfg = useMemo(() => getLegalConfig(), []);
-  const configIssues = useMemo(() => getLegalConfigIssues(cfg), [cfg]);
-  const [copiedReport, setCopiedReport] = useState(false);
+  const [copy, setCopy] = useState<"ready" | "copied" | "failed">("ready");
+  const reportTemplate = reportId
+    ? `Community highlight report\nHighlight ID: ${reportId}\nReason: `
+    : "Community highlight report\nHighlight ID (or approximate time and handle): \nReason: ";
+  const hasOperator = !isPlaceholderValue(config.operatorName);
+  const hasAbuse = isValidContactEmail(config.abuseEmail);
+  const hasPrivacy = isValidContactEmail(config.privacyEmail);
 
-  const reportSolveId = useMemo(() => {
-    const hashParams = new URLSearchParams(location.search);
-    const fromRoute = hashParams.get("report")?.trim();
-    if (fromRoute) return fromRoute;
-    if (typeof window !== "undefined") {
-      const fromWindow = new URLSearchParams(window.location.search)
-        .get("report")
-        ?.trim();
-      if (fromWindow) return fromWindow;
-    }
-    return "";
-  }, [location.search]);
-
-  const reportTemplate = reportSolveId
-    ? `Request Type: Community Highlight Removal / Abuse Report\nHighlight ID: ${reportSolveId}\nReason: \nAdditional Details (optional): `
-    : `Request Type: Community Highlight Removal / Abuse Report\nHighlight ID or Approximate Timestamp + Handle: \nReason: `;
-
-  async function copyReportTemplate() {
+  async function copyReport() {
     try {
       await navigator.clipboard.writeText(reportTemplate);
-      setCopiedReport(true);
-      setTimeout(() => setCopiedReport(false), 1800);
+      setCopy("copied");
     } catch {
-      // ignore clipboard restriction
+      setCopy("failed");
     }
   }
 
   return (
-    <section
-      className="legal-page"
-      data-screen="legal"
-      data-timer-shortcuts="off"
-    >
-      <header className="legal-header">
-        <div>
-          <h1 data-route-heading tabIndex={-1}>
-            A Perm Legal, Privacy &amp; Licensing
-          </h1>
-          <p className="legal-meta">
-            Public Beta · Updated: {cfg.effectiveDate} · Operator:{" "}
-            {cfg.operatorName}
-          </p>
+    <>
+      <h2>Contact channels</h2>
+      {(hasOperator || hasPrivacy || hasAbuse) && (
+        <dl className="legal-contact-list">
+          {hasOperator && <div><dt>Operator</dt><dd>{config.operatorName}</dd></div>}
+          {hasPrivacy && <div><dt>Privacy and data requests</dt><dd><PublishedEmail value={config.privacyEmail} /></dd></div>}
+          {hasAbuse && <div><dt>Abuse and content reports</dt><dd><PublishedEmail value={config.abuseEmail} /></dd></div>}
+        </dl>
+      )}
+      {(!hasPrivacy || !hasAbuse) && (
+        <p className="legal-notice" role="note" data-testid="legal-placeholder-warning">
+          {hasPrivacy || hasAbuse
+            ? "Some contact channels aren’t configured in this preview."
+            : "Privacy and abuse inboxes aren’t configured in this preview."}
+        </p>
+      )}
+
+      <h2>Delete your own data</h2>
+      <p>
+        Delete your own Community highlight in Community while the deletion token is still in this browser.
+        For local records, use <button type="button" className="legal-inline-link" onClick={onOpenSettings}>Settings</button> → <em>Data &amp; application</em> → <em>Clear local data</em>.
+        For a cloud account, open the account menu and select <em>Manage account &amp; deletion</em>.
+      </p>
+
+      <h2>Report a highlight or request removal</h2>
+      <p>
+        {hasAbuse
+          ? "Copy the details below and send them to the abuse contact above."
+          : "This preview can prepare a report, but it can’t submit it. Use the abuse contact when one is listed."}{" "}
+        Leave out passwords, verification codes, and other private information.
+      </p>
+      <div className="legal-report-box">
+        <pre className="legal-report-text" data-testid="legal-report-template">{reportTemplate}</pre>
+        <div className="legal-report-actions">
+          <button type="button" className="legal-copy-btn" onClick={() => void copyReport()}>
+            {copy === "copied" ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            {copy === "copied" ? "Copied details" : "Copy report details"}
+          </button>
+          <span className="legal-meta" role="status">
+            {copy === "failed" ? "Clipboard unavailable. Select the text to copy it." : copy === "copied" ? "Copied. Nothing was sent." : "Copies the text only."}
+          </span>
         </div>
-        <button
-          type="button"
-          className="text-button"
-          onClick={onBackToTimer}
-        >
-          <ArrowLeft size={15} />
-          <span>Back to Timer</span>
-        </button>
+      </div>
+    </>
+  );
+}
+
+export default function LegalPage({
+  section,
+  onNavigateSection,
+  onBack,
+  backLabel = "Back",
+  onOpenSettings,
+}: {
+  section: LegalSection;
+  onNavigateSection: (next: LegalSection) => void;
+  onBack: () => void;
+  backLabel?: string;
+  onOpenSettings: () => void;
+}) {
+  const location = useLocation();
+  const config = getLegalConfig();
+  const page = SECTIONS.find((item) => item.id === section) ?? SECTIONS[0];
+  const report = new URLSearchParams(location.search).get("report")
+    ?? (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("report"))
+    ?? "";
+  const reportId = HIGHLIGHT_ID.test(report.trim()) ? report.trim() : "";
+  const hasDate = isValidLegalEffectiveDate(config.effectiveDate);
+  const pageRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      pageRef.current?.scrollIntoView({ block: "start" });
+      headingRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [section]);
+
+  return (
+    <section ref={pageRef} className="legal-page" data-screen="legal" data-timer-shortcuts="off" aria-labelledby="legal-heading">
+      <header className="legal-header">
+        <p className="legal-meta">
+          {config.brandName} · {hasDate ? "Public beta" : "Beta preview"}
+          {hasDate && <> · Effective <time dateTime={config.effectiveDate}>{config.effectiveDate}</time></>}
+        </p>
+        <div className="legal-title v3-title-back">
+          <button type="button" className="legal-back-btn v3-back-btn" onClick={onBack} aria-label={backLabel} title={backLabel}>
+            <ArrowLeft size={16} aria-hidden="true" />
+          </button>
+          <h1 ref={headingRef} id="legal-heading" data-route-heading data-v3-screen-heading tabIndex={-1}>{page.title}</h1>
+        </div>
+        <p className="legal-intro">{page.intro}</p>
       </header>
 
       <nav className="legal-tabs" aria-label="Legal & info sections">
@@ -91,402 +154,103 @@ export default function LegalPage({
           <button
             key={item.id}
             type="button"
-            className={`legal-tab ${section === item.id ? "active" : ""}`}
+            className="legal-tab"
             aria-current={section === item.id ? "page" : undefined}
-            onClick={() => onNavigateSection(item.id)}
+            onClick={() => { if (section !== item.id) onNavigateSection(item.id); }}
           >
             {item.label}
           </button>
         ))}
       </nav>
 
-      {section === "privacy" && (
-        <article className="legal-card" data-testid="legal-section-privacy">
-          <h2>1. What A Perm Is</h2>
-          <p>
-            A Perm is a local-first speedcubing timer and training tool. You can
-            use the timer and practice tools without an account. When available,
-            signing in enables cloud sync and Social. Online Battles and
-            Community also send data to our servers when you use them.
-          </p>
-
-          <h2>2. Local-Only Data Stored in Your Browser</h2>
-          <p>
-            When you use the timer and practice tools as a guest, your
-            results are saved on this device. A Perm uses browser storage for:
-          </p>
-          <ul>
-            <li>
-              <strong>IndexedDB:</strong> Timer solve history (<code>cubelab</code>),
-              Practice drills (<code>cubelab-practice</code>), Execution training
-              attempts (<code>cubelab-execution</code>), Challenges &amp; Ghost Race
-              records (<code>aperm-challenges</code>), and local Battle history
-              records including your and opponents&apos; battle handles (
-              <code>aperm-battles</code>).
-            </li>
-            <li>
-              <strong>localStorage &amp; sessionStorage:</strong> Timer
-              preferences, sessions, starred algorithm favorites, navigation state,
-              browser-local Community deletion tokens (up to 100 latest), 24-hour
-              client publish quota timestamps, active solve crash-recovery state,
-              and active Battle room reconnect tokens (<code>sessionStorage</code>).
-            </li>
-            <li>
-              <strong>PWA Cache Storage:</strong> Offline application bundles and
-              algorithm JSON files when running in a web browser.
-            </li>
-            <li>
-              <strong>No advertising or behavioral tracking in the app:</strong>{" "}
-              A Perm does not embed advertising, fingerprinting, or behavioral
-              analytics. Sign-in providers may use their own session storage
-              and cookies. Fonts and puzzle assets are self-hosted.
-            </li>
-          </ul>
-
-          <h2>3. When Data Leaves Your Device</h2>
-          <ul>
-            <li>
-              <strong>Optional Account and Sync:</strong>{" "}
-              Supabase handles sign-in and stores your account details, such as
-              your email address and username. If you sign in, your solves,
-              sessions, favorites and practice history can sync to your account.
-              Guest records stay separate unless you choose to import them.
-              Signing in does not publish solves to Community.
-            </li>
-            <li>
-              <strong>Social Profiles:</strong> Your username, display name and
-              optional photo, bio or status can be shown to other cubers. If
-              you enable a public profile, anyone can see its shared statistics,
-              practice calendar and activity status. Under the private profile
-              setting, only mutual followers can see the full profile. Search
-              visibility is a separate setting. Your sign-in email and raw
-              synced solve history are not shown on your Social profile.
-            </li>
-            <li>
-              <strong>Opt-In Community Highlights (Off by Default):</strong>{" "}
-              Only enabled if you switch on <em>Share qualifying solves publicly</em>{" "}
-              in Settings. Past solves are never uploaded automatically, and DNF
-              solves are excluded. Published records include event ID, scramble,
-              solve duration/penalties, highlight classification, timestamp, and a{" "}
-              <strong>generated pseudonymous handle</strong> (no free-text names).
-              Community retains at most the newest 500 solves and prunes entries
-              after 90 days.
-            </li>
-            <li>
-              <strong>Live Multiplayer Battles:</strong> When you create or join
-              a 1v1 Battle room, your room handle, event choice, round scrambles,
-              live solve status, and round results are sent to our backend and
-              visible to the opponent in that room. Idle or closed rooms are
-              automatically purged from server storage shortly after closure.
-            </li>
-            <li>
-              <strong>Portable Share Links:</strong> Challenge and Ghost Race
-              share links (<code>#aperm-share=…</code>) encode data client-side
-              in the URL fragment and are not uploaded to A Perm servers.
-            </li>
-          </ul>
-
-          <h2>4. Infrastructure &amp; Network Processing</h2>
-          <p>
-            Vercel serves the app, Cloudflare runs Battles and Community, and
-            Supabase provides account, sync and Social services. These services
-            receive standard connection data, such as IP addresses and request
-            headers, when you connect to them. WebSocket rooms authenticate
-            after connecting rather than putting room tokens in the URL.
-          </p>
-
-          <h2>5. Backups &amp; Deleting Your Data</h2>
-          <ul>
-            <li>
-              <strong>Exported JSON Backups:</strong> Backups generated in
-              Settings are unencrypted JSON files stored wherever you save them
-              (they may contain local battle handles of past opponents, and
-              intentionally exclude Community deletion tokens).
-            </li>
-            <li>
-              <strong>Delete Local Data:</strong> Open{" "}
-              <button
-                type="button"
-                className="text-button legal-inline-link"
-                onClick={onOpenSettings}
-              >
-                Settings
-              </button>{" "}
-              → <em>Data &amp; application</em> → <em>Clear local data…</em> to
-              clear records stored on this device. This is separate from
-              deleting a cloud account.
-            </li>
-            <li>
-              <strong>Export or Delete Your Cloud Account:</strong> Open the
-              account menu to export your account data, or choose{" "}
-              <em>Manage account &amp; deletion</em> and{" "}
-              <em>Delete cloud account…</em>. Deletion requires a fresh
-              verification code and leaves separate guest records alone.
-            </li>
-            <li>
-              <strong>Delete Community Highlights:</strong> Use the Delete button
-              on your highlights in Community while the deletion token remains
-              in this browser. If you cleared browser storage, switched devices,
-              or exceeded 100 tokens, contact us via{" "}
-              <button
-                type="button"
-                className="text-button legal-inline-link"
-                onClick={() => onNavigateSection("contact")}
-              >
-                Contact &amp; Removal
-              </button>{" "}
-              to request operator removal.
-            </li>
-          </ul>
-
-          <h2>6. Teenagers &amp; Minors</h2>
-          <p>
-            Do not share personal information in public profiles, Battle
-            handles or Community. Parents or guardians can use Contact &amp;
-            Removal to raise a privacy concern or request removal of content
-            involving a minor.
-          </p>
-        </article>
-      )}
-
-      {section === "terms" && (
-        <article className="legal-card" data-testid="legal-section-terms">
-          <h2>1. Public Beta</h2>
-          <p>
-            A Perm is provided as a public beta tool for speedcubing timing,
-            algorithm study, and casual multiplayer. It is offered on an
-            &ldquo;as-is&rdquo; and &ldquo;as-available&rdquo; basis without
-            warranties of uninterrupted uptime or permanent server storage.
-            Always export local JSON backups for records you want to keep.
-          </p>
-
-          <h2>2. Unofficial Results &amp; WCA Independence</h2>
-          <p>
-            A Perm is an independent, unofficial speedcubing application and is{" "}
-            <strong>
-              not affiliated with, endorsed by, or sponsored by the World Cube
-              Association (WCA)
-            </strong>
-            . Scrambles (including unofficial events such as FTO), Community
-            highlights, Challenges, and Battle results are informal practice
-            data and are not official competition records. Community and Battle
-            solve times remain self-reported casual results.
-          </p>
-
-          <h2>3. Prohibited Conduct &amp; Moderation</h2>
-          <p>You agree not to:</p>
-          <ul>
-            <li>
-              Submit automated floods, malformed payloads, spam, URLs, or
-              impossible protocol inputs to Community or Battle endpoints;
-            </li>
-            <li>
-              Share another person&apos;s private information or post
-              harassing or abusive material in Social, Community or Battles;
-            </li>
-            <li>
-              Scrape, probe, disrupt, or attempt unauthorized access or denial
-              of service against A Perm infrastructure.
-            </li>
-          </ul>
-          <p>
-            We may delete Community highlights, terminate Battle rooms, or limit
-            abusive traffic at any time without notice to protect service safety.
-          </p>
-
-          <h2>4. Governing Law</h2>
-          <p>
-            These beta Terms are governed by the laws of{" "}
-            <strong>{cfg.governingJurisdiction}</strong>, without prejudice to
-            mandatory consumer or data protection rights applicable in your
-            jurisdiction.
-          </p>
-
-          <p className="legal-notice" role="note">
-            <strong>Legal Review Note (Pre-Commercial Launch):</strong> Liability
-            limitations, minor-user applicability (including India DPDP Act
-            Section 9), and finalized court/venue jurisdiction terms are pending
-            qualified legal review prior to any non-beta commercial launch.
-          </p>
-        </article>
-      )}
-
-      {section === "community" && (
-        <article className="legal-card" data-testid="legal-section-community">
-          <h2>Community &amp; Battle Guidelines</h2>
-          <ol>
-            <li>
-              <strong>Generated handles for Community:</strong> Public
-              Community highlights display generated pseudonymous handles only.
-              You can regenerate a new handle in Settings at any time.
-            </li>
-            <li>
-              <strong>Keep Battle handles anonymous:</strong> In 1v1 Battles,
-              use a casual pseudonym. Never enter your real name, email address,
-              phone number, or social media handle.
-            </li>
-            <li>
-              <strong>Honest casual times &amp; valid scrambles:</strong>{" "}
-              Community and Battle times are unverified casual records.
-              Automated submissions or invalid scrambles are rejected.
-            </li>
-            <li>
-              <strong>Respectful conduct:</strong> Harassment or abusive Battle
-              handles are prohibited and may result in rate-limiting or room
-              termination.
-            </li>
-            <li>
-              <strong>Deletion &amp; reporting:</strong> You can delete your own
-              Community highlights directly while deletion tokens remain in this
-              browser, or use <em>Report highlight</em> on any Community card to
-              request moderator removal.
-            </li>
-          </ol>
-        </article>
-      )}
-
-      {section === "licenses" && (
-        <article className="legal-card" data-testid="legal-section-licenses">
-          <h2>1. Main Application &amp; Permissive / Weak-Copyleft Packages</h2>
-          <p>
-            Runtime libraries retain their respective open-source licenses: React (<code>MIT</code>), React Router (<code>MIT</code>),
-            Tailwind CSS (<code>MIT</code>), Lucide Icons (<code>ISC</code>),
-            IBM Plex Sans fonts (<code>SIL OFL-1.1</code>),{" "}
-            <code>cubing.js</code> v0.63.8 (used unmodified under{" "}
-            <code>MPL-2.0</code>), and OLL move sequences adapted from{" "}
-            <code>tao-yu/Alg-Trainer</code> (<code>MIT</code>).
-          </p>
-          <p className="legal-links-row">
-            <a
-              className="legal-inline-link"
-              href="/THIRD_PARTY_NOTICES.txt"
-              target="_blank"
-              rel="noreferrer"
-            >
-              View THIRD_PARTY_NOTICES.txt
-            </a>
-          </p>
-
-          <div className="legal-gpl-box">
-            <h2>2. Separated GPL-3.0-only Algorithm Datasets</h2>
+      <article key={section} className="legal-card" data-testid={`legal-section-${section}`}>
+        {section === "privacy" && (
+          <>
+            <h2>What stays on this device</h2>
             <p>
-              The static algorithm collection files served under{" "}
-              <code>public/algorithms/</code> (<code>f2l-v1.json</code>,{" "}
-              <code>cmll-v1.json</code>, <code>coll-v1.json</code>,{" "}
-              <code>oll-v1.json</code>, and <code>pll-v1.json</code>) include
-              curated literal datasets derived from{" "}
-              <a
-                className="legal-inline-link"
-                href="https://github.com/Logiqx/cubing-algs"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Logiqx/cubing-algs
-              </a>{" "}
-              under the <strong>GNU General Public License v3.0 (GPL-3.0-only)</strong>.
+              You can time solves and practice without signing in. A Perm saves local solves,
+              sessions, practice history, and preferences in your browser. It also stores
+              offline files, Battle reconnect details, and Community deletion tokens when you use
+              those features. Export a backup before clearing browser data or moving to a new device.
             </p>
-            <p>
-              Serving GPL-3.0 JSON datasets separately over HTTP does{" "}
-              <strong>not</strong> by itself eliminate GPL-3.0 obligations. A
-              Perm keeps these datasets clearly separated in{" "}
-              <code>public/algorithms/</code>, preserves the full license text
-              and attribution, and makes the exact modified GPL-covered datasets
-              and provenance manifest available under GPL-3.0. Replacing these
-              JSON datasets with independently curated or permissively licensed
-              data is flagged as a future licensing-cleanup option.
-            </p>
-            <p className="legal-links-row">
-              <a
-                className="legal-inline-link"
-                href="/algorithms/LICENSE-Logiqx.txt"
-                target="_blank"
-                rel="noreferrer"
-              >
-                View GPL-3.0 License (LICENSE-Logiqx.txt)
-              </a>
-            </p>
-          </div>
+            <p>A Perm does not embed advertising, fingerprinting, or behavioral analytics. Fonts and puzzle assets are served with the app.</p>
 
-          <h2>3. World Cube Association (WCA) Independence</h2>
-          <p>
-            A Perm is an independent, unofficial speedcubing tool and is not
-            affiliated with, endorsed by, or sponsored by the World Cube
-            Association (WCA). No official WCA trademarks or logos are used.
-          </p>
-        </article>
-      )}
+            <h2>What gets sent online</h2>
+            <ul>
+              <li><strong>Optional Account and Sync.</strong> Supabase handles sign-in and stores account details such as your email and username. When you sign in, solves, sessions, practice history, and favorites can sync. Guest records remain separate unless you choose to import them. Signing in does not publish your solves.</li>
+              <li><strong>Social profiles.</strong> A public profile can show your handle, name, photo or bio, and shared stats, practice activity, and status. For private profiles, only mutual followers can see the full profile. Other viewers with a direct link may see a basic summary (personal best, Ao5, Ao12, and solve count), not private practice activity, presence, or status notes. Older accounts can retain stricter choices. Search visibility is separate. Your sign-in email and raw synced solve history aren’t shown on your Social profile.</li>
+              <li><strong>Community highlights.</strong> Sharing is off by default. If enabled, qualifying new solves can be published with a generated handle, scramble, puzzle, time, penalties, and timestamp. Past solves aren’t automatically published and DNF solves are excluded. Community keeps at most 500 recent highlights and prunes entries older than 90 days.</li>
+              <li><strong>Online Battles.</strong> When you join a room, the backend receives room handles, the puzzle, round scrambles, live solve status, and results. Your opponent can see the round activity. The service removes closed rooms after a short grace period.</li>
+              <li><strong>Share links.</strong> Challenge and Ghost Race links can carry a result in the URL fragment. A Perm doesn’t upload that fragment to its server, but anyone you give the link to can read what it contains.</li>
+            </ul>
+            <p>Hosted builds use Vercel for the app, Cloudflare for Battles and Community, and Supabase for account services. On connection, those providers receive ordinary network data such as your IP address and request headers. Optional sign-in providers may use their own cookies or session storage.</p>
 
-      {section === "contact" && (
-        <article className="legal-card" data-testid="legal-section-contact">
-          <h2>Operator &amp; Dedicated Channels</h2>
-          <p>
-            <strong>Brand:</strong> {cfg.brandName}
-            <br />
-            <strong>Operator:</strong> {cfg.operatorName}
-            <br />
-            <strong>Privacy &amp; Data Deletion:</strong>{" "}
-            {isValidContactEmail(cfg.privacyEmail) ? (
-              <a
-                className="legal-inline-link"
-                href={`mailto:${cfg.privacyEmail}`}
-              >
-                {cfg.privacyEmail}
-              </a>
-            ) : (
-              <code>{cfg.privacyEmail}</code>
-            )}
-            <br />
-            <strong>Abuse &amp; Content Reports:</strong>{" "}
-            {isValidContactEmail(cfg.abuseEmail) ? (
-              <a
-                className="legal-inline-link"
-                href={`mailto:${cfg.abuseEmail}`}
-              >
-                {cfg.abuseEmail}
-              </a>
-            ) : (
-              <code>{cfg.abuseEmail}</code>
-            )}
-          </p>
+            <h2>Export or delete your data</h2>
+            <ul>
+              <li><strong>On this device.</strong> Use <button type="button" className="legal-inline-link" onClick={onOpenSettings}>Settings</button> → <em>Data &amp; application</em> to export a backup or clear local records. The exported JSON isn’t encrypted and doesn’t include Community deletion tokens.</li>
+              <li><strong>In your account.</strong> Use the account menu to export cloud data or choose <em>Manage account &amp; deletion</em> → <em>Delete cloud account…</em>. Deletion requires a fresh verification code and leaves guest records on this device separate.</li>
+              <li><strong>Published highlights.</strong> Delete a highlight from the browser that posted it while its deletion token is available. If it isn’t, see <button type="button" className="legal-inline-link" onClick={() => onNavigateSection("contact")}>Contact &amp; Removal</button>.</li>
+            </ul>
 
-          {configIssues.length > 0 && (
-            <div className="legal-notice" role="note" data-testid="legal-placeholder-warning">
-              <strong>Pre-Launch Configuration Pending:</strong> Production
-              release checks block launch until operator and dedicated contact
-              environment variables are finalized:
-              <ul>
-                {configIssues.map((issue) => (
-                  <li key={issue}>{issue}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+            <h2>Personal information</h2>
+            <p>Keep personal details out of public profiles and Battle handles. Parents or guardians can use a listed privacy contact to raise a concern involving a minor.</p>
+          </>
+        )}
 
-          <h2>Abuse Report &amp; Orphaned Highlight Removal</h2>
-          <p>
-            To report abusive Community content or request removal of an older
-            published highlight whose browser deletion token was cleared (or to
-            request minor-data removal), copy the details below and send them to{" "}
-            <code>{cfg.abuseEmail}</code> or <code>{cfg.privacyEmail}</code>:
-          </p>
+        {section === "terms" && (
+          <>
+            <h2>The beta</h2>
+            <p>A Perm is a speedcubing timer and trainer with optional online features. Beta features may change or go offline. Export a backup of any records you want to keep.</p>
 
-          <div className="legal-report-box">
-            <pre className="legal-report-text" data-testid="legal-report-template">
-              {reportTemplate}
-            </pre>
-            <div>
-              <button
-                type="button"
-                className="data-transfer-btn"
-                onClick={() => void copyReportTemplate()}
-              >
-                {copiedReport ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copiedReport ? "Copied details" : "Copy report details"}</span>
-              </button>
-            </div>
-          </div>
-        </article>
-      )}
+            <h2>Unofficial results</h2>
+            <p>A Perm is independent and is not affiliated with, endorsed by, or sponsored by the World Cube Association (WCA). Scrambles, practice times, Community highlights, Challenges, and Battles are not official competition records. Online times are self-reported.</p>
+
+            <h2>Fair use</h2>
+            <p>Don’t spam the service, post abusive material or someone else’s private information, or interfere with others’ use of A Perm. We may remove abusive content, end rooms, or limit traffic to keep the service usable.</p>
+            <p>See the <button type="button" className="legal-inline-link" onClick={() => onNavigateSection("community")}>Community Rules</button> for examples, or <button type="button" className="legal-inline-link" onClick={() => onNavigateSection("privacy")}>Privacy</button> to see how the app handles data.</p>
+          </>
+        )}
+
+        {section === "community" && (
+          <>
+            <h2>Keep it about cubing</h2>
+            <ul>
+              <li><strong>Protect personal details.</strong> Community highlights use a generated handle. Use a nickname in Battles instead of your real name, email, or phone number.</li>
+              <li><strong>Be fair.</strong> Record honest times. These are casual, self-reported results, not official rankings.</li>
+              <li><strong>Be respectful.</strong> Don’t harass anyone, impersonate other cubers, share their private information, or spam.</li>
+            </ul>
+            <h2>Report or remove a highlight</h2>
+            <p>Use <em>Report highlight</em> on a Community card to open a report with that highlight’s ID. <button type="button" className="legal-inline-link" onClick={() => onNavigateSection("contact")}>Contact &amp; Removal</button> explains how to submit it when the contact channel is available.</p>
+          </>
+        )}
+
+        {section === "licenses" && (
+          <>
+            <h2>Packages and fonts</h2>
+            <p>React, React Router, Tailwind CSS, Lucide, and the IBM Plex Sans, Bricolage Grotesque, and JetBrains Mono fonts retain their respective licenses. A Perm uses the unmodified cubing.js package v0.63.8 under MPL-2.0 and includes OLL move sequences adapted from Tao Yu’s MIT-licensed Alg-Trainer.</p>
+            <p><a className="legal-inline-link" href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">Read third-party notices</a></p>
+            <ul className="legal-data-files" aria-label="Font licenses">
+              <li><a className="legal-inline-link" href="/licenses/IBM-Plex-Sans-OFL.txt" target="_blank" rel="noreferrer">IBM Plex Sans license</a></li>
+              <li><a className="legal-inline-link" href="/licenses/Bricolage-Grotesque-OFL.txt" target="_blank" rel="noreferrer">Bricolage Grotesque license</a></li>
+              <li><a className="legal-inline-link" href="/licenses/JetBrains-Mono-OFL.txt" target="_blank" rel="noreferrer">JetBrains Mono license</a></li>
+            </ul>
+
+            <h2>GPL-3.0-only algorithm datasets</h2>
+            <p>Some static JSON collections contain data adapted from <a className="legal-inline-link" href="https://github.com/Logiqx/cubing-algs/tree/24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6" target="_blank" rel="noreferrer">Logiqx/cubing-algs</a> and are distributed under GPL-3.0-only. The exact datasets served by A Perm are available below.</p>
+            <ul className="legal-data-files" aria-label="Algorithm dataset files">
+              {["f2l", "cmll", "coll", "oll", "pll"].map((family) => (
+                <li key={family}><a className="legal-inline-link" href={`/algorithms/${family}-v1.json`} target="_blank" rel="noreferrer">{family.toUpperCase()} JSON</a></li>
+              ))}
+            </ul>
+            <p><a className="legal-inline-link" href="/algorithms/LICENSE-Logiqx.txt" target="_blank" rel="noreferrer">Read the GPL-3.0 license</a></p>
+
+            <h2>World Cube Association</h2>
+            <p>A Perm is an independent tool, not an official World Cube Association (WCA) product.</p>
+          </>
+        )}
+
+        {section === "contact" && <Contact key={reportId} config={config} reportId={reportId} onOpenSettings={onOpenSettings} />}
+      </article>
     </section>
   );
 }

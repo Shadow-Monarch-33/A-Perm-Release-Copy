@@ -166,7 +166,8 @@ test.describe("A Perm 2.0 — N22 Privacy, Legal, Handles & Local Reset", () => 
     for (const width of [1280, 320] as const) {
       await page.setViewportSize({ width, height: width === 1280 ? 800 : 667 });
       for (const [sec, label] of sections) {
-        await page.getByRole("button", { name: label, exact: true }).click();
+        await page.getByRole("navigation", { name: "Legal & info sections" })
+          .getByRole("button", { name: label, exact: true }).click();
         await expect(page.getByTestId(`legal-section-${sec}`)).toBeVisible();
         const noOverflow = await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth,

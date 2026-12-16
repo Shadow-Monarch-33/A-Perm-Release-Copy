@@ -524,7 +524,8 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
             onNavigateSection={(nextSection: LegalSection) =>
               routerNavigate(pathForLegalSection(nextSection))
             }
-            onBackToTimer={() => routerNavigate("/timer")}
+            onBack={() => routerNavigate("/timer")}
+            backLabel="Back to Timer"
             onOpenSettings={() => setSettingsOpen(true)}
           />
         </Suspense>

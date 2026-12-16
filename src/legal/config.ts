@@ -9,7 +9,6 @@ export interface LegalConfig {
   operatorName: string;
   privacyEmail: string;
   abuseEmail: string;
-  governingJurisdiction: "India";
   effectiveDate: string;
 }
 
@@ -53,7 +52,6 @@ export function getLegalConfig(
     operatorName,
     privacyEmail,
     abuseEmail,
-    governingJurisdiction: "India",
     effectiveDate,
   };
 }

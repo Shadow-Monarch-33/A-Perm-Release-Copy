@@ -21,7 +21,10 @@ the repository for development.
   abuse email addresses. These appear in the app. Verify someone actually
   receives messages there before launch. The notice is a beta disclosure, not
   a certification of legal compliance; review it against the real setup and
-  obtain qualified review where necessary, including applicability to minors.
+  obtain qualified review where necessary, including operator responsibilities,
+  jurisdiction and applicability to minors. The preview deliberately does not
+  publish placeholder addresses or imply that it accepts reports without a
+  working contact channel.
 
 ## 2. Configure hosted accounts
 

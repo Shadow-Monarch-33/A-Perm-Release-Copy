@@ -107,11 +107,13 @@ export function ProfileAnalytics({ onGoToSolve, onAnalyticsDialog, onOpenLegal, 
         )}
       </section>
       <footer className="v3-me-footer">
-        <div className="v3-me-legal-links">
+        <nav className="v3-me-legal-links" aria-label="Legal and support">
           <button type="button" className="v3-link-btn" onClick={() => onOpenLegal("privacy")}>Privacy &amp; Data</button>
-          <button type="button" className="v3-link-btn" onClick={() => onOpenLegal("terms")}>Terms &amp; Beta Notice</button>
+          <button type="button" className="v3-link-btn" onClick={() => onOpenLegal("terms")}>Terms of use</button>
+          <button type="button" className="v3-link-btn" onClick={() => onOpenLegal("community")}>Community rules</button>
+          <button type="button" className="v3-link-btn" onClick={() => onOpenLegal("licenses")}>Licenses</button>
           <button type="button" className="v3-link-btn" onClick={() => onOpenLegal("contact")}>Contact</button>
-        </div>
+        </nav>
       </footer>
     </>
   );
