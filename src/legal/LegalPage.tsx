@@ -104,15 +104,16 @@ export default function LegalPage({
         <article className="legal-card" data-testid="legal-section-privacy">
           <h2>1. What A Perm Is</h2>
           <p>
-            A Perm is a local-first speedcubing timer, algorithm reference,
-            training workbench, and optional guest community/battle tool. There
-            are no user accounts, logins, passwords, emails, or profiles.
+            A Perm is a local-first speedcubing timer and training tool. You can
+            use the timer and practice tools without an account. When available,
+            signing in enables cloud sync and Social. Online Battles and
+            Community also send data to our servers when you use them.
           </p>
 
           <h2>2. Local-Only Data Stored in Your Browser</h2>
           <p>
-            By default, A Perm stores your speedcubing data strictly on your
-            own device using browser storage:
+            When you use the timer and practice tools as a guest, your
+            results are saved on this device. A Perm uses browser storage for:
           </p>
           <ul>
             <li>
@@ -135,24 +136,31 @@ export default function LegalPage({
               algorithm JSON files when running in a web browser.
             </li>
             <li>
-              <strong>Zero Cookies, Tracking, or Ads:</strong> A Perm sets zero
-              HTTP or JavaScript cookies and embeds zero analytics, advertising,
-              fingerprinting, or third-party tracking SDKs. Fonts and puzzle
-              assets are self-hosted.
+              <strong>No advertising or behavioral tracking in the app:</strong>{" "}
+              A Perm does not embed advertising, fingerprinting, or behavioral
+              analytics. Sign-in providers may use their own session storage
+              and cookies. Fonts and puzzle assets are self-hosted.
             </li>
           </ul>
 
           <h2>3. When Data Leaves Your Device</h2>
           <ul>
             <li>
-              <strong>Optional Private Account Sync (Off by Default):</strong>{" "}
-              A Perm works completely offline without an account. If you choose
-              to sign in with a 6-digit email code in Me, your personal solves,
-              sessions, starred algorithms, finalized practice rounds, and
-              execution attempts are stored in a private account-scoped database
-              and synced only when signed in. Guest records remain separate on
-              this device unless you explicitly choose to import them, and
-              signing in never publishes solves to Community.
+              <strong>Optional Account and Sync:</strong>{" "}
+              Supabase handles sign-in and stores your account details, such as
+              your email address and username. If you sign in, your solves,
+              sessions, favorites and practice history can sync to your account.
+              Guest records stay separate unless you choose to import them.
+              Signing in does not publish solves to Community.
+            </li>
+            <li>
+              <strong>Social Profiles:</strong> Your username, display name and
+              optional photo, bio or status can be shown to other cubers. If
+              you enable a public profile, anyone can see its shared statistics,
+              practice calendar and activity status. Under the private profile
+              setting, only mutual followers can see the full profile. Search
+              visibility is a separate setting. Your sign-in email and raw
+              synced solve history are not shown on your Social profile.
             </li>
             <li>
               <strong>Opt-In Community Highlights (Off by Default):</strong>{" "}
@@ -180,12 +188,11 @@ export default function LegalPage({
 
           <h2>4. Infrastructure &amp; Network Processing</h2>
           <p>
-            Static web hosting (Vercel) and our API/WebSocket backend
-            (Cloudflare Workers &amp; Durable Objects) transiently process
-            standard network metadata (such as client IP addresses and request
-            headers) solely for routing, delivery, security, and abuse
-            rate-limiting. WebSocket room authentication uses a post-connect
-            auth message rather than URL query parameters.
+            Vercel serves the app, Cloudflare runs Battles and Community, and
+            Supabase provides account, sync and Social services. These services
+            receive standard connection data, such as IP addresses and request
+            headers, when you connect to them. WebSocket rooms authenticate
+            after connecting rather than putting room tokens in the URL.
           </p>
 
           <h2>5. Backups &amp; Deleting Your Data</h2>
@@ -206,8 +213,15 @@ export default function LegalPage({
                 Settings
               </button>{" "}
               → <em>Data &amp; application</em> → <em>Clear local data…</em> to
-              selectively or completely wipe all 5 IndexedDB databases and
-              storage keys.
+              clear records stored on this device. This is separate from
+              deleting a cloud account.
+            </li>
+            <li>
+              <strong>Export or Delete Your Cloud Account:</strong> Open the
+              account menu to export your account data, or choose{" "}
+              <em>Manage account &amp; deletion</em> and{" "}
+              <em>Delete cloud account…</em>. Deletion requires a fresh
+              verification code and leaves separate guest records alone.
             </li>
             <li>
               <strong>Delete Community Highlights:</strong> Use the Delete button
@@ -227,22 +241,20 @@ export default function LegalPage({
 
           <h2>6. Teenagers &amp; Minors</h2>
           <p>
-            A Perm does not ask for dates of birth, does not create accounts,
-            and runs zero behavioral tracking or advertising. Community highlights
-            use system-generated handles only, and Battle players should not
-            enter real names, phone numbers, emails, or social handles. Parents
-            or guardians may contact us anytime to request removal of any Battle
-            or Community content involving a minor.
+            Do not share personal information in public profiles, Battle
+            handles or Community. Parents or guardians can use Contact &amp;
+            Removal to raise a privacy concern or request removal of content
+            involving a minor.
           </p>
         </article>
       )}
 
       {section === "terms" && (
         <article className="legal-card" data-testid="legal-section-terms">
-          <h2>1. Public Beta &amp; Guest Service</h2>
+          <h2>1. Public Beta</h2>
           <p>
             A Perm is provided as a public beta tool for speedcubing timing,
-            algorithm study, and casual guest multiplayer. It is offered on an
+            algorithm study, and casual multiplayer. It is offered on an
             &ldquo;as-is&rdquo; and &ldquo;as-available&rdquo; basis without
             warranties of uninterrupted uptime or permanent server storage.
             Always export local JSON backups for records you want to keep.
@@ -269,9 +281,8 @@ export default function LegalPage({
               impossible protocol inputs to Community or Battle endpoints;
             </li>
             <li>
-              Enter personal, confidential, harassing, or abusive text into
-              Battle handles (never share real names, emails, phone numbers, or
-              social handles);
+              Share another person&apos;s private information or post
+              harassing or abusive material in Social, Community or Battles;
             </li>
             <li>
               Scrape, probe, disrupt, or attempt unauthorized access or denial
@@ -338,9 +349,7 @@ export default function LegalPage({
         <article className="legal-card" data-testid="legal-section-licenses">
           <h2>1. Main Application &amp; Permissive / Weak-Copyleft Packages</h2>
           <p>
-            The main A Perm application repository remains private during the
-            public beta. Runtime libraries retain their respective open-source
-            licenses: React (<code>MIT</code>), React Router (<code>MIT</code>),
+            Runtime libraries retain their respective open-source licenses: React (<code>MIT</code>), React Router (<code>MIT</code>),
             Tailwind CSS (<code>MIT</code>), Lucide Icons (<code>ISC</code>),
             IBM Plex Sans fonts (<code>SIL OFL-1.1</code>),{" "}
             <code>cubing.js</code> v0.63.8 (used unmodified under{" "}

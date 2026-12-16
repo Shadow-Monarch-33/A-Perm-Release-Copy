@@ -7,7 +7,8 @@ test("A Perm is one accessible vector wordmark and fits the V3 header", async ({
     await page.goto("/#/learn");
     const brand = page.getByRole("button", { name: "A Perm Solve", exact: true });
     await expect(brand.locator("svg")).toBeVisible();
-    await expect(brand).toHaveText("");
+    await expect(brand.locator(".v3-brand-beta")).toHaveText("Beta");
+    await expect(brand).toHaveAccessibleDescription("Public beta");
     await expect(page.getByTestId("v3-topbar-account-btn")).toBeVisible();
     const auth = page.getByTestId("v3-topbar-auth");
     if (await auth.count()) {

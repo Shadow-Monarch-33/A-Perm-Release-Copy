@@ -5,7 +5,8 @@ test.describe("V3 Release-Readiness: Real Local Battle & Community", () => {
   let server: Awaited<ReturnType<typeof startLocalMultiplayerServer>> | null = null;
 
   test.beforeAll(async () => {
-    server = await startLocalMultiplayerServer({ port: 6003, host: "127.0.0.1" });
+    // The release gate already starts the server at its isolated MP_PORT.
+    if (!process.env.MP_PORT) server = await startLocalMultiplayerServer(6003);
   });
 
   test.afterAll(async () => {
@@ -50,38 +51,31 @@ test.describe("V3 Release-Readiness: Real Local Battle & Community", () => {
     expect(await pageA.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
 
-    async function completeBattleSolve(page: typeof pageA) {
+    const scramble = pageA.getByTestId("mp-scramble-text");
+    await expect(scramble).toBeVisible();
+    await expect(pageB.getByTestId("mp-scramble-text")).toHaveText(await scramble.innerText());
+
+    async function completeBattleSolve(page: typeof pageA, durationMs: number) {
       await expect(page.getByTestId("mp-scramble-text")).toBeVisible({ timeout: 10000 });
       const timer = page.getByTestId("mp-solving-stage").locator("#timer");
       await page.keyboard.down("Space");
       await page.waitForTimeout(380);
       await page.keyboard.up("Space");
       await expect(timer).toHaveClass(/running/, { timeout: 5000 });
-      await page.waitForTimeout(80);
+      await page.waitForTimeout(durationMs);
       await page.keyboard.press("Space");
       await expect(page.getByTestId("mp-result-ok")).toBeVisible({ timeout: 5000 });
       await page.getByTestId("mp-result-ok").click();
     }
 
-    await completeBattleSolve(pageA);
-    await completeBattleSolve(pageB);
-
-    // Both clients observe round 1 completion and synced score
-    await expect
-      .poll(async () => {
-        const aYour = Number(await pageA.getByTestId("mp-your-wins").innerText());
-        const aOpp = Number(await pageA.getByTestId("mp-opponent-wins").innerText());
-        return aYour + aOpp;
-      }, { timeout: 10000 })
-      .toBe(1);
-
-    await expect
-      .poll(async () => {
-        const bYour = Number(await pageB.getByTestId("mp-your-wins").innerText());
-        const bOpp = Number(await pageB.getByTestId("mp-opponent-wins").innerText());
-        return bYour + bOpp;
-      }, { timeout: 10000 })
-      .toBe(1);
+    // Equal times legitimately tie. Separate the attempts and verify both
+    // clients agree on the winner, not just the sum of the two scores.
+    await completeBattleSolve(pageA, 100);
+    await completeBattleSolve(pageB, 600);
+    await expect(pageA.getByTestId("mp-your-wins")).toHaveText("1", { timeout: 10000 });
+    await expect(pageA.getByTestId("mp-opponent-wins")).toHaveText("0");
+    await expect(pageB.getByTestId("mp-your-wins")).toHaveText("0");
+    await expect(pageB.getByTestId("mp-opponent-wins")).toHaveText("1", { timeout: 10000 });
 
     await ctxA.close();
     await ctxB.close();
@@ -120,7 +114,8 @@ test.describe("V3 Release-Readiness: Real Local Battle & Community", () => {
     const publishRes = await publishResponsePromise;
     expect(publishRes.ok()).toBe(true);
 
-    await page.goto("/#/race/community");
+    await page.getByRole("button", { name: "Community Highlights", exact: true }).click();
+    await expect(page).toHaveURL(/#\/race\/community$/);
     // Other tests use the same real local feed. Scope actions to this browser's publication.
     const remove = page.getByRole("button", { name: /Delete published solve by/ });
     const ownCard = page.getByTestId("community-solve-card").filter({ has: remove });
@@ -136,7 +131,8 @@ test.describe("V3 Release-Readiness: Real Local Battle & Community", () => {
     await expect(page).toHaveURL(/#\/race\/ghost/);
 
     // Return to Community and delete own solve via guarded 2-step confirmation
-    await page.goto("/#/race/community");
+    await page.getByTestId("v3-race-back-hub").click();
+    await page.getByRole("button", { name: "Community Highlights", exact: true }).click();
     await expect(ownCard).toHaveCount(1);
     await ownCard.getByRole("button", { name: /Delete published solve by/ }).click();
     await page.getByTestId("community-confirm-delete-btn").click();

@@ -220,3 +220,20 @@ test('production /#/dev/primitives redirects to /#/solve or /#/timer and never r
   await expect(page).toHaveURL(/#\/(solve|timer)/);
   await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
 });
+
+test("beta Learn routes show Coming soon; Train stays available", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#timer")).toHaveAttribute("data-timer-ready", "true", { timeout: 30000 });
+  const learn = page.getByRole("button", { name: "Learn, coming soon" });
+  await learn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+  for (const hash of ["/#/learn/cfop/pll/Ja", "/#/algorithms/cfop"]) {
+    await page.goto(hash);
+    await page.reload();
+    await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Go to Train" }).click();
+  await expect(page).toHaveURL(/#\/train/);
+  await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(0);
+});

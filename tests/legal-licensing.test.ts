@@ -1,10 +1,15 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router";
+import LegalPage from "../src/legal/LegalPage";
 import { describe, expect, it } from "vitest";
 import {
   getLegalConfig,
   getLegalConfigIssues,
   isLegalConfigReady,
   isPlaceholderValue,
+  isValidLegalEffectiveDate,
 } from "../src/legal/config";
 
 describe("Legal config & GPL-3.0 / provenance hygiene", () => {
@@ -16,7 +21,7 @@ describe("Legal config & GPL-3.0 / provenance hygiene", () => {
 
     const unconfigured = getLegalConfig({});
     expect(isLegalConfigReady(unconfigured)).toBe(false);
-    expect(getLegalConfigIssues(unconfigured)).toHaveLength(3);
+    expect(getLegalConfigIssues(unconfigured)).toHaveLength(4);
 
     const configured = getLegalConfig({
       VITE_LEGAL_OPERATOR_NAME: "A Perm Maintainer",
@@ -27,6 +32,29 @@ describe("Legal config & GPL-3.0 / provenance hygiene", () => {
     expect(configured.governingJurisdiction).toBe("India");
     expect(isLegalConfigReady(configured)).toBe(true);
     expect(getLegalConfigIssues(configured)).toEqual([]);
+  });
+
+  it("requires a real calendar date for the public beta notice", () => {
+    for (const value of ["", "2027-02-29", "2026-04-31", "2026-1-01", "December 16, 2026"]) {
+      expect(isValidLegalEffectiveDate(value)).toBe(false);
+    }
+    expect(isValidLegalEffectiveDate("2028-02-29")).toBe(true);
+  });
+
+  it("describes optional accounts, profile sharing, and cloud deletion in the Privacy view", () => {
+    const noop = () => undefined;
+    const markup = renderToStaticMarkup(createElement(MemoryRouter, null,
+      createElement(LegalPage, {
+        section: "privacy",
+        onNavigateSection: noop,
+        onBackToTimer: noop,
+        onOpenSettings: noop,
+      }),
+    ));
+    expect(markup).toContain("Optional Account and Sync");
+    expect(markup).toContain("only mutual followers");
+    expect(markup).toContain("Delete cloud account");
+    expect(markup).not.toMatch(/there are no user accounts|does not create accounts/i);
   });
 
   it("ships clean algorithm provenance without local work/bulk paths and maintains updated THIRD_PARTY_NOTICES.txt", () => {

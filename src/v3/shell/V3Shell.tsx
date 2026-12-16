@@ -43,7 +43,7 @@ const V3_DESTINATIONS: readonly {
   Icon: typeof TimerIcon;
 }[] = [
   { id: "solve", label: "Solve", ariaLabel: "Solve timer", Icon: TimerIcon },
-  { id: "learn", label: "Learn", ariaLabel: "Learn methods and cases", Icon: Compass },
+  { id: "learn", label: "Learn", ariaLabel: import.meta.env.PROD ? "Learn, coming soon" : "Learn methods and cases", Icon: Compass },
   { id: "train", label: "Train", ariaLabel: "Train recognition, recall, and execution", Icon: Target },
   { id: "race", label: "Race", ariaLabel: "Race battles, ghosts, challenges, and community", Icon: Swords },
   { id: "me", label: "Social", ariaLabel: "Social", Icon: UsersRound },
@@ -240,8 +240,10 @@ export function V3Shell({
           disabled={locked}
           onClick={() => onNavigateMode("solve")}
           aria-label="A Perm Solve"
+          aria-description="Public beta"
         >
           <APermWordmark />
+          <span className="v3-brand-beta" aria-hidden="true">Beta</span>
         </button>
 
         <nav className="v3-dock" aria-label="Primary modes">

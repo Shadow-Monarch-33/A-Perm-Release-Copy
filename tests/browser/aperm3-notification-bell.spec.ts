@@ -5,17 +5,23 @@ test("verified inbox opens in place, marks notices read, and shows a friendly em
   const actor = "00000000-0000-4000-8000-000000000028";
   let showNotice = false;
   let readAt: string | null = null;
+  const noticeId = "00000000-0000-4000-8000-000000000029";
+  let markedId: string | null = null;
   await page.route("**/rest/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/social_mark_read")) {
-      readAt = new Date().toISOString();
+      markedId = route.request().postDataJSON().p_id;
+      if (markedId === noticeId) readAt = new Date().toISOString();
       return route.fulfill({ json: null });
+    }
+    if (path.endsWith("/social_unread_count")) {
+      return route.fulfill({ json: showNotice && !readAt ? 12 : 0 });
     }
     if (path.endsWith("/social_inbox")) {
       return route.fulfill({ json: showNotice ? [{
-        id: "notice-fixture", kind: "friend_accepted", readAt, createdAt: new Date().toISOString(),
+        id: noticeId, kind: "follow_accepted", readAt, createdAt: new Date().toISOString(),
         actor: { id: actor, handle: "practice-friend", displayName: "Practice Friend",
-          relationship: { following: "none", followsYou: "none", friend: "friends", isSelf: false } },
+          relationship: { following: "accepted", followsYou: "none", friend: "none", isSelf: false } },
       }] : [] });
     }
     return route.fulfill({ json: null });
@@ -42,12 +48,16 @@ test("verified inbox opens in place, marks notices read, and shows a friendly em
   await panel.getByRole("button", { name: "Close notifications" }).click();
   await expect(bell).toBeFocused();
   showNotice = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(bell).toContainText("9+");
   await bell.click();
   await expect(panel.getByText("Practice Friend")).toBeVisible();
-  await expect(panel.getByText("accepted your friend request")).toBeVisible();
+  await expect(panel.getByText("accepted your follow request")).toBeVisible();
   await panel.getByRole("button", { name: "Mark notification read" }).click();
   await expect(panel.getByRole("button", { name: "Mark notification read" })).toHaveCount(0);
   await expect(panel.locator("li[data-unread=false]")).toHaveCount(1);
+  expect(markedId).toBe(noticeId);
+  await expect(bell).not.toContainText("9+");
   await page.getByRole("heading", { name: "Race", exact: true }).click();
   await expect(panel).toHaveCount(0);
 });

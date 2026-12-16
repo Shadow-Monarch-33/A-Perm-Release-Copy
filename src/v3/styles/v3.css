@@ -234,6 +234,46 @@
   height: auto;
 }
 
+/* The upper corner follows the slanted wordmark and the mint cube sticker. */
+.v3-brand-beta {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 3px 6px;
+  color: var(--v3-green);
+  background: var(--v3-green-soft);
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
+  border-radius: 3px;
+  font: 600 10px/1 var(--v3-font-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  transform: skewX(-6deg);
+}
+
+@media (max-width: 1023px) {
+  .v3-brand-btn { gap: 3px; }
+  .v3-brand-beta { margin-top: 0; padding: 2px 4px; font-size: 9px; }
+}
+
+.v3-learn-soon {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 65dvh;
+  text-align: center;
+}
+
+.v3-learn-soon h1 {
+  margin: 0;
+  font: 700 clamp(36px, 5vw, 64px)/1 var(--v3-font-display);
+  letter-spacing: -.035em;
+}
+
+.v3-learn-soon p {
+  margin: 0 0 12px;
+  color: var(--v3-muted);
+}
+
 .v3-dock {
   justify-self: center;
   display: inline-flex;

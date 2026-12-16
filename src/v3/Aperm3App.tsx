@@ -639,7 +639,7 @@ export default function Aperm3App() {
               setAuthModalOpen(true);
             }}
             onGoToSolve={() => handleNavigateMode("solve")}
-            onGoToLearn={() => handleNavigateMode("learn")}
+            onGoToLearn={import.meta.env.DEV ? () => handleNavigateMode("learn") : undefined}
             socialActions={
               <>
                 <button type="button" className="v3-pill-btn v3-profile-discover-entry" onClick={() => openSocial("discover")}>
@@ -670,7 +670,17 @@ export default function Aperm3App() {
           </ProfileView>
         )}
 
-        {!isSecondaryRoute && mode === "learn" && (
+        {!isSecondaryRoute && mode === "learn" && import.meta.env.PROD && (
+          <section className="v3-learn-soon" aria-labelledby="learn-title">
+            <h1 id="learn-title">Learn</h1>
+            <p>Coming soon</p>
+            <button type="button" className="v3-btn-primary" onClick={() => handleNavigateMode("train")}>
+              Go to Train
+            </button>
+          </section>
+        )}
+
+        {!isSecondaryRoute && mode === "learn" && import.meta.env.DEV && (
           <LearnView
             visible={true}
             onTrainExecution={(target: ExecutionTarget) => {

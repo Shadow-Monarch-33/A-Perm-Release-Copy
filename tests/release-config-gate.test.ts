@@ -1,3 +1,4 @@
+import { prepareOrigins } from "../scripts/release-origins.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,10 +8,14 @@ import { evaluateReleaseConfig } from "../scripts/check-release-config.mjs";
 const tempDirs: string[] = [];
 
 function createReleaseFixture({
-  connectSrc = "'self' https://api.aperm.test wss://api.aperm.test",
+  connectSrc = "'self' https://api.aperm.test wss://api.aperm.test https://proj.supabase.co wss://proj.supabase.co",
   wranglerToml = `name = "cubelab-multiplayer"
 main = "src/index.ts"
 compatibility_date = "2025-02-01"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://aperm.test"
 
 [[env.production.durable_objects.bindings]]
 name = "ROOMS"
@@ -76,6 +81,11 @@ class_name = "CommunityDurableObject"
 }
 
 const BASE_PROD_ENV = {
+  VITE_LEGAL_EFFECTIVE_DATE: "2026-12-16",
+  VITE_SUPABASE_URL: "https://proj.supabase.co",
+  VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_key_123",
+  VITE_SOCIAL_BATTLE_ENABLED: "true",
+  VITE_SOCIAL_ROOM_PROOF: "true",
   VITE_LEGAL_OPERATOR_NAME: "A Perm Test Operator",
   VITE_LEGAL_PRIVACY_EMAIL: "privacy@aperm.test",
   VITE_LEGAL_ABUSE_EMAIL: "abuse@aperm.test",
@@ -91,47 +101,47 @@ afterEach(() => {
 });
 
 describe("check-release-config --mode=production", () => {
-  it("allows guest-only production build when Supabase and OAuth are unconfigured", () => {
+  it("passes with a complete config, matching allowlists and no guest-only downgrade", () => {
     const rootDir = createReleaseFixture();
-    const res = evaluateReleaseConfig({
-      mode: "production",
-      env: { ...BASE_PROD_ENV },
-      rootDir,
-    });
-    expect(res.ok).toBe(true);
-    expect(res.errors).toEqual([]);
+    const check = (env: Record<string, string>) => evaluateReleaseConfig({ mode: "production", rootDir, env });
+    expect(check(BASE_PROD_ENV).errors).toEqual([]);
+    const legacy = "local." + Buffer.from(JSON.stringify({ role: "anon" })).toString("base64url") + ".test";
+    expect(check({ ...BASE_PROD_ENV, VITE_SUPABASE_PUBLISHABLE_KEY: "", VITE_SUPABASE_ANON_KEY: legacy }).errors).toEqual([]);
+    const blank = check({ ...BASE_PROD_ENV, VITE_SUPABASE_URL: "", VITE_SUPABASE_PUBLISHABLE_KEY: "" });
+    expect(blank.ok).toBe(false);
+    expect(blank.errors.join("\n")).toContain("VITE_SUPABASE_URL");
+    expect(blank.errors.join("\n")).toContain("VITE_SUPABASE_PUBLISHABLE_KEY");
   });
 
-  it("accepts VITE_SUPABASE_PUBLISHABLE_KEY without VITE_SUPABASE_ANON_KEY", () => {
-    const rootDir = createReleaseFixture({
-      connectSrc: "'self' https://api.aperm.test wss://api.aperm.test https://proj.supabase.co",
+  it.each([
+    ["VITE_LEGAL_EFFECTIVE_DATE", "2026-02-30"],
+    ["VITE_SUPABASE_PUBLISHABLE_KEY", "sb_secret_test_key"],
+    ["VITE_SUPABASE_PUBLISHABLE_KEY", "no-role"],
+    ["VITE_SUPABASE_OAUTH_PREVIEW", "true"],
+    ["VITE_SUPABASE_SERVICE_ROLE_KEY", "server-only"],
+    ["VITE_SOCIAL_BATTLE_ENABLED", "false"],
+    ["VITE_SOCIAL_ROOM_PROOF", "false"],
+    ["VITE_MULTIPLAYER_URL", "https://api.aperm.test/"],
+    ["PROD_ALLOWED_ORIGINS", "https://other.aperm.test"],
+    ["PROD_ALLOWED_ORIGINS", "https://localhost"],
+  ])("blocks an invalid %s without logging its value", (key, value) => {
+    const result = evaluateReleaseConfig({
+      rootDir: createReleaseFixture(), mode: "production", env: { ...BASE_PROD_ENV, [key]: value },
     });
-    const res = evaluateReleaseConfig({
-      mode: "production",
-      env: {
-        ...BASE_PROD_ENV,
-        VITE_SUPABASE_URL: "https://proj.supabase.co",
-        VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_key_123",
-      },
-      rootDir,
-    });
-    expect(res.ok).toBe(true);
-    expect(res.errors).toEqual([]);
+    expect(result.ok).toBe(false);
+    expect(result.errors.join("\n")).toContain(key);
+    if (value.length > 5) expect(result.errors.join("\n")).not.toContain(value);
   });
 
-  it("requires hosted Supabase config when OAuth flags are enabled", () => {
-    const rootDir = createReleaseFixture();
-    const res = evaluateReleaseConfig({
-      mode: "production",
-      env: {
-        ...BASE_PROD_ENV,
-        VITE_SUPABASE_OAUTH_GOOGLE: "true",
-      },
-      rootDir,
-    });
-    expect(res.ok).toBe(false);
-    expect(res.errors.some((e) => e.includes("VITE_SUPABASE_URL"))).toBe(true);
-    expect(res.errors.some((e) => e.includes("VITE_SUPABASE_PUBLISHABLE_KEY"))).toBe(true);
+  it("updates both policies and the Worker origin together; rerunning is a no-op", () => {
+    const rootDir = createReleaseFixture({ connectSrc: "'self'" });
+    const env = { ...BASE_PROD_ENV, PROD_ALLOWED_ORIGINS: "https://another.aperm.test" };
+    const check = () => evaluateReleaseConfig({ mode: "production", rootDir, env });
+    expect(check().errors).toHaveLength(3);
+    expect(() => prepareOrigins({ ...env, VITE_SUPABASE_URL: "https://*.test" }, rootDir)).toThrow();
+    expect(prepareOrigins(env, rootDir)).toBe(3);
+    expect(prepareOrigins(env, rootDir)).toBe(0);
+    expect(check().errors).toEqual([]);
   });
 
   it("enforces named [env.production] DO bindings even when PROD_ALLOWED_ORIGINS is external", () => {

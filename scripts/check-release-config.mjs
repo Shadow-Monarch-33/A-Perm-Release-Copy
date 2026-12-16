@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { releaseEnv, releaseOrigins } from "./release-origins.mjs";
 import { pathToFileURL } from "node:url";
 
 function isPlaceholder(value) {
@@ -13,28 +14,21 @@ function isPlaceholder(value) {
 
 const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function isValidHttpsOrigin(raw, { allowLocal = false } = {}) {
-  const trimmed = (raw ?? "").trim();
-  if (!trimmed || trimmed.includes("*")) return null;
+function isPublicKey(value) {
+  if (isPlaceholder(value)) return false;
+  if (/^sb_publishable_[a-zA-Z0-9_-]+$/.test(value)) return true;
+  const parts = value.split(".");
+  if (parts.length !== 3) return false;
   try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "https:") return null;
-    if (parsed.username || parsed.password) return null;
-    if (parsed.search || parsed.hash) return null;
-    if (parsed.pathname !== "/" && parsed.pathname !== "") return null;
-    const isLocal =
-      parsed.hostname === "localhost" ||
-      parsed.hostname === "127.0.0.1" ||
-      parsed.hostname === "0.0.0.0";
-    if (!allowLocal && isLocal) return null;
-    return parsed;
+    return JSON.parse(Buffer.from(parts[1], "base64url").toString()).role === "anon";
   } catch {
-    return null;
+    return false;
   }
 }
 
 export function evaluateReleaseConfig({
   mode = "ci",
+  prebuild = false,
   env = process.env,
   rootDir = process.cwd(),
 } = {}) {
@@ -88,6 +82,7 @@ export function evaluateReleaseConfig({
   }
 
   // 2. public/_headers fallback check
+  let fallbackConnectSrc = "";
   if (!existsSync(p("public/_headers"))) {
     errors.push("public/_headers is missing.");
   } else {
@@ -106,6 +101,7 @@ export function evaluateReleaseConfig({
     const cspLine = headersRaw
       .split("\n")
       .find((line) => line.includes("Content-Security-Policy:"));
+    fallbackConnectSrc = cspLine?.split(";").map(s => s.trim()).find(s => s.startsWith("connect-src ")) ?? "";
     if (cspLine && cspLine.includes("*")) {
       errors.push("public/_headers Content-Security-Policy must not contain wildcard '*'.");
     }
@@ -113,18 +109,21 @@ export function evaluateReleaseConfig({
 
   // 3. worker/wrangler.toml wildcard check + [env.production.vars] & DO bindings parser
   let wranglerProdAllowedOrigins = "";
-  const wranglerProdDoBindings = new Set();
+  let workerMode = "";
+  const wranglerProdDoBindings = new Map();
   if (!existsSync(p("worker/wrangler.toml"))) {
     errors.push("worker/wrangler.toml is missing.");
   } else {
     const toml = readFileSync(p("worker/wrangler.toml"), "utf8");
     let currentSection = "";
+    let binding = {};
     for (const rawLine of toml.split("\n")) {
       const line = rawLine.trim();
       if (!line || line.startsWith("#")) continue;
       const secMatch = /^\[\[?([^\]]+)\]?\]$/.exec(line);
       if (secMatch) {
         currentSection = secMatch[1].trim();
+        binding = {};
         continue;
       }
       const kv = /^([A-Za-z0-9_]+)\s*=\s*"([^"]*)"/.exec(line);
@@ -136,8 +135,12 @@ export function evaluateReleaseConfig({
           wranglerProdAllowedOrigins = kv[2];
         }
       }
-      if (kv && kv[1] === "name" && currentSection === "env.production.durable_objects.bindings") {
-        wranglerProdDoBindings.add(kv[2]);
+      if (kv && kv[1] === "ENVIRONMENT" && currentSection === "env.production.vars") {
+        workerMode = kv[2];
+      }
+      if (kv && currentSection === "env.production.durable_objects.bindings") {
+        binding[kv[1]] = kv[2];
+        if (binding.name && binding.class_name) wranglerProdDoBindings.set(binding.name, binding.class_name);
       }
     }
   }
@@ -163,10 +166,10 @@ export function evaluateReleaseConfig({
 
   // 5. dist/ checks (always run if dist exists; mandatory in --mode=production)
   const distExists = existsSync(p("dist"));
-  if (mode === "production" && !distExists) {
+  if (mode === "production" && !prebuild && !distExists) {
     errors.push("dist/ build directory is missing. Run `npm run build` before production release.");
   }
-  if (distExists) {
+  if (distExists && !prebuild) {
     if (!existsSync(p("dist/sw.js"))) errors.push("dist/sw.js is missing from production build.");
     if (!existsSync(p("dist/manifest.webmanifest"))) {
       errors.push("dist/manifest.webmanifest is missing from production build.");
@@ -205,84 +208,45 @@ export function evaluateReleaseConfig({
       errors.push("Production blocker: VITE_LEGAL_ABUSE_EMAIL is missing, placeholder, or invalid email.");
     }
 
-    const mpUrlRaw = env.VITE_MULTIPLAYER_URL ?? "";
-    const mpParsed = isValidHttpsOrigin(mpUrlRaw, { allowLocal: false });
-    if (!mpParsed) {
-      errors.push(
-        "Production blocker: VITE_MULTIPLAYER_URL must be a non-local https:// origin without paths, query strings, or wildcards.",
-      );
-    } else {
-      const expectedHttps = mpParsed.origin;
-      const expectedWss = `wss://${mpParsed.host}`;
-      const tokens = vercelConnectSrc.split(/\s+/).slice(1);
-      if (!tokens.includes("'self'") || !tokens.includes(expectedHttps) || !tokens.includes(expectedWss)) {
-        errors.push(
-          `Production blocker: vercel.json CSP connect-src must explicitly allow 'self', ${expectedHttps}, and ${expectedWss}.`,
-        );
-      }
+    const date = env.VITE_LEGAL_EFFECTIVE_DATE ?? "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0, 10) !== date) {
+      errors.push("Production blocker: VITE_LEGAL_EFFECTIVE_DATE must be a valid YYYY-MM-DD date.");
     }
 
-    // Mirror src/accounts/supabaseClient.ts key precedence; require hosted Supabase if URL, key, or OAuth flags are set.
-    const sbUrlRaw = (env.VITE_SUPABASE_URL ?? "").trim();
-    const sbAnonKey = (env.VITE_SUPABASE_ANON_KEY ?? "").trim();
-    const sbPublishableKey = (env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "").trim();
-    const sbKey = sbAnonKey || sbPublishableKey;
-    const oauthGoogleEnabled =
-      (env.VITE_SUPABASE_OAUTH_GOOGLE ?? "").trim().toLowerCase() === "true";
-    const oauthGithubEnabled =
-      (env.VITE_SUPABASE_OAUTH_GITHUB ?? "").trim().toLowerCase() === "true";
-    const anyOAuthEnabled = oauthGoogleEnabled || oauthGithubEnabled;
-
-    if (sbUrlRaw || sbKey || anyOAuthEnabled) {
-      const sbParsed = isValidHttpsOrigin(sbUrlRaw, { allowLocal: false });
-      if (!sbParsed) {
-        errors.push(
-          "Production blocker: VITE_SUPABASE_URL must be a non-local https:// origin without paths, query strings, or wildcards.",
-        );
-      } else {
-        const tokens = vercelConnectSrc.split(/\s+/).slice(1);
-        if (!tokens.includes(sbParsed.origin)) {
-          errors.push(
-            `Production blocker: vercel.json CSP connect-src must explicitly allow hosted Supabase origin ${sbParsed.origin}.`,
-          );
+    const origins = releaseOrigins(env, errors);
+    if (origins) {
+      for (const [name, value] of [["vercel.json", vercelConnectSrc], ["public/_headers", fallbackConnectSrc]]) {
+        if (value !== origins.connectSrc) {
+          errors.push(`Production blocker: ${name} CSP connect-src does not match Race and Supabase HTTPS/WSS. Run npm run prepare:origins.`);
         }
       }
-      if (isPlaceholder(sbKey)) {
-        errors.push(
-          "Production blocker: VITE_SUPABASE_ANON_KEY or VITE_SUPABASE_PUBLISHABLE_KEY is missing or still a placeholder.",
-        );
+      if (wranglerProdAllowedOrigins !== origins.app) {
+        errors.push("Production blocker: Worker ALLOWED_ORIGINS differs from PROD_ALLOWED_ORIGINS. Run npm run prepare:origins.");
       }
     }
+    if (workerMode !== "production") errors.push("Production blocker: Worker ENVIRONMENT must be production.");
 
-    // Runbook deploys with `wrangler deploy --env production`, so named production DO bindings are always required.
-    for (const binding of ["ROOMS", "COMMUNITY"]) {
-      if (!wranglerProdDoBindings.has(binding)) {
-        errors.push(
-          `Production blocker: worker/wrangler.toml [env.production] must explicitly declare [[env.production.durable_objects.bindings]] for "${binding}" (required for wrangler deploy --env production; DO bindings do not inherit).`,
-        );
+    // The public beta includes accounts, Social and authenticated Race invitations.
+    const keys = [env.VITE_SUPABASE_ANON_KEY, env.VITE_SUPABASE_PUBLISHABLE_KEY]
+      .map(k => k?.trim()).filter(Boolean);
+    if (keys.length !== 1 || !isPublicKey(keys[0])) {
+      errors.push("Production blocker: provide exactly one public VITE_SUPABASE_PUBLISHABLE_KEY or legacy VITE_SUPABASE_ANON_KEY.");
+    }
+    for (const flag of ["VITE_SOCIAL_BATTLE_ENABLED", "VITE_SOCIAL_ROOM_PROOF"]) {
+      if (env[flag] !== "true") errors.push(`Production blocker: ${flag} must be true.`);
+    }
+    if (env.VITE_SUPABASE_OAUTH_PREVIEW?.trim().toLowerCase() === "true") {
+      errors.push("Production blocker: disable VITE_SUPABASE_OAUTH_PREVIEW.");
+    }
+    for (const name of Object.keys(env)) {
+      if (name.startsWith("VITE_") && env[name] && /SECRET|SERVICE_ROLE|TOKEN|PROOF_KEY|PASSWORD|PRIVATE_KEY/i.test(name)) {
+        errors.push(`Production blocker: ${name} must not be included in the public build.`);
       }
     }
-
-    const prodOriginsRaw =
-      env.PROD_ALLOWED_ORIGINS ??
-      env.ALLOWED_ORIGINS ??
-      wranglerProdAllowedOrigins;
-    const prodOrigins = prodOriginsRaw
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    if (prodOrigins.length === 0) {
-      errors.push(
-        "Production blocker: Worker production ALLOWED_ORIGINS is unconfigured (set PROD_ALLOWED_ORIGINS / ALLOWED_ORIGINS or [env.production.vars] in worker/wrangler.toml).",
-      );
-    } else {
-      for (const entry of prodOrigins) {
-        if (!isValidHttpsOrigin(entry, { allowLocal: false })) {
-          errors.push(
-            `Production blocker: invalid production ALLOWED_ORIGINS entry "${entry}" (must be an exact non-local https:// origin with no wildcards).`,
-          );
-        }
+    for (const [binding, className] of [["ROOMS", "RoomDurableObject"], ["COMMUNITY", "CommunityDurableObject"]]) {
+      if (wranglerProdDoBindings.get(binding) !== className) {
+        errors.push(`Production blocker: configure [[env.production.durable_objects.bindings]] for "${binding}" with class "${className}".`);
       }
     }
   }
@@ -301,7 +265,11 @@ if (isMain) {
     process.exit(2);
   }
 
-  const { ok, errors, info } = evaluateReleaseConfig({ mode });
+  const { ok, errors, info } = evaluateReleaseConfig({
+    mode,
+    env: mode === "production" ? releaseEnv() : process.env,
+    prebuild: process.argv.includes("--prebuild"),
+  });
 
   for (const line of info) {
     console.log(`[check-release:${mode}] OK: ${line}`);

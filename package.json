@@ -17,6 +17,8 @@
     "test:e2e:gate": "playwright test --config playwright.gate.config.ts",
     "preview": "vite preview --host 0.0.0.0",
     "test:production": "playwright test --config playwright.production.config.ts",
+    "prepare:origins": "node scripts/release-origins.mjs",
+    "build:release": "node scripts/check-release-config.mjs --mode=production --prebuild && npm run build && npm run check:release:prod",
     "check:release": "node scripts/check-release-config.mjs --mode=ci",
     "check:release:prod": "node scripts/check-release-config.mjs --mode=production",
     "smoke:deploy": "node scripts/post-deploy-smoke.mjs",

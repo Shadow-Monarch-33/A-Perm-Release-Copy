@@ -27,6 +27,12 @@ export function isValidContactEmail(value: string): boolean {
   return !isPlaceholderValue(value) && SIMPLE_EMAIL_PATTERN.test(value.trim());
 }
 
+export function isValidLegalEffectiveDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function getLegalConfig(
   env: Record<string, string | undefined> = import.meta.env as Record<
     string,
@@ -62,6 +68,9 @@ export function getLegalConfigIssues(cfg: LegalConfig): string[] {
   }
   if (!isValidContactEmail(cfg.abuseEmail)) {
     issues.push("VITE_LEGAL_ABUSE_EMAIL is missing, placeholder, or invalid email.");
+  }
+  if (!isValidLegalEffectiveDate(cfg.effectiveDate)) {
+    issues.push("VITE_LEGAL_EFFECTIVE_DATE must be a valid date in YYYY-MM-DD format.");
   }
   return issues;
 }

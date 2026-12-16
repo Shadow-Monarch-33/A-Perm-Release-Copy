@@ -1,4 +1,5 @@
 {
+  "buildCommand": "npm run build:release",
   "headers": [
     {
       "source": "/(.*)",

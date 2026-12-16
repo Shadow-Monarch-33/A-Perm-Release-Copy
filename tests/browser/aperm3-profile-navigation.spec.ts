@@ -10,7 +10,7 @@ for (const [width, height, nav] of [
     const socialNav = page.getByRole("navigation", { name: nav }).getByRole("button", { name: "Social", exact: true });
     await expect(socialNav).toHaveText("Social");
     await socialNav.click();
-    await expect(page).toHaveURL(/#\/profile\/social\?tab=friends$/);
+    await expect(page).toHaveURL(/#\/profile\/social\?tab=following$/);
     await expect(socialNav).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { name: "Social", exact: true })).toBeVisible();
 
