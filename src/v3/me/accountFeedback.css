@@ -1,0 +1,20 @@
+.v3-auth-feedback {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 170ms ease-out, opacity 150ms ease-out;
+}
+
+.v3-auth-feedback[data-filled="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.v3-auth-feedback-body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-auth-feedback { transition: none; }
+}

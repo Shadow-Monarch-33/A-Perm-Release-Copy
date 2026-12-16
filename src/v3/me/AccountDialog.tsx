@@ -1,3 +1,4 @@
+import "./accountFeedback.css";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useOptionalAccount } from "../../accounts/AccountProvider";
@@ -382,16 +383,16 @@ export function AccountDialog({
           </button>
         </div>
 
-        {activeError && (
-          <p className="v3-account-alert is-error" role="alert">
-            {activeError}
-          </p>
-        )}
-        {activeNotice && (
-          <p className="v3-account-alert is-notice" role="status">
-            {activeNotice}
-          </p>
-        )}
+        <div className="v3-auth-feedback" data-filled={Boolean(activeError || activeNotice)}>
+          <div className="v3-auth-feedback-body">
+            <div role="alert" aria-atomic="true">
+              {activeError && <p className="v3-account-alert is-error">{activeError}</p>}
+            </div>
+            <div role="status" aria-atomic="true">
+              {activeNotice && <p className="v3-account-alert is-notice">{activeNotice}</p>}
+            </div>
+          </div>
+        </div>
 
         <div className="v3-account-section">
           {!account.configured ? (
