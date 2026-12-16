@@ -433,6 +433,7 @@
   flex-direction: column;
   overflow-x: clip;
   overflow-y: auto;
+  background-color: var(--v3-workspace-backdrop, transparent);
 }
 
 /* Crossfade the workspace only; the timer, shell, and route state stay mounted. */
@@ -5805,7 +5806,7 @@
 
 /* Dark V3: matte work surface, raised controls, recessed preview bays. */
 :root[data-theme="dark"] .v3-shell .v3-main {
-  background: var(--v3-mat);
+  background-color: var(--v3-workspace-backdrop, var(--v3-mat));
 }
 
 :root[data-theme="dark"] .v3-shell :is(.v3-dock-item, .v3-mobile-nav-item).is-active {

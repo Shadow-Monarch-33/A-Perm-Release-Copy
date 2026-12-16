@@ -50,6 +50,42 @@ for (const width of [320, 1366]) {
 }
 
 for (const width of [320, 1366]) {
+  test(`Social profile scroll edge matches the workspace at ${width}px`, async ({ page }) => {
+    const theme = width === 320 ? "light" : "dark";
+    await page.setViewportSize({ width, height: 520 });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.route("**/rpc/social_profile", route => route.fulfill({
+      json: { ...base, visibility: "public", profileAccess: "full", limited: false },
+    }));
+    await page.goto("/#/u/test_cuber");
+    const profile = page.getByTestId("social-public-profile");
+    const practice = profile.getByRole("heading", { name: "Practice activity" });
+    await expect(practice).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const scroll = () => page.evaluate(() => window.scrollY + (document.querySelector(".v3-main")?.scrollTop ?? 0));
+    await page.mouse.move(width / 2, 360);
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(scroll).toBeGreaterThan(0);
+
+    const backplanes = await profile.evaluate((profile) => {
+      const color = (node: Element) => getComputedStyle(node).backgroundColor;
+      return [color(profile), color(profile.closest(".v3-main")!), color(profile.closest(".v3-shell")!), color(document.documentElement)];
+    });
+    expect(backplanes.slice(1)).toEqual(Array(3).fill(backplanes[0]));
+
+    if (width === 320) {
+      const activity = await profile.locator(".v3-practice-calendar-card").boundingBox();
+      const nav = await page.getByRole("navigation", { name: "Mobile modes" }).boundingBox();
+      expect(activity && nav && activity.y + activity.height <= nav.y).toBe(true);
+    }
+
+    // The boundary paint must not turn into a scroll lock.
+    await page.mouse.wheel(0, -1500);
+    await expect.poll(scroll).toBe(0);
+  });
+}
+
+for (const width of [320, 1366]) {
   test(`mutual friend analytics from Following stays read-only and is rechecked at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 760 });
     const id = "00000000-0000-4000-8000-000000000052";

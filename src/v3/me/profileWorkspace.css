@@ -1,8 +1,19 @@
 /* Profile and its account surfaces share a restrained, matte workspace. */
+:root { --v3-profile-canvas: #f3f3ef; }
+:root[data-theme="dark"] { --v3-profile-canvas: #0b0c0e; }
+
+/* Scrolling at the edge can expose the document or workspace underneath.
+   Paint those backplanes with the same color, rather than locking scroll. */
+:root:has(.v3-main > .v3-profile-page),
+.v3-shell:has(.v3-main > .v3-profile-page) {
+  --v3-workspace-backdrop: var(--v3-profile-canvas);
+  background-color: var(--v3-profile-canvas);
+}
+
 .v3-shell :is(.v3-profile-page, .v3-account-dialog, .v3-account-drawer) {
   --v3-surface: #fcfcfa;
   --v3-raised: #fcfcfa;
-  --v3-well: #f3f3ef;
+  --v3-well: var(--v3-profile-canvas);
   --v3-line: #deded7;
   --v3-line-strong: #c9c9c0;
   --v3-muted: #5d6058;
@@ -10,7 +21,7 @@
 :root[data-theme="dark"] .v3-shell :is(.v3-profile-page, .v3-account-dialog, .v3-account-drawer) {
   --v3-surface: #121417;
   --v3-raised: #121417;
-  --v3-well: #0b0c0e;
+  --v3-well: var(--v3-profile-canvas);
   --v3-line: #22252a;
   --v3-line-strong: #363a41;
   --v3-muted: #a1a6af;
@@ -24,6 +35,11 @@
   padding: 16px clamp(12px, 3vw, 48px) 32px;
   gap: 16px;
   background: var(--v3-well);
+}
+@media (max-width: 767px) {
+  .v3-main > .v3-profile-page {
+    padding-bottom: calc(var(--v3-mobile-nav-h) + env(safe-area-inset-bottom) + 28px);
+  }
 }
 .v3-shell .v3-profile-page :is(.v3-surface-card, .v3-profile-kpi) {
   background: var(--v3-surface);
