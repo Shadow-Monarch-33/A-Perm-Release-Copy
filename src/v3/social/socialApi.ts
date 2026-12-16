@@ -72,6 +72,7 @@ export type PublicProfile = Person & {
   favoriteEvent?: string;
   weeklyTarget?: number | null;
   statusNote?: string;
+  statusColor?: string | null;
   counts: { followers: number; following: number; friends: number } | null;
   stats: {
     events: (PublicStatsEvent & { trendMs: number[] })[];

@@ -194,7 +194,7 @@ function PublicContent({
             <div className="v3-profile-hero-top">
               {rechecking ? <p role="status">Checking profile access…</p> : <>
                 <div className="v3-profile-avatar-block">
-                  <ProfileActivityAvatar activity={p.activity || "offline"} showActivityDot={Boolean(p.activity)} note={p.statusNote || undefined}>
+                  <ProfileActivityAvatar activity={p.activity || "offline"} showActivityDot={Boolean(p.activity)} note={p.statusNote || undefined} noteColor={p.statusColor}>
                     <Avatar person={p} viewer={viewer} />
                   </ProfileActivityAvatar>
                   {p.activity && <ProfileActivityLabel activity={p.activity} />}

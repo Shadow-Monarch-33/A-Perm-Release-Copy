@@ -83,6 +83,7 @@ export interface OwnedCuberCard {
 
 export interface OwnedStatusNote {
   status_note: string;
+  status_color?: string | null;
   note_expires_at: string;
   note_duration_minutes: number;
 }
@@ -90,6 +91,7 @@ export interface OwnedStatusNote {
 export interface PublicCuberCard {
   display_name: string;
   status_note: string;
+  status_color?: string | null;
   activity: CuberActivity;
 }
 
@@ -105,12 +107,18 @@ export async function readOwnedCuberCard(accountId: string): Promise<OwnedCuberC
 
 export async function readOwnedStatusNote(accountId: string): Promise<OwnedStatusNote | null> {
   const client = await getSupabaseClient();
-  const { data, error } = await client.from("cuber_status_notes")
-    .select("status_note, note_expires_at, note_duration_minutes")
+  const result = await client.from("cuber_status_notes")
+    .select("status_note, note_expires_at, note_duration_minutes, status_color")
     .eq("owner_id", accountId)
     .maybeSingle();
-  if (error) throw error;
-  return data;
+  if (result.error?.code === "42703") {
+    const { data, error } = await client.from("cuber_status_notes")
+      .select("status_note, note_expires_at, note_duration_minutes").eq("owner_id", accountId).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+  if (result.error) throw result.error;
+  return result.data;
 }
 
 export function notifyCuberStatusChanged() {
@@ -119,7 +127,9 @@ export function notifyCuberStatusChanged() {
 
 export async function readPublicCuberCard(shareId: string): Promise<PublicCuberCard | null> {
   const client = await getSupabaseClient();
-  const { data, error } = await client.rpc("read_cuber_card", { p_share_id: shareId }).maybeSingle();
+  const withColor = await client.rpc("read_cuber_card_with_status_color", { p_share_id: shareId }).maybeSingle();
+  const { data, error } = withColor.error?.code === "PGRST202"
+    ? await client.rpc("read_cuber_card", { p_share_id: shareId }).maybeSingle() : withColor;
   if (error) throw error;
   return data as PublicCuberCard | null;
 }
@@ -129,7 +139,7 @@ export function notifyCuberCardChanged() {
 }
 
 export function useOwnedStatusNote(accountId: string | undefined) {
-  const [note, setNote] = useState<{ accountId: string; text: string }>();
+  const [note, setNote] = useState<{ accountId: string; text: string; color?: string | null }>();
   useEffect(() => {
     if (!accountId || !isAccountSyncConfigured()) return;
     let live = true;
@@ -142,7 +152,7 @@ export function useOwnedStatusNote(accountId: string | undefined) {
         clearTimeout(expiry);
         const remaining = card?.note_expires_at ? Date.parse(card.note_expires_at) - Date.now() : 0;
         const text = remaining > 0 ? card!.status_note : "";
-        setNote({ accountId: accountId!, text });
+        setNote({ accountId: accountId!, text, color: text ? card?.status_color : null });
         if (text) expiry = setTimeout(() => {
           if (remaining > 2_000_000_000) refresh();
           else setNote({ accountId: accountId!, text: "" });
@@ -161,7 +171,7 @@ export function useOwnedStatusNote(accountId: string | undefined) {
       window.removeEventListener("online", refresh);
     };
   }, [accountId]);
-  return note?.accountId === accountId ? note?.text ?? "" : "";
+  return note?.accountId === accountId ? { text: note?.text ?? "", color: note?.color } : { text: "", color: null };
 }
 
 export function useCuberActivity(accountId: string | undefined): CuberActivity {

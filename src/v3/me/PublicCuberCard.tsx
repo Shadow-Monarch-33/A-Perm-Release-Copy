@@ -1,3 +1,4 @@
+import { STATUS_COLORS, statusColorStyle } from "./statusColor";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, SmilePlus, Trash2, User, X } from "lucide-react";
@@ -39,13 +40,14 @@ export function ProfileActivityAvatar({
   children,
   testId,
   note,
+  noteColor,
   noteTestId,
   reserveNoteSpace,
   photoEdit,
   onStatus,
   showActivityDot = true,
 }: {
-  activity: CuberActivity; children: ReactNode; testId?: string; note?: string; noteTestId?: string;
+  activity: CuberActivity; children: ReactNode; testId?: string; note?: string; noteColor?: string | null; noteTestId?: string;
   reserveNoteSpace?: boolean; photoEdit?: { onClick: () => void; disabled: boolean };
   onStatus?: () => void; showActivityDot?: boolean;
 }) {
@@ -68,10 +70,10 @@ export function ProfileActivityAvatar({
       {(note || onStatus || reserveNoteSpace) && (
         <div className="v3-profile-note-slot">
           {note ? onStatus ? (
-            <button type="button" className="v3-profile-note-bubble v3-profile-note-action" data-testid={noteTestId}
+            <button type="button" className="v3-profile-note-bubble v3-profile-note-action" data-testid={noteTestId} style={statusColorStyle(noteColor)}
               aria-label={`Edit status: ${cubing ? [cubing.label, message].filter(Boolean).join(", ") : note}`} onClick={onStatus}>{noteCopy}</button>
           ) : (
-            <p className="v3-profile-note-bubble" data-testid={noteTestId} tabIndex={0}>
+            <p className="v3-profile-note-bubble" data-testid={noteTestId} style={statusColorStyle(noteColor)} tabIndex={0}>
               {noteCopy}
             </p>
           ) : onStatus && (
@@ -134,6 +136,7 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
   const [ready, setReady] = useState(false);
   const [hasNote, setHasNote] = useState(false);
   const [message, setMessage] = useState("");
+  const [color, setColor] = useState("");
   const [emoji, setEmoji] = useState("");
   const [showEmoji, setShowEmoji] = useState(false);
   const pickerId = useId();
@@ -159,6 +162,7 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
         setHasNote(true);
         setEmoji(savedNote.emoji);
         setMessage(savedNote.message);
+        setColor(record.status_color ?? "");
         const saved = record.note_duration_minutes;
         const preset = NOTE_DURATIONS.some(([value]) => value === saved);
         setDuration(preset ? String(saved) : "custom");
@@ -176,10 +180,14 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
     setError("");
     try {
       const client = await getSupabaseClient();
-      const { error: failure } = await client.rpc("set_cuber_status_note", {
-        p_owner_id: accountId, p_note: clear ? "" : composed,
-        p_duration_minutes: clear ? DEFAULT_NOTE_DURATION : minutes,
+      const args = { p_owner_id: accountId, p_note: clear ? "" : composed,
+        p_duration_minutes: clear ? DEFAULT_NOTE_DURATION : minutes };
+      let { error: failure } = await client.rpc("set_cuber_status_note", {
+        ...args, p_status_color: clear ? null : color || null,
       });
+      if (failure?.code === "PGRST202" && !color) {
+        ({ error: failure } = await client.rpc("set_cuber_status_note", args));
+      }
       if (failure) throw failure;
       notifyCuberStatusChanged();
       onClose();
@@ -285,6 +293,15 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
           }}>Remove emoji</button>}
         </div>}
         <small className="v3-profile-dialog-hint">{length}/60 · Shown to link visitors only if you publish your profile.</small>
+        <fieldset className="v3-status-colors" disabled={!ready || pending}>
+          <legend>Status background</legend>
+          {([["", "Default"], ...STATUS_COLORS] as const).map(([id, label]) => (
+            <label key={id} className="v3-status-color">
+              <input type="radio" name="status-color" checked={color === id} onChange={() => setColor(id)} />
+              <span style={statusColorStyle(id)}>{label}</span>
+            </label>
+          ))}
+        </fieldset>
         <div className="v3-public-note-duration">
           <label>Clear after
             <ChoiceSelect aria-label="Clear after" className="v3-input" value={duration} disabled={!ready} onValueChange={(value) => setDuration(value)}>
@@ -537,7 +554,7 @@ export function PublicCuberCardView({ shareId }: { shareId: string }) {
       {card ? (
         <article className="v3-surface-card v3-profile-hero-card">
           <div className="v3-profile-hero-top">
-            <ProfileActivityAvatar activity={card.activity} note={card.status_note} noteTestId="v3-public-status-note" reserveNoteSpace>
+            <ProfileActivityAvatar activity={card.activity} note={card.status_note} noteColor={card.status_color} noteTestId="v3-public-status-note" reserveNoteSpace>
               <span aria-hidden="true">{getAccountInitials(card.display_name) || <User size={24} />}</span>
             </ProfileActivityAvatar>
             <div className="v3-profile-identity-text">

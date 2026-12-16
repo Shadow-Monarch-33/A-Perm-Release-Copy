@@ -544,3 +544,39 @@ p.v3-profile-note-bubble:focus {
 @media (pointer: coarse) {
   .v3-owner-identity-card .v3-presence-menu .v3-presence-trigger { min-height: 44px; }
 }
+
+.v3-status-colors { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.v3-status-colors legend { margin-block-end: 6px; color: var(--v3-muted); font-size: .8rem; }
+.v3-status-color { display: inline-grid; position: relative; cursor: pointer; }
+.v3-status-color input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.v3-status-color span { display: grid; place-items: center; min-height: 32px; padding-inline: 8px; border: 1px solid var(--v3-line); border-radius: 6px; font-size: .76rem; }
+.v3-status-color input:checked + span { outline: 2px solid var(--v3-green); outline-offset: 1px; }
+.v3-status-color input:focus-visible + span { outline: 2px solid var(--v3-ink); outline-offset: 2px; }
+
+.v3-shell.v3-shell :is(.v3-presence-mark[data-mode="idle"], .v3-topbar-activity-dot[data-activity="idle"], .v3-profile-activity-dot[data-activity="idle"], .soc-dot[data-status="idle"]) {
+  background: var(--v3-amber);
+  clip-path: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M14.9 10.3A7 7 0 0 1 5.7 1.1 7.5 7.5 0 1 0 14.9 10.3Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.v3-shell.v3-shell :is(.v3-presence-mark[data-mode="away"], .v3-topbar-activity-dot[data-activity="away"], .v3-profile-activity-dot[data-activity="away"], .soc-dot[data-status="away"]) {
+  background: var(--v3-blue);
+  clip-path: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 13h7a3.5 3.5 0 0 0 .5-7 4.5 4.5 0 0 0-8.5 1A3 3 0 0 0 5 13Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.v3-shell.v3-shell :is(.v3-presence-mark[data-mode="invisible"], .v3-topbar-activity-dot[data-activity="invisible"], .v3-profile-activity-dot[data-activity="invisible"]) {
+  background: transparent;
+  border: 2px solid var(--v3-muted);
+  border-radius: 50%;
+  clip-path: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-status-color span { transition: outline-color 150ms ease, border-color 150ms ease; }
+  .v3-presence-mark, .v3-profile-activity-dot, .v3-topbar-activity-dot, .soc-dot {
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .v3-profile-note-slot .v3-profile-note-bubble:not(.is-empty) {
+    transition: max-width var(--v3-note-duration) var(--v3-note-ease),
+      box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+}

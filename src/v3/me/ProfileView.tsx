@@ -109,7 +109,7 @@ export function ProfileView({
   const isSignedIn = scope.kind === "account";
   const activeScope = scope.kind === "account" ? scope : null;
   const { identity, updateIdentity, retry: retryIdentity } = useAccountIdentity(activeScope?.accountId ?? null);
-  const statusNote = useOwnedStatusNote(activeScope?.accountId);
+  const { text: statusNote, color: statusColor } = useOwnedStatusNote(activeScope?.accountId);
   const [statusOpen, setStatusOpen] = useState(false);
   const statusTrigger = useRef<HTMLElement | null>(null);
   function openStatus() {
@@ -575,7 +575,7 @@ export function ProfileView({
         <div className="v3-profile-hero-top">
           <div className="v3-profile-avatar-block">
             <ProfileActivityAvatar activity={profileActivity} testId="v3-profile-avatar" photoEdit={photoEdit}
-              note={hasSyncedProfile ? statusNote : undefined} noteTestId="v3-profile-status-note"
+              note={hasSyncedProfile ? statusNote : undefined} noteColor={statusColor} noteTestId="v3-profile-status-note"
               onStatus={hasSyncedProfile ? openStatus : undefined} showActivityDot={!hasSyncedProfile}>
               {avatarContent}
             </ProfileActivityAvatar>
