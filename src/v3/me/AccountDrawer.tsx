@@ -115,8 +115,8 @@ export function AccountDrawer({
   const unsyncedCount = account.outboxOps.length - conflictedOps.length;
   const hasPending = account.outboxOps.length > 0;
 
-  async function handleSyncNow() {
-    if (!account || manualSync || busy) return;
+  async function handleRetrySync() {
+    if (!account?.syncStatus.canRetry || manualSync || busy) return;
     setManualSync(true);
     setError("");
     setNotice("");
@@ -318,21 +318,18 @@ export function AccountDrawer({
                     : ""}
                 </p>
               </div>
-              <button
-                type="button"
-                className="v3-pill-btn"
-                data-testid="v3-account-sync-now"
-                disabled={busy || manualSync || account.syncStatus.state === "offline"}
-                onClick={() => void handleSyncNow()}
-              >
-                <RefreshCw size={13} aria-hidden="true" />
-                <span>
-                  {manualSync ? "Syncing…" : account.syncStatus.state === "offline"
-                    ? "Offline" : account.syncStatus.state === "needs_attention"
-                    ? "Retry sync"
-                    : "Sync now"}
-                </span>
-              </button>
+              {account.syncStatus.canRetry && (
+                <button
+                  type="button"
+                  className="v3-pill-btn"
+                  data-testid="v3-account-sync-retry"
+                  disabled={busy || manualSync}
+                  onClick={() => void handleRetrySync()}
+                >
+                  <RefreshCw size={13} aria-hidden="true" />
+                  <span>{manualSync ? "Syncing…" : "Retry sync"}</span>
+                </button>
+              )}
             </div>
 
             {conflictedOps.length > 0 && (

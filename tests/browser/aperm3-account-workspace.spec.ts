@@ -36,7 +36,7 @@ test("Profile fills the workspace and guest auth remains keyboard accessible", a
   }
 });
 
-test("Account sync entry reports offline and can sync again after reconnecting", async ({ page, context }) => {
+test("Account quietly syncs, shows offline, and only offers Retry for a connection failure", async ({ page, context }) => {
   test.skip(process.env.RUN_SUPABASE_E2E !== "1", "Requires a disposable Supabase + Mailpit instance");
   const mailpit = process.env.SUPABASE_MAILPIT_URL ?? "http://127.0.0.1:56424";
   const suffix = crypto.randomUUID().replaceAll("-", "").slice(0, 12);
@@ -72,16 +72,34 @@ test("Account sync entry reports offline and can sync again after reconnecting",
   await expect(launcher).toContainText("Synced", { timeout: 15000 });
   await launcher.click();
   const drawer = page.getByTestId("v3-account-drawer");
-  const sync = drawer.getByTestId("v3-account-sync-now");
+  const retry = drawer.getByRole("button", { name: "Retry sync" });
   const syncStatus = drawer.getByTestId("v3-account-sync-status");
   await expect(syncStatus).toContainText("Synced");
+  await expect(drawer.getByRole("button", { name: /sync now|retry sync/i })).toHaveCount(0);
+  await expect(drawer.getByTestId("v3-account-signout-btn")).toBeVisible();
+  await expect(drawer.getByTestId("v3-drawer-manage-toggle")).toBeVisible();
+
   await context.setOffline(true);
   await expect(syncStatus).toContainText("Offline");
-  await expect(sync).toBeDisabled();
+  await expect(retry).toHaveCount(0);
+
+  let canConnect = false;
+  await page.route("**/rest/v1/rpc/sync_ensure_account", async (route) => {
+    if (!canConnect) await route.abort("failed");
+    else await route.continue();
+  });
   await context.setOffline(false);
-  await expect(sync).toBeEnabled();
-  await sync.click();
-  await expect(syncStatus).toContainText("Synced");
+  await expect(syncStatus).toContainText("Offline or network unreachable");
+  await expect(retry).toBeEnabled();
+  await context.setOffline(true);
+  await expect(syncStatus).toHaveText(/^Offline(?: · \d+ waiting)?$/);
+  await expect(retry).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(retry).toBeEnabled();
+  canConnect = true;
+  await retry.click();
+  await expect(syncStatus).toHaveText("Synced");
+  await expect(retry).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
 });

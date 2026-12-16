@@ -421,7 +421,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     // Test drawer theme toggle & Escape focus restore
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
-    await pageA.getByTestId("v3-account-sync-now").click();
+    await expect(pageA.getByTestId("v3-account-sync-retry")).toHaveCount(0);
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
@@ -484,7 +484,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     // Test drawer theme toggle & Escape focus restore
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
-    await pageA.getByTestId("v3-account-sync-now").click();
+    await expect(pageA.getByTestId("v3-account-sync-retry")).toHaveCount(0);
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
@@ -531,7 +531,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     // Test drawer theme toggle & Escape focus restore
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
     await pageA.getByTestId("v3-drawer-theme-toggle").click();
-    await pageA.getByTestId("v3-account-sync-now").click();
+    await expect(pageA.getByTestId("v3-account-sync-retry")).toHaveCount(0);
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText(
       "Synced",
       { timeout: 15000 },
@@ -544,7 +544,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageB.goto("/#/me");
     await pageB.getByTestId("v3-topbar-account-btn").click();
     await pageB.getByTestId("v3-account-menu-manage").click();
-    await pageB.getByTestId("v3-account-sync-now").click();
+    await expect(pageB.getByTestId("v3-account-sync-retry")).toHaveCount(0);
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",
       { timeout: 15000 },
@@ -746,7 +746,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await pageB.goto("/#/me");
     await pageB.getByTestId("v3-topbar-account-btn").click();
     await pageB.getByTestId("v3-account-menu-manage").click();
-    await pageB.getByTestId("v3-account-sync-now").click();
+    await expect(pageB.getByTestId("v3-account-sync-retry")).toHaveCount(0);
     await expect(pageB.getByTestId("v3-account-sync-status")).toContainText(
       "Needs attention",
       { timeout: 15000 },

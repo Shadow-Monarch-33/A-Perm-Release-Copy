@@ -9,6 +9,7 @@ export interface SyncStatusSnapshot {
   pendingCount: number;
   conflictedCount: number;
   errorMessage?: string;
+  canRetry?: boolean;
   lastSyncAt?: number;
 }
 
@@ -40,21 +41,6 @@ export function computeSyncStatus(
   ).length;
   const erroredCount = outbox.filter((o) => o.status === "paused_error").length;
 
-  if (conflictedCount > 0 || erroredCount > 0 || meta.lastSyncError) {
-    return {
-      state: "needs_attention",
-      label: "Needs attention",
-      pendingCount,
-      conflictedCount,
-      errorMessage:
-        meta.lastSyncError ??
-        (conflictedCount > 0
-          ? `${conflictedCount} sync ${conflictedCount === 1 ? "conflict needs" : "conflicts need"} your choice.`
-          : "One or more changes could not sync."),
-      lastSyncAt: meta.lastSyncAt,
-    };
-  }
-
   if (!isOnline) {
     return {
       state: "offline",
@@ -63,7 +49,23 @@ export function computeSyncStatus(
           ? `Offline · ${pendingCount} waiting`
           : "Offline",
       pendingCount,
-      conflictedCount: 0,
+      conflictedCount,
+      lastSyncAt: meta.lastSyncAt,
+    };
+  }
+
+  if (conflictedCount > 0 || erroredCount > 0 || meta.lastSyncError) {
+    return {
+      state: "needs_attention",
+      label: "Needs attention",
+      pendingCount,
+      conflictedCount,
+      canRetry: meta.lastSyncErrorKind === "network",
+      errorMessage:
+        meta.lastSyncError ??
+        (conflictedCount > 0
+          ? `${conflictedCount} sync ${conflictedCount === 1 ? "conflict needs" : "conflicts need"} your choice.`
+          : "One or more changes could not sync."),
       lastSyncAt: meta.lastSyncAt,
     };
   }
@@ -312,12 +314,10 @@ export async function runSyncCycle(
         return { ok: false, changed };
       }
       const classified = classifyError(err);
-      if (classified.kind !== "network") {
-        await db.setMetaPatch({
-          lastSyncError: classified.message,
-          lastSyncErrorKind: classified.kind,
-        });
-      }
+      await db.setMetaPatch({
+        lastSyncError: classified.message,
+        lastSyncErrorKind: classified.kind,
+      });
       return { ok: false, changed };
     }
   });

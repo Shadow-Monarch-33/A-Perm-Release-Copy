@@ -227,7 +227,7 @@ test.describe("V3 Release-Readiness: Real Local Supabase & Mailpit Auth + Sync",
 
     await pageA.getByTestId("v3-topbar-account-btn").click();
     await pageA.getByTestId("v3-account-menu-manage").click();
-    await pageA.getByTestId("v3-account-sync-now").click();
+    await expect(pageA.getByTestId("v3-account-sync-retry")).toHaveCount(0);
     await expect(pageA.getByTestId("v3-account-sync-status")).toContainText("Synced", {
       timeout: 15000,
     });
