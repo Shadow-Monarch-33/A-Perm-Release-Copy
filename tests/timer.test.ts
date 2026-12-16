@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialTimer, transition as t, formatTime } from "../src/core/timer";
+import { initialTimer, transition as t, formatTime, isInspecting } from "../src/core/timer";
 import { isStoppableKeyEvent } from "../src/hooks/useTimer";
 describe("timer", () => {
   it("arms, becomes ready, starts on release and stops precisely once", () => {
@@ -47,13 +47,32 @@ describe("timer", () => {
 });
 
 const inspectionConfig = { holdMs: 300, inspectionEnabled: true };
-it("first press/release only starts inspection even when held long", () => {
-  let s = t(initialTimer, "press", 0, inspectionConfig);
-  expect(s.phase).toBe("inspecting");
-  expect(s.inspectionStartedAt).toBe(0);
-  s = t(s, "tick", 5000, inspectionConfig);
-  s = t(s, "release", 5000, inspectionConfig);
-  expect(s.phase).toBe("inspecting");
+it("waits for the first release, even when held longer than the inspection limit", () => {
+  const held = t(initialTimer, "press", 10, inspectionConfig);
+  expect(held.phase).toBe("inspection-start");
+  expect(held.inspectionStartedAt).toBeNull();
+  expect(isInspecting(held)).toBe(false);
+  expect(t(held, "tick", 20000, inspectionConfig)).toBe(held);
+  expect(t(held, "press", 20000, inspectionConfig)).toBe(held);
+
+  const inspecting = t(held, "release", 20010, inspectionConfig);
+  expect(inspecting).toMatchObject({
+    phase: "inspecting",
+    inspectionStartedAt: 20010,
+    inspectionElapsed: 0,
+  });
+  expect(t(inspecting, "tick", 20110, inspectionConfig).inspectionElapsed).toBe(100);
+});
+
+it("restores the last result when cancelling a start-of-inspection hold", () => {
+  const running = t(t(initialTimer, "press", 0), "release", 300);
+  const stopped = t(running, "press", 1000);
+  expect(t(stopped, "press", 1299, inspectionConfig)).toBe(stopped);
+  const held = t(stopped, "press", 1300, inspectionConfig);
+  expect(held.phase).toBe("inspection-start");
+  const cancelled = t(held, "cancel", 1400, inspectionConfig);
+  expect(cancelled).toEqual(stopped);
+  expect(t(cancelled, "release", 1401, inspectionConfig)).toBe(cancelled);
 });
 it.each([
   [14999, "none"],
@@ -95,17 +114,16 @@ it("supports toggling inspection between attempts", () => {
   const normal = t(t(initialTimer, "press", 0), "release", 300);
   const stopped = t(normal, "press", 500);
   const inspected = t(stopped, "press", 1000, inspectionConfig);
-  expect(inspected.phase).toBe("inspecting");
+  expect(t(inspected, "release", 1001, inspectionConfig).phase).toBe("inspecting");
   expect(t(t(inspected, "cancel", 1001), "press", 1100).phase).toBe("arming");
 });
 
-it("starts inspection immediately on a single press without holding", () => {
+it("a quick tap starts inspection on release without starting the solve", () => {
   const s = t(initialTimer, "press", 0, inspectionConfig);
-  expect(s.phase).toBe("inspecting");
-  expect(s.inspectionStartedAt).toBe(0);
-  // Releasing the starting press leaves inspection running without starting the solve
+  expect(s.phase).toBe("inspection-start");
+  // The first release only begins inspection, with no minimum hold duration.
   const afterRelease = t(s, "release", 50, inspectionConfig);
-  expect(afterRelease.phase).toBe("inspecting");
+  expect(afterRelease).toMatchObject({ phase: "inspecting", inspectionStartedAt: 50 });
   // A subsequent press while inspecting arms the solve
   const armed = t(afterRelease, "press", 1000, inspectionConfig);
   expect(armed.phase).toBe("arming");

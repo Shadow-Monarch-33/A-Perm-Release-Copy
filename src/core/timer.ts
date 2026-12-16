@@ -28,11 +28,9 @@ export const initialTimer: TimerState = {
   inspectionPenalty: "none",
 };
 export const ARM_MS = 300;
-export const INSPECTION_ARM_MS = 400;
 export type TimerConfig = {
   holdMs: number;
   inspectionEnabled: boolean;
-  inspectionHoldMs?: number;
 };
 export type TimerAction = "press" | "release" | "tick" | "cancel" | "dnf" | "inspect";
 export function transition(
@@ -41,7 +39,14 @@ export function transition(
   now: number,
   config: TimerConfig = { holdMs: ARM_MS, inspectionEnabled: false },
 ): TimerState {
-  if (action === "cancel") return { ...initialTimer };
+  if (action === "cancel") {
+    // The first hold has not begun the attempt yet. Keep the previous result
+    // if the gesture is abandoned instead of resetting the display.
+    if (s.phase === "inspection-start") {
+      return { ...s, phase: s.stoppedAt === -Infinity ? "idle" : "stopped" };
+    }
+    return { ...initialTimer };
+  }
   if (action === "dnf" && s.phase === "running") {
     return {
       ...s,
@@ -61,15 +66,17 @@ export function transition(
         elapsed: Math.max(0, now - s.startedAt),
         stoppedAt: now,
       };
-    if (resting && (!config.inspectionEnabled || now - s.stoppedAt >= 300))
+    if (resting && (!config.inspectionEnabled || now - s.stoppedAt >= 300)) {
+      if (config.inspectionEnabled) return { ...s, phase: "inspection-start" };
       return {
         ...s,
-        phase: config.inspectionEnabled ? "inspecting" : "arming",
-        heldAt: config.inspectionEnabled ? 0 : now,
-        inspectionStartedAt: config.inspectionEnabled ? now : null,
+        phase: "arming",
+        heldAt: now,
+        inspectionStartedAt: null,
         inspectionElapsed: 0,
         inspectionPenalty: "none",
       };
+    }
     if (s.phase === "inspecting") return { ...s, phase: "arming", heldAt: now };
   }
   if (action === "tick") {
@@ -95,14 +102,7 @@ export function transition(
   }
   if (action === "release") {
     if (s.phase === "inspection-start") {
-      const threshold = config.inspectionHoldMs ?? INSPECTION_ARM_MS;
-      if (now - s.heldAt >= threshold) {
-        return { ...initialTimer, phase: "inspecting", inspectionStartedAt: now };
-      }
-      return {
-        ...s,
-        phase: s.stoppedAt === -Infinity ? "idle" : "stopped",
-      };
+      return { ...initialTimer, phase: "inspecting", inspectionStartedAt: now };
     }
     if (
       s.phase === "ready" ||

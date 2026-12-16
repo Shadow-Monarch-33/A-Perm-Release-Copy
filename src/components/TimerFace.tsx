@@ -11,7 +11,7 @@ import { effectiveResult } from "../core/penalties";
 
 const labels = {
   idle: "Hold to get ready",
-  "inspection-start": "Keep holding to inspect…",
+  "inspection-start": "Release to inspect",
   inspecting: "Inspection · hold to get ready",
   arming: "Keep holding…",
   ready: "Ready. Release to start",
@@ -204,6 +204,13 @@ export function TimerFace({
                 Press <kbd>space</kbd> to inspect
               </span>
               <span className="touch-hint">Tap to inspect</span>
+            </>
+          ) : state.phase === "inspection-start" ? (
+            <>
+              <span className="keyboard-hint">
+                Release to start the inspection countdown
+              </span>
+              <span className="touch-hint">Lift to start the inspection countdown</span>
             </>
           ) : (
             <>

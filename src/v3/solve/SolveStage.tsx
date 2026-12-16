@@ -150,16 +150,6 @@ export function SolveStage({
             }
           />
 
-          {!inspecting && timer.state.phase === "inspection-start" && (
-            <button
-              type="button"
-              className="v3-btn-ghost"
-              onClick={timer.controls.cancel}
-            >
-              Cancel inspection
-            </button>
-          )}
-
           {outcome && outcome.kind !== "normal" && outcome.kind !== "dnf" && (
             <div
               className={`v3-outcome-pill ${outcome.kind === "pb" ? "is-pb" : "is-today"}`}

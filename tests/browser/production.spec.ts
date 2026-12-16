@@ -1,5 +1,5 @@
 import { chooseOption } from "./chooseOption";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const policy = readFileSync("public/_headers", "utf8")
   .split("Content-Security-Policy: ")[1]
@@ -101,6 +101,103 @@ test("Space times a solve after pointer-opened History, while keyboard History r
   await page.keyboard.press("Space");
   await expect(drawer).toBeVisible();
   await expect(timer).toHaveAttribute("data-phase", "stopped");
+});
+
+async function setSolveInspection(page: Page, enabled: boolean) {
+  await page.getByTestId("v3-topbar-account-btn").click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const inspection = settings.getByRole("switch", { name: "Inspection enabled", exact: true });
+  await expect(inspection).toBeVisible();
+  if ((await inspection.getAttribute("aria-checked")) !== String(enabled)) {
+    await inspection.click();
+  }
+  await expect(inspection).toHaveAttribute("aria-checked", String(enabled));
+  await settings.getByRole("button", { name: "Close settings" }).click();
+}
+
+test("Solve inspection waits for Space release and a cancelled hold never starts it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#/solve");
+  const timer = page.locator("#timer");
+  await expect(timer).toHaveAttribute("data-timer-ready", "true");
+  await setSolveInspection(page, true);
+  await timer.focus();
+
+  await page.keyboard.down("Space");
+  await expect(timer).toHaveAttribute("data-phase", "inspection-start");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveAttribute("data-phase", "idle");
+
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(1100);
+  await expect(timer).toHaveAttribute("data-phase", "inspection-start");
+  await expect(timer).toHaveAttribute("data-immersive", "false");
+  await expect(timer.getByTestId("timer-digits")).toHaveText("0.00");
+  await expect(timer.getByText("Release to inspect", { exact: true })).toBeVisible();
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveAttribute("data-phase", "inspecting");
+  await expect(timer.getByTestId("timer-digits")).toHaveText("15");
+
+  await page.keyboard.down("Space");
+  await expect(timer).toHaveAttribute("data-phase", "ready");
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveAttribute("data-phase", "running");
+  await page.keyboard.press("A");
+  await expect(timer).toHaveAttribute("data-phase", "stopped");
+  await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
+});
+
+test.describe("Solve timer touch at phone size", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("touch starts inspection only on lift and keeps the inspection-off Ready cue", async ({ page, context }) => {
+    await page.goto("/#/solve");
+    const timer = page.locator("#timer");
+    await expect(timer).toHaveAttribute("data-timer-ready", "true");
+    await setSolveInspection(page, true);
+
+    const cdp = await context.newCDPSession(page);
+    async function touch(type: "touchStart" | "touchEnd" | "touchCancel") {
+      const box = await timer.boundingBox();
+      if (!box) throw new Error("Timer surface is not visible");
+      await cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchStart" ? [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] : [],
+      });
+    }
+
+    await touch("touchStart");
+    await expect(timer).toHaveAttribute("data-phase", "inspection-start");
+    await touch("touchCancel");
+    await expect(timer).toHaveAttribute("data-phase", "idle");
+
+    await touch("touchStart");
+    await page.waitForTimeout(1100);
+    await expect(timer).toHaveAttribute("data-phase", "inspection-start");
+    await expect(timer.getByTestId("timer-digits")).toHaveText("0.00");
+    await touch("touchEnd");
+    await expect(timer).toHaveAttribute("data-phase", "inspecting");
+    await expect(timer.getByTestId("timer-digits")).toHaveText("15");
+    await touch("touchStart");
+    await expect(timer).toHaveAttribute("data-phase", "ready");
+    await touch("touchEnd");
+    await expect(timer).toHaveAttribute("data-phase", "running");
+    await timer.tap();
+    await expect(timer).toHaveAttribute("data-phase", "stopped");
+    await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
+
+    await setSolveInspection(page, false);
+    await touch("touchStart");
+    await expect(timer).toHaveAttribute("data-phase", "ready");
+    await expect(timer.getByText("Ready. Release to start", { exact: true })).toBeVisible();
+    await touch("touchEnd");
+    await expect(timer).toHaveAttribute("data-phase", "running");
+    await timer.tap();
+    await expect(timer).toHaveAttribute("data-phase", "stopped");
+    await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (2 solves)");
+  });
 });
 
 test.describe("Settings after a stale bundle", () => {

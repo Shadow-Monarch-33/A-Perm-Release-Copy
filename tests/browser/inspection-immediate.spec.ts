@@ -8,8 +8,8 @@ async function ready(page: Page) {
   ).toBeEnabled({ timeout: 30000 });
 }
 
-test.describe("Immediate Inspection & Stop Interactions", () => {
-  test("Desktop: single Space press immediately enters inspection without hold, hold arms solve, Space stops", async ({
+test.describe("Inspection Release & Stop Interactions", () => {
+  test("Desktop: a quick Space tap starts inspection on release, hold arms solve, Space stops", async ({
     page,
   }) => {
     await ready(page);
@@ -18,7 +18,7 @@ test.describe("Immediate Inspection & Stop Interactions", () => {
     // Initial state: hint instructs pressing space to inspect
     await expect(page.locator(".timer-hint")).toContainText("Press space to inspect");
 
-    // Single Space press immediately begins inspection
+    // A quick Space tap begins inspection on release
     await page.locator(".timer-area").focus();
     await page.keyboard.press("Space");
 
@@ -57,7 +57,7 @@ test.describe("Immediate Inspection & Stop Interactions", () => {
     await expect(page.getByRole("button", { name: "DNF", exact: true })).toBeVisible();
   });
 
-  test("Mobile: single tap immediately enters inspection, touch-hold arms, tap stops", async ({
+  test("Mobile: a quick tap starts inspection on lift, touch-hold arms, tap stops", async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -69,7 +69,7 @@ test.describe("Immediate Inspection & Stop Interactions", () => {
     await ready(page);
     await toggleInspection(page);
 
-    // Mobile single tap on main timer starts inspection immediately
+    // Mobile single tap on the main timer starts inspection on lift
     const timer = page.locator("#timer");
     await timer.tap();
 

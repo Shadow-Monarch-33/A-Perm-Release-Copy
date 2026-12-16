@@ -2,7 +2,6 @@ import { useRef } from "react";
 import type { Solve } from "../data/solves";
 import { effectiveResult, type Penalty } from "../core/penalties";
 import { useTimer } from "../hooks/useTimer";
-import { isInspecting } from "../core/timer";
 import { TimerFace } from "./TimerFace";
 import { Statistics } from "./Statistics";
 import { PenaltyActions } from "./ui/PenaltyActions";
@@ -89,15 +88,6 @@ export function TimerWorkspace({
               : undefined
           }
         />
-        {!isInspecting(timer.state) &&
-          timer.state.phase === "inspection-start" && (
-            <button
-              className="text-button cancel-inspection"
-              onClick={timer.controls.cancel}
-            >
-              Cancel inspection
-            </button>
-          )}
       </div>
 
       <div className="post-solve-slot">
