@@ -65,16 +65,17 @@ const Analytics = lazy(() =>
     ),
   })),
 );
-const Algorithms = lazy(() =>
-  import("./algorithms/Algorithms").catch(() => ({
-    default: () => (
-      <p role="alert">
-        The library could not load. Return to Timer or reload this page to try
-        again.
-      </p>
-    ),
-  })),
-);
+const Algorithms = import.meta.env.DEV
+  ? lazy(() =>
+      import("./algorithms/Algorithms").catch(() => ({
+        default: () => (
+          <p role="alert">
+            The library could not load. Return to Timer or reload this page to try again.
+          </p>
+        ),
+      })),
+    )
+  : null;
 const Practice = lazy(() =>
   import("./practice/Practice").catch(() => ({
     default: () => <p role="alert">Practice could not load. Reload to try again.</p>,
@@ -668,7 +669,7 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
           </Suspense>
         </div>
       )}
-      {libraryVisited && (
+      {import.meta.env.DEV && Algorithms && libraryVisited && (
         <div data-screen="algorithms" hidden={destination !== "algorithms"}>
           <Suspense fallback={<p role="status">Loading algorithm library…</p>}>
             <Algorithms

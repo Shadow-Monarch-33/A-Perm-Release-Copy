@@ -99,6 +99,9 @@ test("PWA manifest, raster PNG icons, service worker activation, and offline rel
       { timeout: 20000 },
     );
     await expect(page.getByTestId("v3-scramble-text")).not.toContainText("Generating", { timeout: 20000 });
+    await page.goto("/#/v2/algorithms/cfop/pll");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("#root")).toHaveText("Lmao nice try");
   } finally {
     await context.setOffline(false);
   }

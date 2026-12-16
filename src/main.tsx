@@ -21,6 +21,14 @@ import { normalizeLegacyUrlBeforeRouter } from "./app/legacyLinks";
 import { createAppRouter } from "./app/router";
 import { initPwaRegistration } from "./pwa/register";
 
+// Direct requests and hash bookmarks share the same closed beta lesson routes.
+if (import.meta.env.PROD && !window.location.hash && /^\/(?:v2\/)?(?:learn|algorithms)(?:\/|$)/i.test(window.location.pathname)) {
+  const url = new URL(window.location.href);
+  url.hash = url.pathname + url.search;
+  url.pathname = "/";
+  url.search = "";
+  window.history.replaceState(window.history.state, "", url);
+}
 normalizeLegacyUrlBeforeRouter();
 initPwaRegistration();
 const router = createAppRouter();

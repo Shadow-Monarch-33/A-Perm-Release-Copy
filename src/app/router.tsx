@@ -37,6 +37,14 @@ function LegacyOrFallbackRedirect() {
   return null;
 }
 
+function BetaLessonClosed() {
+  return (
+    <main className="beta-lesson-closed">
+      <h1>Lmao nice try</h1>
+    </main>
+  );
+}
+
 function V2ComparisonRoute() {
   const account = useOptionalAccount();
   const navigate = useNavigate();
@@ -99,6 +107,12 @@ export function createAppRouter() {
           },
         ]
       : []),
+    ...(import.meta.env.PROD
+      ? ["/learn/*", "/algorithms/*", "/v2/learn/*", "/v2/algorithms/*"].map((path) => ({
+          path,
+          element: <BetaLessonClosed />,
+        }))
+      : []),
     {
       path: "/v2",
       element: <V2ComparisonRoute />,
@@ -115,9 +129,7 @@ export function createAppRouter() {
         { path: "solve", element: null },
         { path: "solve/keyboard", element: null },
         { path: "learn", element: null },
-        { path: "learn/:method", element: null },
-        { path: "learn/:method/:stage", element: null },
-        { path: "learn/:method/:stage/:caseId", element: null },
+        ...(import.meta.env.DEV ? [{ path: "learn/*", element: null }] : []),
         { path: "train", element: null },
         { path: "train/:mode", element: null },
         { path: "race", element: null },
@@ -136,11 +148,7 @@ export function createAppRouter() {
         { path: "timer", element: null },
         { path: "progress", element: null },
         { path: "progress/:subview", element: null },
-        { path: "algorithms", element: null },
-        { path: "algorithms/:method", element: null },
-        { path: "algorithms/:method/:stage", element: null },
-        { path: "algorithms/:method/:stage/:collection", element: null },
-        { path: "algorithms/:method/:stage/:collection/:caseId", element: null },
+        ...(import.meta.env.DEV ? [{ path: "algorithms/*", element: null }] : []),
         { path: "practice", element: null },
         { path: "practice/:mode", element: null },
         { path: "compete", element: null },

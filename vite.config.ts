@@ -1,7 +1,35 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+
+function guardBetaLessonModules(): Plugin {
+  // Artwork and datasets used by Train are intentionally absent from this list.
+  const legacyLessons = new Set([
+    "algorithms/Algorithms.tsx",
+    ...["CaseDetail", "CollectionBrowser", "InteractiveMethodWorkspace", "MethodExplorer", "TwoLookCollection"]
+      .map((name) => "algorithms/components/" + name + ".tsx"),
+    ...["beginnerLbl", "cfopCross", "families", "methods", "workshopSources", "zz"]
+      .map((name) => "algorithms/data/" + name + ".ts"),
+    "imports/ImportedCollection.tsx",
+  ]);
+  return {
+    name: "aperm-beta-lesson-bundle",
+    apply: "build",
+    generateBundle(_options, output) {
+      for (const entry of Object.values(output)) {
+        if (entry.type !== "chunk") continue;
+        for (const moduleId of Object.keys(entry.modules)) {
+          const normalized = moduleId.split("?")[0].replaceAll("\\", "/");
+          const source = normalized.split("/src/")[1];
+          if (source && (source.startsWith("v3/learn/") || legacyLessons.has(source))) {
+            this.error("Dev-only lesson module in beta bundle: " + source);
+          }
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig({
   server: {
@@ -13,6 +41,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwind(),
+    guardBetaLessonModules(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
@@ -79,6 +108,7 @@ export default defineConfig({
     // cubing's URL-based workers share modules with its viewer;
     // keep them out of the DOM entry.
     modulePreload: false,
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks(id, { getModuleInfo }) {

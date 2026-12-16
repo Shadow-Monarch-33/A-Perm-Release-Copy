@@ -176,7 +176,14 @@ export function evaluateReleaseConfig({
     }
     const assetsDir = p("dist/assets");
     if (existsSync(assetsDir)) {
-      const assetFiles = readdirSync(assetsDir).filter((f) => f.endsWith(".js"));
+      const names = readdirSync(assetsDir);
+      for (const file of names) {
+        if (file.endsWith(".map")) errors.push("Unexpected public source map in dist/assets/" + file + ".");
+        if (/^(?:LearnView|Algorithms|ImportedCollection)-/.test(file)) {
+          errors.push("Dev-only lesson asset shipped in dist/assets/" + file + ".");
+        }
+      }
+      const assetFiles = names.filter((f) => f.endsWith(".js"));
       for (const file of assetFiles) {
         if (file.includes("PrimitivesDemo")) {
           errors.push(`Dev-only PrimitivesDemo chunk shipped in dist/assets/${file}.`);
@@ -188,7 +195,7 @@ export function evaluateReleaseConfig({
           break;
         }
       }
-      info.push(`Scanned ${assetFiles.length} built JS chunks: zero PrimitivesDemo bundles.`);
+      info.push(`Scanned ${assetFiles.length} built JS chunks for dev-only entries and source maps.`);
     }
   }
 

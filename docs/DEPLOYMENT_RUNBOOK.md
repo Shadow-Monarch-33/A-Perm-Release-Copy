@@ -3,8 +3,11 @@
 A green local build does not mean the public beta is live. The full release
 includes Vercel (SPA/PWA), Cloudflare Workers and Durable Objects (Battles and
 Community), and Supabase (sign-in, sync and Social). Keep the timer available
-without an account. Learn is marked Coming Soon in the launch build; its
-source and existing practice records are retained.
+without an account. Learn is marked Coming Soon in the launch build. Lesson
+links, including the legacy Algorithms library, show “Lmao nice try.” The
+lesson interfaces are not bundled. Training diagrams, shared case data and
+existing practice records are still available. The lesson source stays in
+the repository for development.
 
 ## 1. Confirm the production targets
 
@@ -100,7 +103,8 @@ frontend, Worker and Supabase origins should be used.
 
 Before inviting users, open the deployed page on desktop and phone. Verify
 the guest timer, solve persistence, offline reload, navigation to the Learn
-placeholder, and accurate Privacy and Contact pages. For signed-in checks use
+placeholder at /#/learn, the closed page on direct and legacy lesson links,
+and accurate Privacy and Contact pages. For signed-in checks use
 disposable accounts on the approved environment, never a real user's data:
 
 1. Create and verify each test account, sign in, and check recovery delivery.

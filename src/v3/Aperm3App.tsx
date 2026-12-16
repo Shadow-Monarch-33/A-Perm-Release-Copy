@@ -37,7 +37,6 @@ import { Settings } from "../components/Settings";
 import { LivingCubeProvider } from "./cube/LivingCubeContext";
 import { V3Shell } from "./shell/V3Shell";
 import { SolveView } from "./solve/SolveView";
-import { LearnView } from "./learn/LearnView";
 import { TrainView } from "./train/TrainView";
 import { RaceView } from "./race/RaceView";
 import { ProfileAnalytics } from "./me/ProfileAnalytics";
@@ -55,6 +54,10 @@ import {
   subscribePendingShare,
 } from "../app/legacyLinks";
 
+// The public beta never imports or emits the lesson implementation.
+const LearnView = import.meta.env.DEV
+  ? lazy(() => import("./learn/LearnView").then(({ LearnView }) => ({ default: LearnView })))
+  : null;
 const KeyboardSolve = lazy(() => import("./solve/keyboard/KeyboardSolve"));
 const KEYBOARD_PATH = "/solve/keyboard";
 const SocialHub = lazy(() => import("./social").then(({ SocialHub }) => ({ default: SocialHub })));
@@ -680,26 +683,28 @@ export default function Aperm3App() {
           </section>
         )}
 
-        {!isSecondaryRoute && mode === "learn" && import.meta.env.DEV && (
-          <LearnView
-            visible={true}
-            onTrainExecution={(target: ExecutionTarget) => {
-              publication.flushPending();
-              const q = new URLSearchParams({
-                family: target.family,
-                case: target.caseId,
-              });
-              routerNavigate(`/train/execution?${q.toString()}`);
-            }}
-            onTrainRecognition={(collection?: string, stage?: string) => {
-              publication.flushPending();
-              const params = new URLSearchParams();
-              if (collection) params.set("collection", collection);
-              if (stage) params.set("stage", stage);
-              const qs = params.toString();
-              routerNavigate(`/train/recognition${qs ? `?${qs}` : ""}`);
-            }}
-          />
+        {!isSecondaryRoute && mode === "learn" && import.meta.env.DEV && LearnView && (
+          <Suspense fallback={<p role="status">Loading Learn…</p>}>
+            <LearnView
+              visible={true}
+              onTrainExecution={(target: ExecutionTarget) => {
+                publication.flushPending();
+                const q = new URLSearchParams({
+                  family: target.family,
+                  case: target.caseId,
+                });
+                routerNavigate(`/train/execution?${q.toString()}`);
+              }}
+              onTrainRecognition={(collection?: string, stage?: string) => {
+                publication.flushPending();
+                const params = new URLSearchParams();
+                if (collection) params.set("collection", collection);
+                if (stage) params.set("stage", stage);
+                const qs = params.toString();
+                routerNavigate(`/train/recognition${qs ? `?${qs}` : ""}`);
+              }}
+            />
+          </Suspense>
         )}
 
         {!isSecondaryRoute && mode === "train" && (

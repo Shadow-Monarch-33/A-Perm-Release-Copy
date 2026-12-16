@@ -23,6 +23,6 @@ export function Setup({visible,initial,disabled,start,execute,onModeChange}: {vi
   {filter==='group'&&<label className="practice-group">Group<ChoiceSelect aria-label="Practice group" value={group} onValueChange={(value) => setGroup(value)}>{groups.map(g=><ChoiceOption key={g}>{g}</ChoiceOption>)}</ChoiceSelect></label>}
   {filter==='selected'&&<fieldset className="practice-case-selection"><legend>Select cases</legend><div>{c.entries.map(e=><label key={e.id}><input type="checkbox" checked={selected.includes(e.id)} onChange={event=>setSelected(prev=>event.target.checked?[...prev,e.id]:prev.filter(x=>x!==e.id))}/>{c.label(e.id)}</label>)}</div></fieldset>}
   <div className="practice-start"><span>{ids.length} eligible {ids.length===1?'case':'cases'}</span><button disabled={disabled||!ids.length} onClick={()=>start({mode,collectionId:id,eligibleIds:ids,length})}>Start practice</button></div>
-  {!ids.length&&<p className="muted">{filter==='favorites'?'No favorites in this collection. Save cases in Algorithms or choose another selection.':'Choose at least one case to start.'}</p>}
+  {!ids.length&&<p className="muted">{filter==='favorites'?'No favorites in this collection. Choose another selection to practice.':'Choose at least one case to start.'}</p>}
  </div>;
 }

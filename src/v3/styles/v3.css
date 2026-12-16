@@ -254,6 +254,20 @@
   .v3-brand-beta { margin-top: 0; padding: 2px 4px; font-size: 9px; }
 }
 
+.beta-lesson-closed {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.beta-lesson-closed h1 {
+  margin: 0;
+  font: 700 clamp(28px, 5vw, 46px)/1.1 "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
 .v3-learn-soon {
   display: grid;
   justify-items: center;

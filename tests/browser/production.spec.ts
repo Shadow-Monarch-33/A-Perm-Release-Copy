@@ -1,5 +1,4 @@
 import { chooseOption } from "./chooseOption";
-import { openCollection } from "./library-helpers";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const policy = readFileSync("public/_headers", "utf8")
@@ -16,7 +15,7 @@ test.beforeEach(async ({ page }) => {
     } else await route.continue();
   });
 });
-test("production worker, lazy viewer and complete solve work under the deployment CSP", async ({
+test("production scramble worker and persistent solve work without loading lesson or viewer code", async ({
   page,
 }) => {
   test.setTimeout(45000);
@@ -50,140 +49,27 @@ test("production worker, lazy viewer and complete solve work under the deploymen
   await page.locator(".timer-history-row-btn").first().click();
   await expect(page.getByTestId("solve-detail-scramble")).toHaveText(scramble!);
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Algorithms", exact: true })
-    .first()
-    .click();
-  await openCollection(page, "pll");
-  await expect(page.locator(".case-tile")).toHaveCount(21);
-  expect(requests.some((url) => url.includes("twisty-dynamic-3d"))).toBe(false);
-  await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Play", exact: true }),
-  ).toBeEnabled({ timeout: 15000 });
-  const canvasSnapshot = () =>
-    page.locator("twisty-player").evaluate(async (el) => {
-      const p = el as HTMLElement & {
-        experimentalCurrentCanvases: () => Promise<HTMLCanvasElement[]>;
-      };
-      return (await p.experimentalCurrentCanvases()).map((c) => [
-        c.width,
-        c.height,
-      ]);
-    });
-  await expect
-    .poll(async () => (await canvasSnapshot()).length)
-    .toBeGreaterThan(0);
-  const canvas = await canvasSnapshot();
-  expect(canvas[0][0]).toBeGreaterThan(0);
-  await chooseOption(page.getByLabel("Playback speed"), "2");
-  await page.getByRole("button", { name: "Play", exact: true }).click();
-  await expect(page.locator(".viewer-status")).toContainText("Solved", {
-    timeout: 20000,
-  });
-  if (process.env.CAPTURE_VISUALS === "1") {
-    await page.screenshot({
-      path: "outputs/phase3/production-csp-solved.png",
-      fullPage: true,
-    });
-  }
-  await page
-    .getByRole("button", { name: "Timer", exact: true })
-    .first()
-    .click();
-  await expect(page.locator(".solve-list>li")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Algorithms", exact: true })).toHaveCount(0);
   await page.reload();
   await expect(page.locator(".solve-list>li")).toHaveCount(1);
   expect(errors).toEqual([]);
 });
-test("failed viewer chunk keeps the case diagram, notation and timer available", async ({
-  page,
-}) => {
+
+test("practice keeps its case diagram and notation if the optional viewer chunk cannot load", async ({ page }) => {
   await page.route("**/CubeViewer-*.js", (route) => route.abort());
-  await page.goto("/#/v2/timer");
-  await page
-    .getByRole("button", { name: "Algorithms", exact: true })
-    .first()
-    .click();
-  await openCollection(page, "pll");
-  await page.getByRole("button", { name: "Open H PLL", exact: true }).click();
-  await expect(page.locator(".viewer-loading")).toContainText(
-    "Cube could not load",
-  );
-  await expect(page.getByTestId("algorithm-notation")).not.toBeEmpty();
-  await expect(page.locator(".recognition-diagram svg")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Timer", exact: true })
-    .first()
-    .click();
+  await page.goto("/#/v2/practice/recall");
+  await chooseOption(page.getByLabel("Practice collection", { exact: true }), "eo");
+  await page.getByRole("button", { name: "Start practice", exact: true }).click();
+  await page.getByRole("button", { name: "Reveal algorithm", exact: true }).click();
+  await page.getByText("Holding & playback", { exact: true }).click();
+  await page.getByRole("button", { name: "Show playback", exact: true }).click();
+  await expect(page.getByText("Cube could not load. The verified notation remains available.")).toBeVisible();
+  await expect(page.locator(".practice-diagram svg")).toBeVisible();
+  await expect(page.locator(".algorithm-notation")).not.toBeEmpty();
+  await page.getByRole("button", { name: "Timer", exact: true }).first().click();
   await expect(page.locator(".timer-area")).toBeVisible();
 });
-test("production OLL data, family switching and oriented playback remain CSP-safe", async ({
-  page,
-}) => {
-  test.setTimeout(45000);
-  const errors: string[] = [];
-  const requests: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
-  });
-  page.on("request", (r) => requests.push(r.url()));
-  await page.goto("/#/v2/timer");
-  await expect(page.locator(".timer-area")).toHaveAttribute(
-    "aria-disabled",
-    "false",
-    { timeout: 30000 },
-  );
-  expect(
-    requests.some((url) =>
-      /Algorithms-|CubeViewer-|twisty-dynamic-3d|cubing-twisty-index/.test(url),
-    ),
-  ).toBe(false);
-  await page
-    .getByRole("button", { name: "Algorithms", exact: true })
-    .first()
-    .click();
-  await openCollection(page, "oll");
-  await expect(page.locator(".case-tile")).toHaveCount(57);
-  expect(await page.locator("twisty-player").count()).toBe(0);
-  await page.getByRole("searchbox").fill("27");
-  await page.getByRole("button", { name: "Open OLL 27", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Play", exact: true }),
-  ).toBeEnabled();
-  await chooseOption(page.getByLabel("Playback speed"), "2");
-  await page.getByRole("button", { name: "Play", exact: true }).click();
-  await expect(page.locator(".viewer-status")).toContainText(
-    "Last layer oriented",
-    { timeout: 20000 },
-  );
-  if (process.env.CAPTURE_VISUALS === "1") {
-    await page.screenshot({
-      path: "outputs/phase4a/production-oriented.png",
-      fullPage: true,
-    });
-  }
-  await page.getByRole("button", { name: "OLL cases" }).click();
-  await page.getByRole("button", { name: /4\. PLL/ }).click();
-  await expect(page.locator(".case-tile")).toHaveCount(21);
-  await page.getByRole("button", { name: "Open T PLL", exact: true }).click();
-  await expect(page.locator(".viewer-status")).toContainText("Starting case");
-  expect(errors).toEqual([]);
-});
-test("production two-look stages load lazily and preserve partial-goal playback under CSP", async ({page})=>{
-  test.setTimeout(45000);
-  const errors:string[]=[];const requests:string[]=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
-  await page.goto('/#/v2/timer');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});
-  expect(requests.some(url=>/Algorithms-|CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
-  await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await openCollection(page, "oll");await page.getByRole('tab', {name:/2-Look OLL/}).click();await expect(page.locator('.case-tile')).toHaveCount(3);await expect(page.locator('twisty-player')).toHaveCount(0);
-  await page.getByRole('button',{name:'Open Line',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await chooseOption(page.getByLabel('Playback speed'), '2');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.viewer-status')).toHaveText('Edges oriented · corners may remain',{timeout:15000});
-  if (process.env.CAPTURE_VISUALS === "1") {
-    await page.screenshot({path:'outputs/phase4b/production-yellow-cross.png',fullPage:true});
-  }
-  await page.getByRole('button',{name:'2-Look OLL · Orient edges',exact:true}).click();await page.getByRole('button', {name:/4\. PLL/}).click();await expect(page.locator('.case-tile')).toHaveCount(2);await page.getByRole('button',{name:'2. Permute edges'}).click();await expect(page.locator('.case-tile')).toHaveCount(4);expect(errors).toEqual([]);
-});
+
 test('production timer preview, statistics and pointer Space ownership work under CSP',async({page})=>{
  const errors:string[]=[];const requests:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));await page.goto('/#/v2/timer');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});await expect(page.locator('.scramble-preview rect')).toHaveCount(54);expect(requests.some(url=>/CubeViewer-|twisty-dynamic-3d/.test(url))).toBe(false);
  await page.getByRole('button',{name:'New scramble',exact:true}).click();await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false');await page.keyboard.down('Space');await expect(page.locator('.timer-area')).toHaveClass(/ready/);await page.keyboard.up('Space');await expect(page.locator('.timer-area')).toHaveClass(/running/);await page.keyboard.press('Space');await expect(page.locator('.post-solve-actions')).toBeVisible();await page.getByRole('button',{name:'+2',exact:true}).click();await expect(page.getByTestId('timer-digits')).toContainText('+');await expect(page.locator('.timer-statistics dd').last()).not.toHaveText('—');expect(errors).toEqual([]);
@@ -197,16 +83,41 @@ test('production Practice stays lazy, saves both modes and plays randomized stag
  await page.getByRole('button',{name:'Got it',exact:true}).click();await expect(page.locator('.practice-feedback')).toContainText('Marked Got it');await page.reload();await page.getByRole('button',{name:'Practice',exact:true}).first().click();await expect(page.locator('.practice-feedback')).toContainText('Marked Got it');await expect(page.locator('.timer-area')).toHaveClass(/idle/);expect(errors).toEqual([]);
 });
 
-test('production imported data stays lazy and alternatives play under CSP',async({page})=>{
- test.setTimeout(45000);const requests:string[]=[],errors:string[]=[];page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/#/v2/timer');await expect(page.locator('.timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(requests.some(u=>u.includes('/algorithms/'))).toBe(false);
- await page.getByRole('button',{name:'Algorithms',exact:true}).first().click();await page.locator('.method-row').filter({has:page.getByText('CFOP',{exact:true})}).click();await expect(page.locator('.case-tile')).toHaveCount(41);expect(requests.some(u=>u.includes('/f2l-v1.json'))).toBe(true);expect(requests.some(u=>/twisty-dynamic-3d/.test(u))).toBe(false);
- await page.locator('.case-tile').first().click();await expect(page.getByLabel('Algorithm alternative')).toHaveCount(0);await expect(page.locator('.viewer-status')).toContainText('Starting case',{timeout:15000});await chooseOption(page.getByLabel('Playback speed'), '2');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.locator('.viewer-status')).toContainText('Pair inserted',{timeout:15000});await expect(page.locator('twisty-player')).toHaveCount(1);expect(errors).toEqual([]);
+test("production Train can load shared case data under the release CSP", async ({ page, request }) => {
+  const requests: string[] = [];
+  const errors: string[] = [];
+  page.on("request", (req) => requests.push(req.url()));
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/#/solve");
+  await expect(page.locator("#timer")).toHaveAttribute("data-timer-ready", "true", { timeout: 30000 });
+  expect(requests.some((url) => url.includes("/algorithms/"))).toBe(false);
+
+  await page.goto("/#/train/execution?family=f2l");
+  const figure = page.getByTestId("v3-exec-case-figure");
+  await expect(figure).toBeVisible();
+  const previewFormat = page.getByRole("group", { name: "Execution preview format" });
+  await previewFormat.getByRole("button", { name: "2D", exact: true }).click();
+  await expect(figure.locator("svg.f2l-case-diagram")).toBeVisible();
+  expect(requests.some((url) => url.endsWith("/algorithms/f2l-v1.json"))).toBe(true);
+
+  for (const [family, label] of [["coll", "COLL"], ["cmll", "CMLL"], ["oll", "OLL"], ["pll", "PLL"]]) {
+    await page.getByRole("group", { name: "Execution family" }).getByRole("button", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("[?&]family=" + family + "(?:&|$)"));
+    await expect(page.getByTestId("v3-exec-case-select")).toBeEnabled();
+    await previewFormat.getByRole("button", { name: "2D", exact: true }).click();
+    await expect(figure.locator("svg")).toBeVisible();
+  }
+  const dataset = await request.get("/algorithms/f2l-v1.json");
+  expect(dataset.headers()["content-type"]).toContain("json");
+  expect((await dataset.json()).cases).toHaveLength(41);
+  const license = await request.get("/algorithms/LICENSE-Logiqx.txt");
+  expect(await license.text()).toContain("GNU GENERAL PUBLIC LICENSE");
+  expect(errors).toEqual([]);
 });
 
 test('production Execution stays lazy and saves an isolated self-timed variant under CSP',async({page})=>{
  const urls:string[]=[],errors:string[]=[];page.on('request',r=>urls.push(r.url()));page.on('pageerror',e=>errors.push(e.message));await page.goto('/#/v2/timer');await expect(page.locator('.timer-page .timer-area')).toHaveAttribute('aria-disabled','false',{timeout:30000});expect(urls.some(u=>/Execution-/.test(u))).toBe(false);
- await page.getByRole('button',{name:'Practice',exact:true}).first().click();await chooseOption(page.getByLabel('Practice mode').filter({visible:true}), 'execution');await expect(page.locator('#execution-timer')).toHaveAttribute('aria-disabled','false');expect(urls.some(u=>/twisty-dynamic-3d/.test(u))).toBe(false);await page.keyboard.down('Space');await expect(page.locator('#execution-timer')).toHaveClass(/ready/);await page.keyboard.up('Space');await expect(page.locator('#execution-timer')).toHaveClass(/running/);await expect(page.getByRole('button',{name:'Algorithms',exact:true}).first()).toBeDisabled();await page.keyboard.press('Space');await expect(page.locator('.execution-history li')).toHaveCount(1);await expect(page.getByLabel('Execution variant')).toHaveCount(0);await chooseOption(page.getByLabel('Execution case'), {index:2});await expect(page.locator('.execution-history li')).toHaveCount(0);await expect(page.locator('.timer-page .timer-area')).toHaveClass(/idle/);expect(errors).toEqual([]);
+ await page.getByRole('button',{name:'Practice',exact:true}).first().click();await chooseOption(page.getByLabel('Practice mode').filter({visible:true}), 'execution');await expect(page.locator('#execution-timer')).toHaveAttribute('aria-disabled','false');expect(urls.some(u=>/twisty-dynamic-3d/.test(u))).toBe(false);await page.keyboard.down('Space');await expect(page.locator('#execution-timer')).toHaveClass(/ready/);await page.keyboard.up('Space');await expect(page.locator('#execution-timer')).toHaveClass(/running/);await expect(page.getByRole('button',{name:'Timer',exact:true}).first()).toBeDisabled();await page.keyboard.press('Space');await expect(page.locator('.execution-history li')).toHaveCount(1);await expect(page.getByLabel('Execution variant')).toHaveCount(0);await chooseOption(page.getByLabel('Execution case'), {index:2});await expect(page.locator('.execution-history li')).toHaveCount(0);await expect(page.locator('.timer-page .timer-area')).toHaveClass(/idle/);expect(errors).toEqual([]);
 });
 
 test('production Challenges create a fixed daily entry and recover it without a free retry',async({page})=>{
@@ -221,19 +132,46 @@ test('production /#/dev/primitives redirects to /#/solve or /#/timer and never r
   await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
 });
 
-test("beta Learn routes show Coming soon; Train stays available", async ({ page }) => {
+test("the beta Learn tab is Coming soon and links to active Train", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#timer")).toHaveAttribute("data-timer-ready", "true", { timeout: 30000 });
-  const learn = page.getByRole("button", { name: "Learn, coming soon" });
-  await learn.focus();
-  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Learn, coming soon" }).press("Enter");
+  await expect(page).toHaveURL(/#\/learn$/);
+  await expect(page.getByRole("heading", { name: "Learn", exact: true })).toBeVisible();
   await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
-  for (const hash of ["/#/learn/cfop/pll/Ja", "/#/algorithms/cfop"]) {
-    await page.goto(hash);
-    await page.reload();
-    await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
-  }
   await page.getByRole("button", { name: "Go to Train" }).click();
   await expect(page).toHaveURL(/#\/train/);
   await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(0);
+});
+
+test("modern and legacy lesson links open only the closed beta page", async ({ page }) => {
+  const requests: string[] = [];
+  const errors: string[] = [];
+  page.on("request", (req) => requests.push(req.url()));
+  page.on("pageerror", (error) => errors.push(error.message));
+  for (const link of [
+    "/#/learn/notation",
+    "/#/learn/algorithm-basics",
+    "/#/learn/method/petrus?stage=belt",
+    "/#/learn/oll/oll-27",
+    "/#/algorithms",
+    "/#/algorithms/library/oll/two",
+    "/#/v2/algorithms",
+    "/#/v2/algorithms/cfop/pll/full/T",
+    "/#/v2/learn/notation",
+    "/learn/notation",
+    "/algorithms/cfop/pll",
+    "/v2/algorithms/roux/cmll",
+  ]) {
+    await page.goto(link);
+    await expect(page.locator("#root")).toHaveText("Lmao nice try");
+    await expect(page.getByRole("heading", { name: "Lmao nice try", exact: true })).toBeVisible();
+    await expect(page.getByTestId("v3-screen-learn")).toHaveCount(0);
+  }
+  await page.reload();
+  await expect(page.locator("#root")).toHaveText("Lmao nice try");
+  await page.goto("/learn");
+  await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
+  expect(requests.some((url) => /\/(?:LearnView|Algorithms|ImportedCollection)-|\/algorithms\/[^#/]+\.json/i.test(url))).toBe(false);
+  expect(errors).toEqual([]);
 });

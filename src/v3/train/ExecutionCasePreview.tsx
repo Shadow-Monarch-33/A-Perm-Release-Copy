@@ -6,7 +6,7 @@ import type { Exercise } from "../../execution/records";
 import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
 import { TactileCube3D } from "../cube/TactileCube3D";
 import type { StagePresetId } from "../cube/stagePresets";
-import { CaseVisual } from "../learn/CaseVisual";
+import { LastLayerCaseVisual } from "../../algorithms/components/LastLayerCaseVisual";
 
 type PreviewMode = "2d" | "3d";
 const PRESETS: Partial<Record<ExecutionCase["family"], StagePresetId>> = {
@@ -75,7 +75,7 @@ export function ExecutionCasePreview({
             <MaskedCubeNet2D stagePreset={preset} setupAlg={setup} size={net}
               ariaLabel={`${caseName} 2D setup, last-layer corners highlighted`} />
           ) : family === "oll" || family === "pll" || family === "cmll" ? (
-            <CaseVisual collection={family} entry={entry} size={square} />
+            <LastLayerCaseVisual collection={family} entry={entry} size={square} />
           ) : (
             <MaskedCubeNet2D stagePreset={preset} setupAlg={setup} size={net} />
           )}

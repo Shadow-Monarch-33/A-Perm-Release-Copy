@@ -890,7 +890,7 @@ export default function Multiplayer({
                 <WifiOff size={16} aria-hidden="true" />
                 <span>
                   {!isOnline
-                    ? "You appear to be offline. Solo Timer, Analytics, Algorithms, and Practice remain available offline."
+                    ? "You appear to be offline. Solo Timer, Analytics, and Practice remain available offline."
                     : "Battle server URL is not configured in this build. Solo features remain fully functional."}
                 </span>
               </div>

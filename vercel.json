@@ -1,5 +1,11 @@
 {
   "buildCommand": "npm run build:release",
+  "rewrites": [
+    { "source": "/learn/:path*", "destination": "/index.html" },
+    { "source": "/algorithms/:path*", "destination": "/index.html" },
+    { "source": "/v2/learn/:path*", "destination": "/index.html" },
+    { "source": "/v2/algorithms/:path*", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

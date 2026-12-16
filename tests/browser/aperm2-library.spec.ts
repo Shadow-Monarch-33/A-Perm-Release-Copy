@@ -97,7 +97,7 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     await expect(page.getByLabel("Algorithm alternative")).toHaveCount(0);
   });
 
-  test("grid scroll return position, Roux CMLL route hierarchy, and 3D demo dialog lifecycle", async ({
+  test("OLL grid restores its scroll position when returning from a case", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
@@ -116,8 +116,10 @@ test.describe("Algorithms canonical hierarchy, variants, filters, and demos", ()
     await expect
       .poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 })
       .toBeGreaterThan(200);
+  });
 
-    // Deep link Roux CMLL and First Block 3D Demo dialog
+  test("Roux CMLL deep links, case return, and the First Block 3D demo", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto("/#/v2/algorithms/roux/cmll/full");
     await expect(page.getByRole("heading", { name: /CMLL/i })).toBeVisible({ timeout: 20000 });
     await page.locator(".cmll-card").first().click();

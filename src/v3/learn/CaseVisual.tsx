@@ -1,7 +1,5 @@
-import { CaseDiagram } from "../../algorithms/components/CaseDiagram";
 import { F2LCaseDiagram } from "../../algorithms/components/F2LCaseDiagram";
-import { CMLLCaseDiagram } from "../../algorithms/components/CMLLCaseDiagram";
-import { ScramblePreview } from "../../components/ScramblePreview";
+import { LastLayerCaseVisual } from "../../algorithms/components/LastLayerCaseVisual";
 import type { VisualCase } from "../../algorithms/types";
 import { MaskedCubeNet2D } from "../cube/MaskedCubeNet2D";
 import { LearnCubeThumbnail } from "./LearnCubeThumbnail";
@@ -82,16 +80,6 @@ export function CaseVisual({
       />
     );
   }
-  if (collection === "cmll") {
-    return (
-      <CMLLCaseDiagram
-        caseId={entry.id}
-        name={entry.name}
-        size={size}
-        setup={entry.variants[0]?.setup}
-      />
-    );
-  }
   if (collection === "coll") {
     return (
       <div className="v3-coll-preview" aria-label={`${entry.name} preview`}>
@@ -104,12 +92,5 @@ export function CaseVisual({
       </div>
     );
   }
-  if (entry.corners.length === 0 || entry.edges.length === 0) {
-    return (
-      <div className="v3-coll-preview" aria-label={`${entry.name} preview`}>
-        <ScramblePreview scramble={entry.variants[0]?.setup ?? ""} eventId="333" />
-      </div>
-    );
-  }
-  return <CaseDiagram entry={entry} focus={focus} />;
+  return <LastLayerCaseVisual collection={collection} entry={entry} focus={focus} size={size} />;
 }
