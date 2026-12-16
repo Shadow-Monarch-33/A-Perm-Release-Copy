@@ -205,7 +205,7 @@ export function Privacy({
           ? "Your current audience settings stay in effect unless you switch visibility."
           : draft.visibility === "public"
             ? "Public: anyone can view your full profile and follow without approval."
-            : "Private: mutuals can view your full profile. Anyone with your profile link can see PB, Ao5, Ao12, and total solves. Other follow requests need approval."}</p>
+            : "Private: mutuals can view your full profile. Anyone with your profile link can see PB, Ao5, Ao12, and total solves. Approve each new follow request, even if you already follow that cuber."}</p>
         {settings.discoverable ? (
           <div>
             <strong>Listed in cuber search</strong>

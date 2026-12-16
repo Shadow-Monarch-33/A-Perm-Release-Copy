@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell, Check, CheckCheck, Swords } from "lucide-react";
 import { useNavigate } from "react-router";
-import { socialApi, type Notice } from "./socialApi";
+import { socialApi, type FollowNoticeAction, type Notice } from "./socialApi";
 import {
   Avatar, LoadState, RelationshipControls, errorText, socialUrl, useLoad,
   type SocialProps,
@@ -11,11 +11,13 @@ import {
   acceptSocialBattleInvite, socialBattleAvailable, socialBattleUnavailableReason,
 } from "../../multiplayer/socialBattle";
 import { noticeDay } from "./inboxTime";
+import { notifyOtherTabs } from "./relationshipState";
 import "./inbox.css";
 
 const names: Record<string, string> = {
   new_follower: "started following you",
   follow_request: "requested to follow you",
+  follow_request_approved: "You accepted their follow request.",
   follow_accepted: "accepted your follow request",
   friend_request: "sent you a friend request",
   friend_accepted: "accepted your friend request",
@@ -36,8 +38,8 @@ export function Inbox({
   const locks = useRef(new Set<string>());
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
-  const result = useLoad(JSON.stringify([viewer, page, revision]), () =>
-    socialApi.inbox(page * 20),
+  const result = useLoad(JSON.stringify([viewer, page]), () =>
+    socialApi.inbox(page * 20), revision,
   );
   const items = result.data;
 
@@ -59,7 +61,7 @@ export function Inbox({
   }, [items, page]);
 
   async function act(key: string, operation: () => Promise<void>) {
-    if (locks.current.has(key) || locks.current.has("all")) return;
+    if (locks.current.has(key) || locks.current.has("all") || (key === "all" && locks.current.size)) return;
     locks.current.add(key);
     setPending(new Set(locks.current));
     setError("");
@@ -74,13 +76,24 @@ export function Inbox({
     }
   }
   async function afterRelationship(n: Notice) {
-    // Accepting/declining a pending request already removes its notice in SQL.
-    // Follow-back retains the event, so explicitly persist the read flag.
+    // Existing follower events stay in the inbox and can be marked read.
     if (n.kind === "new_follower" && !n.readAt) {
       try { await socialApi.read(n.id); }
       catch (e) { setError("Relationship updated. Couldn’t mark the notification read: " + errorText(e)); }
     }
     onChanged();
+  }
+  function actOnFollow(n: Notice, action: FollowNoticeAction) {
+    void act(n.id, async () => {
+      const confirmed = await socialApi.followNotice(n.id, action);
+      if (!confirmed) return; // Withdrawn, blocked or already resolved; refresh from the server.
+      result.updateData(rows => "dismissed" in confirmed ? rows.filter(row => row.id !== n.id) :
+        rows.map(row => row.id === n.id ? {
+          ...row, kind: confirmed.kind, readAt: confirmed.readAt,
+          actor: { ...row.actor, relationship: confirmed.relationship },
+        } : row));
+      notifyOtherTabs(viewer);
+    });
   }
   if (!items || result.error) return <LoadState error={result.error} retry={result.retry} />;
   const groups = new Map<string, Notice[]>();
@@ -113,14 +126,15 @@ export function Inbox({
               const person = n.actor;
               const r = person.relationship;
               const kind = n.kind === "friend_request" && r?.friend === "received" ? "notice_friend"
-                : n.kind === "follow_request" && r?.followsYou === "pending" ? "notice_follow"
                 : n.kind === "new_follower" && r?.followsYou === "accepted" ? "notice_follower" : null;
+              const pendingFollow = n.kind === "follow_request" && r?.followsYou === "pending";
+              const approvedFollow = n.kind === "follow_request_approved";
               const busy = pending.has("all") || pending.has(n.id);
               const expired = n.expiresAt && Date.parse(n.expiresAt) <= Math.max(now, Date.now());
               const label = person.displayName || person.handle;
               const stamp = new Date(n.createdAt);
               return (
-                <li key={n.id} data-notice-kind={n.kind} data-unread={!n.readAt}>
+                <li key={n.id} data-notice-id={n.id} data-notice-kind={n.kind} data-unread={!n.readAt}>
                   <a className="soc-inbox-actor" href={socialUrl(person.handle)}
                     aria-label={label + "’s profile"}>
                     <span className="soc-mini-avatar"><Avatar person={person} viewer={viewer} /></span>
@@ -141,8 +155,22 @@ export function Inbox({
                       <span aria-hidden="true" /><Check size={14} aria-hidden="true" />
                     </button>
                   )}
-                  {(kind || n.kind === "battle_invite") && (
+                  {(kind || pendingFollow || approvedFollow || n.kind === "battle_invite") && (
                     <div className="soc-inbox-controls">
+                      {pendingFollow && <div className="soc-actions">
+                        <button type="button" className="soc-primary" disabled={busy}
+                          onClick={() => actOnFollow(n, "accept")}>Accept</button>
+                        <button type="button" disabled={busy} aria-label="Decline follow request"
+                          onClick={() => actOnFollow(n, "decline")}>Decline</button>
+                      </div>}
+                      {approvedFollow && r?.followsYou === "accepted" && (
+                        r.following === "none"
+                          ? <button type="button" className="soc-primary" disabled={busy}
+                            onClick={() => actOnFollow(n, "follow_back")}>Follow back</button>
+                          : <small className="soc-follow-notice-status" role="status"><Check size={14} aria-hidden="true" />
+                            {r.following === "pending" ? "Follow request sent" : "Following each other"}
+                          </small>
+                      )}
                       {kind && <RelationshipControls viewer={viewer} person={person} kind={kind}
                         onSignIn={onSignIn} refresh={() => void afterRelationship(n)} />}
                       {n.kind === "battle_invite" && (expired ? <small>Invitation expired</small> :

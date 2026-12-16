@@ -68,6 +68,8 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       };
       const a = await fixture("alice");
       const b = await fixture("bruno");
+      const privateAlice = await a.client.rpc("social_save", { p_settings: { visibility: "private" } });
+      expect(privateAlice.error).toBeNull();
       const c = await fixture("clara", false);
       const cp = await onboarding.newPage();
       await login(cp, c.email, c.password);
@@ -171,6 +173,16 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await expect(request).toBeVisible();
       await bp.screenshot({ path: info.outputPath("social-action-inbox-mobile.png"), fullPage: true });
       await request.click();
+      await expect.poll(async () => (
+        await b.client.rpc("social_profile", { p_handle: a.handle })
+      ).data?.relationship).toMatchObject({ following: "pending", followsYou: "accepted", friend: "none" });
+      await ap.getByTestId("v3-topbar-notifications").click();
+      const aliceInbox = ap.getByRole("dialog", { name: "Notifications", exact: true });
+      const inbound = aliceInbox.getByRole("button", { name: "Accept", exact: true });
+      await expect(inbound).toBeVisible();
+      await inbound.click();
+      await expect(aliceInbox.getByText("You accepted their follow request.")).toBeVisible();
+      await expect(aliceInbox.getByText("Following each other")).toBeVisible();
       await expect.poll(async () => (
         await a.client.rpc("social_profile", { p_handle: b.handle })
       ).data?.relationship?.friend).toBe("friends");
@@ -278,6 +290,8 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await expect(visitor.locator("#timer")).toBeVisible();
       await expect(visitor.getByTestId("v3-topbar-signup-btn")).toBeVisible();
 
+      const publicAlice = await a.client.rpc("social_save", { p_settings: { visibility: "public" } });
+      expect(publicAlice.error).toBeNull();
       await checkSocialPrivacy(ap, bp, b.handle, a.handle);
 
       await bp.goto(`/#/u/${a.handle}`);

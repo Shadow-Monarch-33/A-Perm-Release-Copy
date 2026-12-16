@@ -82,11 +82,15 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
     await act(b,a,"accept_follow");
     expect((await profile(a.c,b))).toMatchObject({limited:true,statusNote:"",stats:null,calendar:null,relationship:{following:"accepted",friend:"none"}});
     await act(b,a,"follow");
+    expect((await profile(b.c,a)).relationship).toMatchObject({following:"pending",followsYou:"accepted",friend:"none"});
+    await act(a,b,"accept_follow");
     expect((await profile(a.c,b))).toMatchObject({limited:false,statusNote:"Cubing now",stats:null,calendar:[],relationship:{following:"accepted",followsYou:"accepted",friend:"friends",legacyFriend:false}});
     expect((await people(a,"friends")).filter((p:{id:string})=>p.id===b.id)).toHaveLength(1);
     await act(a,b,"unfollow");
     expect((await profile(a.c,b))).toMatchObject({limited:true,relationship:{following:"none",followsYou:"accepted",friend:"none"},calendar:null});
-    await act(a,b,"follow"); // An existing reverse follow immediately re-establishes mutual consent.
+    await act(a,b,"follow");
+    expect((await profile(a.c,b)).relationship).toMatchObject({following:"pending",followsYou:"accepted",friend:"none"});
+    await act(b,a,"accept_follow");
     expect((await people(b,"friends")).filter((p:{id:string})=>p.id===a.id)).toHaveLength(1);
     await rpc(b.c,"set_cuber_activity",{p_owner_id:b.id,p_mode:"invisible"});
     expect((await profile(a.c,b)).activity).toBe("offline");
@@ -148,6 +152,8 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
       expect((await profile(a.c,b)).relationship).toMatchObject({following:"none",followsYou:"none",friend:"none"});
       await expect(act(a,b,"request_friend")).rejects.toThrow(/Follow each other/i);
       await Promise.all([act(a,b,"follow"),act(b,a,"follow")]);
+      expect((await profile(a.c,b)).relationship).toMatchObject({following:"pending",followsYou:"pending",friend:"none"});
+      await Promise.all([act(a,b,"accept_follow"),act(b,a,"accept_follow")]);
       expect((await profile(a.c,b)).relationship).toMatchObject({following:"accepted",followsYou:"accepted",friend:"friends",legacyFriend:false});
     } finally { await b.c.storage.from("avatars").remove([image]); }
   });

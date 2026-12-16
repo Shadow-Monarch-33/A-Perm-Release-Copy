@@ -6,9 +6,10 @@ export function predictRelationship(person: Pick<Person, "relationship" | "visib
   const mutual = r.following === "accepted" && r.followsYou === "accepted";
   const legacy = r.legacyFriend ?? (r.friend === "friends" && !mutual);
   switch (action) {
-    case "follow": return r.followsYou !== "none"
-      ? { ...r, following: "accepted", followsYou: "accepted", friend: "friends" }
-      : { ...r, following: person.visibility === "public" ? "accepted" : "pending" };
+    case "follow": {
+      const following = r.following === "accepted" || person.visibility === "public" ? "accepted" : "pending";
+      return { ...r, following, friend: following === "accepted" && r.followsYou === "accepted" ? "friends" : r.friend };
+    }
     case "unfollow": return { ...r, following: "none", friend: mutual && !legacy ? "none" : r.friend };
     case "accept_follow": return { ...r, followsYou: "accepted", friend: r.following === "accepted" ? "friends" : r.friend };
     case "decline_follow": case "remove_follower": return { ...r, followsYou: "none", friend: mutual && !legacy ? "none" : r.friend };

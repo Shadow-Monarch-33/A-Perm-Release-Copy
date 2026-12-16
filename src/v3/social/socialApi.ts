@@ -97,6 +97,12 @@ export type Notice = {
   roomCode?: string | null;
   expiresAt?: string | null;
 };
+export type FollowNoticeAction = "accept" | "decline" | "follow_back";
+export type FollowNoticeUpdate = { dismissed: true } | {
+  kind: "follow_request_approved";
+  readAt: string;
+  relationship: Relation;
+};
 async function call<T>(
   name: string,
   args: Record<string, unknown> = {},
@@ -150,6 +156,8 @@ export const socialApi = {
   act: (target: string, action: Action) =>
     call<void>("social_act", { p_target: target, p_action: action }),
   declineInvite: (id: string) => call<void>("social_decline_invite", { p_id: id }),
+  followNotice: (id: string, action: FollowNoticeAction) =>
+    call<FollowNoticeUpdate | null>("social_act_on_follow_notice", { p_id: id, p_action: action }),
   unreadCount: () => call<number>("social_unread_count"),
   inbox: (offset = 0) => observePeople(() => call<Notice[]>("social_inbox", { p_offset: offset }), notices => notices.map(n => n.actor)),
   read: (id: string | null) => call<void>("social_mark_read", { p_id: id }),

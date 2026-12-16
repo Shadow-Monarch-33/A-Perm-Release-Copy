@@ -57,6 +57,14 @@ begin
  perform set_config('request.jwt.claim.sub',sharer::text,true);
  perform public.social_act(viewer,'follow');
  perform set_config('request.jwt.claim.sub',viewer::text,true);
+ perform pg_temp.assert(public.social_friend_analytics('ShareProof') is null,
+   'crossed private follow requests must not open analytics');
+ perform public.social_act(sharer,'accept_follow');
+ perform pg_temp.assert(public.social_friend_analytics('ShareProof') is null,
+   'approving only one direction must not open analytics');
+ perform set_config('request.jwt.claim.sub',sharer::text,true);
+ perform public.social_act(viewer,'accept_follow');
+ perform set_config('request.jwt.claim.sub',viewer::text,true);
  perform pg_temp.assert(public.social_friend_analytics('ShareProof')='{"events":[]}', 'four solves must remain below the reporting threshold');
  perform set_config('request.jwt.claim.sub',sharer::text,true);
  perform public.sync_push(jsonb_build_array(jsonb_build_object('opId','week-5','kind','solve','mutation','create',
@@ -68,6 +76,11 @@ begin
  perform public.social_act(sharer,'unfollow');
  perform pg_temp.assert(public.social_friend_analytics('ShareProof') is null,'unfollow did not immediately revoke analytics');
  perform public.social_act(sharer,'follow');
+ perform pg_temp.assert(public.social_friend_analytics('ShareProof') is null,
+   'following a private friend again must not bypass a new request');
+ perform set_config('request.jwt.claim.sub',sharer::text,true);
+ perform public.social_act(viewer,'accept_follow');
+ perform set_config('request.jwt.claim.sub',viewer::text,true);
  perform pg_temp.assert(public.social_friend_analytics('ShareProof')=p,'reestablishing the mutual follow did not restore the permitted view');
  perform set_config('request.jwt.claim.sub',sharer::text,true);
  perform public.social_act(viewer,'block');

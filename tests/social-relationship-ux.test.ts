@@ -40,14 +40,19 @@ describe("shared social interactions",()=>{
     expect(workingRelation("a",server)).toBeUndefined();
     expect(server.relationship.following).toBe("pending");
   });
-  it("predicts mutual follow-back for pending or accepted incoming follows", () => {
-    const p = person("private", "private");
+  it("never accepts an incoming request or grants a private follow back optimistically", () => {
     for (const followsYou of ["pending", "accepted"] as const) {
+      const p = person("pal");
       p.relationship = { ...p.relationship, followsYou };
-      expect(predictRelationship(p, "follow")).toMatchObject({ following: "accepted", followsYou: "accepted", friend: "friends" });
+      expect(predictRelationship({ ...p, visibility: "private" }, "follow")).toMatchObject({ following: "pending", followsYou, friend: "none" });
+      expect(predictRelationship(p, "follow")).toMatchObject({
+        following: "accepted", followsYou, friend: followsYou === "accepted" ? "friends" : "none",
+      });
     }
-    p.relationship = { ...p.relationship, followsYou: "accepted", following: "accepted", friend: "friends", legacyFriend: false };
-    expect(predictRelationship(p, "unfollow")).toMatchObject({ following: "none", friend: "none" });
+    const established = person("pal", "private");
+    established.relationship = { ...established.relationship, followsYou: "accepted", following: "accepted", friend: "friends", legacyFriend: false };
+    expect(predictRelationship(established, "follow")).toEqual(established.relationship);
+    expect(predictRelationship(established, "unfollow")).toMatchObject({ following: "none", friend: "none" });
   });
   it("removing friendship and following affect independent axes",()=>{
     const p=person("pal");p.relationship={...p.relationship,friend:"friends",following:"accepted"};

@@ -28,14 +28,16 @@ export function useLoad<T>(key: string, load: () => Promise<T>, softRevision = 0
   });
   const [attempt, retry] = useState(0);
   const [value, set] = useState<{ key: string; data?: T; error?: string }>();
+  const mutation = useRef(0);
   useEffect(() => {
     let alive = true;
+    const started = mutation.current;
     void fn.current().then(
       (data) => {
-        if (alive) set({ key, data });
+        if (alive && mutation.current === started) set({ key, data });
       },
       (err) => {
-        if (alive) set({ key, error: errorText(err) });
+        if (alive && mutation.current === started) set({ key, error: errorText(err) });
       },
     );
     return () => {
@@ -47,6 +49,13 @@ export function useLoad<T>(key: string, load: () => Promise<T>, softRevision = 0
     previousData: value?.data,
     error: value?.key === key ? value.error : undefined,
     retry: () => retry((v) => v + 1),
+    // An action's confirmed response takes precedence over an older read
+    // until the caller requests a fresh snapshot.
+    updateData: (update: (data: T) => T) => {
+      ++mutation.current;
+      set(current => current?.key === key && current.data !== undefined
+        ? { key, data: update(current.data) } : current);
+    },
   };
 }
 export function LoadState({
@@ -281,7 +290,7 @@ export function RelationshipControls({
   const notice = kind?.startsWith("notice_");
   const blocked = kind === "blocked";
   if (blocked) buttons.push({ action:"unblock", label:"Unblock", confirm:"They’ll be able to interact with you again, subject to your privacy settings." });
-  else if (kind === "notice_follow" || kind === "incoming_follows") { if (r.followsYou === "pending") followRequest(); }
+  else if (kind === "incoming_follows") { if (r.followsYou === "pending") followRequest(); }
   else if (kind === "notice_friend" || kind === "incoming_friends") { if (r.friend === "received" || working) legacyFriendRequest(); }
   else if (kind === "notice_follower") follow();
   else if (kind === "outgoing_friends") buttons.push({ action:"cancel_friend", label:"Cancel request" });
