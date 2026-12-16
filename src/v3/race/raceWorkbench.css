@@ -624,3 +624,40 @@
     grid-template-rows: minmax(min-content, 1fr) auto;
   }
 }
+
+/* A joined Battle is a solve workspace, not another card inside the Race hub. */
+.v3-stage-container.v3-race-battle:has(> .v3-race-arena-wrap > .battle-page--arena) {
+  max-width: none;
+  padding: 6px clamp(20px, 3vw, 44px) clamp(18px, 3dvh, 30px);
+}
+
+.v3-race-battle .v3-race-arena-wrap > .battle-page--arena {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  gap: clamp(8px, 1.3dvh, 15px);
+}
+
+.v3-race-battle .battle-page--arena .battle-race-stage {
+  flex: 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  gap: clamp(8px, 1.3dvh, 15px);
+}
+
+@media (min-width: 768px) {
+  .v3-race-battle .v3-race-arena-wrap > .battle-page--arena:has(.battle-race-stage) {
+    min-height: calc(86dvh - var(--v3-dock-h) - 24px);
+  }
+
+  .v3-race-battle .battle-race-stage > :is(.battle-race-timer, .battle-waiting-timer) {
+    flex: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .v3-stage-container.v3-race-battle:has(> .v3-race-arena-wrap > .battle-page--arena) {
+    padding: 6px 12px 24px;
+  }
+}
