@@ -1,0 +1,15 @@
+# Individually reviewed history results: local/demo public anon JWT, test fixtures,
+# and browser-storage slot names. Do not add private keys or broad exclusions.
+1afa899723e97ce1b5bf2297ac8cb6a1cb151c92:src/data/localReset.ts:generic-api-key:32
+2540e33efcd416c6f7aa7fcd50e75901d9f24766:tests/release-config-gate.test.ts:generic-api-key:86
+2b50dce7fca5be6a73a92cc449487f85199aeca6:docs/ACCOUNTS_IMPLEMENTATION.md:jwt:91
+3f5adbbe7ea4f3df5f6acc70f9e501fe6dee1a12:tests/release-config-gate.test.ts:generic-api-key:114
+5965ed64268210b93adf4e1622ee6373fa3e2e93:docs/ACCOUNTS_IMPLEMENTATION.md:jwt:91
+5ce2391e3801fe1904486e62e153ad4d785f282e:tests/release-config-gate.test.ts:generic-api-key:114
+72f7de8dd5bdc59fac4fd6f38278e777da43e056:docs/ACCOUNTS_IMPLEMENTATION.md:jwt:91
+82706ae2ab50279468e383c6ca72a8d55e822d7f:tests/release-config-gate.test.ts:generic-api-key:114
+9c8a1f139622aa91f8e97f0576fea50116fa8e01:src/data/localReset.ts:generic-api-key:32
+b05b1c4d42199f17a69889a72e6d19d687de6c90:src/challenges/communityApi.ts:generic-api-key:27
+c025fd439b3fb262f01c4a068f413d89db7ea11c:src/challenges/communityApi.ts:generic-api-key:27
+cd2807924b29f4441aed401e7ba168741c3e1427:src/challenges/communityApi.ts:generic-api-key:27
+f1540b6de2c2c394c3bb71d9cb1d317da0d53e51:src/data/localReset.ts:generic-api-key:32
