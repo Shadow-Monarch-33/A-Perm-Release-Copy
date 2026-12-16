@@ -361,6 +361,12 @@ export default function Aperm3App() {
   const focusedRoute = useRef("");
   const focusRoute = location.pathname + (onSocialRoute ? location.search : "");
   useEffect(() => {
+    if (authModalOpen) {
+      // If the dialog opens before this route's heading gets its scheduled
+      // focus, let the dialog restore its opener rather than taking it back.
+      focusedRoute.current = focusRoute;
+      return;
+    }
     if (
       focusedRoute.current === focusRoute ||
       activity.hasActiveTimer ||
@@ -369,7 +375,6 @@ export default function Aperm3App() {
       optionsOpen ||
       drawerOpen ||
       nestedHistoryDialog ||
-      authModalOpen ||
       accountDrawerOpen
     ) {
       return;
