@@ -1,0 +1,35 @@
+/* A compact, fixed action rail leaves the notation a steady left reading edge. */
+@media (max-width: 767px) {
+  .v3-solve-page .v3-scramble-hero {
+    align-items: start;
+    gap: 4px;
+    padding: 4px 6px 4px 10px;
+    border-radius: 8px;
+  }
+
+  .v3-solve-page .v3-scramble-hero .v3-scramble-text {
+    align-self: center;
+    text-align: start;
+    font-size: clamp(14px, 4vw, 18px);
+    line-height: 1.6;
+    word-spacing: .06em;
+  }
+
+  .v3-solve-page .v3-scramble-phrase {
+    display: inline-block;
+    white-space: nowrap;
+    max-width: 100%;
+    margin-inline-end: .16em;
+  }
+
+  .v3-solve-page .v3-scramble-hero .v3-scramble-text.long-scramble,
+  .v3-solve-page .v3-scramble-hero.is-square1 .v3-scramble-text {
+    font-size: clamp(13px, 3.5vw, 16px);
+    line-height: 1.5;
+  }
+
+  .v3-solve-page .v3-scramble-actions {
+    border-inline-start: 1px solid var(--v3-line);
+    padding-inline-start: 3px;
+  }
+}

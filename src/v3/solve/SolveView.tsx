@@ -26,6 +26,14 @@ import { OfficialScrambleModal } from "../../components/OfficialScrambleModal";
 import { SolveStage } from "./SolveStage";
 import { HistoryDrawer } from "./HistoryDrawer";
 import "./square1Solve.css";
+import "./mobileScramble.css";
+
+// Short phrases keep the reading position easy to recover on a narrow screen.
+function ScramblePhrases({ scramble }: { scramble: string }) {
+  return scramble.split(/((?:\S+[ \t]+){3}\S+)/g).map((text, index) =>
+    index % 2 ? <span className="v3-scramble-phrase" key={index}>{text}</span> : text,
+  );
+}
 
 export function SolveView({
   visible,
@@ -280,7 +288,7 @@ export function SolveView({
                   ? scramble.split(/(\(\s*-?\d+\s*,\s*-?\d+\s*\)(?:[ \t]*\/)?)/g).map((chunk, i) =>
                     i % 2 ? <span className="square1-move" key={i}>{chunk}</span> : chunk,
                   )
-                  : scramble}
+                  : isLongScramble ? scramble : <ScramblePhrases scramble={scramble} />}
           </div>
           <div className="v3-scramble-actions">
             <button
