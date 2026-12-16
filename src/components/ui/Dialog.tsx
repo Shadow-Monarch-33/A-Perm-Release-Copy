@@ -143,10 +143,13 @@ export function Dialog({
       tabIndex={-1}
       onKeyDown={(e) => trapTabKeyInContainer(e, dialogRef.current)}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         dismiss(false);
       }}
-      onClose={() => {
+      onClose={(event) => {
+        // React propagates close from nested dialogs; only this dialog owns its state.
+        if (event.target !== event.currentTarget) return;
         if (wasOpenRef.current) {
           wasOpenRef.current = false;
           onCloseRef.current();

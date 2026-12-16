@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Solve } from "../data/solves";
 import { formatTime } from "../core/timer";
 import { effectiveResult, type Penalty } from "../core/penalties";
@@ -19,6 +19,7 @@ export function History({
   onDialog,
   setPenalty,
   activeSessionName,
+  animateDeletion = false,
 }: {
   host?: HTMLDivElement | null;
   setPenalty: (id: string, penalty: Penalty) => Promise<unknown>;
@@ -29,11 +30,47 @@ export function History({
   clear: () => Promise<void>;
   onDialog: (open: boolean) => void;
   activeSessionName?: string;
+  animateDeletion?: boolean;
 }) {
   const [target, setTarget] = useState<Solve | "all" | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
   const pointerCloseRef = useRef(false);
   const coordinator = useOptionalInputCoordinator();
+
+  const historyRef = useRef<HTMLElement>(null);
+  const positions = useRef(new Map<string, number>());
+  const previousCount = useRef(solves.length);
+
+  useLayoutEffect(() => {
+    if (!animateDeletion) return;
+    const panel = historyRef.current;
+    if (!panel) return;
+    const removed = solves.length < previousCount.current;
+    previousCount.current = solves.length;
+    const rows = [...panel.querySelectorAll<HTMLElement>("[data-history-solve-id]")];
+    const next = new Map(rows.map((row) => [row.dataset.historySolveId!, row.offsetTop]));
+    const motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (removed && motion && panel.getClientRects().length) {
+      for (const row of rows) {
+        const id = row.dataset.historySolveId!;
+        const old = positions.current.get(id);
+        if (old === undefined) continue;
+        const animation = row.getAnimations().find((animation) => animation.id === "solve-history-shift");
+        const existing = animation ? parseFloat(getComputedStyle(row).translate.split(" ")[1] ?? "0") || 0 : 0;
+        animation?.cancel();
+        const distance = old - next.get(id)! + existing;
+        if (Math.abs(distance) >= 1) {
+          row.animate([{ translate: `0 ${distance}px` }, { translate: "0 0" }],
+            { duration: 150, easing: "ease-out", id: "solve-history-shift" });
+        }
+      }
+      if (!rows.length) panel.querySelector(".history-status")?.animate(
+        [{ opacity: 0, translate: "0 -4px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 150, easing: "ease-out" },
+      );
+    }
+    positions.current = next;
+  }, [animateDeletion, solves]);
 
   useEffect(() => {
     onDialog(Boolean(target));
@@ -54,7 +91,7 @@ export function History({
   if (host === null) return null;
 
   const content = (
-    <section className="history" aria-labelledby="history-title">
+    <section ref={historyRef} className="history" aria-labelledby="history-title">
       <div className="section-line">
         <div className="history-heading">
           <h2 id="history-title" tabIndex={-1}>
@@ -89,7 +126,7 @@ export function History({
             const penaltyType =
               res.label === "DNF" ? "dnf" : res.added > 0 ? "plus2" : "none";
             return (
-              <li key={s.id} className="solve-card">
+              <li key={s.id} className="solve-card" data-history-solve-id={s.id}>
                 <div className="solve-card-content">
                   <div className="solve-primary-row">
                     <strong className={`solve-time-text penalty-${penaltyType}`}>
@@ -184,7 +221,7 @@ export function History({
         onRestoreFocus={(_origin, pointerBackdrop) => {
           const pointer = pointerCloseRef.current || pointerBackdrop;
           pointerCloseRef.current = false;
-          if (pointer) {
+          if (pointer && !animateDeletion) {
             return focusTimerSurface(coordinator, "solo-timer");
           }
           return false;
@@ -213,6 +250,14 @@ export function History({
             onClick={async (e) => {
               pointerCloseRef.current = isPointerActivation(e);
               const selected = target;
+              // Take the first visible snapshot even if the drawer was closed
+              // when the last solve was recorded.
+              if (animateDeletion && historyRef.current) {
+                positions.current = new Map(
+                  [...historyRef.current.querySelectorAll<HTMLElement>("[data-history-solve-id]")]
+                    .map((row) => [row.dataset.historySolveId!, row.offsetTop]),
+                );
+              }
               close();
               if (selected === "all") await clear();
               else if (selected) await remove(selected.id);

@@ -94,6 +94,7 @@ export function HistoryDrawer({
           onDialog={onNestedDialog}
           setPenalty={onSetPenalty}
           activeSessionName={activeSessionName}
+          animateDeletion
         />
       </div>
     </Dialog>
