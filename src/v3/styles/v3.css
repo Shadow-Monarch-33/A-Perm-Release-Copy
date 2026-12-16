@@ -210,7 +210,7 @@
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 2px;
   border: 0;
   background: transparent;
   color: var(--v3-ink);
@@ -234,11 +234,12 @@
   height: auto;
 }
 
-/* The upper corner follows the slanted wordmark and the mint cube sticker. */
+/* Match the mark’s slant and tuck the Beta tag against the painted letters. */
 .v3-brand-beta {
-  align-self: flex-start;
-  margin-top: 2px;
-  padding: 3px 6px;
+  align-self: center;
+  margin-inline-start: -5px;
+  margin-block-start: -6px;
+  padding: 3px 5px;
   color: var(--v3-green);
   background: var(--v3-green-soft);
   clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
@@ -250,8 +251,8 @@
 }
 
 @media (max-width: 1023px) {
-  .v3-brand-btn { gap: 3px; }
-  .v3-brand-beta { margin-top: 0; padding: 2px 4px; font-size: 9px; }
+  .v3-brand-btn { gap: 1px; }
+  .v3-brand-beta { margin-inline-start: -3px; margin-block-start: -4px; padding: 2px 4px; font-size: 9px; }
 }
 
 .beta-lesson-closed {
