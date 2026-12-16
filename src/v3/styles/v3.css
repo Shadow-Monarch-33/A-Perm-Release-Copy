@@ -269,12 +269,16 @@
 }
 
 .v3-learn-soon {
+  --learn-topbar-height: var(--v3-dock-h);
+  --learn-edge-space: clamp(12px, 5vh, 24px);
   display: grid;
   flex: 1 0 auto;
   grid-template-rows: minmax(44px, 1fr) auto minmax(44px, 1fr);
   justify-items: center;
   gap: clamp(12px, 2.5vh, 20px);
-  padding: 24px;
+  padding-inline: clamp(14px, 4vw, 24px);
+  /* Offset the header so the headline sits at the full viewport midpoint. */
+  padding-block: var(--learn-edge-space) calc(var(--learn-edge-space) + var(--learn-topbar-height));
   text-align: center;
 }
 
@@ -282,15 +286,15 @@
   align-self: end;
   margin: 0;
   color: var(--v3-muted);
-  font: 600 0.8125rem/1.2 var(--v3-font-mono);
-  letter-spacing: 0.12em;
+  font: 600 clamp(1rem, 2vw, 1.375rem)/1.2 var(--v3-font-mono);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .v3-learn-soon h1 {
   margin: 0;
   color: var(--v3-ink);
-  font: 700 clamp(2.625rem, 8vw, 5.5rem)/1.05 var(--v3-font-display);
+  font: 700 clamp(2.875rem, 9vw, 7rem)/1.05 var(--v3-font-display);
   letter-spacing: -0.055em;
 }
 
@@ -304,7 +308,8 @@
 
 @media (max-width: 767px) {
   .v3-learn-soon {
-    margin-block-end: calc(var(--v3-mobile-nav-h) + env(safe-area-inset-bottom));
+    --learn-topbar-height: 48px;
+    --learn-edge-space: max(clamp(12px, 5vh, 24px), calc(var(--v3-mobile-nav-h) + env(safe-area-inset-bottom) - var(--learn-topbar-height)));
   }
 }
 

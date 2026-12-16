@@ -1,4 +1,6 @@
 import { X } from "lucide-react";
+import { useRef } from "react";
+import { isPointerActivation } from "../../input/focus";
 import type { Solve } from "../../data/solves";
 import type { Penalty } from "../../core/penalties";
 import { statistics, formatStatistic } from "../../core/statistics";
@@ -8,6 +10,7 @@ import { History } from "../../components/History";
 export function HistoryDrawer({
   open,
   onClose,
+  onRestoreFocus,
   solves,
   loading,
   locked,
@@ -19,6 +22,7 @@ export function HistoryDrawer({
 }: {
   open: boolean;
   onClose: () => void;
+  onRestoreFocus: (pointerDismissal: boolean) => boolean;
   solves: Solve[];
   loading: boolean;
   locked: boolean;
@@ -29,11 +33,17 @@ export function HistoryDrawer({
   onNestedDialog: (open: boolean) => void;
 }) {
   const stats = statistics(solves);
+  const pointerClose = useRef(false);
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
+      onRestoreFocus={(_origin, pointerBackdrop) => {
+        const pointer = pointerClose.current || pointerBackdrop;
+        pointerClose.current = false;
+        return onRestoreFocus(pointer);
+      }}
       ariaLabelledBy="v3-history-drawer-title"
       className="v3-drawer"
     >
@@ -50,7 +60,10 @@ export function HistoryDrawer({
           type="button"
           className="v3-icon-btn"
           aria-label="Close session drawer"
-          onClick={onClose}
+          onClick={(event) => {
+            pointerClose.current = isPointerActivation(event);
+            onClose();
+          }}
         >
           <X size={18} />
         </button>

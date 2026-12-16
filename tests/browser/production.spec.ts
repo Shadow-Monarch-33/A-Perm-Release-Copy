@@ -55,6 +55,54 @@ test("production scramble worker and persistent solve work without loading lesso
   expect(errors).toEqual([]);
 });
 
+test("Space times a solve after pointer-opened History, while keyboard History restores its trigger", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#/solve");
+  const timer = page.locator("#timer");
+  const history = page.getByTestId("v3-open-history-btn");
+  const drawer = page.getByRole("dialog", { name: "Main Session", exact: true });
+  const close = drawer.getByRole("button", { name: "Close session drawer" });
+  await expect(timer).toHaveAttribute("data-timer-ready", "true");
+
+  await history.click();
+  await expect(drawer).toBeVisible();
+  await close.click();
+  await expect(drawer).toBeHidden();
+  await page.keyboard.down("Space");
+  await expect(timer).toHaveAttribute("data-phase", "ready");
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveAttribute("data-phase", "running");
+  await page.keyboard.press("Space");
+  await expect(timer).toHaveAttribute("data-phase", "stopped");
+  await expect(drawer).toBeHidden();
+  await expect(history).toHaveAccessibleName("Solve History (1 solves)");
+  await expect(timer).toHaveAttribute("data-timer-ready", "true");
+
+  const stats = page.getByTestId("v3-baseline-strip");
+  await stats.click();
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(timer).toBeFocused();
+
+  await history.click();
+  await expect(drawer).toBeVisible();
+  await page.mouse.click(8, 300);
+  await expect(drawer).toBeHidden();
+  await expect(timer).toBeFocused();
+
+  await history.focus();
+  await page.keyboard.press("Space");
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(history).toBeFocused();
+  await expect(history).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Space");
+  await expect(drawer).toBeVisible();
+  await expect(timer).toHaveAttribute("data-phase", "stopped");
+});
+
 test("practice keeps its case diagram and notation if the optional viewer chunk cannot load", async ({ page }) => {
   await page.route("**/CubeViewer-*.js", (route) => route.abort());
   await page.goto("/#/v2/practice/recall");
@@ -132,7 +180,7 @@ test('production /#/dev/primitives redirects to /#/solve or /#/timer and never r
   await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
 });
 
-for (const viewport of [{ width: 320, height: 640 }, { width: 1440, height: 900 }]) {
+for (const viewport of [{ width: 320, height: 640 }, { width: 640, height: 360 }, { width: 1440, height: 900 }]) {
   for (const colorScheme of ["light", "dark"] as const) {
     test("beta Learn is centered and links to Train at " + viewport.width + "px in " + colorScheme, async ({ page }, info) => {
       await page.setViewportSize(viewport);
@@ -156,8 +204,10 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1440, height: 900 
         const button = heading.nextElementSibling!.getBoundingClientRect();
         return {
           xOff: Math.abs((title.left + title.right) / 2 - (workspace.left + workspace.right) / 2),
-          yOff: Math.abs((title.top + title.bottom) / 2 - (workspace.top + mobileNavTop) / 2),
+          yOff: Math.abs((title.top + title.bottom) / 2 - window.innerHeight / 2),
           fontSize: parseFloat(getComputedStyle(heading).fontSize),
+          headlineHeight: title.height,
+          labelFontSize: parseFloat(getComputedStyle(heading.previousElementSibling!).fontSize),
           buttonHeight: button.height,
           buttonBottom: button.bottom,
           visibleBottom: mobileNavTop,
@@ -169,7 +219,9 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1440, height: 900 
         return Math.max(xOff, yOff);
       }).toBeLessThanOrEqual(2);
       const layout = await readLayout();
-      expect(layout.fontSize).toBeGreaterThanOrEqual(viewport.width < 768 ? 40 : 80);
+      expect(layout.fontSize).toBeGreaterThanOrEqual(viewport.width < 768 ? 46 : 110);
+      expect(layout.headlineHeight).toBeLessThanOrEqual(layout.fontSize * 1.1);
+      expect(layout.labelFontSize).toBeGreaterThanOrEqual(viewport.width < 768 ? 16 : 20);
       expect(layout.buttonHeight).toBeGreaterThanOrEqual(44);
       expect(layout.buttonBottom).toBeLessThan(layout.visibleBottom);
       expect(layout.scrollWidth).toBeLessThanOrEqual(viewport.width);

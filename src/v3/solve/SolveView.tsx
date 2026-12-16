@@ -1,5 +1,5 @@
 import type { PendingEventId } from "../../core/events";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Check,
   Copy,
@@ -128,6 +128,7 @@ export function SolveView({
 }) {
   const [copied, setCopied] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const historyOpenedWithPointer = useRef(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const coordinator = useOptionalInputCoordinator();
@@ -149,13 +150,18 @@ export function SolveView({
     onDrawerOpenChange(next);
   }
 
+  function openHistory(event: { detail: number }) {
+    historyOpenedWithPointer.current = isPointerActivation(event);
+    setDrawer(true);
+  }
+
   function setOptions(next: boolean) {
     setOptionsOpen(next);
     onOptionsOpenChange(next);
   }
 
   function focusSolveTimer() {
-    focusTimerSurface(coordinator, "solo-timer");
+    return focusTimerSurface(coordinator, "solo-timer");
   }
 
   function focusAfterPointerClick(event: { detail: number }) {
@@ -245,8 +251,10 @@ export function SolveView({
             className="v3-pill-btn v3-history-trigger-btn"
             disabled={locked}
             aria-label={`Solve History (${sessionSolves.length} solves)`}
+            aria-haspopup="dialog"
+            aria-expanded={drawerOpen}
             data-testid="v3-open-history-btn"
-            onClick={() => setDrawer(true)}
+            onClick={openHistory}
           >
             <HistoryIcon size={15} aria-hidden="true" />
             <span className="v3-history-trigger-label">Solve History</span>
@@ -329,7 +337,9 @@ export function SolveView({
               type="button"
               className="v3-baseline-strip"
               disabled={locked}
-              onClick={() => setDrawer(true)}
+              onClick={openHistory}
+              aria-haspopup="dialog"
+              aria-expanded={drawerOpen}
               data-testid="v3-baseline-strip"
               aria-label="Session personal best, Ao5, and Ao12. Open solve history."
             >
@@ -379,6 +389,12 @@ export function SolveView({
       <HistoryDrawer
         open={drawerOpen}
         onClose={() => setDrawer(false)}
+        onRestoreFocus={(pointerDismissal) => {
+          // A pointer visit is a detour from timing; keyboard dialogs keep their normal focus return.
+          const pointer = pointerDismissal || historyOpenedWithPointer.current;
+          historyOpenedWithPointer.current = false;
+          return visible && pointer && focusSolveTimer();
+        }}
         solves={sessionSolves}
         loading={historyLoading}
         locked={locked}
