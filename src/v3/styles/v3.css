@@ -59,6 +59,14 @@
   --v3-blue: #1a4fb2;
   --v3-blue-soft: #e5edfb;
 
+  /* Activity glyphs keep the same palette on light and dark surfaces. */
+  --v3-presence-online: #34d399;
+  --v3-presence-idle: #fbbf24;
+  --v3-presence-away: #60a5fa;
+  --v3-presence-dnd: #f87171;
+  --v3-presence-neutral: #9096a1;
+  --v3-presence-automatic: #414754;
+
   /* Map existing shared components cleanly into the Chalk Mat palette */
   --bg: var(--v3-canvas);
   --surface: var(--v3-surface);
@@ -5908,11 +5916,11 @@
   border: 2px solid var(--v3-surface);
 }
 
-:is(.v3-topbar-activity-dot, .v3-profile-activity-dot) { background: var(--v3-muted); }
-:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="online"] { background: var(--v3-green); }
-:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="idle"] { background: var(--v3-amber); }
-:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="away"] { background: var(--v3-blue); }
-:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="dnd"] { background: var(--v3-red); }
+:is(.v3-topbar-activity-dot, .v3-profile-activity-dot) { background: var(--v3-presence-neutral); }
+:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="online"] { background: var(--v3-presence-online); }
+:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="idle"] { background: var(--v3-presence-idle); }
+:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="away"] { background: var(--v3-presence-away); }
+:is(.v3-topbar-activity-dot, .v3-profile-activity-dot)[data-activity="dnd"] { background: var(--v3-presence-dnd); }
 
 /* Presence has a shape as well as a color. Online and Offline stay circular. */
 .v3-shell .v3-presence-mark[data-mode="automatic"] {

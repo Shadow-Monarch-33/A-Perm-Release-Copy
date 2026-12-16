@@ -137,4 +137,34 @@ test("Account quietly syncs, shows offline, and only offers Retry for a connecti
     await expect(drawer).toHaveCount(0);
     await expect(accountButton).toBeVisible();
   }
+
+  // Verify actual rendered menu and topbar layers keep strong, identical colors.
+  const rgb = {
+    online: "rgb(52, 211, 153)",
+    idle: "rgb(251, 191, 36)",
+    away: "rgb(96, 165, 250)",
+    offline: "rgb(144, 150, 161)",
+  };
+  const presence = page.getByTestId("v3-profile-activity-trigger");
+  for (const theme of ["light", "dark"]) {
+    if (await page.locator("html").getAttribute("data-theme") !== theme) {
+      await page.getByTestId("v3-topbar-account-btn").click();
+      await page.getByTestId("v3-theme-toggle").click();
+      await page.keyboard.press("Escape");
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await presence.click();
+    const menu = page.getByRole("group", { name: "Choose activity" });
+    for (const [mode, color] of Object.entries(rgb)) {
+      await expect(page.locator(`.v3-topbar-activity-dot[data-activity="${mode}"]`)).toHaveCSS("background-color", color);
+      if (mode !== "offline") {
+        await expect(menu.locator(`.v3-presence-mark[data-mode="${mode}"]`)).toHaveCSS("background-color", color);
+      }
+    }
+    await expect(menu.locator('.v3-presence-mark[data-mode="automatic"]')).toHaveCSS("background-color", "rgb(65, 71, 84)");
+    await expect(menu.locator('.v3-presence-mark[data-mode="invisible"]')).toHaveCSS("border-top-color", rgb.offline);
+    await menu.getByRole("button", { name: /^Away/ }).click();
+    await expect(presence).toHaveAccessibleName("Change activity, currently Away");
+    await expect(presence.locator(".v3-presence-mark")).toHaveCSS("background-color", rgb.away);
+  }
 });
