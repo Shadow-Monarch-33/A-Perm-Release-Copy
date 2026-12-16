@@ -106,7 +106,19 @@ export function RaceTimer({
     onRelease: timer.controls.release,
     onCancelPreStart: timer.controls.cancelPreStart,
     onCancelAttempt: timer.controls.cancel,
-    onEscape: onEscapePress,
+    onEscape: () => {
+      if (mode === "battle" && (
+        timer.state.phase === "arming" ||
+        timer.state.phase === "ready" ||
+        timer.state.phase === "inspection-start"
+      )) {
+        // Escape drops InputProvider's key owner. Release the timer's hold as
+        // well, like Solve, without cancelling an active inspection or solve.
+        timer.controls.cancelPreStart();
+        return;
+      }
+      onEscapePress?.();
+    },
     onWakeTick: timer.controls.tick,
   });
 
