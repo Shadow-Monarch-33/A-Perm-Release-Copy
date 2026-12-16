@@ -1,3 +1,4 @@
+import { readBoundedRequestText } from "./requestBody";
 import type { WorkerEnv } from "./cfTypes";
 import { RoomDurableObject } from "./RoomDurableObject";
 import { CommunityDurableObject } from "./CommunityDurableObject";
@@ -138,8 +139,8 @@ export default {
           env,
         );
       }
-      const rawBody = await request.text();
-      if (rawBody.length > 2048) {
+      const rawBody = await readBoundedRequestText(request, 2048);
+      if (rawBody === null) {
         return withCors(
           Response.json(
             { error: "PAYLOAD_TOO_LARGE", message: "Request body too large." },
@@ -151,7 +152,11 @@ export default {
       }
       let parsed: Record<string, unknown> = {};
       try {
-        parsed = rawBody ? (JSON.parse(rawBody) as Record<string, unknown>) : {};
+        const input: unknown = rawBody ? JSON.parse(rawBody) : {};
+        if (!input || typeof input !== "object" || Array.isArray(input)) {
+          throw new TypeError("Expected a JSON object.");
+        }
+        parsed = input as Record<string, unknown>;
       } catch {
         return withCors(
           Response.json(
@@ -212,8 +217,8 @@ export default {
           env,
         );
       }
-      const body = await request.text();
-      if (body.length > 2048) {
+      const body = await readBoundedRequestText(request, 2048);
+      if (body === null) {
         return withCors(
           Response.json(
             { error: "PAYLOAD_TOO_LARGE", message: "Request body too large." },
@@ -255,8 +260,8 @@ export default {
           env,
         );
       }
-      const rawBody = await request.text();
-      if (rawBody.length > 4096) {
+      const rawBody = await readBoundedRequestText(request, 4096);
+      if (rawBody === null) {
         return withCors(
           Response.json({ error: "PAYLOAD_TOO_LARGE", message: "Request body too large." }, { status: 413 }),
           origin,

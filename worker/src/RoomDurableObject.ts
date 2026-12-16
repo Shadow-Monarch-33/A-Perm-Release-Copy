@@ -292,11 +292,15 @@ export class RoomDurableObject {
       return;
     }
 
+    if ((typeof message === "string" ? message.length : message.byteLength) > MAX_PAYLOAD_BYTES) {
+      this.sendError(ws, "PAYLOAD_TOO_LARGE", "Message exceeds size limit.");
+      return;
+    }
     const text =
       typeof message === "string"
         ? message
         : new TextDecoder().decode(message);
-    if (text.length > MAX_PAYLOAD_BYTES) {
+    if (typeof message === "string" && new TextEncoder().encode(text).byteLength > MAX_PAYLOAD_BYTES) {
       this.sendError(ws, "PAYLOAD_TOO_LARGE", "Message exceeds size limit.");
       return;
     }
