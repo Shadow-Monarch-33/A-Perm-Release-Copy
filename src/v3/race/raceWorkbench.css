@@ -661,3 +661,33 @@
     padding: 6px 12px 24px;
   }
 }
+
+/* Keep the room behind the same fullscreen surface used by Solve. Hidden
+   controls keep their geometry but cannot receive a keyboard or pointer hit. */
+.v3-race-battle .battle-page--arena:has(.timer-area.immersive-timer) > :not(.battle-race-stage),
+.v3-race-battle .battle-race-stage:has(.timer-area.immersive-timer) > :not(.battle-race-timer) {
+  visibility: hidden;
+}
+
+@media (min-width: 1000px) {
+  .v3-stage-container.v3-race-battle:has(> .v3-race-subnav) {
+    max-width: none;
+    padding-inline: clamp(20px, 3vw, 44px);
+    grid-template-columns: clamp(220px, 19vw, 310px) minmax(0, 1fr);
+    column-gap: clamp(18px, 2vw, 34px);
+  }
+
+  .v3-race-battle > .v3-race-subnav {
+    gap: 12px;
+  }
+
+  .v3-race-battle .v3-race-subnav .v3-pill-row {
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .v3-race-battle .v3-race-subnav .v3-filter-pill {
+    min-height: clamp(44px, 5dvh, 52px);
+    padding-inline: 12px;
+  }
+}

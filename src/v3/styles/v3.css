@@ -1078,17 +1078,17 @@
 
 /* Route transitions give the main canvas its own stacking context. Keep its
    fixed timer above the topbar and mobile dock without waiting for their fade. */
-.v3-shell .v3-main:has(.v3-solve-stage[data-immersive="true"]) {
+.v3-shell .v3-main:has(.timer-area.immersive-timer) {
   z-index: 40;
 }
 
 /* Full-viewport timer, including the hold that precedes inspection. */
-.v3-shell .v3-solve-page .timer-area.immersive-timer,
-.v3-shell .v3-solve-page .timer-area.immersive-timer:focus,
-.v3-shell .v3-solve-page .timer-area.immersive-timer:focus-visible,
-.v3-shell .v3-solve-page .timer-area.immersive-timer.arming,
-.v3-shell .v3-solve-page .timer-area.immersive-timer.ready,
-.v3-shell .v3-solve-page .timer-area.immersive-timer.inspection {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer,
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer:focus,
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer:focus-visible,
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer.arming,
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer.ready,
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer.inspection {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -1101,48 +1101,50 @@
   border: 0;
   border-radius: 0;
   margin: 0;
-  padding: 24px;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
+  touch-action: none;
   transition: none;
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer .timer-digits.immersive-digits {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer .timer-digits.immersive-digits {
   font-size: clamp(5rem, 20vw, 13.5rem);
   font-weight: 600;
   line-height: 1;
   color: var(--v3-ink);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer.inspection-start .timer-digits.minutes {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer.inspection-start .timer-digits.minutes {
   font-size: clamp(2.4rem, 13vw, 11rem);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer.ready .timer-digits {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer.ready .timer-digits {
   color: var(--v3-green);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer[data-inspection-tone="normal"] .timer-digits {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer[data-inspection-tone="normal"] .timer-digits {
   color: var(--v3-green);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer[data-inspection-tone="late"] .timer-digits {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer[data-inspection-tone="late"] .timer-digits {
   color: var(--v3-red);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer.arming[data-inspection-tone="normal"] .timer-digits {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer.arming[data-inspection-tone="normal"] .timer-digits {
   color: var(--v3-muted);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer.arming[data-inspection-tone="late"]:not(.plus, .dnf) .timer-digits {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer.arming[data-inspection-tone="late"]:not(.plus, .dnf) .timer-digits {
   opacity: .78;
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer .timer-digits.hidden-time {
+.v3-shell :is(.v3-solve-page, .v3-race-battle) .timer-area.immersive-timer .timer-digits.hidden-time {
   color: var(--v3-muted);
   font-size: clamp(2.5rem, 9vw, 5.5rem);
 }
