@@ -228,8 +228,14 @@ test("Solve inspection shares the green-to-red countdown without changing penalt
   await expect(timer).toHaveAttribute("data-inspection-tone","late");
   await expect(digits).toHaveText("6");
   await expect(digits).toHaveCSS("color", "rgb(248, 113, 113)");
+  await page.keyboard.down("Space");
+  await expect(timer).toHaveAttribute("data-phase", "arming");
+  await expect(digits).toHaveCSS("opacity", "0.78");
   await page.clock.fastForward(6_050);
+  await expect(timer).toHaveAttribute("data-phase", "ready");
   await expect(digits).toHaveText("+2");
+  await expect(digits).toHaveCSS("color", "rgb(248, 113, 113)");
+  await expect(digits).toHaveCSS("opacity", "1");
   await page.clock.fastForward(2_000);
   await expect(digits).toHaveText("DNF");
 });

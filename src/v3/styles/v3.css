@@ -1066,7 +1066,13 @@
   container-type: normal;
 }
 
-/* Full-viewport immersive solve & inspection overlay */
+/* Route transitions give the main canvas its own stacking context. Keep its
+   fixed timer above the topbar and mobile dock without waiting for their fade. */
+.v3-shell .v3-main:has(.v3-solve-stage[data-immersive="true"]) {
+  z-index: 40;
+}
+
+/* Full-viewport timer, including the hold that precedes inspection. */
 .v3-shell .v3-solve-page .timer-area.immersive-timer,
 .v3-shell .v3-solve-page .timer-area.immersive-timer:focus,
 .v3-shell .v3-solve-page .timer-area.immersive-timer:focus-visible,
@@ -1102,8 +1108,8 @@
   color: var(--v3-ink);
 }
 
-.v3-shell .v3-solve-page .timer-area.immersive-timer.arming .timer-digits {
-  color: var(--v3-amber);
+.v3-shell .v3-solve-page .timer-area.immersive-timer.inspection-start .timer-digits.minutes {
+  font-size: clamp(2.4rem, 13vw, 11rem);
 }
 
 .v3-shell .v3-solve-page .timer-area.immersive-timer.ready .timer-digits {
@@ -1116,6 +1122,14 @@
 
 .v3-shell .v3-solve-page .timer-area.immersive-timer[data-inspection-tone="late"] .timer-digits {
   color: var(--v3-red);
+}
+
+.v3-shell .v3-solve-page .timer-area.immersive-timer.arming[data-inspection-tone="normal"] .timer-digits {
+  color: var(--v3-muted);
+}
+
+.v3-shell .v3-solve-page .timer-area.immersive-timer.arming[data-inspection-tone="late"]:not(.plus, .dnf) .timer-digits {
+  opacity: .78;
 }
 
 .v3-shell .v3-solve-page .timer-area.immersive-timer .timer-digits.hidden-time {

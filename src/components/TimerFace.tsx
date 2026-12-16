@@ -39,6 +39,7 @@ export function TimerFace({
   hideRunningTime,
   warnings,
   stoppedResult,
+  inspectionHoldResult,
   surfaceRef,
   embedded = false,
 }: {
@@ -51,13 +52,17 @@ export function TimerFace({
   hideRunningTime: boolean;
   warnings: boolean;
   stoppedResult?: string;
+  inspectionHoldResult?: string;
   embedded?: boolean;
   surfaceRef?: RefObject<HTMLDivElement | null>;
 }) {
   const mini = useContext(V3TimerAppearance) && (embedded || kind === "execution");
   const inspecting = isInspecting(state);
+  const isHoldingForInspection =
+    state.phase === "inspection-start" && inspectionHoldResult !== undefined;
   const isImmersive =
-    !mini && kind === "solve" && (inspecting || state.phase === "running");
+    !mini && kind === "solve" &&
+    (isHoldingForInspection || inspecting || state.phase === "running");
   const activePointerRef = useRef<number | null>(null);
   const phaseRef = useRef(state.phase);
   phaseRef.current = state.phase;
@@ -107,7 +112,7 @@ export function TimerFace({
       : state.inspectionElapsed >= 15000
         ? "plus"
         : "";
-  const value = inspecting
+  const value = isHoldingForInspection ? inspectionHoldResult : inspecting
     ? state.inspectionElapsed >= 17000
       ? "DNF"
       : state.inspectionElapsed >= 15000
@@ -149,7 +154,9 @@ export function TimerFace({
       data-inspection-tone={inspecting ? (state.inspectionElapsed >= INSPECTION_ALERT_MS ? "late" : "normal") : undefined}
       role="button"
       tabIndex={0}
-      aria-label={`${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or Enter when focused, or press and hold here, release when ready, then press to stop.`}
+      aria-label={isHoldingForInspection
+        ? `Solve timer. ${value}. Release to inspect, or press Escape to cancel.`
+        : `${kind === "execution" ? "Execution" : "Solve"} timer. Hold Space or Enter when focused, or press and hold here, release when ready, then press to stop.`}
       aria-disabled={!enabled && state.phase !== "running"}
       onPointerDown={(e) => {
         if (e.pointerType === "mouse" && e.button !== 0) return;

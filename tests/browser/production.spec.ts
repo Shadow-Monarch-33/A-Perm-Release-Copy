@@ -116,10 +116,45 @@ async function setSolveInspection(page: Page, enabled: boolean) {
   await settings.getByRole("button", { name: "Close settings" }).click();
 }
 
-test("Solve inspection waits for Space release and a cancelled hold never starts it", async ({ page }) => {
+async function expectInspectionHoldOverlay(page: Page, result: string) {
+  const timer = page.locator("#timer");
+  const digits = timer.getByTestId("timer-digits");
+  await expect(timer).toHaveAttribute("data-phase", "inspection-start");
+  await expect(timer).toHaveAttribute("data-immersive", "true");
+  await expect(digits).toHaveText(result);
+  await expect(timer.locator(".timer-status")).toHaveText("Release to inspect");
+  await expect(timer.locator(".timer-status")).toHaveClass(/sr-only/);
+  await expect(timer.locator(".timer-hint")).toHaveCount(0);
+  const geometry = await timer.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const value = el.querySelector(".timer-digits")!.getBoundingClientRect();
+    const corners = [[1, 1], [innerWidth - 2, 1], [1, innerHeight - 2], [innerWidth - 2, innerHeight - 2]];
+    return {
+      overlay: rect.toJSON(),
+      value: value.toJSON(),
+      viewport: [innerWidth, innerHeight],
+      uncovered: corners.flatMap(([x, y]) => {
+        const target = document.elementFromPoint(x, y);
+        return el.contains(target) ? [] : [`${x},${y}: ${target?.outerHTML.slice(0, 240)}`];
+      }),
+    };
+  });
+  const { overlay, value, viewport: [width, height] } = geometry;
+  expect(overlay.x).toBeCloseTo(0, 0);
+  expect(overlay.y).toBeCloseTo(0, 0);
+  expect(overlay.width).toBeCloseTo(width, 0);
+  expect(overlay.height).toBeCloseTo(height, 0);
+  expect(value.left).toBeGreaterThanOrEqual(0);
+  expect(value.right).toBeLessThanOrEqual(width);
+  expect(geometry.uncovered).toEqual([]);
+}
+
+test("Solve inspection holds the previous time fullscreen until Space release", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/#/solve");
   const timer = page.locator("#timer");
+  const digits = timer.getByTestId("timer-digits");
   await expect(timer).toHaveAttribute("data-timer-ready", "true");
   await setSolveInspection(page, true);
   await timer.focus();
@@ -132,21 +167,47 @@ test("Solve inspection waits for Space release and a cancelled hold never starts
 
   await page.keyboard.down("Space");
   await page.waitForTimeout(1100);
-  await expect(timer).toHaveAttribute("data-phase", "inspection-start");
-  await expect(timer).toHaveAttribute("data-immersive", "false");
-  await expect(timer.getByTestId("timer-digits")).toHaveText("0.00");
-  await expect(timer.getByText("Release to inspect", { exact: true })).toBeVisible();
+  await expectInspectionHoldOverlay(page, "0.00");
   await page.keyboard.up("Space");
   await expect(timer).toHaveAttribute("data-phase", "inspecting");
-  await expect(timer.getByTestId("timer-digits")).toHaveText("15");
+  await expect(digits).toHaveText("15");
+  await expect(digits).toHaveCSS("color", "rgb(52, 211, 153)");
 
   await page.keyboard.down("Space");
+  await expect(timer).toHaveAttribute("data-phase", "arming");
+  await expect(digits).toHaveCSS("color", "rgb(144, 150, 161)");
   await expect(timer).toHaveAttribute("data-phase", "ready");
+  await expect(digits).toHaveCSS("color", "rgb(52, 211, 153)");
   await page.keyboard.up("Space");
   await expect(timer).toHaveAttribute("data-phase", "running");
   await page.keyboard.press("A");
   await expect(timer).toHaveAttribute("data-phase", "stopped");
-  await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
+  const history = page.getByTestId("v3-open-history-btn");
+  await expect(history).toHaveAccessibleName("Solve History (1 solves)");
+  await page.getByRole("group", { name: "Result penalty" }).getByRole("button", { name: "+2", exact: true }).click();
+  await expect(digits).toHaveText(/\d+\.\d{2}\+$/);
+  const lastResult = await digits.innerText();
+  // The short post-stop guard is independent of inspection.
+  await page.waitForTimeout(320);
+  await expect(timer).toHaveAttribute("data-timer-ready", "true");
+  await timer.focus();
+  await page.keyboard.down("Space");
+  await expectInspectionHoldOverlay(page, lastResult);
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await expect(timer).toHaveAttribute("data-phase", "stopped");
+  await expect(digits).toHaveText(lastResult);
+
+  await page.getByRole("button", { name: /^Select session \(recording\)/ }).click();
+  await page.getByRole("textbox", { name: "New session name" }).fill("Empty beta session");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(history).toHaveAccessibleName("Solve History (0 solves)");
+  await page.getByRole("button", { name: "Close session selector" }).click();
+  await timer.focus();
+  await page.keyboard.down("Space");
+  await expectInspectionHoldOverlay(page, "0.00");
+  await page.keyboard.up("Space");
+  await expect(digits).toHaveText("15");
 });
 
 test.describe("Solve timer touch at phone size", () => {
@@ -175,8 +236,7 @@ test.describe("Solve timer touch at phone size", () => {
 
     await touch("touchStart");
     await page.waitForTimeout(1100);
-    await expect(timer).toHaveAttribute("data-phase", "inspection-start");
-    await expect(timer.getByTestId("timer-digits")).toHaveText("0.00");
+    await expectInspectionHoldOverlay(page, "0.00");
     await touch("touchEnd");
     await expect(timer).toHaveAttribute("data-phase", "inspecting");
     await expect(timer.getByTestId("timer-digits")).toHaveText("15");
@@ -187,6 +247,14 @@ test.describe("Solve timer touch at phone size", () => {
     await timer.tap();
     await expect(timer).toHaveAttribute("data-phase", "stopped");
     await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
+    await page.getByRole("group", { name: "Result penalty" }).getByRole("button", { name: "DNF", exact: true }).tap();
+    await expect(timer.getByTestId("timer-digits")).toHaveText("DNF");
+    await page.waitForTimeout(320);
+    await touch("touchStart");
+    await expectInspectionHoldOverlay(page, "DNF");
+    await touch("touchCancel");
+    await expect(timer).toHaveAttribute("data-phase", "stopped");
+    await expect(timer.getByTestId("timer-digits")).toHaveText("DNF");
 
     await setSolveInspection(page, false);
     await touch("touchStart");

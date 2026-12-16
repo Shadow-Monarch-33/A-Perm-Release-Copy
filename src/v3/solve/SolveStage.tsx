@@ -116,9 +116,12 @@ export function SolveStage({
   }, [activeSolve, outcome?.kind]);
 
   const inspecting = isInspecting(timer.state);
+  const inspectionHold = timer.state.phase === "inspection-start";
+  const immersive = inspectionHold || inspecting || timer.state.phase === "running";
+  // Solve history is newest first and already scoped to the active session and puzzle.
+  const previousSolve = sessionSolves[0];
   const suspendedCube =
-    inspecting ||
-    timer.state.phase === "running" ||
+    immersive ||
     timer.state.phase === "arming" ||
     timer.state.phase === "ready";
 
@@ -127,7 +130,7 @@ export function SolveStage({
       className="v3-solve-stage"
       data-preview-puzzle={eventId === "sq1" ? "sq1" : undefined}
       data-timer-phase={timer.state.phase}
-      data-immersive={inspecting || timer.state.phase === "running" ? "true" : "false"}
+      data-immersive={immersive ? "true" : "false"}
     >
       <div className="v3-solve-center">
         <div className="v3-timer-column">
@@ -141,6 +144,9 @@ export function SolveStage({
             inspectionEnabled={preferences.inspectionEnabled}
             hideRunningTime={preferences.hideRunningTime}
             warnings={preferences.inspectionWarnings}
+            inspectionHoldResult={
+              inspectionHold ? (previousSolve ? effectiveResult(previousSolve).label : "0.00") : undefined
+            }
             stoppedResult={
               activeSolve
                 ? effectiveResult(activeSolve).label
