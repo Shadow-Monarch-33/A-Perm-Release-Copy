@@ -14,7 +14,7 @@ const Analytics = lazy(() =>
   })),
 );
 
-type Props = Omit<ComponentProps<typeof Analytics>, "onGoToTimer" | "onDialog" | "routeSubview" | "onRouteSubviewChange"> & {
+type Props = Omit<ComponentProps<typeof Analytics>, "onGoToTimer" | "onDialog" | "routeSubview" | "onRouteSubviewChange" | "profile"> & {
   onGoToSolve: () => void;
   onAnalyticsDialog: (open: boolean) => void;
   onOpenLegal: (section: LegalSection) => void;
@@ -38,6 +38,36 @@ export function ProfileAnalytics({ onGoToSolve, onAnalyticsDialog, onOpenLegal, 
     });
     return { recent, bestSession };
   }, [currentEvent, expanded, sessions, solves, subview]);
+
+  const recapContent = recap && (recap.bestSession || recap.recent.length > 0) ? (
+    <section className="v3-analytics-recap" aria-label="Across puzzle sessions">
+      <p className="profile-analytics-recap-label">Across {getPuzzle(currentEvent).name} sessions</p>
+      {recap.bestSession && (
+        <section aria-label="Best session">
+          <h4>Best session</h4>
+          <strong>{recap.bestSession.name}</strong>
+          <p className="v3-mono">
+            PB {formatStatistic(recap.bestSession.pb)} · Ao5{" "}
+            {formatStatistic(recap.bestSession.ao5)} · {recap.bestSession.solveCount} solves
+          </p>
+        </section>
+      )}
+      {recap.recent.length > 0 && (
+        <section aria-label="Recent solves">
+          <h4>Recent solves</h4>
+          <ul className="v3-me-recent-list">
+            {recap.recent.map((solve) => (
+              <li key={solve.id} className="v3-me-recent-item">
+                <span className="v3-mono v3-me-recent-time">{effectiveResult(solve).label}</span>
+                <span className="v3-me-recent-scramble">{solve.scramble}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </section>
+  ) : undefined;
+
   return (
     <>
       <section className="v3-surface-card v3-profile-card v3-profile-analytics" aria-label="Analytics">
@@ -60,35 +90,10 @@ export function ProfileAnalytics({ onGoToSolve, onAnalyticsDialog, onOpenLegal, 
         </div>
         {expanded && (
           <div id={panelId} className="v3-me-analytics-panel" data-testid="v3-profile-analytics-panel">
-            {recap && (recap.bestSession || recap.recent.length > 0) && <div className="v3-analytics-recap">
-            {recap.bestSession && (
-              <section className="v3-me-pillar v3-surface-muted" aria-label="Best session">
-                <h4>Best session · {getPuzzle(currentEvent).name}</h4>
-                <strong>{recap.bestSession.name}</strong>
-                <p className="v3-mono">
-                  PB {formatStatistic(recap.bestSession.pb)} · Ao5{" "}
-                  {formatStatistic(recap.bestSession.ao5)} · {recap.bestSession.solveCount} solves
-                </p>
-              </section>
-            )}
-            {recap && recap.recent.length > 0 && (
-              <section className="v3-me-recent v3-surface-muted" aria-label="Recent solves">
-                <h4 className="v3-group-label">Recent solves · {getPuzzle(currentEvent).name}</h4>
-                <ul className="v3-me-recent-list">
-                  {recap.recent.map((solve) => (
-                    <li key={solve.id} className="v3-me-recent-item">
-                      <span className="v3-mono v3-me-recent-time">{effectiveResult(solve).label}</span>
-                      <span className="v3-me-recent-scramble">{solve.scramble}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            </div>}
-            <Suspense fallback={<p role="status">Loading full analytics…</p>}>
+            <Suspense fallback={<p role="status">Loading analytics…</p>}>
               <Analytics
                 {...analytics}
-                compactPickers
+                profile={{ recap: recapContent }}
                 onGoToTimer={onGoToSolve}
                 onDialog={onAnalyticsDialog}
                 routeSubview={subview}

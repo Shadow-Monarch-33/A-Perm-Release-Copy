@@ -87,6 +87,19 @@ export default function Aperm3App() {
   const onProfileRoute = isProfilePath(location.pathname);
   const publicCardId = /^\/u\/([^/]+)\/?$/.exec(location.pathname)?.[1];
   const onSocialRoute = /^\/profile\/social\/?$/.test(location.pathname);
+  const onOwnerProfileRoute = onProfileRoute && !onSocialRoute;
+  const profileBackTarget = useRef<{
+    path: { pathname: string; search: string; hash: string };
+    state: unknown;
+  }>({ path: { pathname: "/solve", search: "", hash: "" }, state: null });
+  useEffect(() => {
+    const { pathname, search, hash, state } = location;
+    // Analytics tabs are part of Profile, so navigating among them never
+    // changes where the inline Back button takes you.
+    if (!onOwnerProfileRoute && !isLegacyV3ProfilePath(pathname)) {
+      profileBackTarget.current = { path: { pathname, search, hash }, state };
+    }
+  }, [location, onOwnerProfileRoute]);
   const onSocialProfileRoute = Boolean(publicCardId && !legacyCardIdPattern.test(publicCardId));
   const isSecondaryRoute = onLegalRoute || Boolean(publicCardId);
   const requestedPeopleTab = new URLSearchParams(location.search).get("tab");
@@ -638,8 +651,12 @@ export default function Aperm3App() {
           </Suspense>
         )}
 
-        {onProfileRoute && !onSocialRoute && (
+        {onOwnerProfileRoute && (
           <ProfileView
+            onBack={() => {
+              const { path, state } = profileBackTarget.current;
+              routerNavigate(path, { replace: true, state });
+            }}
             publicDisplayName={preferences.publicDisplayName}
             profileActivity={profileActivity}
             activityPreference={activityPreference}

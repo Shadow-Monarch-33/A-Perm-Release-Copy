@@ -1,6 +1,6 @@
 import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Layers, Timer } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { BarChart3, ChevronDown, Layers, Timer } from "lucide-react";
 import { PuzzleSelector } from "../components/PuzzleSelector";
 import { ScreenHeader } from "../components/ui/ScreenHeader";
 import { Tabs, type TabOption } from "../components/ui/Tabs";
@@ -55,7 +55,7 @@ export default function Analytics({
   onDialog,
   routeSubview = "summary",
   onRouteSubviewChange,
-  compactPickers = false,
+  profile,
 }: {
   currentEvent: EventId;
   onEventChange: (eventId: EventId) => void;
@@ -72,7 +72,7 @@ export default function Analytics({
   onDialog: (open: boolean) => void;
   routeSubview?: ProgressRouteSubview;
   onRouteSubviewChange?: (subview: ProgressRouteSubview) => void;
-  compactPickers?: boolean;
+  profile?: { recap?: ReactNode };
 }) {
   const [scopeSessionId, setScopeSessionId] = useState<string>(activeSessionId);
   const [dateRange, setDateRange] = useState<DateRangeFilter>("all");
@@ -152,114 +152,147 @@ export default function Analytics({
     onRouteSubviewChange?.(next);
   }
 
+  const recording = (
+    <span className="analytics-recording-badge" data-testid="progress-recording-badge">
+      Recording session (Timer): <strong>{recordingSessionName}</strong>
+      {scopeSessionId !== "__all__" &&
+        scopeSessionId !== activeSessionId &&
+        selectedScopeSession &&
+        !selectedScopeSession.archived && (
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => onSelectSession(currentEvent, scopeSessionId)}
+          >
+            Set as recording session
+          </button>
+        )}
+    </span>
+  );
+  const controls = (
+    <div className="analytics-controls">
+      <PuzzleSelector
+        compact={Boolean(profile)}
+        currentEvent={currentEvent}
+        onSelect={onEventChange}
+      />
+
+      <label className="analytics-select-wrap">
+        <span>Analysis scope</span>
+        <ChoiceSelect
+          aria-label="Analysis scope"
+          value={scopeSessionId}
+          onValueChange={(value) => setScopeSessionId(value)}
+        >
+          {eventSessions.map((s) => (
+            <ChoiceOption key={s.id} value={s.id}>
+              {s.name}
+              {s.archived ? " (Archived)" : ""}
+            </ChoiceOption>
+          ))}
+          <ChoiceOption value="__all__">All Sessions ({puzzle.shortName})</ChoiceOption>
+        </ChoiceSelect>
+      </label>
+
+      <div
+        className="analytics-pill-group"
+        role="group"
+        aria-label="Date range filter"
+      >
+        {(
+          [
+            ["7d", "7D"],
+            ["30d", "30D"],
+            ["all", "All"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={`analytics-pill ${dateRange === id ? "active" : ""}`}
+            aria-pressed={dateRange === id}
+            onClick={() => setDateRange(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  const views = (
+    <div className="progress-subview-tabs">
+      <Tabs
+        ariaLabel="Progress views"
+        idPrefix="progress-subview"
+        items={PROGRESS_SUBVIEW_TABS}
+        value={routeSubview}
+        onChange={selectSubview}
+      />
+    </div>
+  );
+
   return (
     <div className="analytics-page">
-      <header className="analytics-header">
-        <ScreenHeader
-          title="Progress"
-          subtitle="Explore solves by analysis scope without changing which session the Timer records to."
-          actions={
-            <button
-              type="button"
-              className="text-button analytics-manage-btn"
-              onClick={() => setManagerOpen(true)}
-            >
-              <Layers size={15} />
-              <span>Manage sessions</span>
-            </button>
-          }
-        />
-
-        <div className="analytics-scope-strip">
-          <p className="analytics-scope-banner" aria-live="polite">
-            Analysis scope: <strong>{puzzle.name}</strong> ·{" "}
-            <strong>{scopeLabel}</strong> · {rangeLabel} ({metrics.totalCount}{" "}
-            {metrics.totalCount === 1 ? "solve" : "solves"})
-          </p>
-          <span className="analytics-recording-badge" data-testid="progress-recording-badge">
-            Recording session (Timer): <strong>{recordingSessionName}</strong>
-            {scopeSessionId !== "__all__" &&
-              scopeSessionId !== activeSessionId &&
-              selectedScopeSession &&
-              !selectedScopeSession.archived && (
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => onSelectSession(currentEvent, scopeSessionId)}
-                >
-                  Set as recording session
-                </button>
-              )}
-          </span>
-        </div>
-
-        <div className="analytics-controls">
-          <PuzzleSelector
-            compact={compactPickers}
-            currentEvent={currentEvent}
-            onSelect={onEventChange}
-          />
-
-          <label className="analytics-select-wrap">
-            <span>Analysis scope</span>
-            <ChoiceSelect
-              aria-label="Analysis scope"
-              value={scopeSessionId}
-              onValueChange={(value) => setScopeSessionId(value)}
-            >
-              {eventSessions.map((s) => (
-                <ChoiceOption key={s.id} value={s.id}>
-                  {s.name}
-                  {s.archived ? " (Archived)" : ""}
-                </ChoiceOption>
-              ))}
-              <ChoiceOption value="__all__">All Sessions ({puzzle.shortName})</ChoiceOption>
-            </ChoiceSelect>
-          </label>
-
-          <div
-            className="analytics-pill-group"
-            role="group"
-            aria-label="Date range filter"
-          >
-            {(
-              [
-                ["7d", "7D"],
-                ["30d", "30D"],
-                ["all", "All"],
-              ] as const
-            ).map(([id, label]) => (
+      {profile ? (
+        <header className="profile-analytics-header">
+          {views}
+          <details className="profile-analytics-filters" data-testid="profile-analytics-filters">
+            <summary>
+              <span className="profile-analytics-scope" aria-live="polite">
+                <strong>{puzzle.shortName}</strong>
+                <span>{scopeLabel}</span>
+                <span>{rangeLabel}</span>
+              </span>
+              <span className="profile-analytics-disclosure-label">
+                Filters <ChevronDown size={14} aria-hidden="true" />
+              </span>
+            </summary>
+            <div className="profile-analytics-filter-body">
+              {controls}
+              {recording}
+            </div>
+          </details>
+        </header>
+      ) : (
+        <header className="analytics-header">
+          <ScreenHeader
+            title="Progress"
+            subtitle="Explore solves by analysis scope without changing which session the Timer records to."
+            actions={
               <button
-                key={id}
                 type="button"
-                className={`analytics-pill ${dateRange === id ? "active" : ""}`}
-                aria-pressed={dateRange === id}
-                onClick={() => setDateRange(id)}
+                className="text-button analytics-manage-btn"
+                onClick={() => setManagerOpen(true)}
               >
-                {label}
+                <Layers size={15} />
+                <span>Manage sessions</span>
               </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="progress-subview-tabs">
-          <Tabs
-            ariaLabel="Progress views"
-            idPrefix="progress-subview"
-            items={PROGRESS_SUBVIEW_TABS}
-            value={routeSubview}
-            onChange={selectSubview}
+            }
           />
-        </div>
-      </header>
 
-      {routeSubview === "summary" && (
-        metrics.totalCount === 0 ? (
+          <div className="analytics-scope-strip">
+            <p className="analytics-scope-banner" aria-live="polite">
+              Analysis scope: <strong>{puzzle.name}</strong> ·{" "}
+              <strong>{scopeLabel}</strong> · {rangeLabel} ({metrics.totalCount}{" "}
+              {metrics.totalCount === 1 ? "solve" : "solves"})
+            </p>
+            {recording}
+          </div>
+
+          {controls}
+
+          {views}
+        </header>
+      )}
+
+      {routeSubview === "summary" && metrics.totalCount === 0 && (
           <section className="analytics-empty" aria-label="No analytics data">
             <BarChart3 size={32} className="analytics-empty-icon" />
             <h2>No solves in {scopeLabel}</h2>
             <p>
-              {dateRange !== "all"
+              {profile
+                ? dateRange === "all" ? "Complete a solve to start tracking this session." : "Try a wider date range or a different session."
+                : dateRange !== "all"
                 ? `No ${puzzle.name} solves recorded in ${rangeLabel.toLowerCase()}. Try switching to All time or completing a solve.`
                 : `Complete solves on the Timer for ${puzzle.name} (${scopeLabel}) and your progression, rolling averages, and distribution will appear here.`}
             </p>
@@ -283,7 +316,9 @@ export default function Analytics({
               </button>
             </div>
           </section>
-        ) : (
+      )}
+      {routeSubview === "summary" && metrics.totalCount > 0 && (
+        profile ? <ProfileOverview metrics={metrics} recap={profile.recap} /> : (
           <>
             <section
               className="analytics-kpi-grid"
@@ -395,12 +430,21 @@ export default function Analytics({
         )
       )}
 
+      {profile?.recap && routeSubview === "summary" && metrics.totalCount === 0 && (
+        <details className="profile-analytics-more">
+          <summary>
+            More stats <ChevronDown size={14} aria-hidden="true" />
+          </summary>
+          <div className="profile-analytics-more-body">{profile.recap}</div>
+        </details>
+      )}
+
       {routeSubview === "charts" && (
         metrics.totalCount === 0 ? (
           <section className="analytics-empty" aria-label="No chart data">
             <BarChart3 size={32} className="analytics-empty-icon" />
             <h2>No solves in {scopeLabel}</h2>
-            <p>Record solves in this scope or select another Analysis scope to inspect charts.</p>
+            <p>{profile ? "Record a solve or change your filters." : "Record solves in this scope or select another Analysis scope to inspect charts."}</p>
           </section>
         ) : (
           <section aria-label="Progress charts">
@@ -530,5 +574,59 @@ export default function Analytics({
         }
       />
     </div>
+  );
+}
+
+function ProfileOverview({
+  metrics,
+  recap,
+}: {
+  metrics: ReturnType<typeof computeSessionMetrics>;
+  recap?: ReactNode;
+}) {
+  const primary = [
+    { label: "Personal best", value: formatStatistic(metrics.pb) },
+    { label: "Latest Ao5", value: formatStatistic(metrics.latestAo5) },
+    { label: "Solves", value: String(metrics.totalCount) },
+  ];
+  const details = [
+    ["Slowest", formatStatistic(metrics.worst)],
+    ["Best Ao5", formatStatistic(metrics.bestAo5)],
+    ["Ao12 (latest / best)", `${formatStatistic(metrics.latestAo12)} / ${formatStatistic(metrics.bestAo12)}`],
+    ["Ao50 (latest / best)", `${formatStatistic(metrics.latestAo50)} / ${formatStatistic(metrics.bestAo50)}`],
+    ["Ao100 (latest / best)", `${formatStatistic(metrics.latestAo100)} / ${formatStatistic(metrics.bestAo100)}`],
+    ["Mean / median", `${formatStatistic(metrics.mean)} / ${formatStatistic(metrics.median)}`],
+    ["Consistency (σ)", formatStatistic(metrics.stdDev)],
+    ["Valid solves", `${metrics.validCount} / ${metrics.totalCount}`],
+    ["DNF rate", `${metrics.dnfPercentage.toFixed(1)}%`],
+    ["Penalties", `${metrics.dnfCount} DNF · ${metrics.plus2Count} +2`],
+  ];
+  return (
+    <section className="profile-analytics-overview" aria-label="Summary statistics">
+      <dl className="profile-analytics-essentials" data-testid="profile-analytics-essentials">
+        {primary.map(({ label, value }) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <details className="profile-analytics-more">
+        <summary>
+          More stats <ChevronDown size={14} aria-hidden="true" />
+        </summary>
+        <div className="profile-analytics-more-body">
+          <dl className="profile-analytics-detail-list">
+            {details.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {recap}
+        </div>
+      </details>
+    </section>
   );
 }

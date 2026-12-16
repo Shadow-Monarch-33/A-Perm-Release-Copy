@@ -46,3 +46,35 @@ test("Legacy Profile and analytics URLs redirect, preserving a bookmarked subvie
   await expect(page).toHaveURL(/#\/profile\/charts$/);
   await expect(page.getByTestId("v3-profile-analytics-panel")).toBeVisible();
 });
+
+for (const [path, width] of [
+  ["/train/recall?collection=pll&source=profile-test", 1280],
+  ["/profile/social?tab=followers", 320],
+] as const) {
+  test(`Profile Back returns to ${path} at ${width}px, even from Analytics`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/#" + path);
+    await page.getByTestId("v3-topbar-account-btn").click();
+    await page.getByRole("menuitem", { name: "Profile", exact: true }).click();
+    await expect(page).toHaveURL(/#\/profile$/);
+    const title = page.getByRole("heading", { name: "Profile", level: 1 });
+    const back = page.getByRole("button", { name: "Back", exact: true });
+    await expect(back).toBeVisible();
+    const titleBox = await title.boundingBox();
+    const backBox = await back.boundingBox();
+    expect(titleBox?.x).toBeGreaterThan((backBox?.x ?? 0) + (backBox?.width ?? 0));
+    expect(Math.abs((titleBox?.y ?? 0) + (titleBox?.height ?? 0) / 2 - (backBox?.y ?? 0) - (backBox?.height ?? 0) / 2)).toBeLessThan(2);
+    await page.getByTestId("v3-profile-analytics-toggle").click();
+    await page.getByRole("tab", { name: "Charts", exact: true }).click();
+    await expect(page).toHaveURL(/#\/profile\/charts$/);
+    await back.focus();
+    await back.press("Enter");
+    await expect.poll(() => new URL(page.url()).hash).toBe("#" + path);
+  });
+}
+
+test("Profile Back uses Solve without an earlier in-app route", async ({ page }) => {
+  await page.goto("/#/profile/charts?source=direct");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page).toHaveURL(/#\/solve$/);
+});

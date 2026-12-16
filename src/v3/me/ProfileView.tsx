@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ArrowLeft,
   Award,
   Flame,
   Pencil,
@@ -82,6 +83,7 @@ export function ProfileView({
   allSolves = [],
   sessions = [],
   currentEvent = "333",
+  onBack,
   onOpenSettings,
   onOpenAuth,
   onOpenAccount,
@@ -96,6 +98,7 @@ export function ProfileView({
   allSolves?: Solve[];
   sessions?: SolvingSession[];
   currentEvent?: EventId;
+  onBack: () => void;
   onOpenSettings: () => void;
   onOpenAuth: (mode: AuthModalMode) => void;
   onOpenAccount?: () => void;
@@ -552,7 +555,11 @@ export function ProfileView({
       data-testid="v3-screen-profile"
     >
       <header className="v3-me-head">
-        <div>
+        <div className="v3-title-back">
+          <button type="button" className="v3-back-btn" onClick={onBack}
+            aria-label="Back" title="Back to previous page">
+            <ArrowLeft size={15} aria-hidden="true" />
+          </button>
           <h1 data-v3-screen-heading>Profile</h1>
         </div>
 
