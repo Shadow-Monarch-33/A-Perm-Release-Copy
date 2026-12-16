@@ -27,6 +27,13 @@
   --v3-muted: #a1a6af;
 }
 
+/* Own and Social profiles start below the same clear topbar boundary. */
+.v3-main:has(> .v3-profile-page) {
+  border-block-start: 1px solid var(--v3-line);
+  border-start-start-radius: 16px;
+  border-start-end-radius: 16px;
+}
+
 .v3-main > .v3-profile-page {
   flex: 1 0 auto;
   width: 100%;
