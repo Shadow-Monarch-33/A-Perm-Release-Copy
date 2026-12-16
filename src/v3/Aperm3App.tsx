@@ -674,9 +674,9 @@ export default function Aperm3App() {
         )}
 
         {!isSecondaryRoute && mode === "learn" && import.meta.env.PROD && (
-          <section className="v3-learn-soon" aria-labelledby="learn-title">
-            <h1 id="learn-title">Learn</h1>
-            <p>Coming soon</p>
+          <section className="v3-learn-soon" aria-labelledby="learn-label">
+            <p id="learn-label" className="v3-learn-soon-label">Learn</p>
+            <h1 data-v3-screen-heading>Coming soon</h1>
             <button type="button" className="v3-btn-primary" onClick={() => handleNavigateMode("train")}>
               Go to Train
             </button>

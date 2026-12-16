@@ -270,22 +270,42 @@
 
 .v3-learn-soon {
   display: grid;
+  flex: 1 0 auto;
+  grid-template-rows: minmax(44px, 1fr) auto minmax(44px, 1fr);
   justify-items: center;
-  align-content: center;
-  gap: 12px;
-  min-height: 65dvh;
+  gap: clamp(12px, 2.5vh, 20px);
+  padding: 24px;
   text-align: center;
+}
+
+.v3-learn-soon-label {
+  align-self: end;
+  margin: 0;
+  color: var(--v3-muted);
+  font: 600 0.8125rem/1.2 var(--v3-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .v3-learn-soon h1 {
   margin: 0;
-  font: 700 clamp(36px, 5vw, 64px)/1 var(--v3-font-display);
-  letter-spacing: -.035em;
+  color: var(--v3-ink);
+  font: 700 clamp(2.625rem, 8vw, 5.5rem)/1.05 var(--v3-font-display);
+  letter-spacing: -0.055em;
 }
 
-.v3-learn-soon p {
-  margin: 0 0 12px;
-  color: var(--v3-muted);
+/* Keep screen-reader route focus on the heading without drawing a control outline. */
+.v3-learn-soon h1[data-v3-screen-heading]:focus { outline: none; }
+
+.v3-learn-soon .v3-btn-primary {
+  align-self: start;
+  min-height: 44px;
+}
+
+@media (max-width: 767px) {
+  .v3-learn-soon {
+    margin-block-end: calc(var(--v3-mobile-nav-h) + env(safe-area-inset-bottom));
+  }
 }
 
 .v3-dock {

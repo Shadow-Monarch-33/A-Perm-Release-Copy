@@ -132,17 +132,60 @@ test('production /#/dev/primitives redirects to /#/solve or /#/timer and never r
   await expect(page.getByText(/Design Primitives/i)).toHaveCount(0);
 });
 
-test("the beta Learn tab is Coming soon and links to active Train", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#timer")).toHaveAttribute("data-timer-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Learn, coming soon" }).press("Enter");
-  await expect(page).toHaveURL(/#\/learn$/);
-  await expect(page.getByRole("heading", { name: "Learn", exact: true })).toBeVisible();
-  await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Go to Train" }).click();
-  await expect(page).toHaveURL(/#\/train/);
-  await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(0);
-});
+for (const viewport of [{ width: 320, height: 640 }, { width: 1440, height: 900 }]) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test("beta Learn is centered and links to Train at " + viewport.width + "px in " + colorScheme, async ({ page }, info) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.getByRole("button", { name: "Learn, coming soon" }).press("Enter");
+      await expect(page).toHaveURL(/#\/learn$/);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      const placeholder = page.getByRole("region", { name: "Learn", exact: true });
+      const title = placeholder.getByRole("heading", { name: "Coming soon", exact: true });
+      const cta = placeholder.getByRole("button", { name: "Go to Train", exact: true });
+      await expect(title).toBeVisible();
+      await expect(title).toBeFocused();
+      await expect(title).toHaveCSS("outline-style", "none");
+      await expect(cta).toBeVisible();
+      const readLayout = () => title.evaluate((heading) => {
+        const title = heading.getBoundingClientRect();
+        const workspace = heading.closest("main")!.getBoundingClientRect();
+        const nav = document.querySelector(".v3-mobile-nav");
+        const mobileNavTop = nav?.getBoundingClientRect().top || workspace.bottom;
+        const button = heading.nextElementSibling!.getBoundingClientRect();
+        return {
+          xOff: Math.abs((title.left + title.right) / 2 - (workspace.left + workspace.right) / 2),
+          yOff: Math.abs((title.top + title.bottom) / 2 - (workspace.top + mobileNavTop) / 2),
+          fontSize: parseFloat(getComputedStyle(heading).fontSize),
+          buttonHeight: button.height,
+          buttonBottom: button.bottom,
+          visibleBottom: mobileNavTop,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      await expect.poll(async () => {
+        const { xOff, yOff } = await readLayout();
+        return Math.max(xOff, yOff);
+      }).toBeLessThanOrEqual(2);
+      const layout = await readLayout();
+      expect(layout.fontSize).toBeGreaterThanOrEqual(viewport.width < 768 ? 40 : 80);
+      expect(layout.buttonHeight).toBeGreaterThanOrEqual(44);
+      expect(layout.buttonBottom).toBeLessThan(layout.visibleBottom);
+      expect(layout.scrollWidth).toBeLessThanOrEqual(viewport.width);
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await page.screenshot({ path: info.outputPath("learn-coming-soon.png") });
+      }
+
+      await page.keyboard.press("Tab");
+      await expect(cta).toBeFocused();
+      await expect(cta).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#\/train/);
+      await expect(title).toHaveCount(0);
+    });
+  }
+}
 
 test("modern and legacy lesson links open only the closed beta page", async ({ page }) => {
   const requests: string[] = [];
