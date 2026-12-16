@@ -656,7 +656,7 @@ export default function Aperm3App() {
           <PublicCuberCardView key={publicCardId} shareId={publicCardId} />
         ) : (
           <Suspense fallback={<p role="status">Loading cuber profile…</p>}>
-            <SocialPublicProfile key={publicCardId} handle={publicCardId} defaultEvent={currentEvent} onSignIn={openSocialSignIn} />
+            <SocialPublicProfile key={publicCardId} handle={publicCardId} defaultEvent={currentEvent} viewerActivity={profileActivity} onSignIn={openSocialSignIn} />
           </Suspense>
         ))}
 

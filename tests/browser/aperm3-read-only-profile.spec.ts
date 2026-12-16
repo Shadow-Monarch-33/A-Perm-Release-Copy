@@ -115,6 +115,12 @@ for (const width of [320, 1366]) {
     const friend = { ...base, visibility: "private", profileAccess: "full", limited: false,
       relationship: { ...base.relationship, following: "accepted", followsYou: "accepted", friend: "friends" },
     };
+    const self = { ...friend, id, handle: "analytics-viewer", activity: "offline",
+      relationship: { ...base.relationship, isSelf: true },
+    };
+    const privatePeer = { ...friend, handle: "private_cuber", profileAccess: "summary", limited: true,
+      activity: "away", relationship: base.relationship,
+    };
     const nonmutual = { ...friend, handle: "public_cuber", visibility: "public", relationship: { ...base.relationship, following: "accepted" } };
     let access: "shared" | "off" | "empty" = "shared";
     let requested = 0;
@@ -127,7 +133,11 @@ for (const width of [320, 1366]) {
         return route.fulfill({ json: { id, handle: "analytics-viewer", displayName: "Analytics Viewer" } });
       }
       if (pathname.endsWith("/social_people")) return route.fulfill({ json: args.p_kind === "following" ? [friend] : [] });
-      if (pathname.endsWith("/social_profile")) return route.fulfill({ json: args.p_handle === friend.handle ? friend : nonmutual });
+      if (pathname.endsWith("/cuber_activity_preferences")) return route.fulfill({ json: { mode: "idle" } });
+      if (pathname.endsWith("/social_profile")) {
+        const profile = [self, friend, privatePeer, nonmutual].find(({handle}) => handle === args.p_handle);
+        return route.fulfill({ json: profile ?? null });
+      }
       if (pathname.endsWith("/social_friend_analytics")) {
         requested++;
         if (access === "off") {
@@ -144,8 +154,21 @@ for (const width of [320, 1366]) {
       return route.fulfill({ json: null });
     });
 
+    await page.goto("/#/u/analytics-viewer");
+    const topbar = page.getByTestId("v3-topbar-account-btn");
+    const social = page.getByTestId("social-public-profile");
+    await expect(topbar).toHaveAttribute("aria-description", "Activity: Idle");
+    await expect(social.getByTestId("v3-profile-activity")).toHaveText("Current activity: Idle");
+    await expect(social.locator(".v3-profile-activity-dot")).toHaveAttribute("data-activity", "idle");
+
+    await page.goto("/#/u/private_cuber");
+    await expect(social).toHaveAttribute("data-profile-layout", "summary");
+    await expect(social.getByTestId("v3-profile-activity")).toHaveCount(0);
+    await expect(social.locator(".v3-profile-activity-dot")).toHaveCount(0);
+
     await page.goto("/#/profile/social?tab=following");
     await page.getByRole("link", { name: /Test Cuber/ }).click();
+    await expect(social.getByTestId("v3-profile-activity")).toHaveText("Activity: Online");
     await expect(page.locator("html")).toHaveAttribute("data-theme", width === 320 ? "light" : "dark");
     const analytics = page.getByRole("region", { name: "Analytics" });
     const show = analytics.getByRole("button", { name: "Show analytics" });

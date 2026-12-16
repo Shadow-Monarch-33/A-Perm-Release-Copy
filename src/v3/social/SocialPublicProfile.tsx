@@ -8,6 +8,7 @@ import {
   ProfileActivityAvatar,
   ProfileActivityLabel,
 } from "../me/PublicCuberCard";
+import type { CuberActivity } from "../me/publicCuberCards";
 import { PracticeActivityCalendar } from "../me/PracticeActivityCalendar";
 import type { ActivityDayCell } from "../me/profileInsights";
 import {
@@ -111,11 +112,13 @@ function Calendar({ days }: { days: PublicProfile["calendar"] }) {
     </article>
   );
 }
+type PublicProfileProps = { handle: string; viewerActivity: CuberActivity } & SocialProps;
+
 export function SocialPublicProfile({
   handle,
   defaultEvent = "333",
   ...props
-}: { handle: string; defaultEvent?: EventId } & SocialProps) {
+}: PublicProfileProps & { defaultEvent?: EventId }) {
   const scope = useOptionalAccount()?.scope;
   const viewer = scope?.kind === "account" ? scope.accountId : null;
   return (
@@ -131,9 +134,10 @@ export function SocialPublicProfile({
 function PublicContent({
   handle,
   viewer,
+  viewerActivity,
   defaultEvent,
   ...props
-}: { handle: string; viewer: string | null; defaultEvent: EventId } & SocialProps) {
+}: PublicProfileProps & { viewer: string | null; defaultEvent: EventId }) {
   const [selectedEvent, setSelectedEvent] = useState(defaultEvent);
   const [rev, bump] = useState(0);
   const [softRev, reconcile] = useState(0);
@@ -168,6 +172,10 @@ function PublicContent({
   const p = rechecking ? result.previousData : result.data;
   const layout = p?.profileAccess ?? (p && !p.limited ? "full" : "limited");
   const fullProfile = layout === "full";
+  const self = Boolean(viewer && p?.id === viewer && p.relationship.isSelf);
+  // Only the owner can substitute local activity for the server projection.
+  // Every other viewer must continue to see only what the server shares.
+  const profileActivity = fullProfile ? self ? viewerActivity : p?.activity : undefined;
   const mutual = Boolean(viewer && p && !p.relationship.isSelf &&
     p.relationship.following === "accepted" && p.relationship.followsYou === "accepted");
   const backToSocial = (
@@ -196,10 +204,10 @@ function PublicContent({
             <div className="v3-profile-hero-top">
               {rechecking ? <p role="status">Checking profile access…</p> : <>
                 <div className="v3-profile-avatar-block">
-                  <ProfileActivityAvatar activity={p.activity || "offline"} showActivityDot={fullProfile && Boolean(p.activity)} note={fullProfile ? p.statusNote : undefined} noteColor={fullProfile ? p.statusColor : undefined}>
+                  <ProfileActivityAvatar activity={profileActivity ?? "offline"} showActivityDot={Boolean(profileActivity)} note={fullProfile ? p.statusNote : undefined} noteColor={fullProfile ? p.statusColor : undefined}>
                     <Avatar person={p} viewer={viewer} />
                   </ProfileActivityAvatar>
-                  {fullProfile && p.activity && <ProfileActivityLabel activity={p.activity} />}
+                  {profileActivity && <ProfileActivityLabel activity={profileActivity} own={self} />}
                 </div>
                 <div className="v3-profile-hero-summary">
                   <div className="v3-profile-identity-text">
