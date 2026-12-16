@@ -4,6 +4,16 @@ export const STATUS_COLORS = [
   ["sand", "Sand", "#f5db9a"],
   ["rose", "Rose", "#f1bbc6"],
   ["ink", "Ink", "#303746"],
+  ["red", "Red", "#b92e48"],
+  ["orange", "Orange", "#ef8a4c"],
+  ["yellow", "Yellow", "#f4c648"],
+  ["lime", "Lime", "#b9d67a"],
+  ["teal", "Teal", "#087d73"],
+  ["sky", "Sky blue", "#85d0ed"],
+  ["blue", "Blue", "#315ab9"],
+  ["purple", "Purple", "#744996"],
+  ["pink", "Pink", "#e58ac4"],
+  ["slate", "Slate", "#627581"],
 ] as const;
 
 export function statusColorStyle(id: string | null | undefined) {

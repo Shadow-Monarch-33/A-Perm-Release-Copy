@@ -1,7 +1,7 @@
 import { STATUS_COLORS, statusColorStyle } from "./statusColor";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, SmilePlus, Trash2, User, X } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, Globe2, LockKeyhole, MessageCirclePlus, Pencil, RotateCcw, SmilePlus, Trash2, User, X } from "lucide-react";
 import { getSupabaseClient } from "../../accounts/supabaseClient";
 import { getAccountInitials } from "./profileIdentity";
 import { CubingStatusSticker } from "./CubingStatusSticker";
@@ -296,12 +296,19 @@ export function CuberStatusEditor({ accountId, onClose }: { accountId: string; o
         <fieldset className="v3-status-colors" disabled={!ready || pending}>
           <legend>Status background</legend>
           {([["", "Default"], ...STATUS_COLORS] as const).map(([id, label]) => (
-            <label key={id} className="v3-status-color">
-              <input type="radio" name="status-color" checked={color === id} onChange={() => setColor(id)} />
-              <span style={statusColorStyle(id)}>{label}</span>
+            <label key={id} className="v3-status-color" title={label}>
+              <input type="radio" name="status-color" aria-label={label} checked={color === id} onChange={() => setColor(id)} />
+              <span aria-hidden="true" style={statusColorStyle(id)}>{!id && <RotateCcw size={16} />}</span>
             </label>
           ))}
         </fieldset>
+        <div className="v3-status-preview" aria-label="Status preview">
+          <span className="v3-status-preview-label">Preview</span>
+          <span className="v3-status-preview-bubble" style={statusColorStyle(color)}>
+            {emoji && <CubingStatusSticker value={emoji} />}
+            {message.trim() || (!emoji && "Your status")}
+          </span>
+        </div>
         <div className="v3-public-note-duration">
           <label>Clear after
             <ChoiceSelect aria-label="Clear after" className="v3-input" value={duration} disabled={!ready} onValueChange={(value) => setDuration(value)}>

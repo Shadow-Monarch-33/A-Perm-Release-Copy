@@ -548,8 +548,8 @@ p.v3-profile-note-bubble:focus {
 .v3-status-colors { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .v3-status-colors legend { margin-block-end: 6px; color: var(--v3-muted); font-size: .8rem; }
 .v3-status-color { display: inline-grid; position: relative; cursor: pointer; }
-.v3-status-color input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.v3-status-color span { display: grid; place-items: center; min-height: 32px; padding-inline: 8px; border: 1px solid var(--v3-line); border-radius: 6px; font-size: .76rem; }
+.v3-status-color input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.v3-status-color span { display: grid; place-items: center; box-sizing: border-box; width: 38px; height: 38px; border: 1px solid var(--v3-line-strong); border-radius: 5px; background: var(--v3-well); }
 .v3-status-color input:checked + span { outline: 2px solid var(--v3-green); outline-offset: 1px; }
 .v3-status-color input:focus-visible + span { outline: 2px solid var(--v3-ink); outline-offset: 2px; }
 
@@ -579,4 +579,31 @@ p.v3-profile-note-bubble:focus {
     transition: max-width var(--v3-note-duration) var(--v3-note-ease),
       box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
   }
+}
+
+.v3-status-preview { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.v3-status-preview-label { color: var(--v3-muted); font-size: .8rem; }
+.v3-status-preview-bubble {
+  min-width: 0; display: inline-flex; gap: 4px; align-items: baseline;
+  padding: 6px 10px; border: 1px solid var(--v3-line-strong); border-radius: 10px;
+  background: var(--v3-raised, var(--v3-well)); color: var(--v3-ink);
+  font-size: .8rem; overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .v3-status-color span { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v3-status-preview-bubble { transition: background-color 150ms ease, color 150ms ease; }
+}
+
+.v3-presence-popover .v3-presence-mark { width: 15px; height: 15px; box-sizing: border-box; }
+.v3-presence-trigger .v3-presence-mark,
+.v3-owner-identity-card .v3-presence-trigger .v3-presence-mark {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  flex: none;
+}
+@media (max-width: 340px) and (pointer: coarse) {
+  .v3-status-colors { display: grid; grid-template-columns: repeat(4, 44px); gap: 6px 8px; }
 }

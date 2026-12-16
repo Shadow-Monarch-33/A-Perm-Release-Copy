@@ -237,8 +237,8 @@
 /* Match the mark’s slant and tuck the Beta tag against the painted letters. */
 .v3-brand-beta {
   align-self: center;
-  margin-inline-start: -5px;
-  margin-block-start: -6px;
+  margin-inline-start: -4px;
+  margin-block-start: -16px;
   padding: 3px 5px;
   color: var(--v3-green);
   background: var(--v3-green-soft);
@@ -252,7 +252,7 @@
 
 @media (max-width: 1023px) {
   .v3-brand-btn { gap: 1px; }
-  .v3-brand-beta { margin-inline-start: -3px; margin-block-start: -4px; padding: 2px 4px; font-size: 9px; }
+  .v3-brand-beta { margin-inline-start: -2px; margin-block-start: -10px; padding: 2px 4px; font-size: 9px; }
 }
 
 .beta-lesson-closed {
