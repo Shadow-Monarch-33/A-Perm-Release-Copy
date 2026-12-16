@@ -10,11 +10,13 @@ test("Social request tabs restore from history and privacy saves without unmount
   };
   let settings = {
     id, handle: "practice-cuber", displayName: "Practice Cuber",
-    visibility: "private", discoverable: false, sharingPolicy: "profile",
+    visibility: "private", discoverable: false, sharingPolicy: "profile", profileSummarySharing: true,
+    friendAnalyticsSharing: false,
     statsAudience: "friends", calendarAudience: "friends", presenceAudience: "friends",
     listsAudience: "only_me", requests: "everyone",
   };
   let bootstraps = 0;
+  const analyticsSaves: boolean[] = [];
   await page.route("**/rest/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/social_ensure_private")) {
@@ -28,6 +30,11 @@ test("Social request tabs restore from history and privacy saves without unmount
     if (path.endsWith("/social_set_discoverable")) {
       settings.discoverable = route.request().postDataJSON().p_enabled;
       return route.fulfill({ json: settings.discoverable });
+    }
+    if (path.endsWith("/social_set_friend_analytics")) {
+      settings.friendAnalyticsSharing = route.request().postDataJSON().p_enabled;
+      analyticsSaves.push(settings.friendAnalyticsSharing);
+      return route.fulfill({ json: settings.friendAnalyticsSharing });
     }
     if (path.endsWith("/social_people")) return route.fulfill({ json: [] });
     return route.fulfill({ json: null });
@@ -72,5 +79,17 @@ test("Social request tabs restore from history and privacy saves without unmount
   await expect(visibility).toHaveText("Public");
   await expect(search).toBeChecked();
   expect(bootstraps).toBe(beforeSave);
+  const analytics = page.getByRole("checkbox", { name: "Share analytics with mutual friends" });
+  await expect(analytics).not.toBeChecked();
+  await analytics.press("Space");
+  await expect(page.getByText("Analytics shared with mutual friends.")).toBeVisible();
+  await expect(analytics).toBeChecked();
+  await expect(visibility).toHaveText("Public");
+  await page.reload();
+  await expect(analytics).toBeChecked();
+  await analytics.click();
+  await expect(page.getByText("Analytics are private.")).toBeVisible();
+  await expect(analytics).not.toBeChecked();
+  expect(analyticsSaves).toEqual([true, false]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

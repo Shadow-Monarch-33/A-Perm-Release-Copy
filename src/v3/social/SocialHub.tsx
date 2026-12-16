@@ -127,6 +127,8 @@ function Hub({
   };
   const onDiscoveryChange = (discoverable: boolean) =>
     setSavedSettings((current) => ({ ...current, discoverable }));
+  const onFriendAnalyticsChange = (friendAnalyticsSharing: boolean) =>
+    setSavedSettings((current) => ({ ...current, friendAnalyticsSharing }));
   return (
     <section className="soc-shell social-workspace" aria-label="Social">
       {settings && <div className="social-path">
@@ -212,7 +214,8 @@ function Hub({
               </button>
             )}
             {tab === "privacy" ? (
-              <Privacy settings={settings} onSave={onSave} onDiscoveryChange={onDiscoveryChange} />
+              <Privacy settings={settings} onSave={onSave} onDiscoveryChange={onDiscoveryChange}
+                onFriendAnalyticsChange={onFriendAnalyticsChange} />
             ) : (
               <>
                 {tab === "requests" && (

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { EyeOff, LockKeyhole } from "lucide-react";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
 import { notifyCuberCardChanged } from "../me/publicCuberCards";
@@ -41,10 +41,12 @@ export function Privacy({
   settings,
   onSave,
   onDiscoveryChange,
+  onFriendAnalyticsChange,
 }: {
   settings: Settings;
   onSave: (settings: Settings) => void;
   onDiscoveryChange: (discoverable: boolean) => void;
+  onFriendAnalyticsChange: (enabled: boolean) => void;
 }) {
   const [draft, setDraft] = useState<Omit<Settings, "id">>(
     () =>
@@ -63,6 +65,10 @@ export function Privacy({
   const [error, setError] = useState("");
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
   const [discoveryFeedback, setDiscoveryFeedback] = useState<{ text: string; error?: boolean }>();
+  const [analyticsBusy, setAnalyticsBusy] = useState(false);
+  const [analyticsFeedback, setAnalyticsFeedback] = useState<{ text: string; error?: boolean }>();
+  const analyticsHint = useId();
+  const saving = busy || discoveryBusy || analyticsBusy;
   async function changeDiscovery(enabled: boolean) {
     setDiscoveryBusy(true);
     setDiscoveryFeedback(undefined);
@@ -77,12 +83,26 @@ export function Privacy({
       setDiscoveryBusy(false);
     }
   }
+  async function changeFriendAnalytics(enabled: boolean) {
+    setAnalyticsBusy(true);
+    setAnalyticsFeedback(undefined);
+    try {
+      const saved = await socialApi.setFriendAnalytics(enabled);
+      onFriendAnalyticsChange(saved);
+      setAnalyticsFeedback({ text: saved ? "Analytics shared with mutual friends." : "Analytics are private." });
+    } catch (failure) {
+      setAnalyticsFeedback({ text: errorText(failure), error: true });
+    } finally {
+      setAnalyticsBusy(false);
+    }
+  }
   const update = <K extends keyof typeof draft>(k: K, v: (typeof draft)[K]) => {
     setDraft((s) => ({ ...s, [k]: v }));
     setError("");
   };
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (saving) return;
     if (needsOptIn && draft.visibility !== settings.visibility && !adoptRules) {
       setError("Confirm the new sharing rules before changing visibility.");
       return;
@@ -187,7 +207,7 @@ export function Privacy({
           <input
             type="checkbox"
             checked={draft.discoverable}
-            disabled={discoveryBusy || busy}
+            disabled={saving}
             onChange={(e) => void changeDiscovery(e.target.checked)}
           />
           Show me in cuber search
@@ -198,7 +218,7 @@ export function Privacy({
         <legend>What others can see</legend>
         <p>
           <EyeOff size={15} /> Only synced results can be shared. Guest solves
-          never appear here on their own.
+          never appear here on their own. Analytics sharing is separate from profile visibility.
         </p>
         {!usesProfileRules && <>
           {control("statsAudience", "Solve & training statistics", audience)}
@@ -206,9 +226,22 @@ export function Privacy({
           {control("presenceAudience", "Activity dot & status", audience)}
         </>}
         {control("listsAudience", "Connections lists", audience)}
+        {settings.friendAnalyticsSharing !== undefined && (
+          <>
+            <label className="soc-check">
+              <input type="checkbox" checked={settings.friendAnalyticsSharing}
+                disabled={saving} onChange={(e) => void changeFriendAnalytics(e.target.checked)}
+                aria-describedby={analyticsHint} />
+              Share analytics with mutual friends
+            </label>
+            <p id={analyticsHint}>Share weekly averages and solve counts when you both follow each other.
+              Individual solves, scrambles, and sessions stay private. Turn this off anytime.</p>
+            {analyticsFeedback && <p role={analyticsFeedback.error ? "alert" : "status"}>{analyticsFeedback.text}</p>}
+          </>
+        )}
       </fieldset>
       <div className="soc-actions">
-        <button className="soc-primary" disabled={busy || discoveryBusy} type="submit">
+        <button className="soc-primary" disabled={saving} type="submit">
           {busy ? "Saving…" : "Save changes"}
         </button>
         {error && <span role="alert">{error}</span>}

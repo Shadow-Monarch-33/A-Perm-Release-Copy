@@ -49,3 +49,51 @@
 }
 
 .soc-cuber-profile:not([data-profile-layout="full"]) .v3-profile-controls-bar:empty { display: none; }
+
+.soc-friend-analytics, .soc-friend-analytics-body { min-width: 0; }
+.soc-friend-analytics .v3-profile-card-head { flex-wrap: wrap; align-items: center; }
+.soc-friend-analytics-toggle { align-self: flex-start; }
+.soc-friend-analytics-toggle[aria-expanded="true"] svg { rotate: 180deg; }
+.soc-friend-analytics :is(button:focus-visible, a:focus-visible) {
+  outline: 2px solid var(--v3-green);
+  outline-offset: 3px;
+}
+.soc-friend-analytics-body:not([hidden]) { display: grid; gap: 12px; }
+.soc-friend-chart {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--v3-line);
+  border-radius: 8px;
+  background: var(--v3-well);
+}
+.soc-friend-chart :is(figcaption, div) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--v3-muted);
+  font-size: .75rem;
+}
+.soc-friend-chart figcaption { color: var(--v3-ink); font-weight: 650; }
+.soc-friend-chart figcaption span { color: var(--v3-muted); font-weight: 500; }
+.soc-friend-chart svg { display: block; width: 100%; height: clamp(86px, 13vw, 136px); margin-block: 6px; }
+.soc-friend-chart path { fill: none; vector-effect: non-scaling-stroke; }
+.soc-friend-chart-grid { stroke: var(--v3-line); }
+.soc-friend-chart-line, .soc-friend-chart-dot { stroke: var(--v3-green); stroke-linecap: round; }
+.soc-friend-chart-line { stroke-width: 2px; }
+.soc-friend-chart-dot { stroke-width: 6px; }
+.soc-friend-analytics-table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+.soc-friend-analytics-table :is(th, td) {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--v3-line);
+  text-align: end;
+}
+.soc-friend-analytics-table th:first-child { text-align: start; }
+.soc-friend-analytics-table thead, .soc-friend-analytics-table tbody th { color: var(--v3-muted); }
+.soc-friend-analytics-table td { font-family: var(--v3-font-mono); font-variant-numeric: tabular-nums; }
+.soc-friend-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) {
+  .soc-friend-analytics .v3-pill-btn { min-height: 44px; }
+}

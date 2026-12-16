@@ -23,6 +23,11 @@ for (const width of [320, 1366]) {
       const match = views.find((view) => view.handle === route.request().postDataJSON()?.p_handle);
       return route.fulfill({ json: match ? { ...base, ...match, stats: match.profileAccess === "limited" ? null : base.stats } : null });
     });
+    let analyticsRequests = 0;
+    await page.route("**/rpc/social_friend_analytics", route => {
+      analyticsRequests++;
+      return route.fulfill({ json: null });
+    });
     for (const view of views) {
       await page.goto(`/#/u/${view.handle}`);
       const profile = page.getByTestId("social-public-profile");
@@ -40,5 +45,98 @@ for (const width of [320, 1366]) {
       }
       if (view.profileAccess === "limited") await expect(profile.getByRole("heading", { name: "Solve stats are private" })).toBeVisible();
     }
+    expect(analyticsRequests).toBe(0);
+  });
+}
+
+for (const width of [320, 1366]) {
+  test(`mutual friend analytics from Following stays read-only and is rechecked at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    const id = "00000000-0000-4000-8000-000000000052";
+    const email = "analytics-viewer@local.test";
+    const user = {
+      id, email, aud: "authenticated", role: "authenticated",
+      app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString(),
+    };
+    await page.route("**/auth/v1/**", route => route.fulfill({ json: user }));
+    await page.addInitScript(user => {
+      localStorage.setItem("aperm-active-account-v1", JSON.stringify({
+        accountId: user.id, email: user.email, displayName: "Analytics Viewer", generation: 1,
+      }));
+      const exp = Math.floor(Date.now() / 1000) + 3600;
+      const token = [btoa(JSON.stringify({ alg: "HS256" })), btoa(JSON.stringify({ sub: user.id, exp, role: "authenticated" })), "local-only"].join(".");
+      localStorage.setItem("aperm-auth-session-v1", JSON.stringify({
+        access_token: token, refresh_token: "local-only", expires_at: exp, token_type: "bearer", user,
+      }));
+    }, user);
+    await page.emulateMedia({ colorScheme: width === 320 ? "light" : "dark" });
+    const friend = { ...base, visibility: "private", profileAccess: "full", limited: false,
+      relationship: { ...base.relationship, following: "accepted", followsYou: "accepted", friend: "friends" },
+    };
+    const nonmutual = { ...friend, handle: "public_cuber", visibility: "public", relationship: { ...base.relationship, following: "accepted" } };
+    let access: "shared" | "off" | "empty" = "shared";
+    let requested = 0;
+    let finished = 0;
+    let unpause: (() => void) | undefined;
+    await page.route("**/rest/v1/**", async route => {
+      const pathname = new URL(route.request().url()).pathname;
+      const args = route.request().postDataJSON();
+      if (pathname.endsWith("/social_ensure_private")) {
+        return route.fulfill({ json: { id, handle: "analytics-viewer", displayName: "Analytics Viewer" } });
+      }
+      if (pathname.endsWith("/social_people")) return route.fulfill({ json: args.p_kind === "following" ? [friend] : [] });
+      if (pathname.endsWith("/social_profile")) return route.fulfill({ json: args.p_handle === friend.handle ? friend : nonmutual });
+      if (pathname.endsWith("/social_friend_analytics")) {
+        requested++;
+        if (access === "off") {
+          await new Promise<void>(resolve => { unpause = resolve; });
+          finished++;
+          return route.fulfill({ json: null });
+        }
+        finished++;
+        return route.fulfill({ json: { events: access === "empty" ? [] : [
+          { eventId: "333", weeks: [{ weeksAgo: 2, count: 8, averageMs: 15300 }, { weeksAgo: 0, count: 5, averageMs: 14100 }] },
+          { eventId: "222", weeks: [{ weeksAgo: 0, count: 7, averageMs: 1600 }] },
+        ] } });
+      }
+      return route.fulfill({ json: null });
+    });
+
+    await page.goto("/#/profile/social?tab=following");
+    await page.getByRole("link", { name: /Test Cuber/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", width === 320 ? "light" : "dark");
+    const analytics = page.getByRole("region", { name: "Analytics" });
+    const show = analytics.getByRole("button", { name: "Show analytics" });
+    await expect(show).toBeVisible();
+    await expect(analytics.getByRole("table")).toBeHidden();
+    await show.press("Enter");
+    await expect(analytics.getByRole("row", { name: "This week 5 14.1 s" })).toBeVisible();
+    await expect(analytics.getByText("Last week", { exact: true })).toHaveCount(0);
+    await expect(analytics.locator(".soc-friend-chart-line")).toHaveCount(0); // Do not interpolate across the missing week.
+    await analytics.getByRole("button", { name: "2×2×2" }).click();
+    await expect(analytics.getByRole("table", { name: "2×2×2 weekly trends" })).toBeVisible();
+    await expect(analytics.getByRole("row", { name: "This week 7 1.6 s" })).toBeVisible();
+    await expect(analytics.getByText(/sessions|scramble|history/i)).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    access = "off";
+    const next = requested + 1;
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => requested).toBe(next);
+    await expect(analytics.getByRole("table")).toBeHidden();
+    await expect(analytics.getByText("Checking access…")).toBeVisible();
+    unpause?.();
+    await expect(analytics).toHaveCount(0);
+
+    access = "empty";
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await analytics.getByRole("button", { name: "Hide analytics" }).waitFor();
+    await expect(analytics.getByText(/^No weekly trends yet/)).toBeVisible();
+    await expect(analytics.getByRole("table")).toHaveCount(0);
+    await page.goto("/#/u/public_cuber");
+    await expect(page.getByRole("heading", { name: "Test Cuber" })).toBeVisible();
+    await expect(analytics).toHaveCount(0);
+    expect(requested).toBe(finished);
+    expect(requested).toBe(next + 1);
   });
 }

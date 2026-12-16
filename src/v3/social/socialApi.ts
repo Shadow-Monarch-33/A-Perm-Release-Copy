@@ -8,6 +8,7 @@ export type Settings = {
   username?: string;
   sharingPolicy?: "legacy" | "profile";
   profileSummarySharing?: boolean;
+  friendAnalyticsSharing?: boolean;
   displayName: string;
   visibility: "public" | "private";
   discoverable: boolean;
@@ -58,6 +59,9 @@ export type Action =
   | "block"
   | "unblock";
 export type ProfileStatsPeriod = "all" | "30d" | "7d";
+export type FriendAnalytics = {
+  events: { eventId: string; weeks: { weeksAgo: number; count: number; averageMs: number }[] }[];
+};
 export type PublicStatsEvent = {
   eventId: string;
   count: number;
@@ -122,7 +126,11 @@ export const socialApi = {
   ensurePrivate: () => call<Settings | null>("social_ensure_private"),
   setDiscoverable: (enabled: boolean) =>
     call<boolean>("social_set_discoverable", { p_enabled: enabled }),
-  save: (settings: Partial<Omit<Settings, "id" | "sharingPolicy" | "profileSummarySharing">> & { useProfileSharing?: boolean; useProfileSummarySharing?: boolean }) =>
+  setFriendAnalytics: (enabled: boolean) =>
+    call<boolean>("social_set_friend_analytics", { p_enabled: enabled }),
+  friendAnalytics: (handle: string) =>
+    call<FriendAnalytics | null>("social_friend_analytics", { p_handle: handle }),
+  save: (settings: Partial<Omit<Settings, "id" | "sharingPolicy" | "profileSummarySharing" | "friendAnalyticsSharing">> & { useProfileSharing?: boolean; useProfileSummarySharing?: boolean }) =>
     call<Settings>("social_save", { p_settings: settings }),
   profile: (handle: string) =>
     observePeople(() => call<PublicProfile | null>("social_profile", { p_handle: handle }), p => p ? [p] : []),

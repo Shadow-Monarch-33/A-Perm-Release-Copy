@@ -19,6 +19,7 @@ import {
 } from "./shared";
 import { socialApi, type Action, type ProfileStatsPeriod, type PublicProfile } from "./socialApi";
 import { People } from "./People";
+import { FriendAnalytics } from "./FriendAnalytics";
 import "../me/profileWorkspace.css";
 import "./public-profile.css";
 const puzzle = (id: string) => (isEventId(id) ? getPuzzle(id).name : id);
@@ -171,6 +172,8 @@ function PublicContent({
   const p = rechecking ? result.previousData : result.data;
   const layout = p?.profileAccess ?? (p && !p.limited ? "full" : "limited");
   const fullProfile = layout === "full";
+  const mutual = Boolean(viewer && p && !p.relationship.isSelf &&
+    p.relationship.following === "accepted" && p.relationship.followsYou === "accepted");
   const backToSocial = (
     <a href="#/profile/social?tab=following" className="v3-pill-btn" title="Back to Social">
       <ArrowLeft size={14} aria-hidden="true" /><span>Social</span>
@@ -239,6 +242,7 @@ function PublicContent({
           {!rechecking && <>
             <Records key={`${fullProfile}:${Boolean(layout !== "limited" && p.stats)}`} compact={!fullProfile} stats={layout === "limited" ? null : p.stats} />
             {fullProfile && p.calendar && <Calendar days={p.calendar} />}
+            {mutual && <FriendAnalytics handle={p.handle} revision={softRev} />}
             {fullProfile && p.counts && viewer && list && <section className="soc-shell v3-surface-card v3-profile-card soc-id-list" id="soc-id-list" aria-label={list}>
               <header className="soc-panel-head"><h2>{list[0].toUpperCase() + list.slice(1)}</h2><button type="button" aria-label="Close list" onClick={() => { document.querySelector<HTMLButtonElement>('.soc-id-counts [aria-expanded="true"]')?.focus(); setList(null); }}><X size={16} /></button></header>
               <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} onChanged={refresh} {...props} />
