@@ -8,7 +8,7 @@ const sections = [
   ["contact", "Contact", "Contact & removal"],
 ] as const;
 
-for (const [width, height, colorScheme] of [[1280, 800, "dark"], [320, 740, "light"]] as const) {
+for (const [width, height, colorScheme] of [[1440, 800, "dark"], [320, 740, "light"]] as const) {
   test(`Profile footer opens all five legal sections and Back returns to Profile at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ colorScheme, reducedMotion: width === 320 ? "reduce" : "no-preference" });
@@ -27,12 +27,35 @@ for (const [width, height, colorScheme] of [[1280, 800, "dark"], [320, 740, "lig
       const menu = legal.getByRole("navigation", { name: "Legal & info sections" });
       await expect(menu.locator('[aria-current="page"]')).toHaveCount(1);
       const bounds = await legal.evaluate((el) => ({
+        left: el.getBoundingClientRect().left,
         right: el.getBoundingClientRect().right,
         inner: el.scrollWidth <= el.clientWidth + 1,
       }));
-      expect(bounds.right).toBeLessThanOrEqual(width + 1);
+      expect(Math.abs(bounds.left)).toBeLessThan(2);
+      expect(Math.abs(bounds.right - width)).toBeLessThan(2);
       expect(bounds.inner).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const layout = await legal.evaluate((el) => {
+        const card = el.querySelector(".legal-card")!;
+        const nav = el.querySelector(".legal-tabs")!;
+        const tabs = [...nav.querySelectorAll("button")].map(tab => tab.getBoundingClientRect());
+        const rows = [...new Set(tabs.map(tab => tab.top))].map(y => tabs.filter(tab => tab.top === y));
+        return {
+          cardWidth: card.getBoundingClientRect().width,
+          proseWidth: card.querySelector(":scope > p:not(.legal-notice)")?.getBoundingClientRect().width ?? 0,
+          rowCounts: rows.map(row => row.length),
+          rowEdges: rows.map(row => [
+            Math.abs(row[0].left - nav.getBoundingClientRect().left),
+            Math.abs(row[row.length - 1].right - nav.getBoundingClientRect().right),
+          ]),
+          minTabHeight: Math.min(...tabs.map(tab => tab.height)),
+        };
+      });
+      expect(layout.cardWidth).toBeGreaterThanOrEqual(width - 96);
+      expect(layout.rowCounts).toEqual(width === 320 ? [3, 2] : [5]);
+      expect(layout.rowEdges.flat().every(delta => delta < 1)).toBe(true);
+      expect(layout.minTabHeight).toBeGreaterThanOrEqual(44);
+      if (width > 320 && layout.proseWidth) expect(layout.proseWidth).toBeLessThan(layout.cardWidth * .72);
       if (section === "contact") {
         await expect(legal).not.toContainText(/PENDING|VITE_LEGAL|example\.com/);
         await expect(legal.locator('a[href^="mailto:"]')).toHaveCount(0);
