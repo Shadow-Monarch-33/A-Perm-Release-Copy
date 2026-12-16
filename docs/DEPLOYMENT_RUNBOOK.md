@@ -73,6 +73,11 @@ secrets. Configure and verify rate limits for room creation/join, WebSocket
 upgrades, public highlights, and the moderation route before public traffic.
 Protect the moderation route and restrict who can access its secret.
 
+Use Node 22 or newer. Workbox 7.4.1 still pins the older glob line; the
+scoped override in package.json keeps its build-time matcher patched.
+Remove the override when Workbox accepts a fixed glob release, then run
+both npm audits and verify the precache and offline reload again.
+
 Run the gates with the intended config:
 ```sh
 npm ci
