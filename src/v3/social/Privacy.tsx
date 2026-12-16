@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { EyeOff, LockKeyhole } from "lucide-react";
 import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
+import { ProfileDialog } from "../me/PublicCuberCard";
 import { notifyCuberCardChanged } from "../me/publicCuberCards";
 import { socialApi, type Settings } from "./socialApi";
 import { errorText, socialUrl } from "./shared";
@@ -57,10 +58,11 @@ export function Privacy({
         ]),
       ) as typeof initial,
   );
-  const [applyProfileRules, setApplyProfileRules] = useState(false);
-  const needsOptIn = !settings.profileSummarySharing;
-  const adoptRules = needsOptIn && applyProfileRules;
-  const usesProfileRules = settings.sharingPolicy === "profile" || !needsOptIn || adoptRules;
+  const [confirmPublic, setConfirmPublic] = useState(false);
+  const changingVisibility = draft.visibility !== settings.visibility;
+  const adoptRules = changingVisibility && !settings.profileSummarySharing;
+  const usesProfileRules = settings.sharingPolicy === "profile" || Boolean(settings.profileSummarySharing);
+  const needsPublicConfirmation = changingVisibility && draft.visibility === "public";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
@@ -69,14 +71,13 @@ export function Privacy({
   const [analyticsFeedback, setAnalyticsFeedback] = useState<{ text: string; error?: boolean }>();
   const analyticsHint = useId();
   const saving = busy || discoveryBusy || analyticsBusy;
-  async function changeDiscovery(enabled: boolean) {
+  async function listUsername() {
     setDiscoveryBusy(true);
     setDiscoveryFeedback(undefined);
     try {
-      const discoverable = await socialApi.setDiscoverable(enabled);
-      setDraft((current) => ({ ...current, discoverable }));
+      const discoverable = await socialApi.setDiscoverable(true);
       onDiscoveryChange(discoverable);
-      setDiscoveryFeedback({ text: discoverable ? "Shown in cuber search." : "Hidden from cuber search." });
+      setDiscoveryFeedback({ text: discoverable ? "Your username is now listed." : "Your username is still hidden." });
     } catch (failure) {
       setDiscoveryFeedback({ text: errorText(failure), error: true });
     } finally {
@@ -100,19 +101,23 @@ export function Privacy({
     setDraft((s) => ({ ...s, [k]: v }));
     setError("");
   };
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
     if (saving) return;
-    if (needsOptIn && draft.visibility !== settings.visibility && !adoptRules) {
-      setError("Confirm the new sharing rules before changing visibility.");
-      return;
+    if (needsPublicConfirmation) {
+      setConfirmPublic(true);
+    } else {
+      void save();
     }
+  }
+  async function save() {
+    setConfirmPublic(false);
     setBusy(true);
     setError("");
     try {
       const payload = {
         displayName: draft.displayName.trim(),
-        visibility: !needsOptIn || adoptRules ? draft.visibility : settings.visibility,
+        visibility: draft.visibility,
         statsAudience: draft.statsAudience,
         calendarAudience: draft.calendarAudience,
         presenceAudience: draft.presenceAudience,
@@ -188,30 +193,25 @@ export function Privacy({
       <fieldset>
         <legend>Profile & discovery</legend>
         {control("visibility", "Profile visibility", ["private", "public"])}
-        <p>{draft.visibility === "public"
-          ? "Public: anyone can view your full profile and follow without approval."
-          : "Private: mutuals can view your full profile. Anyone with your profile link can see your four summary stats: PB, Ao5, Ao12, and total solves. Other follow requests need approval."}</p>
-        {needsOptIn && (
-          <>
-            <label className="soc-check">
-              <input type="checkbox" checked={applyProfileRules} onChange={(e) => {
-                setApplyProfileRules(e.target.checked);
-                setError("");
-              }} />
-              Apply these sharing rules when I save
-            </label>
-            <p>Your current sharing settings stay in place until you confirm and save.</p>
-          </>
+        <p>{!settings.profileSummarySharing && !changingVisibility
+          ? "Your current audience settings stay in effect unless you switch visibility."
+          : draft.visibility === "public"
+            ? "Public: anyone can view your full profile and follow without approval."
+            : "Private: mutuals can view your full profile. Anyone with your profile link can see PB, Ao5, Ao12, and total solves. Other follow requests need approval."}</p>
+        {settings.discoverable ? (
+          <div>
+            <strong>Listed in cuber search</strong>
+            <p>Cuber search can find your username. A private profile still limits what people can see.</p>
+          </div>
+        ) : (
+          <div>
+            <strong>Not listed in cuber search</strong>
+            <p>Your username is hidden from search. Listing it won’t change who can see your profile.</p>
+            <button type="button" className="v3-pill-btn" disabled={saving} onClick={() => void listUsername()}>
+              List my username
+            </button>
+          </div>
         )}
-        <label className="soc-check">
-          <input
-            type="checkbox"
-            checked={draft.discoverable}
-            disabled={saving}
-            onChange={(e) => void changeDiscovery(e.target.checked)}
-          />
-          Show me in cuber search
-        </label>
         {discoveryFeedback && <p role={discoveryFeedback.error ? "alert" : "status"}>{discoveryFeedback.text}</p>}
       </fieldset>
       <fieldset>
@@ -241,11 +241,23 @@ export function Privacy({
         )}
       </fieldset>
       <div className="soc-actions">
-        <button className="soc-primary" disabled={saving} type="submit">
+        <button className="soc-primary" disabled={saving} type="submit" aria-haspopup={needsPublicConfirmation ? "dialog" : undefined}>
           {busy ? "Saving…" : "Save changes"}
         </button>
         {error && <span role="alert">{error}</span>}
       </div>
+      {confirmPublic && (
+        <ProfileDialog title="Make your profile public?" onClose={() => setConfirmPublic(false)}>
+          <p className="v3-muted-note">Anyone can view your full profile and follow you without approval. Your email and personal analytics stay private.</p>
+          <div className="soc-actions">
+            <button type="button" className="v3-pill-btn" onClick={(e) => {
+              e.currentTarget.closest("dialog")?.close();
+              setConfirmPublic(false);
+            }}>Cancel</button>
+            <button type="button" className="soc-primary" onClick={() => void save()}>Make public</button>
+          </div>
+        </ProfileDialog>
+      )}
     </form>
   );
 }

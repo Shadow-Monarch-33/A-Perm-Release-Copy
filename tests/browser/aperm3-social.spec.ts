@@ -88,21 +88,17 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await cp.goto("/#/profile/social?tab=privacy");
       await expect(cp.getByRole("textbox", { name: "Display name", exact: true })).toHaveValue(c.handle);
       await expect(cp.getByRole("combobox", { name: "Profile visibility", exact: true })).toBeVisible();
-      const discoverability = cp.getByRole("checkbox", { name: "Show me in cuber search" });
-      await expect(discoverability).not.toBeChecked();
+      const listUsername = cp.getByRole("button", { name: "List my username", exact: true });
+      await expect(listUsername).toBeVisible();
       expect((await a.client.rpc("social_people", { p_kind: "search", p_query: c.handle })).data).toEqual([]);
-      await discoverability.click();
-      await expect(discoverability).toBeChecked();
+      await listUsername.click();
+      await expect(cp.getByText("Listed in cuber search", { exact: true })).toBeVisible();
       await expect.poll(async () => (await a.client.rpc("social_people", { p_kind: "search", p_query: c.handle })).data).toMatchObject([{handle: c.handle}]);
       await cp.reload();
-      await expect(discoverability).toBeChecked();
-      await discoverability.click();
-      await expect(discoverability).not.toBeChecked();
-      await cp.reload();
-      await expect(discoverability).not.toBeChecked();
-      expect((await a.client.rpc("social_people", { p_kind: "search", p_query: c.handle })).data).toEqual([]);
+      await expect(cp.getByText("Listed in cuber search", { exact: true })).toBeVisible();
+      await expect(listUsername).toHaveCount(0);
       const closedProfile = await c.client.rpc("social_save", {
-        p_settings: { requests: "nobody", discoverable: false, visibility: "public" },
+        p_settings: { requests: "nobody", visibility: "public" },
       });
       if (closedProfile.error) throw closedProfile.error;
       const details = await b.client.from("user_profiles").upsert({
@@ -148,7 +144,7 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       expect(await ap.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
       const search = ap.getByRole("searchbox", { name: /search cubers/i });
       await search.fill(c.handle);
-      await expect(ap.getByRole("link", { name: new RegExp(c.displayName) })).toHaveCount(0);
+      await expect(ap.getByRole("link", { name: new RegExp(c.handle) })).toBeVisible();
       await search.fill(b.handle);
       const found = ap.getByRole("link", { name: new RegExp(b.displayName) }).first();
       await expect(found).toBeVisible();

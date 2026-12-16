@@ -10,13 +10,15 @@ test("Social request tabs restore from history and privacy saves without unmount
   };
   let settings = {
     id, handle: "practice-cuber", displayName: "Practice Cuber",
-    visibility: "private", discoverable: false, sharingPolicy: "profile", profileSummarySharing: true,
+    visibility: "private", discoverable: false, sharingPolicy: "legacy", profileSummarySharing: false,
     friendAnalyticsSharing: false,
     statsAudience: "friends", calendarAudience: "friends", presenceAudience: "friends",
     listsAudience: "only_me", requests: "everyone",
   };
   let bootstraps = 0;
   const analyticsSaves: boolean[] = [];
+  const privacySaves: object[] = [];
+  const searchSaves: boolean[] = [];
   await page.route("**/rest/v1/**", async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/social_ensure_private")) {
@@ -24,11 +26,16 @@ test("Social request tabs restore from history and privacy saves without unmount
       return route.fulfill({ json: settings });
     }
     if (path.endsWith("/social_save")) {
-      settings = { ...settings, ...route.request().postDataJSON().p_settings };
+      const changes = route.request().postDataJSON().p_settings;
+      privacySaves.push(changes);
+      settings = { ...settings, ...changes,
+        ...(changes.useProfileSummarySharing ? { sharingPolicy: "profile", profileSummarySharing: true } : {}),
+      };
       return route.fulfill({ json: settings });
     }
     if (path.endsWith("/social_set_discoverable")) {
       settings.discoverable = route.request().postDataJSON().p_enabled;
+      searchSaves.push(settings.discoverable);
       return route.fulfill({ json: settings.discoverable });
     }
     if (path.endsWith("/social_set_friend_analytics")) {
@@ -67,24 +74,55 @@ test("Social request tabs restore from history and privacy saves without unmount
 
   await page.getByRole("button", { name: "Privacy", exact: true }).click();
   const visibility = page.getByRole("combobox", { name: "Profile visibility" });
-  const search = page.getByRole("checkbox", { name: "Show me in cuber search" });
+  const save = page.getByRole("button", { name: "Save changes" });
+  const confirmation = page.getByRole("dialog", { name: "Make your profile public?" });
+  const list = page.getByRole("button", { name: "List my username" });
   await expect(visibility).toHaveText("Private");
-  await expect(search).not.toBeChecked();
-  await search.press("Space");
-  await expect(page.getByText("Shown in cuber search.")).toBeVisible();
+  await expect(list).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /show me in cuber search|apply these sharing rules/i })).toHaveCount(0);
   const beforeSave = bootstraps;
-  await chooseOption(visibility, "public");
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await save.click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  expect(privacySaves).toHaveLength(1);
+  expect(privacySaves[0]).not.toHaveProperty("useProfileSummarySharing");
+  expect(searchSaves).toEqual([]);
+
+  await chooseOption(visibility, "public");
+  await save.click();
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole("button", { name: "Cancel" }).click();
+  await expect(confirmation).toHaveCount(0);
+  await expect(save).toBeFocused();
+  expect(settings.visibility).toBe("private");
+  expect(privacySaves).toHaveLength(1);
+  expect(searchSaves).toEqual([]);
+
+  await save.click();
+  await confirmation.getByRole("button", { name: "Make public" }).click();
+  await expect(confirmation).toHaveCount(0);
   await expect(visibility).toHaveText("Public");
-  await expect(search).toBeChecked();
+  expect(privacySaves[1]).toMatchObject({ visibility: "public", useProfileSharing: true, useProfileSummarySharing: true });
+  expect(privacySaves[1]).not.toHaveProperty("discoverable");
+  expect(searchSaves).toEqual([]);
+  await expect(list).toBeVisible();
+
+  await chooseOption(visibility, "private");
+  await save.click();
+  await expect(confirmation).toHaveCount(0);
+  await expect.poll(() => settings.visibility).toBe("private");
+  expect(privacySaves[2]).not.toHaveProperty("useProfileSummarySharing");
+  expect(searchSaves).toEqual([]);
+  await list.click();
+  await expect(page.getByText("Listed in cuber search", { exact: true })).toBeVisible();
+  await expect(list).toHaveCount(0);
+  expect(searchSaves).toEqual([true]);
   expect(bootstraps).toBe(beforeSave);
   const analytics = page.getByRole("checkbox", { name: "Share analytics with mutual friends" });
   await expect(analytics).not.toBeChecked();
   await analytics.press("Space");
   await expect(page.getByText("Analytics shared with mutual friends.")).toBeVisible();
   await expect(analytics).toBeChecked();
-  await expect(visibility).toHaveText("Public");
+  await expect(visibility).toHaveText("Private");
   await page.reload();
   await expect(analytics).toBeChecked();
   await analytics.click();
@@ -92,4 +130,29 @@ test("Social request tabs restore from history and privacy saves without unmount
   await expect(analytics).not.toBeChecked();
   expect(analyticsSaves).toEqual([true, false]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+
+test("new password signup discloses the default cuber listing before sending it", async ({ page }) => {
+  await page.goto("/#/profile");
+  await page.getByTestId("v3-topbar-signup-btn").click();
+  const dialog = page.getByTestId("v3-account-dialog");
+  const username = dialog.getByPlaceholder("Username", { exact: true });
+  await expect(username).toHaveAccessibleDescription(/Signed-in cubers can find your username and display name in search/);
+  await page.route("**/auth/v1/signup", (route) => route.fulfill({
+    status: 400,
+    json: { message: "Test signup request captured." },
+  }));
+  await username.fill("test_signup_listing");
+  await dialog.getByPlaceholder("Display name", { exact: true }).fill("Signup Listing");
+  await dialog.getByPlaceholder("Email", { exact: true }).fill("listing@local.test");
+  await dialog.getByPlaceholder("Password", { exact: true }).fill("TestListingPass12!");
+  await dialog.getByPlaceholder("Confirm Password", { exact: true }).fill("TestListingPass12!");
+  const signup = page.waitForRequest((req) => new URL(req.url()).pathname.endsWith("/auth/v1/signup"));
+  await dialog.getByTestId("v3-account-signup-submit").click();
+  expect((await signup).postDataJSON()).toMatchObject({ data: {
+    aperm_search_listing_v1: true,
+    aperm_username: "test_signup_listing",
+    display_name: "Signup Listing",
+  } });
 });

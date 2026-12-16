@@ -451,7 +451,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const { data, error } = await client.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { aperm_username: username.trim(), display_name: displayName.trim() } },
+        options: { data: {
+          aperm_username: username.trim(),
+          display_name: displayName.trim(),
+          aperm_search_listing_v1: true,
+        } },
       });
       if (error) throw error;
       // Never enter signed-in scope or run import before email confirmation.

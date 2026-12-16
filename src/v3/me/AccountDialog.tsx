@@ -508,7 +508,8 @@ export function AccountDialog({
                       <label htmlFor="v3-signup-username" className="v3-sr-only">Username</label>
                       <input id="v3-signup-username" data-testid="v3-account-username-input"
                         type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false}
-                        maxLength={24} placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
+                        maxLength={24} aria-describedby="v3-signup-username-disclosure" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
+                      <p className="v3-muted-note" id="v3-signup-username-disclosure">Signed-in cubers can find your username and display name in search. A private profile still limits what they can see.</p>
                     </div>
                     <div className="v3-auth-field">
                       <label htmlFor="v3-signup-display-name" className="v3-sr-only">Display name</label>
