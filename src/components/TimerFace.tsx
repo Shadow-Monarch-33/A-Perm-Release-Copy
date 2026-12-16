@@ -42,6 +42,8 @@ export function TimerFace({
   inspectionHoldResult,
   surfaceRef,
   embedded = false,
+  immersiveEmbedded = false,
+  escapeStops = true,
 }: {
   state: TimerState;
   kind?: "solve" | "execution";
@@ -54,15 +56,18 @@ export function TimerFace({
   stoppedResult?: string;
   inspectionHoldResult?: string;
   embedded?: boolean;
+  immersiveEmbedded?: boolean;
+  escapeStops?: boolean;
   surfaceRef?: RefObject<HTMLDivElement | null>;
 }) {
-  const mini = useContext(V3TimerAppearance) && (embedded || kind === "execution");
+  const hasMiniAppearance = useContext(V3TimerAppearance) && (embedded || kind === "execution");
   const inspecting = isInspecting(state);
   const isHoldingForInspection =
     state.phase === "inspection-start" && inspectionHoldResult !== undefined;
   const isImmersive =
-    !mini && kind === "solve" &&
+    (!hasMiniAppearance || immersiveEmbedded) && kind === "solve" &&
     (isHoldingForInspection || inspecting || state.phase === "running");
+  const mini = hasMiniAppearance && !isImmersive;
   const activePointerRef = useRef<number | null>(null);
   const phaseRef = useRef(state.phase);
   phaseRef.current = state.phase;
@@ -139,7 +144,9 @@ export function TimerFace({
           ? state.phase === "running"
             ? "Executing · press to stop"
             : labels[state.phase].replace("solve", "execution")
-          : labels[state.phase]
+          : state.phase === "running" && !escapeStops
+            ? "Solving · any key to stop"
+            : labels[state.phase]
       : "Preparing your timer…";
 
   return (

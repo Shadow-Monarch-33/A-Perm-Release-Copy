@@ -23,6 +23,7 @@ export function RaceTimer({
   enabled,
   visible = true,
   mode = "battle",
+  allowImmersion = true,
   preferences,
   pendingSolve,
   submittedResult,
@@ -42,6 +43,7 @@ export function RaceTimer({
   enabled: boolean;
   visible?: boolean;
   mode?: "battle" | "ghost" | "challenge";
+  allowImmersion?: boolean;
   preferences: Preferences;
   pendingSolve?: PendingBattleSolve;
   submittedResult?: RoundSubmission;
@@ -270,6 +272,9 @@ export function RaceTimer({
       {targetMs!==undefined&&<p className="ghost-time-indicator" aria-live="off">{timer.state.phase==='running'?(timer.state.elapsed>=targetMs?'Ghost target time reached':`Time until ghost finishes: ${((targetMs-timer.state.elapsed)/1000).toFixed(1)}s`):`Ghost target: ${formatTime(targetMs)}`}</p>}
       <TimerFace
         embedded
+        immersiveEmbedded={mode === "battle" && visible && canTime && allowImmersion}
+        inspectionHoldResult={mode === "battle" && timer.state.phase === "inspection-start" ? "0.00" : undefined}
+        escapeStops={mode !== "battle"}
         surfaceRef={surfaceRef}
         state={timer.state}
         enabled={canTime}

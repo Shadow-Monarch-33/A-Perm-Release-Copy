@@ -148,6 +148,7 @@ export function BattleArena({
         enabled={isVisible && isActiveRace}
         visible={isVisible}
         mode="battle"
+        allowImmersion={!immersionDismissed}
         preferences={preferences}
         pendingSolve={activePendingSolve}
         submittedResult={yourSubmission}
