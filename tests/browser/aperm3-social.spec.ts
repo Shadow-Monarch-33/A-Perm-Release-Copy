@@ -87,7 +87,6 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       expect(createdIdentity.data).toMatchObject({ handle: c.handle, displayName: c.handle, visibility: "private", discoverable: false, statsAudience: "friends", calendarAudience: "friends", presenceAudience: "friends", listsAudience: "only_me", sharingPolicy: "profile" });
       await cp.goto("/#/profile/social?tab=privacy");
       await expect(cp.getByRole("textbox", { name: "Display name", exact: true })).toHaveValue(c.handle);
-      await expect(cp.getByRole("checkbox", { name: "Apply these sharing rules when I save" })).toHaveCount(0);
       await expect(cp.getByRole("combobox", { name: "Profile visibility", exact: true })).toBeVisible();
       const discoverability = cp.getByRole("checkbox", { name: "Show me in cuber search" });
       await expect(discoverability).not.toBeChecked();
@@ -161,7 +160,7 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       await expect(ap.getByRole("heading", { name: b.displayName, exact: true })).toBeVisible();
       await expect(ap.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
       await expect(ap.getByRole("heading", { name: "Solve stats are private", exact: true })).toBeVisible();
-      await expect(ap.getByRole("heading", { name: "Practice activity", exact: true })).toBeVisible();
+      await expect(ap.getByRole("heading", { name: "Practice activity", exact: true })).toHaveCount(0);
       await expect(ap.getByRole("region", { name: /Practice activity calendar for/ })).toHaveCount(0);
       await expect(ap.getByRole("button", { name: "Edit profile", exact: true })).toHaveCount(0);
       await expect(ap.getByRole("heading", { name: "Analytics", exact: true })).toHaveCount(0);
@@ -203,7 +202,7 @@ test.describe("Social V1 against the isolated Auth and database", () => {
       } finally {
         resumeProfile();
       }
-      await expect(secondTab.getByText("3×3 main. Working on cleaner F2L and a sub-12 average.")).toHaveCount(0);
+      await expect(secondTab.getByText("3×3 main. Working on cleaner F2L and a sub-12 average.")).toBeVisible();
       await ap.goto(`/#/u/${c.handle}`);
       const endpoint = "**/rest/v1/rpc/social_act";
       let releaseMutation!: () => void;

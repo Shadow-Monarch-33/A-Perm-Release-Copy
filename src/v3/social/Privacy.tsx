@@ -56,9 +56,9 @@ export function Privacy({
       ) as typeof initial,
   );
   const [applyProfileRules, setApplyProfileRules] = useState(false);
-  const needsOptIn = settings.sharingPolicy !== "profile";
+  const needsOptIn = !settings.profileSummarySharing;
   const adoptRules = needsOptIn && applyProfileRules;
-  const usesProfileRules = !needsOptIn || adoptRules;
+  const usesProfileRules = settings.sharingPolicy === "profile" || !needsOptIn || adoptRules;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
@@ -92,13 +92,13 @@ export function Privacy({
     try {
       const payload = {
         displayName: draft.displayName.trim(),
-        visibility: usesProfileRules ? draft.visibility : settings.visibility,
+        visibility: !needsOptIn || adoptRules ? draft.visibility : settings.visibility,
         statsAudience: draft.statsAudience,
         calendarAudience: draft.calendarAudience,
         presenceAudience: draft.presenceAudience,
         listsAudience: draft.listsAudience,
         requests: draft.requests,
-        ...(adoptRules ? { useProfileSharing: true } : {}),
+        ...(adoptRules ? { useProfileSharing: true, useProfileSummarySharing: true } : {}),
       };
       const saved = await socialApi.save(payload);
       notifyCuberCardChanged();
@@ -169,8 +169,8 @@ export function Privacy({
         <legend>Profile & discovery</legend>
         {control("visibility", "Profile visibility", ["private", "public"])}
         <p>{draft.visibility === "public"
-          ? "Public: anyone can view your profile, solve stats, practice calendar and activity status, and follow without approval."
-          : "Private: only mutuals can see your full profile, solve stats, practice calendar and activity status. Other follow requests need approval."}</p>
+          ? "Public: anyone can view your full profile and follow without approval."
+          : "Private: mutuals can view your full profile. Anyone with your profile link can see your four summary stats: PB, Ao5, Ao12, and total solves. Other follow requests need approval."}</p>
         {needsOptIn && (
           <>
             <label className="soc-check">

@@ -7,6 +7,7 @@ export type Settings = {
   handle: string;
   username?: string;
   sharingPolicy?: "legacy" | "profile";
+  profileSummarySharing?: boolean;
   displayName: string;
   visibility: "public" | "private";
   discoverable: boolean;
@@ -67,6 +68,7 @@ export type PublicStatsEvent = {
 export type PublicProfile = Person & {
   visibility: "public" | "private";
   limited: boolean;
+  profileAccess?: "full" | "summary" | "limited";
   bio?: string;
   mainMethod?: string;
   favoriteEvent?: string;
@@ -120,7 +122,7 @@ export const socialApi = {
   ensurePrivate: () => call<Settings | null>("social_ensure_private"),
   setDiscoverable: (enabled: boolean) =>
     call<boolean>("social_set_discoverable", { p_enabled: enabled }),
-  save: (settings: Partial<Omit<Settings, "id" | "sharingPolicy">> & { useProfileSharing?: boolean }) =>
+  save: (settings: Partial<Omit<Settings, "id" | "sharingPolicy" | "profileSummarySharing">> & { useProfileSharing?: boolean; useProfileSummarySharing?: boolean }) =>
     call<Settings>("social_save", { p_settings: settings }),
   profile: (handle: string) =>
     observePeople(() => call<PublicProfile | null>("social_profile", { p_handle: handle }), p => p ? [p] : []),

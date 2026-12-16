@@ -26,7 +26,9 @@ export async function checkSocialPrivacy(follower: Page, owner: Page, ownerHandl
   await owner.getByRole("button", { name: "Following", exact: true }).click();
   await expect(owner.getByRole("button", { name: "Follow back", exact: true })).toBeVisible();
   await follower.goto("/#/u/" + ownerHandle);
-  await expect(follower.getByRole("heading", { name: "Solve stats are private", exact: true })).toBeVisible();
+  await expect(follower.getByTestId("social-public-profile")).toHaveAttribute("data-profile-layout", "summary");
+  await expect(follower.getByLabel("Solve records").locator(".v3-profile-kpi-label")).toHaveText(["PB", "Ao5", "Ao12", "Total Solves"]);
+  await expect(follower.getByRole("heading", { name: "Practice activity" })).toHaveCount(0);
   await expect(follower.getByRole("button", { name: /^(Challenge|Race by code)$/ })).toHaveCount(0);
 
   await follower.getByRole("button", { name: "Following", exact: true }).click();
@@ -47,4 +49,6 @@ export async function checkSocialPrivacy(follower: Page, owner: Page, ownerHandl
   await follower.reload();
   await expect(follower.getByText("Mutual", { exact: true })).toBeVisible();
   await expect(follower.getByLabel("Solve records")).toBeVisible();
+  await expect(follower.getByRole("heading", { name: "Practice activity" })).toBeVisible();
+  await expect(follower.getByTestId("social-public-profile")).toHaveAttribute("data-profile-layout", "full");
 }

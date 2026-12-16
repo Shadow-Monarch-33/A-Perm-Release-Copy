@@ -25,8 +25,9 @@ const puzzle = (id: string) => (isEventId(id) ? getPuzzle(id).name : id);
 const periodOptions = [["all", "All time"], ["30d", "30 days"], ["7d", "7 days"]] as const;
 const msPerDay = 86_400_000;
 
-function Records({ stats }: { stats: PublicProfile["stats"] }) {
-  const [period, setPeriod] = useState<ProfileStatsPeriod>("all");
+function Records({ stats, compact }: { stats: PublicProfile["stats"]; compact: boolean }) {
+  const [selection, setPeriod] = useState<ProfileStatsPeriod>("all");
+  const period = compact ? "all" : selection;
   const [choice, setChoice] = useState("");
   const events = stats?.periods?.[period] ?? (period === "all" ? stats?.events : undefined) ?? [];
   const event = events.find((row) => row.eventId === choice) ?? events[0];
@@ -34,15 +35,15 @@ function Records({ stats }: { stats: PublicProfile["stats"] }) {
   const format = (value: number | null) => value === null ? "—" : formatTime(value);
   return <>
     <div className="v3-profile-controls-bar">
-      <div className="v3-segmented" role="tablist" aria-label="Profile stats period">
+      {!compact && <div className="v3-segmented" role="tablist" aria-label="Profile stats period">
         {periodOptions.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={id === period}
             className={`v3-seg-btn ${id === period ? "is-active" : ""}`}
             disabled={!stats || (id !== "all" && !stats.periods)}
             onClick={() => setPeriod(id)}>{label}</button>
         ))}
-      </div>
-      {event && <div className="v3-profile-event-pills" aria-label="Select event">
+      </div>}
+      {event && (!compact || events.length > 1) && <div className="v3-profile-event-pills" aria-label="Select event">
         {events.map((row) => <button key={row.eventId} type="button"
           className={`v3-pill-btn ${event.eventId === row.eventId ? "is-active" : ""}`}
           aria-pressed={event.eventId === row.eventId}
@@ -56,9 +57,9 @@ function Records({ stats }: { stats: PublicProfile["stats"] }) {
         : "Synced solves will appear here when they’re available."}</p>
     </article> : <div className="v3-profile-kpi-grid" aria-label="Solve records">
       {[
-        [`${puzzle(event.eventId)} Best Single`, format(event.pbMs)],
-        [stats?.periods ? "Best Ao5" : "Ao5", format(event.ao5Ms)],
-        [stats?.periods ? "Best Ao12" : "Ao12", format(event.ao12Ms)],
+        [compact ? "PB" : `${puzzle(event.eventId)} Best Single`, format(event.pbMs)],
+        [!compact && stats?.periods ? "Best Ao5" : "Ao5", format(event.ao5Ms)],
+        [!compact && stats?.periods ? "Best Ao12" : "Ao12", format(event.ao12Ms)],
         [period === "all" ? "Total Solves" : "Period Solves", total],
       ].map(([label, value]) => (
         <div key={label} className="v3-surface-card v3-profile-kpi">
@@ -168,13 +169,15 @@ function PublicContent({
   // PublicContent is keyed by viewer and handle, so this never spans accounts.
   const rechecking = !result.error && result.data === undefined && Boolean(result.previousData);
   const p = rechecking ? result.previousData : result.data;
+  const layout = p?.profileAccess ?? (p && !p.limited ? "full" : "limited");
+  const fullProfile = layout === "full";
   const backToSocial = (
     <a href="#/profile/social?tab=following" className="v3-pill-btn" title="Back to Social">
       <ArrowLeft size={14} aria-hidden="true" /><span>Social</span>
     </a>
   );
   return (
-    <section className="v3-stage-container v3-profile-page soc-cuber-profile" aria-label="Cuber profile" data-testid="social-public-profile">
+    <section className="v3-stage-container v3-profile-page soc-cuber-profile" data-profile-layout={layout} aria-label="Cuber profile" data-testid="social-public-profile">
       <header className="v3-me-head">
         <div><h1 data-v3-screen-heading>Profile</h1></div>
         <div className="v3-me-head-controls">{backToSocial}</div>
@@ -194,10 +197,10 @@ function PublicContent({
             <div className="v3-profile-hero-top">
               {rechecking ? <p role="status">Checking profile access…</p> : <>
                 <div className="v3-profile-avatar-block">
-                  <ProfileActivityAvatar activity={p.activity || "offline"} showActivityDot={Boolean(p.activity)} note={p.statusNote || undefined} noteColor={p.statusColor}>
+                  <ProfileActivityAvatar activity={p.activity || "offline"} showActivityDot={fullProfile && Boolean(p.activity)} note={fullProfile ? p.statusNote : undefined} noteColor={fullProfile ? p.statusColor : undefined}>
                     <Avatar person={p} viewer={viewer} />
                   </ProfileActivityAvatar>
-                  {p.activity && <ProfileActivityLabel activity={p.activity} />}
+                  {fullProfile && p.activity && <ProfileActivityLabel activity={p.activity} />}
                 </div>
                 <div className="v3-profile-hero-summary">
                   <div className="v3-profile-identity-text">
@@ -207,10 +210,12 @@ function PublicContent({
                     </div>
                     <p className="v3-profile-owner-handle">@{p.username ?? p.handle}</p>
                   </div>
-                  {!p.limited && (p.favoriteEvent || p.mainMethod) && (
+                  {fullProfile && p.bio && <p className="v3-profile-bio-preview">{p.bio}</p>}
+                  {fullProfile && (p.favoriteEvent || p.mainMethod || p.weeklyTarget != null) && (
                     <div className="v3-profile-hero-badges">
                       {p.favoriteEvent && <span className="v3-profile-chip">Main: <strong>{puzzle(p.favoriteEvent)}</strong></span>}
                       {p.mainMethod && <span className="v3-profile-chip">Method: <strong>{p.mainMethod}</strong></span>}
+                      {p.weeklyTarget != null && <span className="v3-profile-chip">Weekly goal: <strong>{p.weeklyTarget} solves</strong></span>}
                     </div>
                   )}
                 </div>
@@ -219,7 +224,7 @@ function PublicContent({
                 <RelationshipControls viewer={viewer} person={p} {...props} full refresh={refresh} checking={rechecking} />
               </div>
             </div>
-            {!rechecking && !p.limited && p.counts && (
+            {!rechecking && fullProfile && p.counts && (
               <div className="soc-id-counts">
                 {(["followers", "following"] as const).map(k => {
                   const count = p.counts![k];
@@ -232,9 +237,9 @@ function PublicContent({
             )}
           </article>
           {!rechecking && <>
-            <Records key={String(Boolean(!p.limited && p.stats))} stats={p.limited ? null : p.stats} />
-            <Calendar key={String(Boolean(!p.limited && p.calendar))} days={p.limited ? null : p.calendar} />
-            {!p.limited && p.counts && viewer && list && <section className="soc-shell v3-surface-card v3-profile-card soc-id-list" id="soc-id-list" aria-label={list}>
+            <Records key={`${fullProfile}:${Boolean(layout !== "limited" && p.stats)}`} compact={!fullProfile} stats={layout === "limited" ? null : p.stats} />
+            {fullProfile && p.calendar && <Calendar days={p.calendar} />}
+            {fullProfile && p.counts && viewer && list && <section className="soc-shell v3-surface-card v3-profile-card soc-id-list" id="soc-id-list" aria-label={list}>
               <header className="soc-panel-head"><h2>{list[0].toUpperCase() + list.slice(1)}</h2><button type="button" aria-label="Close list" onClick={() => { document.querySelector<HTMLButtonElement>('.soc-id-counts [aria-expanded="true"]')?.focus(); setList(null); }}><X size={16} /></button></header>
               <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} onChanged={refresh} {...props} />
             </section>}
