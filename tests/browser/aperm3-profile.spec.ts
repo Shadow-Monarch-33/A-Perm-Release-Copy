@@ -289,7 +289,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
     await expect(page.getByTestId("v3-topbar-auth")).toHaveCount(0, { timeout: 15000 });
   }
 
-  test("Public card is opt-in, limited to three public fields, and revocable", async ({ browser }) => {
+  test("Public card is opt-in, limited to public fields, and revocable", async ({ browser }) => {
     test.setTimeout(90000);
     const owner = await browser.newContext({ viewport: { width: 320, height: 800 } });
     const visitor = await browser.newContext({ viewport: { width: 390, height: 800 } });
@@ -528,7 +528,14 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       await ownerPage.getByTestId("v3-topbar-account-btn").click();
       await ownerPage.getByRole("menuitem", { name: "Switch to dark theme" }).click();
       await ownerPage.keyboard.press("Escape");
-      await expect(photo).toHaveCSS("width", "88px");
+      const desktopPhotoWidth = await photo.evaluate((element) => getComputedStyle(element).width);
+      await ownerNote.click();
+      const desktopPreview = ownerPage.getByRole("group", { name: "Status preview" });
+      await expect(desktopPreview.locator(".v3-profile-avatar-lg")).toHaveCSS("width", desktopPhotoWidth);
+      await expect(desktopPreview.getByTestId("v3-draft-status-note")).toContainText(noteText);
+      await ownerPage.keyboard.press("Escape");
+      await expect(ownerNote).toBeFocused();
+      await ownerNote.evaluate((element) => element.blur());
       await checkNoteLayout(ownerPage, "v3-profile-status-note", ownerHeading);
       await ownerPage.setViewportSize({ width: 320, height: 800 });
 
@@ -556,7 +563,7 @@ test.describe("V3 Private Profile Cloud Persistence & Cross-Account Isolation", 
       const read = visitorPage.waitForResponse((r) => r.url().includes("/rpc/read_cuber_card") && r.ok());
       await visitorPage.goto("/" + href);
       const response = await (await read).json();
-      expect(Object.keys(Array.isArray(response) ? response[0] : response).sort()).toEqual(["activity", "display_name", "status_note"]);
+      expect(Object.keys(Array.isArray(response) ? response[0] : response).sort()).toEqual(["activity", "display_name", "status_color", "status_note"]);
       await expect(visitorPage.getByRole("heading", { name: "Public Cuber" })).toBeVisible();
       await expect(visitorPage.getByTestId("v3-profile-email")).toHaveCount(0);
       await expect(visitorPage.getByText(email, { exact: false })).toHaveCount(0);
