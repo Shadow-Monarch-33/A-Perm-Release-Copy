@@ -135,3 +135,34 @@ match across two networks. Report these separately.
   Cloudflare to the compatible prior version. Correct database migrations
   forward; do not reset production or assume rolling back code restores data.
   Re-run the normal user-flow checks after rollback.
+
+### Hosted operations sign-off
+
+Use the [data inventory](DATA_INVENTORY.md) as the checklist of data paths to cover. Record an owner, date, environment, evidence and unresolved items for each gate. Do not treat a product default, UI cooldown or unchecked dashboard as verified.
+
+- **Backup and restore.** Identify which hosted projects, stores and file buckets
+  are covered, by what backup mechanism, and their configured retention. Agree on
+  maximum tolerable data loss and recovery time. Restore a dated backup or an
+  equivalent synthetic rehearsal to an isolated recovery target, not over the
+  live database. Verify schema/migrations, representative solves and sessions,
+  Auth/user linkage, RLS, private avatars and Social permissions, and treat
+  Cloudflare Durable Objects as a separate recovery scope. Track elapsed time,
+  gaps such as missing storage objects or provider logs, and the decision to
+  accept or fix those gaps. A local scratch test verified a synthetic Postgres
+  dump/restore for sessions and solves (including DNF and foreign key); it did
+  not verify hosted backups, Auth/storage recovery or point-in-time recovery.
+- **SMTP and rates.** Verify the sender/domain settings and external signup and
+  recovery code delivery. Confirm hosted signup, resend, recovery and sign-in
+  quotas and controls in Supabase and the SMTP provider. Confirm production edge
+  controls for room create/join, WebSocket upgrades, public posting and
+  moderation. Application Race throttles are per Worker instance, not a global
+  cost cap, and account UI cooldowns are not server authorization or throttling.
+- **Spend and uptime.** Confirm plan allowances and spending controls/alerts on
+  Vercel, Cloudflare, Supabase and SMTP. Route threshold notifications to a
+  monitored destination and verify who responds. Check trusted HTTPS/TLS for
+  the app and API origins, connect the Worker over WSS, and set up checks for
+  frontend uptime and Worker health; alert on persistent service errors, email
+  delivery failures and certificate issues as supported by the providers.
+  Verify at least one safe test alert reaches the operator and document the
+  response/rollback owner. These steps describe required sign-off, not current
+  hosted status.
