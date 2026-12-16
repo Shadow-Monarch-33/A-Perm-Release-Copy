@@ -218,7 +218,7 @@ export default function Challenges({
     try {
       const parsed = await parseShare(linkInput);
       if (parsed.type !== "challenge") {
-        throw new Error("That is a Ghost Race link. Open Battle → Ghost Race to use it.");
+        throw new Error("That is a Ghost Race link. Open Race → Ghost Race to use it.");
       }
       await acceptShare({ definition: parsed.definition, peer: parsed.peer });
     } catch (err) {
@@ -462,7 +462,21 @@ export default function Challenges({
         <section className="challenge-composer" aria-label="Create a challenge">
           <h2>{embeddedInRace ? "Custom challenge" : "Start a Challenge"}</h2>
 
-          <div className="mode-selector" role="radiogroup" aria-label="Challenge mode">
+          <div
+            className="mode-selector"
+            role="radiogroup"
+            aria-label="Challenge mode"
+            onKeyDown={(event) => {
+              const offset = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1
+                : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+              if (!offset) return;
+              event.preventDefault();
+              const current = CHALLENGE_MODES.findIndex(({ id }) => id === mode);
+              const next = (current + offset + CHALLENGE_MODES.length) % CHALLENGE_MODES.length;
+              setMode(CHALLENGE_MODES[next].id);
+              event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
+            }}
+          >
             {CHALLENGE_MODES.map((m) => {
               const Icon = m.icon;
               const active = mode === m.id;
@@ -472,6 +486,7 @@ export default function Challenges({
                   type="button"
                   role="radio"
                   aria-checked={active}
+                  tabIndex={active ? 0 : -1}
                   className={`mode-option ${active ? "is-selected" : ""}`}
                   onClick={() => setMode(m.id)}
                 >
