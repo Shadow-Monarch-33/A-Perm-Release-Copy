@@ -1,5 +1,5 @@
 import { ChoiceOption, ChoiceSelect } from "./ui/ChoiceSelect";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { RefreshCw, X } from "lucide-react";
 import type { Preferences } from "../data/preferences";
 import { createInspectionAudio } from "../core/inspectionAudio";
@@ -12,9 +12,39 @@ import { Dialog } from "./ui/Dialog";
 import { useOptionalInputCoordinator } from "../input/InputProvider";
 import { focusTimerSurface, isPointerActivation } from "../input/focus";
 import type { LegalSection } from "../app/routePaths";
-import { applyPwaUpdate, getPwaSnapshot } from "../pwa/register";
+import { useActivity } from "../app/ActivityProvider";
+import { applyPwaUpdate, getPwaSnapshot, subscribePwa } from "../pwa/register";
+
+function useAppRefresh() {
+  const pwa = useSyncExternalStore(subscribePwa, getPwaSnapshot, getPwaSnapshot);
+  const { hasGuardedActivity } = useActivity();
+  return { ...pwa, hasGuardedActivity, disabled: hasGuardedActivity || pwa.applying };
+}
+
+function UpdateSetting() {
+  const { needRefresh, applying, hasGuardedActivity, disabled } = useAppRefresh();
+  if (!needRefresh) return null;
+
+  return (
+    <section className="setting-row" aria-labelledby="app-update">
+      <div role="status">
+        <strong id="app-update">Update available</strong>
+        {hasGuardedActivity && <p>Finish your solve or leave the battle room to update.</p>}
+      </div>
+      <button
+        type="button"
+        className="text-button pwa-update-btn"
+        disabled={disabled}
+        onClick={() => void applyPwaUpdate()}
+      >
+        {applying ? "Updating…" : "Update now"}
+      </button>
+    </section>
+  );
+}
 
 function BackupToolsUnavailable() {
+  const { disabled } = useAppRefresh();
   return (
     <div className="data-transfer">
       <p className="settings-note" role="alert">Backup tools couldn’t load.</p>
@@ -22,6 +52,7 @@ function BackupToolsUnavailable() {
         <button
           type="button"
           className="data-transfer-btn"
+          disabled={disabled}
           onClick={() => {
             if (getPwaSnapshot().needRefresh) {
               void applyPwaUpdate();
@@ -141,6 +172,7 @@ export function Settings({
         </button>
       </header>
       <div className="settings-body">
+        {open && <UpdateSetting />}
         <section aria-labelledby="timer-settings">
           <h3 id="timer-settings">Timer</h3>
           <div className="setting-row">

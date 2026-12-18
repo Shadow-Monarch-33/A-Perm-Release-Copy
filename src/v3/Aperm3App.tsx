@@ -6,7 +6,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Search } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { NavigationGuard } from "../app/NavigationGuard";
-import { UpdateNotice } from "../pwa/UpdateNotice";
 import {
   isLegalPath,
   isProfilePath,
@@ -512,7 +511,6 @@ export default function Aperm3App() {
         }
       >
         <NavigationGuard />
-        <UpdateNotice />
         <Outlet />
 
         {onKeyboardRoute && (

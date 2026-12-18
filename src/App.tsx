@@ -33,7 +33,6 @@ import { usePublicationSync } from "./community/usePublicationSync";
 import { ChallengesLoader } from "./challenges/ChallengesLoader";
 import { useActivity, useSyncActivity } from "./app/ActivityProvider";
 import { NavigationGuard } from "./app/NavigationGuard";
-import { UpdateNotice } from "./pwa/UpdateNotice";
 import {
   getPendingShareHash,
   peekLegacyShareType,
@@ -515,7 +514,6 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
       openSettings={() => setSettingsOpen(true)}
     >
       <NavigationGuard />
-      <UpdateNotice />
       <Outlet />
       {onLegalRoute && (
         <Suspense fallback={<p role="status">Loading legal details…</p>}>
