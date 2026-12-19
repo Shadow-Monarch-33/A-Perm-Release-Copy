@@ -26,7 +26,7 @@ function align(p: KPattern) {
     }
     throw new Error('Corners cannot align');
 }
-it('16 stage roles reference 16 existing records with no new or copied algorithms', () => {
+it('16 stage roles retain their case IDs and beginner sequences', () => {
     expect(twoLookStages.map(s => s.roles.length)).toEqual([3, 7, 2, 4]);
     const ids = twoLookStages.flatMap(s => s.roles.map(r => r.caseId));
     expect(new Set(ids).size).toBe(16);
@@ -34,8 +34,14 @@ it('16 stage roles reference 16 existing records with no new or copied algorithm
         for (const r of s.roles) {
             const base = algorithmCases.find(c => c.id === r.caseId)!;
             const entry = roleCase(r);
-            expect(entry.variants[0].notation).toBe(base.variants[0].notation);
-            expect(entry.variants[0].reference).toBe(base.variants[0].reference);
+            const lessons: Record<string, string> = {
+                "oll-2": "F R U R' U' F' f R U R' U' f'",
+                "oll-44": "f R U R' U' f'",
+                "oll-23": "R2 D R' U2 R D' R' U2 R'",
+            };
+            expect(entry.variants[0].notation).toBe(lessons[r.caseId] ?? base.variants[0].notation);
+            if (lessons[r.caseId]) expect(entry.variants[0].reference.url).toContain("cb95945");
+            else expect(entry.variants[0].reference).toBe(base.variants[0].reference);
             expect(s.source).toMatch(/^https:\/\/jperm.net/);
         }
 });
@@ -50,7 +56,7 @@ for (const stage of twoLookStages)
             if (stage.id === 'eo')
                 expect(lastLayerOriented(end)).toBe(false);
             if (stage.id === 'cp')
-                expect(stageGoal('ep', end)).toBe(false);
+                expect(stageGoal('ep', end)).toBe(role.caseId === 'pll-t');
             const stickers = caseStickers(entry);
             expect(stickers.U[4]).toBe('U');
         });
@@ -107,7 +113,7 @@ it('rejects missing prerequisites, wrong setup, wrong stage algorithm and mismat
     expect(() => recognizeStage(co, state([0, 1, 2, 3], [0, 1, 2, 3], [0, 0, 0, 0], [1, 0, 1, 0]))).toThrow('Prerequisite');
     expect(() => recognizeStage(ep, casePattern(kp, algorithmCases.find(c => c.id === 'pll-t')!))).toThrow('Prerequisite');
     for (const stage of twoLookStages) {
-        const role = stage.roles[0], original = algorithmCases.find(c => c.id === role.caseId)!.variants[0];
+        const role = stage.roles[stage.id === "eo" ? 1 : 0], original = algorithmCases.find(c => c.id === role.caseId)!.variants[0];
         const notation = original.notation;
         try {
             original.notation = 'R';

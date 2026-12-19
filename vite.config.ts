@@ -3,27 +3,36 @@ import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-function guardBetaLessonModules(): Plugin {
+function guardLegacyLessonModules(): Plugin {
   // Artwork and datasets used by Train are intentionally absent from this list.
   const legacyLessons = new Set([
     "algorithms/Algorithms.tsx",
     ...["CaseDetail", "CollectionBrowser", "InteractiveMethodWorkspace", "MethodExplorer", "TwoLookCollection"]
       .map((name) => "algorithms/components/" + name + ".tsx"),
-    ...["beginnerLbl", "cfopCross", "families", "methods", "workshopSources", "zz"]
+    ...["beginnerLbl", "families", "methods", "workshopSources", "zz"]
       .map((name) => "algorithms/data/" + name + ".ts"),
     "imports/ImportedCollection.tsx",
+    ...["methodStages", "methodWorkshops", "advancedMethodWorkshops", "familyMethodWorkshops", "quickCaseSets", "learnParents"]
+      .map(name => "v3/learn/" + name + ".ts"),
+    ...["LearnHome", "AlgPlayground", "AlgorithmBasicsView", "MethodOverview"]
+      .map(name => "v3/learn/" + name + ".tsx"),
   ]);
   return {
-    name: "aperm-beta-lesson-bundle",
+    name: "aperm-legacy-lesson-bundle",
     apply: "build",
     generateBundle(_options, output) {
       for (const entry of Object.values(output)) {
         if (entry.type !== "chunk") continue;
         for (const moduleId of Object.keys(entry.modules)) {
           const normalized = moduleId.split("?")[0].replaceAll("\\", "/");
-          const source = normalized.split("/src/")[1];
-          if (source && (source.startsWith("v3/learn/") || legacyLessons.has(source))) {
-            this.error("Dev-only lesson module in beta bundle: " + source);
+          const marker = normalized.lastIndexOf("/src/");
+          if (marker < 0) continue;
+          const source = normalized.slice(marker + "/src/".length);
+          if (legacyLessons.has(source)) {
+            this.error("Legacy lesson module in release bundle: " + source);
+          }
+          if (source.startsWith("v3/learn/") && entry.name !== "LearnView") {
+            this.error("Lesson outside the lazy LearnView chunk: " + source);
           }
         }
       }
@@ -41,7 +50,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwind(),
-    guardBetaLessonModules(),
+    guardLegacyLessonModules(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
@@ -49,6 +58,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{html,js,css,svg,png,woff2,webmanifest}"],
         globIgnores: [
+          "**/LearnView-*.{js,css}",
           "**/Algorithms-*.js",
           "**/CubeViewer-*.js",
           "**/Practice-*.js",
@@ -97,7 +107,7 @@ export default defineConfig({
         ],
         navigateFallback: "index.html",
         // The app normally navigates in the hash. Only the root and the
-        // documented closed-lesson URLs need the offline app shell.
+        // documented lesson URLs need the offline app shell.
         navigateFallbackAllowlist: [/^\/(?:\?|$)/, /^\/(?:v2\/)?(?:learn|algorithms)(?:[/?]|$)/i],
         navigateFallbackDenylist: [/^\/algorithms\/[^/?]+\.(?:json|txt)(?:\?|$)/i],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

@@ -28,7 +28,6 @@ import { latestScrambleRequest } from "./core/scramble";
 import type { Penalty } from "./core/penalties";
 import type { EventId } from "./core/events";
 import { generateCubingHandle, isValidCubingHandle } from "./core/pseudonym";
-import type { ExecutionTarget } from "./execution/exercises";
 import { usePublicationSync } from "./community/usePublicationSync";
 import { ChallengesLoader } from "./challenges/ChallengesLoader";
 import { useActivity, useSyncActivity } from "./app/ActivityProvider";
@@ -64,17 +63,6 @@ const Analytics = lazy(() =>
     ),
   })),
 );
-const Algorithms = import.meta.env.DEV
-  ? lazy(() =>
-      import("./algorithms/Algorithms").catch(() => ({
-        default: () => (
-          <p role="alert">
-            The library could not load. Return to Timer or reload this page to try again.
-          </p>
-        ),
-      })),
-    )
-  : null;
 const Practice = lazy(() =>
   import("./practice/Practice").catch(() => ({
     default: () => <p role="alert">Practice could not load. Reload to try again.</p>,
@@ -173,16 +161,8 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
   const [analyticsVisited, setAnalyticsVisited] = useState(
     () => destination === "progress",
   );
-  const [practiceLaunch, setPracticeLaunch] = useState<{
-    id?: string;
-    serial: number;
-    execution?: ExecutionTarget;
-  }>();
   const [practiceVisited, setPracticeVisited] = useState(
     () => destination === "practice",
-  );
-  const [libraryVisited, setLibraryVisited] = useState(
-    () => destination === "algorithms",
   );
   const [multiplayerVisited, setMultiplayerVisited] = useState(
     () =>
@@ -202,9 +182,6 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
   if (destination === "practice" && !practiceVisited) {
     setPracticeVisited(true);
   }
-  if (destination === "algorithms" && !libraryVisited) {
-    setLibraryVisited(true);
-  }
   if (
     ((destination === "compete" && competeSubmode !== "challenges") ||
       Boolean(routeRoomCode) ||
@@ -223,10 +200,6 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
   const request = useRef(latestScrambleRequest());
   const coordinator = useOptionalInputCoordinator();
   const attemptContextRef = useRef<{ eventId: EventId; sessionId: string } | null>(null);
-  const lastAlgorithmsPathRef = useRef<string>("/algorithms");
-  if (appPathname.startsWith("/algorithms")) {
-    lastAlgorithmsPathRef.current = appPathname + location.search;
-  }
   const publication = usePublicationSync({
     sharePublicSolves: preferences.sharePublicSolves,
     publicDisplayName: preferences.publicDisplayName ?? "",
@@ -485,16 +458,9 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
       navigate={(next) => {
         if (active) return;
         if (next === destination && !onLegalRoute) {
-          if (next === "algorithms" && appPathname !== "/algorithms") {
-            routerNavigate("/algorithms");
-          }
           return;
         }
         publication.flushPending();
-        if (next === "algorithms") {
-          routerNavigate(lastAlgorithmsPathRef.current);
-          return;
-        }
         routerNavigate(pathForDestination(next));
       }}
       navigatePath={(nextPath) => {
@@ -504,7 +470,6 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
           publication.flushPending();
         }
         if (nextDest === "progress") setAnalyticsVisited(true);
-        if (nextDest === "algorithms") setLibraryVisited(true);
         if (nextDest === "practice") setPracticeVisited(true);
         if (nextDest === "compete") setMultiplayerVisited(true);
         routerNavigate(nextPath);
@@ -668,39 +633,12 @@ export default function App({ routePrefix = "" }: { routePrefix?: string } = {})
           </Suspense>
         </div>
       )}
-      {import.meta.env.DEV && Algorithms && libraryVisited && (
-        <div data-screen="algorithms" hidden={destination !== "algorithms"}>
-          <Suspense fallback={<p role="status">Loading algorithm library…</p>}>
-            <Algorithms
-              viewerAllowed={destination !== "practice"}
-              onExecution={(target) => {
-                setPracticeLaunch((previous) => ({
-                  execution: target,
-                  serial: (previous?.serial ?? 0) + 1,
-                }));
-                setPracticeVisited(true);
-                routerNavigate("/practice/execution");
-              }}
-              visible={destination === "algorithms"}
-              onPractice={(id) => {
-                setPracticeLaunch((previous) => ({
-                  id,
-                  serial: (previous?.serial ?? 0) + 1,
-                }));
-                setPracticeVisited(true);
-                routerNavigate("/practice/recognition");
-              }}
-            />
-          </Suspense>
-        </div>
-      )}
       {practiceVisited && (
         <div data-screen="practice" hidden={destination !== "practice"}>
           <Suspense fallback={<p role="status">Loading practice…</p>}>
             <Practice
               preferences={preferences}
               onActive={setPracticeActive}
-              launch={practiceLaunch}
               visible={destination === "practice"}
               blocked={settingsOpen || dialogOpen}
               routeMode={practiceRouteMode}

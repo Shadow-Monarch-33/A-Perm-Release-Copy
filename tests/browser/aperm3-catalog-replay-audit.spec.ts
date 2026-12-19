@@ -2,11 +2,9 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { compactCubeNotation } from "../../src/algorithms/compactNotation";
 import { algorithmCases } from "../../src/algorithms/data/cases";
-import { CMLL_42_CASES } from "../../src/algorithms/data/roux";
-import { roleCase, twoLookStages } from "../../src/algorithms/twoLook";
 import { buildStagePresetStickers, type StagePresetId } from "../../src/v3/cube/stagePresets";
 import { playableMoves } from "../../src/v3/learn/stageReplay";
-function imported(family: "f2l" | "coll"): { id: string; variants: { setup: string; notation: string }[] }[] {
+function imported(family: "f2l"): { id: string; variants: { setup: string; notation: string }[] }[] {
   return JSON.parse(readFileSync(new URL(`../../public/algorithms/${family}-v1.json`, import.meta.url), "utf8")).cases;
 }
 
@@ -19,17 +17,8 @@ const familyCases = [
       ...c.variants[0], id: c.id, preset: family === "oll" ? "cfop-oll" : "solved",
     })),
   })),
-  ...(["oll", "pll"] as const).map(family => ({
-    collection: `2look-${family}`,
-    entries: twoLookStages.filter(s => s.familyId === family).flatMap(stage => stage.roles.map(role => ({
-      ...roleCase(role).variants[0], id: role.caseId, stage: stage.id,
-      preset: ({ eo: "2look-eo", co: "cfop-oll", cp: "2look-cp", ep: "cfop-pll" } as const)[stage.id],
-    }))),
-  })),
   { collection: "f2l", entries: imported("f2l").map(c => ({ ...c.variants[0], id: c.id, preset: "cfop-f2l" })) },
-  { collection: "cmll", entries: CMLL_42_CASES.map(c => ({ id: c.id, setup: c.setup, notation: c.alg, preset: "roux-cmll" })) },
-  { collection: "coll", entries: imported("coll").map(c => ({ ...c.variants[0], id: c.id, preset: "coll" })) },
-].map(group => ({ ...group, entries: group.entries as { id: string; setup: string; notation: string; preset: StagePresetId; stage?: string }[] }));
+].map(group => ({ ...group, entries: group.entries as { id: string; setup: string; notation: string; preset: StagePresetId }[] }));
 
 for (const { collection, entries } of familyCases) {
   test(`Learn wires every ${collection} formula to its own 3D start state`, async ({ page }) => {
@@ -57,8 +46,7 @@ for (const { collection, entries } of familyCases) {
       await page.clock.install();
     }
     for (const [index, item] of entries.entries()) {
-      const question = item.stage ? `?stage=${item.stage}` : "";
-      await page.goto(`/#/learn/${collection}/${item.id}${question}`);
+      await page.goto(`/#/learn/${collection}/${item.id}`);
       const detail = page.getByTestId(`v3-case-detail-${item.id}`);
       await expect(detail.getByTestId("v3-case-primary-alg")).toHaveText(compactCubeNotation(item.notation));
       const player = detail.getByTestId("v3-stage-player");
@@ -90,25 +78,3 @@ for (const { collection, entries } of familyCases) {
     }
   });
 }
-
-test("Beginner exposes the real Chameleon setup and replays the lesson", async ({ page }) => {
-  await page.clock.install();
-  await page.goto("/#/learn/method/lbl/yellow-face");
-  const method = page.getByTestId("v3-method-overview-lbl");
-  const lesson = method.getByTestId("v3-stage-example-lbl-yf-diag");
-  await expect(lesson).toContainText("Two Adjacent Yellow Corners");
-  await lesson.click();
-  const stage = method.getByTestId("v3-stage-player");
-  const cube = stage.getByTestId("v3-tactile-cube");
-  const topFace = cube.locator(".v3-face-U [data-color]");
-  const yellowCount = () => topFace.evaluateAll(stickers =>
-    stickers.filter((n, index) => [0, 2, 6, 8].includes(index) && n.getAttribute("data-color") === "U").length
-  );
-  await expect.poll(yellowCount).toBe(2);
-  const count = Number(await stage.getByTestId("v3-stage-move-progress").getAttribute("data-total"));
-  expect(count).toBeGreaterThan(0);
-  await stage.getByRole("button", { name: "Play moves" }).click();
-  await page.clock.runFor(count * 1000 + 140);
-  await expect(stage.getByTestId("v3-stage-move-progress")).toHaveAttribute("data-completed", String(count));
-  await expect.poll(yellowCount).toBe(1);
-});

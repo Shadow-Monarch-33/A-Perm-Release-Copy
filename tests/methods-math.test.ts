@@ -613,32 +613,22 @@ describe("Mathematical Verification of Solving Methods", () => {
       expect([0, 1, 2, 3].some((i) => end.patternData.EDGES.pieces[i] === 8), "lbl-middle-flipped failed to extract to top").toBe(true);
     }
 
-    // Stage 4: Yellow Cross
-    {
-      const s = sitById.get("lbl-yc-line")!;
+    // Stage 4 shows only the edge pattern, then only the cross. Corners wait for Stage 5.
+    expect(sitById.get("lbl-yc-line")!.alg).toBe("F R U R' U' F'");
+    for (const [id, edges] of [
+      ["lbl-yc-line", [1, 0, 1, 0]], // UL and UR face up
+      ["lbl-yc-angle", [1, 1, 0, 0]], // UB and UL face up
+      ["lbl-yc-dot", [1, 1, 1, 1]],
+    ] as const) {
+      const s = sitById.get(id)!;
       const start = def.applyAlg(new Alg(s.setup));
-      expect(f2lOk(start), "lbl-yc-line setup broke F2L").toBe(true);
-      // Horizontal line: UL (3) and UR (1) oriented, UF (0) and UB (2) unoriented
-      expect([0, 1, 2, 3].map((i) => start.patternData.EDGES.orientation[i])).toEqual([1, 0, 1, 0]);
       const end = start.applyAlg(new Alg(s.alg));
-      expect(f2lOk(end) && [0, 1, 2, 3].every((i) => end.patternData.EDGES.orientation[i] === 0), "lbl-yc-line failed").toBe(true);
-    }
-    {
-      const s = sitById.get("lbl-yc-angle")!;
-      const start = def.applyAlg(new Alg(s.setup));
-      expect(f2lOk(start), "lbl-yc-angle setup broke F2L").toBe(true);
-      // L-shape at UB (2) and UL (3) oriented, UF (0) and UR (1) unoriented
-      expect([0, 1, 2, 3].map((i) => start.patternData.EDGES.orientation[i])).toEqual([1, 1, 0, 0]);
-      const end = start.applyAlg(new Alg(s.alg));
-      expect(f2lOk(end) && [0, 1, 2, 3].every((i) => end.patternData.EDGES.orientation[i] === 0), "lbl-yc-angle failed").toBe(true);
-    }
-    {
-      const s = sitById.get("lbl-yc-dot")!;
-      const start = def.applyAlg(new Alg(s.setup));
-      expect(f2lOk(start), "lbl-yc-dot setup broke F2L").toBe(true);
-      expect([0, 1, 2, 3].every((i) => start.patternData.EDGES.orientation[i] === 1), "lbl-yc-dot setup must have 0 U edges oriented").toBe(true);
-      const end = start.applyAlg(new Alg(s.alg));
-      expect(f2lOk(end) && [0, 1, 2, 3].every((i) => end.patternData.EDGES.orientation[i] === 0), "lbl-yc-dot failed").toBe(true);
+      expect(start.patternData.EDGES.orientation.slice(0, 4), id).toEqual(edges);
+      expect(end.patternData.EDGES.orientation.slice(0, 4), id).toEqual([0, 0, 0, 0]);
+      for (const state of [start, end]) {
+        expect(f2lOk(state), id).toBe(true);
+        expect(state.patternData.CORNERS.orientation.slice(0, 4), id).not.toContain(0);
+      }
     }
 
     // Stage 5: Yellow Face

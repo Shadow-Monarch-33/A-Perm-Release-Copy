@@ -33,7 +33,14 @@ export async function prepareExercise(c:ExecutionCase,v:AlgorithmVariant):Promis
  const kp=await puzzles['3x3x3'].kpuzzle(),start=kp.defaultPattern().applyAlg(v.setup),end=start.applyAlg(v.notation);
  if(!prerequisite(c.family,start)||!goal(c.family,end)||!start.patternData.CENTERS.pieces.every((n,i)=>n===i)||!end.patternData.CENTERS.pieces.every((n,i)=>n===i))throw new Error('Execution setup or stage goal invalid');
  const original=algorithmCases.find(e=>e.id===c.id);
- if(original){validateCase(kp,{...original,variants:[v]});if(!start.isIdentical(casePattern(kp,original)))throw new Error('Case state mismatch');}
+ if((c.family==='oll'||c.family==='pll') && !original)throw new Error('Unknown last-layer case');
+ if(original && original.familyId!==c.family)throw new Error('Case family mismatch');
+ if(original?.familyId==='oll' && v.id!==original.variants[0].id){
+  // Imported OLL setups can permute the last layer or hold it at another AUF.
+  // Bind the signature to the numbered case as well as the supplied setup.
+  const expected=signature('oll',casePattern(kp,original));
+  if(c.signature!==expected || signature('oll',start)!==expected)throw new Error('OLL case mismatch');
+ }else if(original)validateCase(kp,{...original,variants:[v]});
  else if(!c.signature||signature(c.family,start)!==c.signature)throw new Error('Imported case signature mismatch');
  const notationHash=await digest(v.notation.trim().replace(/\s+/g,' '));
  const exercise={caseId:c.id,caseName:c.name,family:c.family,variantId:v.id,variantName:v.id===c.variants[0].id?'Primary':`Alternative · ${v.id}`,variantKey:`${c.id}:${v.id}:${notationHash}`,notation:v.notation,setup:v.setup,setupId:await digest(v.setup),orientation:v.orientation,goal:c.family==='f2l'?'Pair inserted; cross and other slots preserved':c.family==='cmll'||c.family==='coll'?'Corners solved; edges may remain':c.family==='oll'?'Last layer oriented; PLL may remain':'Cube solved',source:v.reference.url};

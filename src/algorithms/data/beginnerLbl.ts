@@ -23,6 +23,10 @@ export interface LBLStage {
   situations: LBLSituation[];
 }
 
+// A solved first two layers and a yellow cross with all four corners twisted.
+// Undo each example from here so its replay stops at the stage goal.
+export const YELLOW_CROSS_GOAL = "R U2 R2 U' R2 U' R2 U2 R";
+
 export const BEGINNER_STAGES: LBLStage[] = [
   {
     id: "cross",
@@ -206,12 +210,12 @@ export const BEGINNER_STAGES: LBLStage[] = [
         id: "lbl-yc-line",
         name: "The Horizontal Line",
         stageId: "yellow-cross",
-        pattern: "Two yellow edges form a straight horizontal line across the top face (UL and UR).",
+        pattern: "Hold the yellow line left to right.",
         holding: "Hold the line horizontally from left to right (not pointing at you).",
         alg: "F R U R' U' F'",
-        setup: "F U R U' R' F'",
+        setup: `${YELLOW_CROSS_GOAL} F U R U' R' F'`,
         mnemonic: "F + Sexy Move + F' ('Fur-Ur-Ruf').",
-        explanation: "F opens the front face, (R U R' U') manipulates the top edges, and F' restores the cross.",
+        explanation: "Aim for the yellow cross only. Corners come next.",
         expectedResult: "All four yellow edges face up, forming the completed yellow cross.",
       },
       {
@@ -221,7 +225,7 @@ export const BEGINNER_STAGES: LBLStage[] = [
         pattern: "Two adjacent yellow edges form a small 90° 'L' or angle.",
         holding: "Hold the two yellow edges in the top-left (at Back and Left: UB and UL).",
         alg: "F U R U' R' F'",
-        setup: "F R U R' U' F'",
+        setup: `${YELLOW_CROSS_GOAL} U2 F R U R' U' F'`,
         mnemonic: "F + Inverse Sexy (U R U' R') + F'.",
         explanation: "Holding the 'L' in the top-left (9 o'clock) and executing F U R U' R' F' completes the full yellow cross in one trigger.",
         expectedResult: "Yellow cross is completed on the top face.",
@@ -233,7 +237,7 @@ export const BEGINNER_STAGES: LBLStage[] = [
         pattern: "Only the yellow center sticker faces up; no edge stickers are yellow.",
         holding: "Hold the cube with yellow on top from any angle.",
         alg: "F R U R' U' F' f R U R' U' f'",
-        setup: "f U R U' R' f' F U R U' R' F'",
+        setup: `${YELLOW_CROSS_GOAL} f U R U' R' f' F U R U' R' F'`,
         mnemonic: "Line algorithm + Wide-f algorithm.",
         explanation: "Executes the Line algorithm to form the 'L' shape, then immediately applies the wide-f algorithm to complete the cross.",
         expectedResult: "Yellow cross formed on top.",

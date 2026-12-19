@@ -1,6 +1,5 @@
 /**
- * Short algorithms ("triggers") every cuber meets early on, shown in
- * Learn → Algorithm Basics. Each one can be played on the 3D cube.
+ * Short algorithms ("triggers") every cuber meets early on. Each one can be played on the 3D cube.
  */
 export interface BasicAlg {
   id: string;
@@ -15,8 +14,6 @@ export interface BasicAlg {
    */
   solvesCase?: boolean;
 }
-
-export const ALGORITHM_BASICS_PATH = "/learn/algorithm-basics";
 
 export const BASIC_ALGS: readonly BasicAlg[] = [
   {

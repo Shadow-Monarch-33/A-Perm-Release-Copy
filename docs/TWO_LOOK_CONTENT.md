@@ -1,6 +1,6 @@
 # A Perm — two-look last-layer references
 
-Phase 4B adds two CFOP learning variants, each with two real stages. **16 algorithm roles reuse 16 of the existing 78 reference records. No new move sequence, duplicated algorithm record, favorite namespace or solve schema is added.** Full OLL remains 57 and full PLL remains 21. The reference color frame remains yellow U, white D, green F, blue B, red R, orange L.
+Phase 4B adds two CFOP learning variants, each with two real stages. All 16 roles retain their case IDs. OLL 2, 44 and 23 keep the original beginner sequences and setups when the full primary differs. Full OLL remains 57 and full PLL remains 21. The reference color frame remains yellow U, white D, green F, blue B, red R, orange L.
 
 ## Coverage and shared records
 
@@ -20,7 +20,7 @@ Phase 4B adds two CFOP learning variants, each with two real stages. **16 algori
 | 2-look PLL / permute corners | Diagonal swap / no headlights | Y-perm |
 | 2-look PLL / permute edges | Ua, Ub, H, Z | Existing Ua, Ub, H, Z PLL records |
 
-Reuse of OLL 2/44/45 **sequences** does not make edge orientation a subset of three full-OLL cases. The stage's domain ignores corner orientation. Those same sequences work across all legal corner orientations and LL permutations with the documented edge holding pattern. A dot is handled by one concatenated sequence containing both standard edge blocks; no requirement that its corners finish oriented is imposed.
+Teaching the beginner OLL 2/44/45 sequences does not make edge orientation a subset of three full-OLL cases. The stage's domain ignores corner orientation. Those same sequences work across all legal corner orientations and LL permutations with the documented edge holding pattern. A dot is handled by one concatenated sequence containing both standard edge blocks; no requirement that its corners finish oriented is imposed.
 
 ## Preconditions and success
 
@@ -37,7 +37,7 @@ Corners use UFR, UBR, UBL, UFL; edges use UF, UR, UB, UL. Front is at the bottom
 
 T-perm's matching corner side stickers (headlights) are on the left. Y-perm has no headlights. CP/EP are checked modulo cyclic AUF; after CP, aligning corners to their centers separates holding adjustments from the remaining edge cycle. Corner-orientation names are teaching aliases; authoritative OLL numbers remain 21–27. Leading U turns in the existing primary algorithms remain included.
 
-Lightweight diagrams project real piece states. EO mutes irrelevant corner stickers; CP mutes irrelevant side-edge stickers. These are recognition masks, not invented cube colors. The selected 3D player always shows the full actual state. EO example setups prepend the existing Sune sequence before the inverse EO sequence, so playback leaves corners unoriented. CP examples prepend the existing H sequence before inverse T/Y, so playback leaves a visible edge permutation. CO and EP reuse the established setups. No full dataset record or notation is modified.
+Lightweight diagrams project real piece states. EO mutes irrelevant corner stickers; CP mutes irrelevant side-edge stickers. These are recognition masks, not invented cube colors. The selected 3D player always shows the full actual state. EO example setups prepend the existing Sune sequence before the inverse EO sequence, so playback leaves corners unoriented. Adjacent corners use the canonical T setup and finish solved. Prepending H to inverse T would show F instead. Diagonal corners retain H before inverse Y so playback leaves an edge permutation. CO and EP reuse the established setups. No full dataset record or notation is modified.
 
 ## Independent verification
 

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  BookOpen,
   ChevronDown,
   ChevronRight,
   Menu,
@@ -25,7 +24,6 @@ import type { AppDestination } from "./routePaths";
 import {
   NAV_TREE,
   findAncestorExpandKeys,
-  isNavNodeAncestor,
   isNavPathExactActive,
   readStoredNavExpanded,
   writeStoredNavExpanded,
@@ -36,7 +34,6 @@ export type { AppDestination };
 
 const DEST_ICONS: Record<AppDestination, LucideIcon> = {
   timer: Timer,
-  algorithms: BookOpen,
   practice: Target,
   compete: Swords,
   progress: TrendingUp,
@@ -257,11 +254,7 @@ export function AppLayout({
     }
   };
 
-  const renderMethodAndStageBranches = (
-    dest: NavDestinationNode,
-    expandedCheck: (k: string) => boolean,
-    onToggleKey: (k: string) => void,
-  ) => (
+  const renderChildren = (dest: NavDestinationNode) => (
     <div className="nav-sublist" role="group" aria-label={`${dest.label} navigation items`}>
       {dest.children?.map((leaf) => {
         const exact = isNavPathExactActive(leaf.path, currentPath);
@@ -276,86 +269,6 @@ export function AppLayout({
           >
             <span className="nav-sublabel">{leaf.label}</span>
           </button>
-        );
-      })}
-
-      {dest.methods?.map((method) => {
-        const mKey = `algorithms:${method.id}`;
-        const mExpanded = expandedCheck(mKey);
-        const exactMethod =
-          method.id !== "other-methods" &&
-          isNavPathExactActive(method.path, currentPath);
-        const ancestorMethod =
-          method.id === "other-methods"
-            ? Boolean(
-                method.stages?.some(
-                  (s) =>
-                    isNavPathExactActive(s.path, currentPath) ||
-                    isNavNodeAncestor(s.path, currentPath),
-                ),
-              )
-            : isNavNodeAncestor(method.path, currentPath);
-
-        return (
-          <div key={method.id} className="nav-branch">
-            <div className="nav-item-row">
-              <button
-                type="button"
-                className={`nav-subitem nav-method-item ${exactMethod ? "active" : ""} ${ancestorMethod ? "is-ancestor" : ""}`}
-                aria-current={exactMethod ? "page" : undefined}
-                disabled={locked}
-                onClick={(e) => {
-                  if (method.id === "other-methods") {
-                    onToggleKey(mKey);
-                  } else {
-                    handlePathClick(method.path, e.detail);
-                  }
-                }}
-              >
-                <span className="nav-sublabel">{method.label}</span>
-              </button>
-              {method.stages && method.stages.length > 0 && (
-                <button
-                  type="button"
-                  className="nav-chevron-btn"
-                  aria-expanded={mExpanded}
-                  aria-label={`${mExpanded ? "Collapse" : "Expand"} ${method.label}`}
-                  disabled={locked}
-                  onClick={() => onToggleKey(mKey)}
-                >
-                  {mExpanded ? (
-                    <ChevronDown size={13} />
-                  ) : (
-                    <ChevronRight size={13} />
-                  )}
-                </button>
-              )}
-            </div>
-
-            {method.stages && mExpanded && (
-              <div
-                className="nav-stage-list"
-                role="group"
-                aria-label={`${method.label} stages`}
-              >
-                {method.stages.map((st) => {
-                  const stActive = isNavPathExactActive(st.path, currentPath);
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      className={`nav-stage-item ${stActive ? "active" : ""}`}
-                      aria-current={stActive ? "page" : undefined}
-                      disabled={locked}
-                      onClick={(e) => handlePathClick(st.path, e.detail)}
-                    >
-                      <span>{st.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
         );
       })}
     </div>
@@ -451,7 +364,7 @@ export function AppLayout({
                 !isSecondaryRoute && isNavPathExactActive(item.path, currentPath);
               const isAncestor = isDestActive && !isExact;
               const hasSubnav = Boolean(
-                item.expandKey && (item.children?.length || item.methods?.length),
+                item.expandKey && item.children?.length,
               );
               const expanded = Boolean(
                 item.expandKey && isKeyExpanded(item.expandKey),
@@ -595,11 +508,7 @@ export function AppLayout({
 
                   {hasSubnav &&
                     expanded &&
-                    renderMethodAndStageBranches(
-                      item,
-                      isKeyExpanded,
-                      toggleExpandKey,
-                    )}
+                    renderChildren(item)}
                 </div>
               );
             })}
@@ -776,11 +685,7 @@ export function AppLayout({
               </button>
             </div>
             <div className="nav-flyout-tree">
-              {renderMethodAndStageBranches(
-                flyoutDest,
-                (k) => expandedKeys.includes(k),
-                togglePersistentExpandKey,
-              )}
+              {renderChildren(flyoutDest)}
             </div>
           </div>
         )}
@@ -917,7 +822,7 @@ export function AppLayout({
                   !isSecondaryRoute && isNavPathExactActive(item.path, currentPath);
                 const isAncestor = isDestActive && !isExact;
                 const hasSubnav = Boolean(
-                  item.expandKey && (item.children?.length || item.methods?.length),
+                  item.expandKey && item.children?.length,
                 );
                 const expanded = Boolean(
                   item.expandKey && expandedKeys.includes(item.expandKey),
@@ -966,21 +871,7 @@ export function AppLayout({
                     </div>
                     {hasSubnav &&
                       expanded &&
-                      renderMethodAndStageBranches(
-                        item,
-                        (k) => expandedKeys.includes(k),
-                        (k) =>
-                          setExpandedKeys((prev) => {
-                            const next = prev.includes(k)
-                              ? prev.filter((x) => x !== k)
-                              : [...prev, k];
-                            writeStoredNavExpanded(
-                              next,
-                              typeof window !== "undefined" ? window.localStorage : null,
-                            );
-                            return next;
-                          }),
-                      )}
+                      renderChildren(item)}
                   </div>
                 );
               })}

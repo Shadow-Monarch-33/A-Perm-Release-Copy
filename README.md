@@ -14,7 +14,7 @@
 | **Train** | Identify cases in Recognition, test your moves in Recall, or time repetitions on a real cube in Execution. |
 | **Race** | Play the Daily, try a challenge, or race a recorded solve. With the multiplayer service configured, open a private 1v1 Battle or join by room code. |
 | **Social & Profile** | Track your progress locally. With an account and the online services configured, you can sync data across devices, follow cubers, and send Battle invites. |
-| **Learn** | **Coming soon in production.** The development preview includes cube notation, an algorithm playground, case sets, and method walkthroughs. Train is separate and remains available. |
+| **Learn** | Cube Notation, Layer by Layer, and Beginner and Advanced CFOP. Open a case to practice it in Train. |
 
 | Recognition practice | Keyboard Cube |
 | --- | --- |

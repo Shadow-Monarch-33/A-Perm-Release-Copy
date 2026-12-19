@@ -7,7 +7,8 @@
   - `lucide-react` (`ISC`)
   - `@fontsource/ibm-plex-sans` (`SIL Open Font License 1.1`)
   - `cubing` / `cubing.js` `0.63.8` (`MPL-2.0 OR GPL-3.0-or-later`; A Perm uses unmodified under **MPL-2.0**, with file-level notice retained in `src/core/cubeGeometry.LICENSE` and `public/THIRD_PARTY_NOTICES.txt`).
-  - `src/algorithms/data/oll.ts` move sequences adapted from `tao-yu/Alg-Trainer` (`MIT`, commit `cb95945`).
+  - Full 3×3 primary moves come from [J Perm OLL](https://jperm.net/algs/oll) and [PLL](https://jperm.net/algs/pll). Only move sequences are used. No site code or assets are included.
+  - Beginner OLL sequences retained in `src/algorithms/twoLook.ts` are adapted from `tao-yu/Alg-Trainer` (`MIT`, commit `cb95945`).
 
 ## Separated GPL-3.0 Algorithm Datasets
 The static JSON collections under `public/algorithms/` (`f2l-v1.json`, `cmll-v1.json`, `coll-v1.json`, `oll-v1.json`, and `pll-v1.json`) include curated literal move datasets adapted from **Logiqx/cubing-algs** (`GPL-3.0-only`, commit `24e0b9c505d41e80f51c6eba5fee79e18f5a3ab6`).

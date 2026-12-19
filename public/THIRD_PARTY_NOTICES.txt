@@ -21,7 +21,12 @@ published packages:
 Algorithm and method reference attribution is documented in
 docs/ALGORITHM_CONTENT.md and docs/LICENSING.md in the A Perm repository.
 
-OLL primary move sequences are adapted from Tao Yu's Alg-Trainer OLL records,
+Full 3x3 CFOP primary moves are selected from J Perm's OLL and PLL lists.
+https://jperm.net/algs/oll
+https://jperm.net/algs/pll
+A Perm adds alignment turns and closes rotations for its own diagrams.
+
+Retained beginner OLL sequences are adapted from Tao Yu's Alg-Trainer OLL records,
 commit cb95945c3e4839ee1e4b058d4a79bc022615b220, under the MIT License.
 Copyright (c) 2017-2021 Tao Yu.
 Source: https://github.com/tao-yu/Alg-Trainer/blob/cb95945c3e4839ee1e4b058d4a79bc022615b220/js/alg_list.js

@@ -182,7 +182,7 @@ test.describe("A Perm 2.0 — Core Persistence, Multi-Puzzle & Resilience Invari
       page.getByRole("button", { name: "Retry saving execution", exact: true }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
+    await page.getByRole("button", { name: "Progress", exact: true }).first().click();
     await page.getByRole("button", { name: "Practice", exact: true }).first().click();
     await expect(
       page.getByRole("button", { name: "Retry saving execution", exact: true }),

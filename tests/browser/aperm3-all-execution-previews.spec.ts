@@ -61,9 +61,7 @@ for (const { family, preset, cases, expectedCount } of groups) {
 
 test("an imported CMLL link opens the same exercise, and a missing link never loads the first case", async ({ page }) => {
   const item = importedCases("cmll")[0];
-  await page.goto(`/#/learn/cmll/${item.id}`);
-  await expect(page.getByTestId("v3-case-primary-alg")).toHaveText(compactCubeNotation(item.notation));
-  await page.getByTestId("v3-case-train-btn").click();
+  await page.goto(`/#/train/execution?family=cmll&case=${item.id}`);
   await expect(page.getByTestId("v3-exec-alg")).toHaveText(compactCubeNotation(item.notation));
   await expect(page.locator(".v3-exec-setup")).toHaveText(compactCubeNotation(item.setup));
   await page.goto("/#/train/execution?family=cmll&case=unknown-case");

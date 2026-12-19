@@ -34,7 +34,7 @@ test("production scramble worker and persistent solve work without loading lesso
   );
   expect(
     requests.some((url) =>
-      /Algorithms-|CubeViewer-|twisty-dynamic-3d|cubing-twisty-index/.test(url),
+      /LearnView-|Algorithms-|CubeViewer-|twisty-dynamic-3d|cubing-twisty-index/.test(url),
     ),
   ).toBe(false);
   const scramble = await page.locator(".scramble-text").textContent();
@@ -458,79 +458,97 @@ test("a failed screen download has an explicit refresh and preserves a completed
 
 for (const viewport of [{ width: 320, height: 640 }, { width: 640, height: 360 }, { width: 1440, height: 900 }]) {
   for (const colorScheme of ["light", "dark"] as const) {
-    test("beta Learn is centered and links to Train at " + viewport.width + "px in " + colorScheme, async ({ page }, info) => {
+    test("Solve opens lazy Learn at " + viewport.width + "px in " + colorScheme, async ({ page }, info) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      const lessons: string[] = [];
+      page.on("request", request => {
+        if (/\/LearnView-.*\.(js|css)$/.test(request.url())) lessons.push(request.url());
+      });
       await page.goto("/");
-      await page.getByRole("button", { name: "Learn, coming soon" }).press("Enter");
+      const tab = page.getByRole("button", { name: "Learn methods and cases" });
+      await expect(tab).toBeVisible();
+      expect(lessons).toEqual([]);
+      await tab.press("Enter");
       await expect(page).toHaveURL(/#\/learn$/);
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
-      const placeholder = page.getByRole("region", { name: "Learn", exact: true });
-      const title = placeholder.getByRole("heading", { name: "Coming soon", exact: true });
-      const cta = placeholder.getByRole("button", { name: "Go to Train", exact: true });
-      await expect(title).toBeVisible();
-      await expect(title).toBeFocused();
-      await expect(title).toHaveCSS("outline-style", "none");
-      await expect(cta).toBeVisible();
-      const readLayout = () => title.evaluate((heading) => {
-        const title = heading.getBoundingClientRect();
-        const workspace = heading.closest("main")!.getBoundingClientRect();
-        const nav = document.querySelector(".v3-mobile-nav");
-        const mobileNavTop = nav?.getBoundingClientRect().top || workspace.bottom;
-        const button = heading.nextElementSibling!.getBoundingClientRect();
-        return {
-          xOff: Math.abs((title.left + title.right) / 2 - (workspace.left + workspace.right) / 2),
-          yOff: Math.abs((title.top + title.bottom) / 2 - window.innerHeight / 2),
-          fontSize: parseFloat(getComputedStyle(heading).fontSize),
-          headlineHeight: title.height,
-          labelFontSize: parseFloat(getComputedStyle(heading.previousElementSibling!).fontSize),
-          buttonHeight: button.height,
-          buttonBottom: button.bottom,
-          visibleBottom: mobileNavTop,
-          scrollWidth: document.documentElement.scrollWidth,
-        };
-      });
-      await expect.poll(async () => {
-        const { xOff, yOff } = await readLayout();
-        return Math.max(xOff, yOff);
-      }).toBeLessThanOrEqual(2);
-      const layout = await readLayout();
-      expect(layout.fontSize).toBeGreaterThanOrEqual(viewport.width < 768 ? 46 : 110);
-      expect(layout.headlineHeight).toBeLessThanOrEqual(layout.fontSize * 1.1);
-      expect(layout.labelFontSize).toBeGreaterThanOrEqual(viewport.width < 768 ? 16 : 20);
-      expect(layout.buttonHeight).toBeGreaterThanOrEqual(44);
-      expect(layout.buttonBottom).toBeLessThan(layout.visibleBottom);
-      expect(layout.scrollWidth).toBeLessThanOrEqual(viewport.width);
-      if (process.env.CAPTURE_VISUALS === "1") {
-        await page.screenshot({ path: info.outputPath("learn-coming-soon.png") });
+      const learn = page.getByTestId("v3-screen-learn");
+      await expect(learn.getByRole("heading", { name: "Learn", exact: true })).toBeFocused();
+      expect(lessons.some(url => url.endsWith(".js"))).toBe(true);
+      await expect(learn.getByRole("link")).toHaveCount(3);
+      for (const name of ["Cube Notation", "Layer by Layer", "CFOP"]) {
+        await expect(learn.getByRole("link", { name, exact: true })).toBeVisible();
       }
-
+      expect(await learn.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+      if (process.env.CAPTURE_VISUALS === "1") {
+        await page.screenshot({ path: info.outputPath("learn.png") });
+      }
       await page.keyboard.press("Tab");
-      await expect(cta).toBeFocused();
-      await expect(cta).toHaveCSS("outline-style", "solid");
+      await expect(learn.getByRole("link", { name: "Cube Notation" })).toBeFocused();
       await page.keyboard.press("Enter");
-      await expect(page).toHaveURL(/#\/train/);
-      await expect(title).toHaveCount(0);
+      await expect(learn.getByTestId("v3-learn-notation")).toBeVisible();
     });
   }
 }
 
-test("modern and legacy lesson links open only the closed beta page", async ({ page }) => {
+test("direct Learn links open the guide and interactive corner walkthrough", async ({ page }) => {
+  await page.goto("/learn/notation");
+  await expect(page.getByTestId("v3-learn-notation")).toBeVisible();
+  await page.goto("/learn/cfop/beginner/first-solve/position-corners");
+  await expect(page).toHaveURL(/#\/learn\/layer-by-layer\/position-corners$/);
+  const learn = page.getByTestId("v3-screen-learn");
+  await expect(learn.getByRole("navigation").getByRole("link")).toHaveCount(7);
+  const cue = learn.locator(".cfop-corner-action");
+  await expect(cue).toContainText("green and orange");
+  await learn.getByRole("button", { name: "Next", exact: true }).press("Enter");
+  await expect(cue).toContainText("Match");
+  await page.goto("/?cfop=0#/learn/cfop/beginner/oll");
+  await expect(learn.getByRole("heading", { name: "Beginner CFOP" })).toBeVisible();
+  await learn.getByRole("link", { name: /Orient corners/ }).click();
+  await learn.getByRole("combobox").selectOption("oll-27");
+  await expect(learn.getByText(/Only the front-left corner/)).toBeVisible();
+  await learn.getByRole("link", { name: /2-Look PLL/ }).click();
+  await expect(learn.getByRole("link", { name: /Permute edges/ })).toBeVisible();
+});
+
+for (const [family, count, id, moves] of [
+  ["oll", 57, "oll-44", "U2 F U R U' R' F'"],
+  ["pll", 21, "pll-aa", "U' x L2 D2 L' U' L D2 L' U L' x' U"],
+] as const) {
+  test("Advanced CFOP opens " + family + " and hands the selected case to Train", async ({ page }) => {
+    await page.goto("/#/learn");
+    const learn = page.getByTestId("v3-screen-learn");
+    await learn.getByRole("link", { name: "CFOP", exact: true }).click();
+    await learn.getByRole("link", { name: "Advanced CFOP" }).click();
+    await learn.getByRole("link", { name: new RegExp(family, "i") }).click();
+    await learn.getByRole("link", { name: /Explore/ }).click();
+    await expect(learn.locator('button[data-testid^="v3-case-tile-"]')).toHaveCount(count);
+    await learn.getByTestId("v3-case-tile-" + id).click();
+    await expect(learn.getByTestId("v3-case-primary-alg")).toHaveText(moves);
+    await learn.getByRole("button", { name: "Train this case" }).click();
+    await expect(page).toHaveURL("/#/train/execution?family=" + family + "&case=" + id);
+    await expect(page.getByTestId("v3-screen-train")).toBeVisible();
+    await expect(learn).toHaveCount(0);
+  });
+}
+
+test("legacy lesson links stay closed without loading Learn", async ({ page }) => {
   const requests: string[] = [];
   const errors: string[] = [];
   page.on("request", (req) => requests.push(req.url()));
   page.on("pageerror", (error) => errors.push(error.message));
   for (const link of [
-    "/#/learn/notation",
     "/#/learn/algorithm-basics",
     "/#/learn/method/petrus?stage=belt",
-    "/#/learn/oll/oll-27",
+    "/?cfop=1#/learn/2look-oll",
+    "/learn/cfop/advanced/roux",
+    "/learn/zz",
     "/#/algorithms",
     "/#/algorithms/library/oll/two",
     "/#/v2/algorithms",
     "/#/v2/algorithms/cfop/pll/full/T",
     "/#/v2/learn/notation",
-    "/learn/notation",
     "/algorithms/cfop/pll",
     "/v2/algorithms/roux/cmll",
   ]) {
@@ -541,8 +559,6 @@ test("modern and legacy lesson links open only the closed beta page", async ({ p
   }
   await page.reload();
   await expect(page.locator("#root")).toHaveText("Lmao nice try");
-  await page.goto("/learn");
-  await expect(page.getByText("Coming soon", { exact: true })).toBeVisible();
   expect(requests.some((url) => /\/(?:LearnView|Algorithms|ImportedCollection)-|\/algorithms\/[^#/]+\.json/i.test(url))).toBe(false);
   expect(errors).toEqual([]);
 });

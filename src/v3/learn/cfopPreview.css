@@ -1,0 +1,95 @@
+.cfop-preview {
+  max-width: 1080px;
+  margin: clamp(8px, 4vh, 48px) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--learn-space);
+  color: var(--learn-ink);
+}
+.cfop-preview header, .cfop-rail, .cfop-example button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.cfop-preview h1 { margin: 0; font: var(--learn-heading); letter-spacing: -.04em; }
+.cfop-preview a { text-decoration: none; }
+.cfop-index-section { display: grid; gap: 10px; min-width: 0; }
+.cfop-index-section > h2 { margin: 0; font: var(--learn-section-type); color: var(--learn-ink); letter-spacing: -.025em; }
+.cfop-back, .cfop-rail a, .cfop-card {
+  color: inherit;
+  background: var(--learn-paper);
+  border: 1px solid var(--learn-rule);
+  border-radius: var(--learn-radius-control);
+}
+.cfop-back { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.cfop-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cfop-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: var(--learn-radius-panel);
+}
+.cfop-card > .v3-learn-cube-preview { grid-column: 1 / -1; height: 168px; background: var(--learn-well); border-radius: 8px; }
+.cfop-copy { display: grid; gap: 8px; max-width: 38ch; font-size: 15px; color: var(--learn-copy); line-height: 1.5; }
+.cfop-copy strong { color: var(--learn-ink); font: var(--learn-section-type); letter-spacing: -.03em; }
+.cfop-wide { grid-template-columns: 1fr 1.25fr auto; min-height: 220px; }
+.cfop-wide strong { font-size: clamp(28px, 4vw, 42px); }
+.cfop-sequence { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+.cfop-card > svg { align-self: end; color: var(--learn-accent); }
+.cfop-wide > svg { align-self: center; }
+.cfop-card:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 3px; }
+.cfop-rail { gap: 6px; flex-wrap: wrap; }
+.cfop-rail a { padding: 11px 12px; font-size: 14px; font-weight: 600; }
+.cfop-preview :is(.cfop-back, .cfop-card, .cfop-rail a):hover,
+.cfop-rail a[aria-current] { border-color: var(--learn-accent); background: var(--learn-chosen); }
+.cfop-example { border-top: 1px solid var(--learn-rule); }
+.cfop-example button {
+  width: 100%; background: none; color: inherit; border: 0; text-align: left;
+  justify-content: space-between; font: inherit; font-weight: 600; cursor: pointer; padding: 14px 0 4px;
+  min-height: 44px;
+}
+.cfop-example button svg { flex: none; }
+.cfop-example button[aria-expanded=true] svg { transform: rotate(180deg); }
+.cfop-example code { display: block; background: var(--learn-well); margin-top: 12px; padding: 10px; overflow-wrap: anywhere; }
+.cfop-preview .v3-btn-primary { align-self: start; }
+@media (max-width: 900px) {
+  .cfop-wide { grid-template-columns: 1fr auto; }
+  .cfop-sequence { grid-area: 1 / 1 / 2 / -1; min-height: 110px; }
+}
+@media (max-width: 767px) {
+  .cfop-preview { margin-top: 6px; }
+  .cfop-paths { grid-template-columns: minmax(0, 1fr); }
+  .cfop-card > .v3-learn-cube-preview { height: 140px; }
+  .cfop-rail a { font-size: 13px; padding: 10px 8px; }
+  .cfop-preview .v3-method-stage-layout { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 510px) {
+  .cfop-sequence { grid-template-columns: repeat(2, 1fr); row-gap: 44px; padding: 24px 0; }
+}
+.cfop-select { display: grid; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0; }
+.cfop-select select {
+  width: 100%; min-width: 0; padding: 10px; min-height: 44px; font: inherit;
+  background: var(--learn-well); color: var(--learn-ink);
+  border: 1px solid var(--learn-rule); border-radius: var(--learn-radius-control);
+}
+.cfop-example summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+.cfop-example[open] code { margin-top: 0; line-height: 1.7; }
+
+.cfop-corner-action {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+.cfop-corner-action span {
+  padding: 6px 10px;
+  background: var(--learn-well);
+  border-radius: var(--learn-radius-control);
+}
+.cfop-corner-action p { grid-column: 1 / -1; }
+.cfop-corner-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cfop-corner-nav button { min-height: 44px; }
+.cfop-corner-nav [aria-disabled=true] { opacity: .5; cursor: default; }
+.cfop-corner-nav + .cfop-select select:focus-visible { outline: 2px solid var(--learn-accent); outline-offset: 2px; }

@@ -387,7 +387,6 @@ export function CollectionGrid({
                   <div className="v3-case-tile-info">
                     <strong className="v3-case-tile-title">{item.label}</strong>
                     <span className="v3-case-tile-group">{item.subgroup}</span>
-                    <code className="v3-case-tile-alg v3-mono">{compactCubeNotation(item.algorithm)}</code>
                   </div>
                 </button>
                 <button

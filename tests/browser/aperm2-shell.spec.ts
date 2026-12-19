@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("shell renders 5 primary destinations, Settings utility, Timer-scoped history, and responsive mobile/tablet/desktop nav", async ({
+test("shell renders 4 primary destinations, Settings utility, Timer-scoped history, and responsive mobile/tablet/desktop nav", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
@@ -9,12 +9,11 @@ test("shell renders 5 primary destinations, Settings utility, Timer-scoped histo
     timeout: 30000,
   });
 
-  // Desktop: 5 primary destinations, Settings utility outside sidebar-nav
+  // Desktop: 4 primary destinations, Settings utility outside sidebar-nav
   const desktopNav = page.locator(".sidebar-nav .nav-item");
-  await expect(desktopNav).toHaveCount(5);
+  await expect(desktopNav).toHaveCount(4);
   await expect(desktopNav).toHaveText([
     "Timer",
-    "Algorithms",
     "Practice",
     "Compete",
     "Progress",
@@ -32,8 +31,6 @@ test("shell renders 5 primary destinations, Settings utility, Timer-scoped histo
   await page.keyboard.press("Escape");
 
   // Solo history stays hidden outside Timer
-  await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
-  await expect(page.locator(".timer-history")).toBeHidden();
   await page.getByRole("button", { name: "Practice", exact: true }).first().click();
   await expect(page.locator(".timer-history")).toBeHidden();
 
@@ -57,16 +54,16 @@ test("shell renders 5 primary destinations, Settings utility, Timer-scoped histo
 
   // Tablet (768px): compact header nav without bottom mobile bar
   await page.setViewportSize({ width: 768, height: 900 });
-  await expect(page.locator(".tablet-nav .nav-item")).toHaveCount(5);
+  await expect(page.locator(".tablet-nav .nav-item")).toHaveCount(4);
   await expect(page.locator(".mobile-navigation")).toBeHidden();
   await expect(page.locator(".topbar .utility-settings-mobile")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  // Mobile (320px & 390px): 5 bottom nav items with readable >=11px labels and zero ellipsis truncation
+  // Mobile (320px & 390px): 4 bottom nav items with readable >=11px labels and zero ellipsis truncation
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 667 });
     const mobileLabels = page.locator(".mobile-navigation .mobile-nav-label");
-    await expect(mobileLabels).toHaveCount(5);
+    await expect(mobileLabels).toHaveCount(4);
     const metrics = await mobileLabels.evaluateAll((els) =>
       els.map((el) => {
         const style = getComputedStyle(el);

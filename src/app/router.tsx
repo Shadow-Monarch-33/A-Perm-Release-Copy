@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { createHashRouter, parsePath, useLocation, useNavigate } from "react-router";
+import { Navigate, createHashRouter, parsePath, useLocation, useNavigate } from "react-router";
 import { useOptionalAccount } from "../accounts/AccountProvider";
 import Aperm3App from "../v3/Aperm3App";
 import { resolveLegacyEntry, setPendingShareHash } from "./legacyLinks";
@@ -99,6 +99,9 @@ export function createAppRouter() {
           },
         ]
       : []),
+    ...(import.meta.env.DEV
+      ? ["/algorithms/*", "/v2/learn/*", "/v2/algorithms/*"].map((path) => ({ path, element: <Navigate to="/learn" replace /> }))
+      : []),
     ...(import.meta.env.PROD
       ? ["/learn/*", "/algorithms/*", "/v2/learn/*", "/v2/algorithms/*"].map((path) => ({
           path,
@@ -121,7 +124,15 @@ export function createAppRouter() {
         { path: "solve", element: null },
         { path: "solve/keyboard", element: null },
         { path: "learn", element: null },
-        ...(import.meta.env.DEV ? [{ path: "learn/*", element: null }] : []),
+        ...(import.meta.env.DEV ? [{ path: "learn/*", element: null }] : [
+          "learn/notation", "learn/cfop",
+          ...["layer-by-layer", "cfop/beginner/first-solve"].flatMap(base =>
+            ["", "/cross", "/corners", "/middle", "/yellow-cross", "/position-edges", "/yellow-face", "/position-corners"]
+              .map(stage => `learn/${base}${stage}`)),
+          ...["beginner", "advanced"].flatMap(level =>
+            ["", "/cross", "/f2l", "/oll", "/pll"].map(stage => `learn/cfop/${level}${stage}`)),
+          ...["f2l", "oll", "pll"].flatMap(set => [`learn/${set}`, `learn/${set}/:caseId`]),
+        ].map(path => ({ path, element: null, caseSensitive: true }))),
         { path: "train", element: null },
         { path: "train/:mode", element: null },
         { path: "race", element: null },
@@ -140,7 +151,6 @@ export function createAppRouter() {
         { path: "timer", element: null },
         { path: "progress", element: null },
         { path: "progress/:subview", element: null },
-        ...(import.meta.env.DEV ? [{ path: "algorithms/*", element: null }] : []),
         { path: "practice", element: null },
         { path: "practice/:mode", element: null },
         { path: "compete", element: null },

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("notation keeps a stable desktop layout and replays each group", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.goto("/#/learn");
-  await page.getByTestId("v3-learn-notation-card").click();
+  await page.getByRole("link", { name: "Cube Notation" }).click();
   const guide = page.getByTestId("v3-learn-notation");
   await expect(guide.getByRole("heading", { name: "Cube notation" })).toBeVisible();
   await expect(guide.getByRole("complementary", { name: "3D preview" })).toBeVisible();
@@ -25,6 +25,32 @@ test("notation keeps a stable desktop layout and replays each group", async ({ p
   await page.keyboard.press("Escape");
   await expect(player).toHaveCount(0);
   await expect(guide.getByTestId("v3-notation-move-M2")).toBeFocused();
+});
+
+test("all notation families keep Face Turns tile size and the full reference border", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto("/#/learn/notation");
+  const guide = page.getByTestId("v3-learn-notation");
+  const panel = guide.locator(".v3-notation-reference");
+  const tiles = panel.locator(".v3-notation-move");
+  await expect(tiles).toHaveCount(18);
+  const facePanel = (await panel.boundingBox())!;
+  const faceTile = (await tiles.first().boundingBox())!;
+  for (const family of ["Slices", "Wide turns", "Rotations"]) {
+    await guide.getByRole("button", { name: family, exact: true }).click();
+    const panelBox = (await panel.boundingBox())!;
+    expect(panelBox.height).toBeCloseTo(facePanel.height, 0);
+    expect(panelBox.width).toBeCloseTo(facePanel.width, 0);
+    for (const tile of await tiles.all()) {
+      const box = (await tile.boundingBox())!;
+      expect(box.height).toBeCloseTo(faceTile.height, 0);
+      expect(box.width).toBeCloseTo(faceTile.width, 0);
+    }
+    if (family !== "Wide turns") {
+      const bottomTile = (await tiles.last().boundingBox())!;
+      expect(panelBox.y + panelBox.height - (bottomTile.y + bottomTile.height)).toBeGreaterThan(100);
+    }
+  }
 });
 
 test("notation fits a narrow mobile view", async ({ page }) => {
@@ -59,5 +85,5 @@ test("compact laptop notation fits a three-column desk with an inline back arrow
   await expect(guide.getByTestId("v3-cube-alg-player")).toHaveAttribute("data-alg", "B2");
   expect(await page.locator(".v3-main").evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   await guide.getByRole("button", { name: "Back to Learn" }).click();
-  await expect(page.getByTestId("v3-learn-notation-card")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cube Notation" })).toBeVisible();
 });

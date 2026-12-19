@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Alg } from "cubing/alg";
 import { cube3x3x3 } from "cubing/puzzles";
 import { stageTurnLayout } from "../src/v3/cube/stagePresets";
-import { ALGORITHM_BASICS_PATH, BASIC_ALGS, algMoves } from "../src/v3/learn/algorithmBasics";
+import { BASIC_ALGS, algMoves } from "../src/v3/learn/algorithmBasics";
 
 async function solvedAfter(alg: string) {
   const kpuzzle = await cube3x3x3.kpuzzle();
@@ -44,10 +44,6 @@ const INVERSES: readonly [string, string][] = [
 ];
 
 describe("Learn algorithm basics", () => {
-  it("lives under the Learn tab", () => {
-    expect(ALGORITHM_BASICS_PATH).toBe("/learn/algorithm-basics");
-  });
-
   it("splits algs into moves", () => {
     expect(algMoves("  R U  R' U' ")).toEqual(["R", "U", "R'", "U'"]);
   });

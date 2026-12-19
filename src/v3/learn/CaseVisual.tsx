@@ -13,18 +13,6 @@ export type LearnCollectionId =
   | "cmll"
   | "coll";
 
-export function isLearnCollectionId(value: string): value is LearnCollectionId {
-  return (
-    value === "oll" ||
-    value === "pll" ||
-    value === "2look-oll" ||
-    value === "2look-pll" ||
-    value === "f2l" ||
-    value === "cmll" ||
-    value === "coll"
-  );
-}
-
 export function collectionTitle(collection: LearnCollectionId): string {
   switch (collection) {
     case "oll":

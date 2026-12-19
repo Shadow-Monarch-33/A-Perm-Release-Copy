@@ -94,7 +94,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
 
     expect(railMetrics.railWidth).toBeGreaterThanOrEqual(70);
     expect(railMetrics.railWidth).toBeLessThanOrEqual(80);
-    expect(railMetrics.centers).toHaveLength(8);
+    expect(railMetrics.centers).toHaveLength(7);
     const firstCx = railMetrics.centers[0].cx;
     for (const box of railMetrics.centers) {
       expect(box.w).toBe(40);
@@ -141,8 +141,8 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     await expect(page.getByRole("tooltip")).toHaveText("Expand sidebar");
     await logoExpandBtn.blur();
 
-    // Collapsed rail stays identical across all 5 destinations (same footer Y & button positions)
-    for (const label of ["Algorithms", "Practice", "Compete", "Progress", "Timer"]) {
+    // Collapsed rail stays identical across all 4 destinations (same footer Y & button positions)
+    for (const label of ["Practice", "Compete", "Progress", "Timer"]) {
       await page
         .locator("aside.sidebar nav.sidebar-nav")
         .getByRole("button", { name: label, exact: true })
@@ -165,16 +165,16 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     await expect(page.locator(".app-shell")).toHaveClass(/sidebar-collapsed/);
 
     // Spacebar works on Timer right after hovering & leaving rail without focus theft
-    const algBtn = page
+    const practiceTrigger = page
       .locator("aside.sidebar nav.sidebar-nav")
-      .getByRole("button", { name: "Algorithms", exact: true });
-    await algBtn.hover();
+      .getByRole("button", { name: "Practice", exact: true });
+    await practiceTrigger.hover();
     await expect(
-      page.getByRole("dialog", { name: "Algorithms subnavigation" }),
+      page.getByRole("dialog", { name: "Practice subnavigation" }),
     ).toBeVisible();
     await page.mouse.move(700, 450);
     await expect(
-      page.getByRole("dialog", { name: "Algorithms subnavigation" }),
+      page.getByRole("dialog", { name: "Practice subnavigation" }),
     ).toBeHidden();
 
     const timer = page.locator('[data-screen="timer"] #timer');
@@ -184,7 +184,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     await page.keyboard.up("Space");
     await expect(timer).toHaveClass(/running/);
     // While timing, rail icons & expand control respect lock (nav buttons disabled)
-    await expect(algBtn).toBeDisabled();
+    await expect(practiceTrigger).toBeDisabled();
     await page.waitForTimeout(50);
     await page.keyboard.press("Space");
     await expect(timer).toHaveClass(/stopped/);
@@ -200,7 +200,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     });
   });
 
-  test("hover bridge, flyout switching, CFOP/Compete captures, keyboard ArrowRight/Escape/ArrowLeft, touch, and Back/Forward", async ({
+  test("hover bridge, flyout switching, Practice/Compete captures, keyboard ArrowRight/Escape/ArrowLeft, touch, and Back/Forward", async ({
     page,
   }) => {
     test.setTimeout(60000);
@@ -208,7 +208,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     await page.route("**/api/community/solves*", (route) =>
       route.fulfill({ json: { ok: true, nextCursor: null, solves: [] } }),
     );
-    await page.goto("/#/v2/algorithms/cfop/oll");
+    await page.goto("/#/v2/practice/recall");
     await expect(
       page.getByRole("heading").first(),
     ).toBeVisible({ timeout: 20000 });
@@ -217,35 +217,35 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
     await page.waitForTimeout(240);
     const nav = page.locator("aside.sidebar nav.sidebar-nav");
 
-    // Hover Algorithms -> flyout opens cleanly with CFOP auto-expanded & active highlight
-    const algBtn = nav.getByRole("button", { name: "Algorithms", exact: true });
-    await algBtn.hover();
-    const algFlyout = page.getByRole("dialog", {
-      name: "Algorithms subnavigation",
+    // Hover Practice -> flyout opens cleanly with active highlight
+    const practiceTrigger = nav.getByRole("button", { name: "Practice", exact: true });
+    await practiceTrigger.hover();
+    const recallFlyout = page.getByRole("dialog", {
+      name: "Practice subnavigation",
     });
-    await expect(algFlyout).toBeVisible();
+    await expect(recallFlyout).toBeVisible();
     // Tooltip must never appear while a flyout is open
     await expect(page.getByRole("tooltip")).toHaveCount(0);
 
     // Move pointer into flyout -> remains open across the 10px bridge
-    const cfopBtn = algFlyout.getByRole("button", { name: "CFOP", exact: true });
-    await cfopBtn.hover();
+    const recognitionBtn = recallFlyout.getByRole("button", { name: "Recognition", exact: true });
+    await recognitionBtn.hover();
     await page.waitForTimeout(240);
-    await expect(algFlyout).toBeVisible();
+    await expect(recallFlyout).toBeVisible();
     await expect(
-      algFlyout.getByRole("button", { name: "OLL", exact: true }),
+      recallFlyout.getByRole("button", { name: "Algorithm Recall", exact: true }),
     ).toHaveAttribute("aria-current", "page");
 
     await page.screenshot({
-      path: "work/aperm2/n20/collapsed-algorithms-cfop-flyout.png",
+      path: "work/aperm2/n20/collapsed-practice-flyout.png",
       animations: "disabled",
     });
 
     // Verify viewport-edge clamping on short desktop height (1280x640)
     await page.setViewportSize({ width: 1280, height: 640 });
-    await algBtn.hover();
-    await expect(algFlyout).toBeVisible();
-    const flyoutBox = (await algFlyout.boundingBox())!;
+    await practiceTrigger.hover();
+    await expect(recallFlyout).toBeVisible();
+    const flyoutBox = (await recallFlyout.boundingBox())!;
     expect(flyoutBox.x).toBeGreaterThanOrEqual(72);
     expect(flyoutBox.y).toBeGreaterThanOrEqual(6);
     expect(flyoutBox.x + flyoutBox.width).toBeLessThanOrEqual(1280);
@@ -258,7 +258,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
       name: "Compete subnavigation",
     });
     await expect(competeFlyout).toBeVisible();
-    await expect(algFlyout).toBeHidden();
+    await expect(recallFlyout).toBeHidden();
 
     // Capture Compete flyout screenshot in dark theme
     await page.locator(".theme-toggle").click();
@@ -279,7 +279,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
       page.getByRole("tablist", { name: "Ghost source" }),
     ).toBeVisible({ timeout: 15000 });
     await page.goBack();
-    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/recall/);
 
     // Keyboard-only flyout flow: Focus Practice -> ArrowRight -> Escape -> Focus Progress -> ArrowRight -> ArrowLeft
     const practiceBtn = nav.getByRole("button", { name: "Practice", exact: true });
@@ -315,7 +315,7 @@ test.describe("A Perm 2.0 — N20 Collapsed Sidebar UX & Visual Refinement", () 
       btn.click();
     });
     await expect(progressFlyout).toBeVisible();
-    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
+    await expect(page).toHaveURL(/#\/v2\/practice\/recall/);
     await page.evaluate(() => {
       const btn = document.querySelector(
         'aside.sidebar nav.sidebar-nav button[aria-label="Progress"]',

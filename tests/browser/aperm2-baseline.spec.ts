@@ -36,7 +36,7 @@ test.afterAll(async () => {
   }
 });
 
-test("baseline smoke: Timer, Algorithms, Practice, Challenges, Community, and screenshots", async ({
+test("baseline smoke: Timer, Practice, Challenges, Community, and screenshots", async ({
   browser,
 }) => {
   test.setTimeout(90000);
@@ -59,11 +59,6 @@ test("baseline smoke: Timer, Algorithms, Practice, Challenges, Community, and sc
     await page.waitForTimeout(80);
     await page.keyboard.press("Space");
     await expect(page.locator(".solve-list > li")).toHaveCount(1);
-
-    // Algorithms smoke
-    await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
-    await expect(page.locator(".method-columns")).toBeVisible();
-    await page.screenshot({ path: "work/aperm2/baseline/algorithms-desktop-light.png" });
 
     // Practice smoke
     await page.getByRole("button", { name: "Practice", exact: true }).first().click();
@@ -128,7 +123,7 @@ test("navigation updates hash URL cleanly and survives reload", async ({
 }) => {
   await page.goto("/#/v2/timer");
   await waitTimerReady(page);
-  await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
-  await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/v2/algorithms");
+  await page.getByRole("button", { name: "Practice", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Practice" })).toBeVisible();
+  expect(page.url()).toContain("#/v2/practice");
 });

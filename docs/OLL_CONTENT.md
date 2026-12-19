@@ -4,15 +4,17 @@ Phase 4A provides **OLL 1–57**, one primary variant each. PLL retains its 21 e
 
 ## Sources and license
 
-Primary move records are adapted from the `OLL` block in [Tao Yu’s Alg-Trainer](https://github.com/tao-yu/Alg-Trainer/blob/cb95945c3e4839ee1e4b058d4a79bc022615b220/js/alg_list.js), pinned at commit `cb95945c3e4839ee1e4b058d4a79bc022615b220`. The repository grants the MIT License (Copyright 2017–2021 Tao Yu). A Perm selects one sequence per number, includes source AUF, adds a closing y′ for OLL 52, and supplies its own representative setup. The complete required notice ships at `public/licenses/alg-trainer-MIT.txt`; public/THIRD_PARTY_NOTICES.txt records attribution. No application code or assets were imported from that repository.
+Full OLL uses [J Perm’s OLL moves](https://jperm.net/algs/oll). We selected the first sequence for each case except OLL 2 (second), 3 and 4 (third). These alternatives teach the same F and wide-f triggers together. Parentheses marking single groups are flattened for playback. The case metadata retains the source.
 
-Case numbers and geometric upper-color-sticker fixtures were independently reconstructed from [SpeedCubeDB’s numbered OLL recognition diagrams](https://speedcubedb.com/a/3x3/OLL). Fixtures store mathematical orientation coordinates and a 21-position binary top/side mask, not third-party diagrams, HTML or renderer code. The corresponding [J Perm numbered OLL references](https://jperm.net/algs/oll) were separately checked for class identity and subgroup naming. No J Perm or SpeedCubeDB algorithm database, website code, prose or visual assets are shipped; no license for wholesale reuse of those sites is claimed. Their reference sequences remained research scratch data, not bundled content. The selected primary sequences have the explicit MIT source above.
+Beginner OLL 2, 23 and 44 retain their original moves from [Tao Yu’s Alg-Trainer](https://github.com/tao-yu/Alg-Trainer/blob/cb95945c3e4839ee1e4b058d4a79bc022615b220/js/alg_list.js) (MIT, Copyright 2017–2021 Tao Yu). See `public/licenses/alg-trainer-MIT.txt` and `public/THIRD_PARTY_NOTICES.txt`.
+
+Case numbers and geometric upper-color-sticker fixtures were independently reconstructed from [SpeedCubeDB’s numbered OLL recognition diagrams](https://speedcubedb.com/a/3x3/OLL). Fixtures store mathematical orientation coordinates and a 21-position binary top/side mask, not third-party diagrams, HTML or renderer code. The corresponding [J Perm numbered OLL references](https://jperm.net/algs/oll) were separately checked for class identity and subgroup naming. Only functional moves were taken from the supplied J Perm lists. No website scripts, art, prose or UI are included.
 
 The [Speedsolving Wiki](https://www.speedsolving.com/wiki/index.php/OLL) supplies background on orientation, side-sticker recognition and conventional groups. [SpeedcubeQuest](https://speedcube.quest/trainers/algorithms/oll) and [speedcubing.org](https://speedcubing.org/pages/full-oll) informed compact group organization. Their assets and prose were not copied. cubing.js remains the existing unmodified MPL-2.0 dependency.
 
 ## Reference frame and representative states
 
-Yellow U, white D, green F, red R; the front is at the bottom of top-view diagrams. Standard numeric identification is authoritative; only the documented Sune (27) and Antisune (26) nicknames are supplied. Leading AUF belongs to the displayed notation and exact setup. OLL 52 closes its wide-turn-induced frame rotation with y′. Colors never silently change between PLL and OLL.
+Yellow U, white D, green F, red R; the front is at the bottom of top-view diagrams. Standard numeric identification is authoritative; only the documented Sune (27) and Antisune (26) nicknames are supplied. Leading AUF belongs to the displayed notation and exact setup. OLL 2–4 close the listed y′ with y. Colors never silently change between PLL and OLL.
 
 Each starting setup applies the existing T-permutation sequence followed by the inverse OLL algorithm. The primary data explicitly records that resulting corner/edge permutation and orientation. Applying the OLL algorithm therefore leaves a legal T-permutation: F2L solved and all upper stickers oriented, with PLL visibly remaining. OLL success does **not** require the entire cube to be solved. The player reports “Last layer oriented · PLL remains.”
 
@@ -39,66 +41,66 @@ Group names are adapted from J Perm, merging big/small lightning into **Lightnin
 
 ## All 57 supplied entries
 
-Notation is functional move data adapted from the MIT source above. Number links provide the independent numbered reference; the app also links J Perm and the licensed source in case details.
+The table records the aligned primary moves. Number links give the independent pattern reference.
 
 | Case | Group | Primary algorithm |
 | --- | --- | --- |
-| [OLL 1](https://speedcubedb.com/a/3x3/OLL/OLL_1) | Dot | `R U2 R2' F R F' U2 R' F R F'` |
-| [OLL 2](https://speedcubedb.com/a/3x3/OLL/OLL_2) | Dot | `F R U R' U' F' f R U R' U' f'` |
-| [OLL 3](https://speedcubedb.com/a/3x3/OLL/OLL_3) | Dot | `U' f R U R' U' f' U' F R U R' U' F'` |
-| [OLL 4](https://speedcubedb.com/a/3x3/OLL/OLL_4) | Dot | `U' f R U R' U' f' U F R U R' U' F'` |
-| [OLL 5](https://speedcubedb.com/a/3x3/OLL/OLL_5) | Square shapes | `r' U2 R U R' U r` |
+| [OLL 1](https://speedcubedb.com/a/3x3/OLL/OLL_1) | Dot | `R U2 R' R' F R F' U2 R' F R F'` |
+| [OLL 2](https://speedcubedb.com/a/3x3/OLL/OLL_2) | Dot | `U y' F R U R' U' F' f R U R' U' f' y` |
+| [OLL 3](https://speedcubedb.com/a/3x3/OLL/OLL_3) | Dot | `y' f R U R' U' f' U' F R U R' U' F' y` |
+| [OLL 4](https://speedcubedb.com/a/3x3/OLL/OLL_4) | Dot | `y' f R U R' U' f' U F R U R' U' F' y` |
+| [OLL 5](https://speedcubedb.com/a/3x3/OLL/OLL_5) | Square shapes | `U2 l' U2 L U L' U l` |
 | [OLL 6](https://speedcubedb.com/a/3x3/OLL/OLL_6) | Square shapes | `r U2 R' U' R U' r'` |
 | [OLL 7](https://speedcubedb.com/a/3x3/OLL/OLL_7) | Lightning bolts | `r U R' U R U2 r'` |
-| [OLL 8](https://speedcubedb.com/a/3x3/OLL/OLL_8) | Lightning bolts | `U2 r' U' R U' R' U2 r` |
+| [OLL 8](https://speedcubedb.com/a/3x3/OLL/OLL_8) | Lightning bolts | `l' U' L U' L' U2 l` |
 | [OLL 9](https://speedcubedb.com/a/3x3/OLL/OLL_9) | Fish shapes | `U R U R' U' R' F R2 U R' U' F'` |
 | [OLL 10](https://speedcubedb.com/a/3x3/OLL/OLL_10) | Fish shapes | `R U R' U R' F R F' R U2 R'` |
-| [OLL 11](https://speedcubedb.com/a/3x3/OLL/OLL_11) | Lightning bolts | `r' R2 U R' U R U2 R' U M'` |
-| [OLL 12](https://speedcubedb.com/a/3x3/OLL/OLL_12) | Lightning bolts | `F R U R' U' F' U F R U R' U' F'` |
-| [OLL 13](https://speedcubedb.com/a/3x3/OLL/OLL_13) | Knight-move shapes | `r U' r' U' r U r' F' U F` |
+| [OLL 11](https://speedcubedb.com/a/3x3/OLL/OLL_11) | Lightning bolts | `U2 r U R' U R' F R F' R U2 r'` |
+| [OLL 12](https://speedcubedb.com/a/3x3/OLL/OLL_12) | Lightning bolts | `U' M' R' U' R U' R' U2 R U' R r'` |
+| [OLL 13](https://speedcubedb.com/a/3x3/OLL/OLL_13) | Knight-move shapes | `F U R U' R2 F' R U R U' R'` |
 | [OLL 14](https://speedcubedb.com/a/3x3/OLL/OLL_14) | Knight-move shapes | `R' F R U R' F' R F U' F'` |
 | [OLL 15](https://speedcubedb.com/a/3x3/OLL/OLL_15) | Knight-move shapes | `U2 l' U' l L' U' L U l' U l` |
 | [OLL 16](https://speedcubedb.com/a/3x3/OLL/OLL_16) | Knight-move shapes | `r U r' R U R' U' r U' r'` |
-| [OLL 17](https://speedcubedb.com/a/3x3/OLL/OLL_17) | Dot | `R U R' U R' F R F' U2 R' F R F'` |
-| [OLL 18](https://speedcubedb.com/a/3x3/OLL/OLL_18) | Dot | `r U R' U R U2 r2 U' R U' R' U2 r` |
-| [OLL 19](https://speedcubedb.com/a/3x3/OLL/OLL_19) | Dot | `M U R U R' U' M' R' F R F'` |
-| [OLL 20](https://speedcubedb.com/a/3x3/OLL/OLL_20) | Dot | `M U R U R' U' M2 U R U' r'` |
+| [OLL 17](https://speedcubedb.com/a/3x3/OLL/OLL_17) | Dot | `U2 F R' F' R2 r' U R U' R' U' M'` |
+| [OLL 18](https://speedcubedb.com/a/3x3/OLL/OLL_18) | Dot | `r U R' U R U2 r' r' U' R U' R' U2 r` |
+| [OLL 19](https://speedcubedb.com/a/3x3/OLL/OLL_19) | Dot | `r' R U R U R' U' M' R' F R F'` |
+| [OLL 20](https://speedcubedb.com/a/3x3/OLL/OLL_20) | Dot | `r U R' U' M2 U R U' R' U' M'` |
 | [OLL 21](https://speedcubedb.com/a/3x3/OLL/OLL_21) | Cross | `U R U2 R' U' R U R' U' R U' R'` |
 | [OLL 22](https://speedcubedb.com/a/3x3/OLL/OLL_22) | Cross | `R U2 R2 U' R2 U' R2 U2 R` |
-| [OLL 23](https://speedcubedb.com/a/3x3/OLL/OLL_23) | Cross | `R2 D R' U2 R D' R' U2 R'` |
+| [OLL 23](https://speedcubedb.com/a/3x3/OLL/OLL_23) | Cross | `U2 R2 D' R U2 R' D R U2 R` |
 | [OLL 24](https://speedcubedb.com/a/3x3/OLL/OLL_24) | Cross | `r U R' U' r' F R F'` |
 | [OLL 25](https://speedcubedb.com/a/3x3/OLL/OLL_25) | Cross | `U F' r U R' U' r' F R` |
 | [OLL 26](https://speedcubedb.com/a/3x3/OLL/OLL_26) · Antisune | Cross | `U R U2 R' U' R U' R'` |
 | [OLL 27](https://speedcubedb.com/a/3x3/OLL/OLL_27) · Sune | Cross | `R U R' U R U2 R'` |
-| [OLL 28](https://speedcubedb.com/a/3x3/OLL/OLL_28) | Corners oriented | `r U R' U' M U R U' R'` |
-| [OLL 29](https://speedcubedb.com/a/3x3/OLL/OLL_29) | Awkward shapes | `M U R U R' U' R' F R F' M'` |
-| [OLL 30](https://speedcubedb.com/a/3x3/OLL/OLL_30) | Awkward shapes | `U' r' D' r U' r' D r2 U' r' U r U r'` |
+| [OLL 28](https://speedcubedb.com/a/3x3/OLL/OLL_28) | Corners oriented | `r U R' U' r' R U R U' R'` |
+| [OLL 29](https://speedcubedb.com/a/3x3/OLL/OLL_29) | Awkward shapes | `U R U R' U' R U' R' F' U' F R U R'` |
+| [OLL 30](https://speedcubedb.com/a/3x3/OLL/OLL_30) | Awkward shapes | `U2 F R' F R2 U' R' U' R U R' F2` |
 | [OLL 31](https://speedcubedb.com/a/3x3/OLL/OLL_31) | P-shapes | `R' U' F U R U' R' F' R` |
-| [OLL 32](https://speedcubedb.com/a/3x3/OLL/OLL_32) | P-shapes | `S R U R' U' R' F R f'` |
+| [OLL 32](https://speedcubedb.com/a/3x3/OLL/OLL_32) | P-shapes | `U2 L U F' U' L' U L F L'` |
 | [OLL 33](https://speedcubedb.com/a/3x3/OLL/OLL_33) | T-shapes | `R U R' U' R' F R F'` |
-| [OLL 34](https://speedcubedb.com/a/3x3/OLL/OLL_34) | C-shapes | `U2 R U R' U' B' R' F R F' B` |
-| [OLL 35](https://speedcubedb.com/a/3x3/OLL/OLL_35) | Fish shapes | `R U2 R2' F R F' R U2 R'` |
+| [OLL 34](https://speedcubedb.com/a/3x3/OLL/OLL_34) | C-shapes | `U2 R U R2 U' R' F R U R U' F'` |
+| [OLL 35](https://speedcubedb.com/a/3x3/OLL/OLL_35) | Fish shapes | `R U2 R' R' F R F' R U2 R'` |
 | [OLL 36](https://speedcubedb.com/a/3x3/OLL/OLL_36) | W-shapes | `U2 L' U' L U' L' U L U L F' L' F` |
-| [OLL 37](https://speedcubedb.com/a/3x3/OLL/OLL_37) | Fish shapes | `F R U' R' U' R U R' F'` |
+| [OLL 37](https://speedcubedb.com/a/3x3/OLL/OLL_37) | Fish shapes | `F R' F' R U R U' R'` |
 | [OLL 38](https://speedcubedb.com/a/3x3/OLL/OLL_38) | W-shapes | `R U R' U R U' R' U' R' F R F'` |
 | [OLL 39](https://speedcubedb.com/a/3x3/OLL/OLL_39) | Lightning bolts | `U L F' L' U' L U F U' L'` |
 | [OLL 40](https://speedcubedb.com/a/3x3/OLL/OLL_40) | Lightning bolts | `U R' F R U R' U' F' U R` |
-| [OLL 41](https://speedcubedb.com/a/3x3/OLL/OLL_41) | Awkward shapes | `U2 R U R' U R U2' R' F R U R' U' F'` |
+| [OLL 41](https://speedcubedb.com/a/3x3/OLL/OLL_41) | Awkward shapes | `U2 R U R' U R U2 R' F R U R' U' F'` |
 | [OLL 42](https://speedcubedb.com/a/3x3/OLL/OLL_42) | Awkward shapes | `R' U' R U' R' U2 R F R U R' U' F'` |
-| [OLL 43](https://speedcubedb.com/a/3x3/OLL/OLL_43) | P-shapes | `f' L' U' L U f` |
-| [OLL 44](https://speedcubedb.com/a/3x3/OLL/OLL_44) | P-shapes | `f R U R' U' f'` |
+| [OLL 43](https://speedcubedb.com/a/3x3/OLL/OLL_43) | P-shapes | `U2 F' U' L' U L F` |
+| [OLL 44](https://speedcubedb.com/a/3x3/OLL/OLL_44) | P-shapes | `U2 F U R U' R' F'` |
 | [OLL 45](https://speedcubedb.com/a/3x3/OLL/OLL_45) | T-shapes | `F R U R' U' F'` |
 | [OLL 46](https://speedcubedb.com/a/3x3/OLL/OLL_46) | C-shapes | `R' U' R' F R F' U R` |
-| [OLL 47](https://speedcubedb.com/a/3x3/OLL/OLL_47) | L-shapes | `F' L' U' L U L' U' L U F` |
+| [OLL 47](https://speedcubedb.com/a/3x3/OLL/OLL_47) | L-shapes | `R' U' R' F R F' R' F R F' U R` |
 | [OLL 48](https://speedcubedb.com/a/3x3/OLL/OLL_48) | L-shapes | `F R U R' U' R U R' U' F'` |
 | [OLL 49](https://speedcubedb.com/a/3x3/OLL/OLL_49) | L-shapes | `U2 r U' r2 U r2 U r2 U' r` |
-| [OLL 50](https://speedcubedb.com/a/3x3/OLL/OLL_50) | L-shapes | `r' U r2 U' r2' U' r2 U r'` |
-| [OLL 51](https://speedcubedb.com/a/3x3/OLL/OLL_51) | I-shapes | `f R U R' U' R U R' U' f'` |
-| [OLL 52](https://speedcubedb.com/a/3x3/OLL/OLL_52) | I-shapes | `R U R' U R d' R U' R' F' y'` |
-| [OLL 53](https://speedcubedb.com/a/3x3/OLL/OLL_53) | L-shapes | `r' U' R U' R' U R U' R' U2 r` |
-| [OLL 54](https://speedcubedb.com/a/3x3/OLL/OLL_54) | L-shapes | `r U R' U R U' R' U R U2 r'` |
-| [OLL 55](https://speedcubedb.com/a/3x3/OLL/OLL_55) | I-shapes | `R U2 R2 U' R U' R' U2 F R F'` |
-| [OLL 56](https://speedcubedb.com/a/3x3/OLL/OLL_56) | I-shapes | `r U r' U R U' R' U R U' R' r U' r'` |
+| [OLL 50](https://speedcubedb.com/a/3x3/OLL/OLL_50) | L-shapes | `r' U r2 U' r2 U' r2 U r'` |
+| [OLL 51](https://speedcubedb.com/a/3x3/OLL/OLL_51) | I-shapes | `U2 F U R U' R' U R U' R' F'` |
+| [OLL 52](https://speedcubedb.com/a/3x3/OLL/OLL_52) | I-shapes | `R U R' U R U' B U' B' R'` |
+| [OLL 53](https://speedcubedb.com/a/3x3/OLL/OLL_53) | L-shapes | `U' l' U2 L U L' U' L U L' U l` |
+| [OLL 54](https://speedcubedb.com/a/3x3/OLL/OLL_54) | L-shapes | `U' r U2 R' U' R U R' U' R U' r'` |
+| [OLL 55](https://speedcubedb.com/a/3x3/OLL/OLL_55) | I-shapes | `U R' F R U R U' R2 F' R2 U' R' U R U R'` |
+| [OLL 56](https://speedcubedb.com/a/3x3/OLL/OLL_56) | I-shapes | `r' U' r U' R' U R U' R' U R r' U r` |
 | [OLL 57](https://speedcubedb.com/a/3x3/OLL/OLL_57) | Corners oriented | `R U R' U' M' U R U' r'` |
 
 ## Validation methodology
@@ -117,11 +119,11 @@ The independent geometry fixtures and enumeration reduce dependence on any selec
 
 2-look OLL first orients edges, then corners. A common teaching selection uses three edge-orientation algorithms (dot, line and adjacent-edge/L situations) and seven corner-orientation algorithms; reduced teaching routes may repeat steps. OLL 21–27 describe the seven non-skip, fully edge-oriented corner patterns used in the second stage.
 
-The **first stage is a partial-goal classification**: its algorithms may leave corners in different orientations. Phase 4B implements a dedicated two-stage learning route with independent EO fixtures and prerequisites/goals, reusing the OLL 2/44/45 sequences across the broader EO domain and OLL 21–27 for CO. This is not simply ten full-OLL cases. No trainer is added. See [two-look source, coverage and end-to-end verification](TWO_LOOK_CONTENT.md).
+The **first stage is a partial-goal classification**: its algorithms may leave corners in different orientations. Phase 4B implements a dedicated two-stage learning route with independent EO fixtures and prerequisites/goals, using the beginner versions of OLL 2/44/45 across the broader EO domain and OLL 21–27 for CO. This is not simply ten full-OLL cases. No trainer is added. See [two-look source, coverage and end-to-end verification](TWO_LOOK_CONTENT.md).
 
 ## Persistence and limitations
 
-Existing PLL records, independent PLL fixtures and favorite IDs remain intact. Favorite format version 1 now recognizes both `pll-*` and `oll-*` IDs, with no reset or migration. No solve database schema or timer state-machine changes occur. Shape labels are a documented browse taxonomy. Primary algorithms are verified references, not universal speed/fingertrick recommendations. Physical phones, Safari and broad GPU hardware remain outside this automated test environment.
+Existing PLL IDs, independent PLL fixtures and favorite IDs remain intact. Favorite format version 1 now recognizes both `pll-*` and `oll-*` IDs, with no reset or migration. No solve database schema or timer state-machine changes occur. Shape labels are a documented browse taxonomy. Primary algorithms are verified references, not universal speed/fingertrick recommendations. Physical phones, Safari and broad GPU hardware remain outside this automated test environment.
 
 ## CFOP reference-color correction
 

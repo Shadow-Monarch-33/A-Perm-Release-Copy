@@ -23,3 +23,15 @@ it('verifies all 78 primaries and 661 imported setups against their case and sta
  const c=algorithmCases[0],original=c.variants[0];const before=await prepareExercise({id:c.id,name:c.name,family:c.familyId,variants:[original]},original);const changed={...original,notation:`${original.notation} R R'`};const after=await prepareExercise({id:c.id,name:c.name,family:c.familyId,variants:[changed]},changed);expect(after.variantKey).not.toBe(before.variantKey);expect(after.variantId).toBe(before.variantId);
  const bad={...c.variants[0],setup:'R'};await expect(prepareExercise({id:c.id,name:c.name,family:c.familyId,variants:[bad]},bad)).rejects.toThrow();
 });
+
+it('binds alternate OLL holds to the numbered case and keeps primary setups exact', async () => {
+  const dot = (await executionCases('oll')).find(c => c.id === 'oll-2')!;
+  const primary = dot.variants[0];
+  const rotated = { ...primary, id: 'alternate', setup: primary.setup + ' U', notation: "U' " + primary.notation };
+  const alternate = { ...dot, signature: '11221111', variants: [rotated] };
+  await expect(prepareExercise(alternate, rotated)).resolves.toMatchObject({ caseId: 'oll-2' });
+  await expect(prepareExercise({ ...alternate, id: 'oll-3' }, rotated)).rejects.toThrow('OLL case mismatch');
+  await expect(prepareExercise({ ...alternate, id: 'oll-99' }, rotated)).rejects.toThrow('Unknown last-layer case');
+  const mislabeled = { ...rotated, id: primary.id };
+  await expect(prepareExercise({ ...alternate, variants: [mislabeled] }, mislabeled)).rejects.toThrow('Setup mismatch');
+});

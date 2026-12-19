@@ -75,6 +75,7 @@ class_name = "CommunityDurableObject"
   mkdirSync(path.join(dir, "dist/assets"), { recursive: true });
   writeFileSync(path.join(dir, "dist/sw.js"), "// sw");
   writeFileSync(path.join(dir, "dist/manifest.webmanifest"), "{}");
+  writeFileSync(path.join(dir, "dist/assets/LearnView-test.js"), "// Current guide");
   writeFileSync(path.join(dir, "dist/assets/index-test.js"), "console.log('ok');");
 
   return dir;
@@ -144,13 +145,15 @@ describe("check-release-config --mode=production", () => {
     expect(check().errors).toEqual([]);
   });
 
-  it("rejects accidental lesson chunks or browser source maps without rejecting shared practice data", () => {
+  it("rejects legacy lesson chunks or browser source maps without rejecting shared practice data", () => {
     const rootDir = createReleaseFixture();
     const check = () => evaluateReleaseConfig({ mode: "production", rootDir, env: BASE_PROD_ENV });
     expect(check().ok).toBe(true);
+    writeFileSync(path.join(rootDir, "dist/sw.js"), "assets/LearnView-test.js");
     writeFileSync(path.join(rootDir, "dist/assets/Algorithms-fixture.js"), "// Dev lesson fixture");
     writeFileSync(path.join(rootDir, "dist/assets/index-test.js.map"), "{}");
     expect(check().errors).toEqual(expect.arrayContaining([
+      expect.stringContaining("LearnView must not be precached"),
       expect.stringContaining("Dev-only lesson asset"),
       expect.stringContaining("Unexpected public source map"),
     ]));

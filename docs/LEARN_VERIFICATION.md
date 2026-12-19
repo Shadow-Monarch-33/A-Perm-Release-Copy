@@ -1,8 +1,10 @@
 # Learn algorithm verification
 
-The seven visible case sets have 219 case slots. The 16 two-look slots use some of the same underlying formulas as full OLL and PLL, but their starts and objectives are checked separately. The shipped import packs also hold 661 variants, including alternatives not shown as the canonical move sequence in Learn.
+Learn opens in development and production at `/#/learn` without a query flag. Cube Notation and Layer by Layer are separate from Beginner and Advanced CFOP. Advanced CFOP links to 119 cases across F2L, OLL and PLL. Production loads the guide on demand and keeps legacy workshops and algorithm routes closed.
 
-| Case set | Visible cases | What the algorithm must achieve |
+The broader data audit covers seven case sets with 219 case slots. The 16 two-look slots use some of the same underlying formulas as full OLL and PLL, but their starts and objectives are checked separately. The shipped import packs also hold 661 variants, including alternatives not shown as the canonical move sequence in Learn.
+
+| Case set | Cases checked | What the algorithm must achieve |
 | --- | ---: | --- |
 | OLL | 57 | Orient the last layer without breaking the first two layers. |
 | PLL | 21 | Permute the last layer and finish aligned in the displayed holding frame. |

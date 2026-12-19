@@ -6,19 +6,11 @@ export interface NavLeafNode {
   path: string;
 }
 
-export interface NavMethodNode {
-  id: string;
-  label: string;
-  path: string;
-  stages?: readonly NavLeafNode[];
-}
-
 export interface NavDestinationNode {
   id: AppDestination;
   label: string;
   path: string;
   expandKey?: string;
-  methods?: readonly NavMethodNode[];
   children?: readonly NavLeafNode[];
 }
 
@@ -28,76 +20,6 @@ export const NAV_TREE: readonly NavDestinationNode[] = [
     label: "Timer",
     path: "/timer",
   },
-  ...(import.meta.env.DEV ? [
-    {
-      id: "algorithms",
-      label: "Algorithms",
-      path: "/algorithms",
-      expandKey: "algorithms",
-      methods: [
-        {
-          id: "cfop",
-          label: "CFOP",
-          path: "/algorithms/cfop",
-          stages: [
-            { id: "cfop-cross", label: "Cross", path: "/algorithms/cfop/cross" },
-            { id: "cfop-f2l", label: "F2L", path: "/algorithms/cfop/f2l" },
-            { id: "cfop-oll", label: "OLL", path: "/algorithms/cfop/oll" },
-            { id: "cfop-pll", label: "PLL", path: "/algorithms/cfop/pll" },
-          ],
-        },
-        {
-          id: "roux",
-          label: "Roux",
-          path: "/algorithms/roux",
-          stages: [
-            { id: "roux-fb", label: "First Block", path: "/algorithms/roux/fb" },
-            { id: "roux-sb", label: "Second Block", path: "/algorithms/roux/sb" },
-            { id: "roux-cmll", label: "CMLL", path: "/algorithms/roux/cmll" },
-            { id: "roux-lse", label: "LSE", path: "/algorithms/roux/lse" },
-          ],
-        },
-        {
-          id: "zz",
-          label: "ZZ",
-          path: "/algorithms/zz",
-          stages: [
-            { id: "zz-eocross", label: "EOCross", path: "/algorithms/zz/eocross" },
-            { id: "zz-f2l", label: "ZZ F2L", path: "/algorithms/zz/f2l" },
-            { id: "zz-ll", label: "Last Layer", path: "/algorithms/zz/ll" },
-          ],
-        },
-        {
-          id: "lbl",
-          label: "Beginner LBL",
-          path: "/algorithms/lbl",
-          stages: [
-            { id: "lbl-cross", label: "Cross", path: "/algorithms/lbl/cross" },
-            { id: "lbl-corners", label: "Corners", path: "/algorithms/lbl/corners" },
-            { id: "lbl-middle", label: "Middle", path: "/algorithms/lbl/middle" },
-            { id: "lbl-yc", label: "Yellow Cross", path: "/algorithms/lbl/yellow-cross" },
-            { id: "lbl-yf", label: "Yellow Face", path: "/algorithms/lbl/yellow-face" },
-            { id: "lbl-pc", label: "Corner Positions", path: "/algorithms/lbl/position-corners" },
-            { id: "lbl-pe", label: "Edge Positions", path: "/algorithms/lbl/position-edges" },
-          ],
-        },
-        {
-          id: "other-methods",
-          label: "Other methods",
-          path: "/algorithms",
-          stages: [
-            { id: "petrus", label: "Petrus", path: "/algorithms/petrus" },
-            { id: "belt", label: "Belt", path: "/algorithms/belt" },
-            { id: "mehta", label: "Mehta", path: "/algorithms/mehta" },
-            { id: "zb", label: "ZB", path: "/algorithms/zb" },
-            { id: "lib-f2l", label: "F2L Collection", path: "/algorithms/library/f2l" },
-            { id: "lib-cmll", label: "CMLL Collection", path: "/algorithms/library/cmll" },
-            { id: "lib-coll", label: "COLL Collection", path: "/algorithms/library/coll" },
-          ],
-        },
-      ],
-    },
-  ] satisfies NavDestinationNode[] : []),
   {
     id: "practice",
     label: "Practice",
@@ -189,26 +111,10 @@ export function findAncestorExpandKeys(currentPath: string): string[] {
       isNavNodeAncestor(dest.path, clean) ||
       (dest.id === "compete" && clean.startsWith("/compete")) ||
       (dest.id === "practice" && clean.startsWith("/practice")) ||
-      (dest.id === "progress" && clean.startsWith("/progress")) ||
-      (dest.id === "algorithms" && clean.startsWith("/algorithms"));
+      (dest.id === "progress" && clean.startsWith("/progress"));
 
     if (matchesDest) {
       keys.push(dest.expandKey);
-      if (dest.methods) {
-        for (const method of dest.methods) {
-          if (method.id === "other-methods") {
-            const hasStage = method.stages?.some(
-              (st) => isNavPathExactActive(st.path, clean) || isNavNodeAncestor(st.path, clean),
-            );
-            if (hasStage) keys.push(`algorithms:${method.id}`);
-          } else if (
-            clean === method.path ||
-            clean.startsWith(`${method.path}/`)
-          ) {
-            keys.push(`algorithms:${method.id}`);
-          }
-        }
-      }
     }
   }
 

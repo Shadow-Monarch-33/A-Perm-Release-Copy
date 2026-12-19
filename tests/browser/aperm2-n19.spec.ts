@@ -225,22 +225,22 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
       animations: "disabled",
     });
 
-    // Verify unified vertical sidebar geometry matches identically when switching to Algorithms
+    // Verify unified vertical sidebar geometry matches identically when switching to Practice
     await page
       .locator(".sidebar-nav")
-      .getByRole("button", { name: "Algorithms", exact: true })
+      .getByRole("button", { name: "Practice", exact: true })
       .click();
-    await expect(page).toHaveURL(/#\/v2\/algorithms/);
+    await expect(page).toHaveURL(/#\/v2\/practice/);
     await expect(
-      page.getByRole("heading", { name: "Algorithms", level: 1 }),
+      page.getByRole("heading", { name: "Practice", level: 1 }),
     ).toBeVisible({ timeout: 20000 });
-    const algSidebarBox = (await page.locator("aside.sidebar").boundingBox())!;
-    const algNavBox = (await page
+    const practiceSidebarBox = (await page.locator("aside.sidebar").boundingBox())!;
+    const practiceNavBox = (await page
       .locator("aside.sidebar .sidebar-nav")
       .boundingBox())!;
-    expect(Math.abs(algSidebarBox.width - timerSidebarBox.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(algNavBox.x - timerNavBox.x)).toBeLessThanOrEqual(2);
-    expect(Math.abs(algNavBox.y - timerNavBox.y)).toBeLessThanOrEqual(2);
+    expect(Math.abs(practiceSidebarBox.width - timerSidebarBox.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(practiceNavBox.x - timerNavBox.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(practiceNavBox.y - timerNavBox.y)).toBeLessThanOrEqual(2);
 
     // Open Settings & inspect switch geometry (must be crisp horizontal pill, NEVER a 44x44 circle!)
     await page
@@ -294,7 +294,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
     ).toHaveAttribute("aria-checked", "true");
   });
 
-  test("14-21: Expandable CFOP/Roux/ZZ/Practice/Compete/Progress navigation tree, ancestor highlight, Back/Forward, collapsed flyout, mobile drawer, and guards", async ({
+  test("14-21: Expandable Practice/Compete/Progress navigation tree, ancestor highlight, Back/Forward, collapsed flyout, mobile drawer, and guards", async ({
     page,
   }) => {
     test.setTimeout(60000);
@@ -304,60 +304,6 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
     await expect(page.locator("#timer")).toHaveAttribute("aria-disabled", "false", {
       timeout: 20000,
     });
-
-    // Expanding Algorithms -> CFOP chevron from Timer peeks tree WITHOUT navigating away
-    await nav.getByRole("button", { name: "Expand Algorithms", exact: true }).click();
-    await nav.getByRole("button", { name: "Expand CFOP", exact: true }).click();
-    await expect(page).toHaveURL(/:\d+\/?(#\/(v2\/)?(timer)?)?$/);
-
-    // Clicking Algorithms item navigates & auto-reveals Algorithms section cleanly
-    await nav.getByRole("button", { name: "Algorithms", exact: true }).click();
-    await expect(page).toHaveURL(/#\/v2\/algorithms$/);
-    await expect(
-      page.getByRole("heading", { name: "Algorithms", level: 1 }),
-    ).toBeVisible({ timeout: 20000 });
-    await nav.getByRole("button", { name: "Expand CFOP", exact: true }).click();
-    await expect(page).toHaveURL(/#\/v2\/algorithms$/);
-    await page.screenshot({
-      path: "work/aperm2/n19/algorithms-cfop-expanded.png",
-      animations: "disabled",
-    });
-
-    // Clicking OLL stage navigates directly to /#/v2/algorithms/cfop/oll and highlights CFOP + Algorithms ancestors
-    await nav.getByRole("button", { name: "OLL", exact: true }).click();
-    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
-    await expect(
-      nav.getByRole("button", { name: "OLL", exact: true }),
-    ).toHaveAttribute("aria-current", "page");
-    await expect(
-      nav.getByRole("button", { name: "CFOP", exact: true }),
-    ).toHaveClass(/is-ancestor/);
-    await expect(
-      nav.getByRole("button", { name: "Algorithms", exact: true }),
-    ).toHaveClass(/is-ancestor/);
-
-    // Direct URL visit auto-reveals Roux -> CMLL
-    await page.goto("/#/v2/algorithms/roux/cmll");
-    await expect(
-      nav.getByRole("button", { name: "CMLL", exact: true }),
-    ).toBeVisible({ timeout: 15000 });
-    await expect(
-      nav.getByRole("button", { name: "CMLL", exact: true }),
-    ).toHaveAttribute("aria-current", "page");
-    await expect(
-      nav.getByRole("button", { name: "Roux", exact: true }),
-    ).toHaveClass(/is-ancestor/);
-    await expect(page.getByRole("heading").first()).toBeVisible({ timeout: 15000 });
-    await page.screenshot({
-      path: "work/aperm2/n19/algorithms-roux-cmll-selected.png",
-      animations: "disabled",
-    });
-
-    // Browser Back/Forward restores OLL then CMLL cleanly
-    await page.goBack();
-    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/oll/);
-    await page.goForward();
-    await expect(page).toHaveURL(/#\/v2\/algorithms\/roux\/cmll/);
 
     // Practice & Compete subnavigation via expandable sidebar
     await nav.getByRole("button", { name: "Expand Practice", exact: true }).click();
@@ -384,13 +330,13 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
 
     // Collapsed sidebar hides nested DOM items (zero invisible focusables) & offers accessible ArrowRight flyout
     await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
-    await expect(nav.getByRole("button", { name: "CMLL", exact: true })).toHaveCount(0);
-    await nav.getByRole("button", { name: "Algorithms", exact: true }).focus();
+    await expect(nav.getByRole("button", { name: "Algorithm Recall", exact: true })).toHaveCount(0);
+    await nav.getByRole("button", { name: "Practice", exact: true }).focus();
     await page.keyboard.press("ArrowRight");
-    const flyout = page.getByRole("dialog", { name: "Algorithms subnavigation" });
+    const flyout = page.getByRole("dialog", { name: "Practice subnavigation" });
     await expect(flyout).toBeVisible();
-    await flyout.getByRole("button", { name: "PLL", exact: true }).click();
-    await expect(page).toHaveURL(/#\/v2\/algorithms\/cfop\/pll/);
+    await flyout.getByRole("button", { name: "Algorithm Recall", exact: true }).click();
+    await expect(page).toHaveURL(/#\/v2\/practice\/recall/);
     await page.getByRole("button", { name: "Expand sidebar", exact: true }).click();
 
     // Navigation guard during active Challenge Sprint timing locks expandable sidebar & blocks Back without modal
@@ -408,10 +354,10 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
       "Finish or cancel the attempt to switch sections.",
     );
     await expect(
-      nav.getByRole("button", { name: "Algorithms", exact: true }),
+      nav.getByRole("button", { name: "Practice", exact: true }),
     ).toBeDisabled();
     await expect(
-      nav.getByRole("button", { name: "PLL", exact: true }),
+      nav.getByRole("button", { name: "Algorithm Recall", exact: true }),
     ).toBeDisabled();
 
     await page.goBack();
@@ -425,7 +371,7 @@ test.describe("A Perm 2.0 — N19 Critical UX Corrections & Expandable Navigatio
     await page.getByRole("button", { name: "OK", exact: true }).first().click();
     await expect(page.getByTestId("arena-state-pill")).toHaveText(/Reserved|Completed/);
     await expect(
-      nav.getByRole("button", { name: "Algorithms", exact: true }),
+      nav.getByRole("button", { name: "Practice", exact: true }),
     ).toBeEnabled();
 
     // Return to Timer & verify responsive widths at 320px, 390px, 768px, 1024px

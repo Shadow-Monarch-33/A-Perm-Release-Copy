@@ -1,6 +1,5 @@
 export type AppDestination =
   | "timer"
-  | "algorithms"
   | "practice"
   | "compete"
   | "progress";
@@ -20,9 +19,6 @@ export function destinationFromPathname(pathname: string): AppDestination {
   if (path === "/" || path === "/timer" || path.startsWith("/timer/")) {
     return "timer";
   }
-  if (path === "/algorithms" || path.startsWith("/algorithms/")) {
-    return "algorithms";
-  }
   if (path === "/practice" || path.startsWith("/practice/")) {
     return "practice";
   }
@@ -39,8 +35,6 @@ export function pathForDestination(destination: AppDestination): string {
   switch (destination) {
     case "timer":
       return "/timer";
-    case "algorithms":
-      return "/algorithms";
     case "practice":
       return "/practice";
     case "compete":

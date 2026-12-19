@@ -23,20 +23,19 @@
   padding-block-start: clamp(10px, 1.6dvh, 16px);
   padding-inline: clamp(12px, 3vw, 36px);
 }
-.v3-learn-page :is(.v3-ledger-header, .v3-alg-workbench-head, .v3-section-head, .v3-case-detail-head) h1 {
+.v3-learn-page :is(.v3-section-head, .v3-case-detail-head) h1 {
   color: var(--learn-ink);
   font: var(--learn-heading);
 }
-.v3-learn-page :is(.v3-stage-lead, .v3-section-sub, .v3-ledger-desc, .v3-notation-intro) {
+.v3-learn-page :is(.v3-stage-lead, .v3-section-sub, .v3-notation-intro) {
   color: var(--learn-copy);
   font-size: var(--learn-body);
   line-height: 1.45;
 }
-.v3-learn-page :is(.v3-ledger-section-head, .v3-method-stage-body, .v3-notation-reference-head) h2 {
+.v3-learn-page :is(.v3-method-stage-body, .v3-notation-reference-head) h2 {
   font: var(--learn-section-type);
 }
-.v3-learn-page :is(.v3-notation-player, .v3-notation-reference, .v3-alg-trigger-panel,
-.v3-alg-playground, .v3-method-cube-panel, .v3-method-stage-body) {
+.v3-learn-page :is(.v3-notation-player, .v3-notation-reference, .v3-method-cube-panel, .v3-method-stage-body) {
   border: 1px solid var(--learn-rule);
   border-radius: var(--learn-radius-panel);
   background: var(--learn-paper);
@@ -50,14 +49,14 @@
   border-radius: var(--learn-radius-card);
   background: var(--learn-well);
 }
-.v3-learn-page :is(.v3-stage-step, .v3-notation-move, .v3-stage-example-row, .v3-case-tile) {
+.v3-learn-page :is(.v3-notation-move, .v3-case-tile) {
   border-radius: var(--learn-radius-card);
   box-shadow: none;
 }
 .v3-learn-page :is(.v3-filter-pill, .v3-pill-btn, .v3-stage-view-btn, .v3-notation-switcher > button) {
   border-radius: var(--learn-radius-control);
 }
-.v3-learn-page :is(.v3-stage-step.is-active, .v3-filter-pill.is-active, .v3-stage-example-row.is-selected,
+.v3-learn-page :is(.v3-filter-pill.is-active,
 .v3-notation-move[aria-pressed="true"], .v3-notation-switcher > button[aria-pressed="true"]) {
   background: var(--learn-chosen);
   border-color: var(--learn-accent);
@@ -67,18 +66,6 @@
   outline: 2px solid var(--learn-accent);
   outline-offset: 2px;
 }
-
-/* The index reads like a contents page, not several boxes inside boxes. */
-.v3-learn-page .v3-learn-ledger { gap: var(--learn-space); }
-.v3-learn-page .v3-ledger-section {
-  background: transparent;
-  border: 0;
-  border-block-start: 1px solid var(--learn-rule);
-  border-radius: 0;
-  padding: var(--learn-pad) 0 0;
-}
-.v3-learn-page .v3-ledger-card { border-radius: var(--learn-radius-card); background: var(--learn-paper); }
-.v3-learn-page .v3-ledger-card[data-coming-soon] { background: transparent; }
 
 /* Workflow: filter cases, compare their diagrams, open one to inspect its moves. */
 .v3-learn-page .v3-collection-toolbar {

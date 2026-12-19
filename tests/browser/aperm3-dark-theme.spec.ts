@@ -58,10 +58,10 @@ test("V3 dark theme separates graphite surfaces and readable controls from selec
   await expect(settings).toHaveCount(0);
 
   await page.goto("/#/learn");
-  const description = page.getByTestId("v3-hero-method-cfop").locator(".v3-ledger-desc");
+  const description = page.locator(".cfop-wide .cfop-copy > span");
   const [text, surface] = await description.evaluate((el) => [
     getComputedStyle(el).color,
-    getComputedStyle(el.closest("button")!).backgroundColor,
+    getComputedStyle(el.closest("a")!).backgroundColor,
   ]);
   expect((luminance(text) + 0.05) / (luminance(surface) + 0.05)).toBeGreaterThanOrEqual(4.5);
 

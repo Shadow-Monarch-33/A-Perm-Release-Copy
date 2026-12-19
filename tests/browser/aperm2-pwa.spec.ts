@@ -89,6 +89,11 @@ test("PWA manifest, raster PNG icons, service worker activation, and offline rel
   );
   expect(controlled).toBe(true);
 
+  // Learn is loaded only when visited, and then the worker can cache it.
+  await page.getByRole("button", { name: "Learn methods and cases" }).click();
+  await expect(page.getByRole("link", { name: "Cube Notation" })).toBeVisible();
+  await page.getByRole("button", { name: "Solve timer" }).click();
+
   // 3. Go offline and reload: Timer V3 + 3x3 scramble + always-visible preview still boot cleanly
   await context.setOffline(true);
   try {
@@ -102,9 +107,9 @@ test("PWA manifest, raster PNG icons, service worker activation, and offline rel
     await page.goto("/#/v2/algorithms/cfop/pll");
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("#root")).toHaveText("Lmao nice try");
-    const closed = await page.goto("/learn/notation", { waitUntil: "domcontentloaded" });
-    expect(closed?.fromServiceWorker()).toBe(true);
-    await expect(page.locator("#root")).toHaveText("Lmao nice try");
+    const lesson = await page.goto("/learn/notation", { waitUntil: "domcontentloaded" });
+    expect(lesson?.fromServiceWorker()).toBe(true);
+    await expect(page.getByTestId("v3-learn-notation")).toBeVisible();
   } finally {
     await context.setOffline(false);
   }

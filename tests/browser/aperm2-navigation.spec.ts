@@ -18,21 +18,21 @@ test("hash URLs update across navigation, survive reload, and follow Back/Forwar
     timeout: 30000,
   });
 
-  await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
-  await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/v2/algorithms");
+  await page.getByRole("button", { name: "Practice", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Practice" })).toBeVisible();
+  expect(page.url()).toContain("#/v2/practice");
 
   await page.reload();
-  await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/v2/algorithms");
+  await expect(page.getByRole("heading", { name: "Practice" })).toBeVisible();
+  expect(page.url()).toContain("#/v2/practice");
 
   await page.getByRole("button", { name: "Progress", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
   expect(page.url()).toContain("#/v2/progress");
 
   await page.goBack();
-  await expect(page.locator(".method-columns")).toBeVisible();
-  expect(page.url()).toContain("#/v2/algorithms");
+  await expect(page.getByRole("heading", { name: "Practice" })).toBeVisible();
+  expect(page.url()).toContain("#/v2/practice");
 
   await page.goForward();
   await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
@@ -113,8 +113,8 @@ test("legacy ?room= and #aperm-share= URLs route cleanly and keep share state", 
 test("browser Back while timing blocks abandonment without blocking Space to stop", async ({
   page,
 }) => {
-  await page.goto("/#/v2/algorithms");
-  await expect(page.locator(".method-columns")).toBeVisible();
+  await page.goto("/#/v2/practice");
+  await expect(page.getByRole("heading", { name: "Practice" })).toBeVisible();
 
   await page.getByRole("button", { name: "Timer", exact: true }).first().click();
   const timer = page.locator("#timer");

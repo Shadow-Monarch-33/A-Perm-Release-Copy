@@ -4,17 +4,16 @@ const FORBIDDEN_DOMAINS =
   /speedsolving\.com|jperm\.net|speedcubedb\.com|worldcubeassociation\.org/i;
 
 test.describe("A Perm V3 Phase 3: editorial link removal & mobile Train layout", () => {
-  test("rendered V3 Learn, Train, Settings, and V2 CaseDetail contain no editorial external links", async ({
+  test("rendered V3 Learn, Train, and Settings contain no editorial external links", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
 
     const routes = [
       "/#/learn",
-      "/#/learn/method/cfop",
+      "/#/learn/cfop/advanced",
       "/#/learn/oll/oll-27",
       "/#/train/recognition",
-      "/#/v2/algorithms",
     ];
 
     for (const route of routes) {

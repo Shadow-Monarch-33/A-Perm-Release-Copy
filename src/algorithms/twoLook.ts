@@ -1,6 +1,7 @@
 import { Alg } from "cubing/alg";
 import type { KPattern } from "cubing/kpuzzle";
 import type { VisualCase } from "./types";
+import { pllSetup } from "./data/oll";
 import { algorithmCases } from "./data/cases";
 import { casePattern, f2lSolved, lastLayerOriented, permutationParity } from "./cube";
 import patterns from "./data/oll-patterns.json" with { type: "json" };
@@ -34,22 +35,50 @@ export const twoLookStages: TwoLookStage[] = [
         ] },
     { id: "co", familyId: "oll", name: "Orient corners", prerequisite: "F2L solved and all four yellow edges facing up.", goal: "Last layer oriented · PLL remains", skip: "All yellow stickers face up? OLL is complete.", source: ollSource,
         roles: ["H", "Pi", "U / Headlights", "T", "L / Bowtie", "Antisune", "Sune"].map((name, i) => ({ caseId: `oll-${21 + i}`, name: `OLL ${21 + i} · ${name}`, recognition: "Match the yellow corner pattern to the diagram. Any leading U move in the notation is included; permutation can remain unsolved." })) },
-    { id: "cp", familyId: "pll", name: "Permute corners", prerequisite: "F2L solved and the entire yellow face oriented.", goal: "Corners permuted · edges remain", skip: "All four corners already match their neighbors around the sides? Skip to Permute edges after AUF alignment.", source: pllSource,
+    { id: "cp", familyId: "pll", name: "Permute corners", prerequisite: "F2L solved and the entire yellow face oriented.", goal: "Corners permuted · check edges", skip: "All four corners already match their neighbors around the sides? Skip to Permute edges after AUF alignment.", source: pllSource,
         roles: [
-            { caseId: "pll-t", name: "Adjacent swap · T", recognition: "One pair of headlights: hold the matching corner side stickers on the left. Match the corner colors relative to each other; edges do not matter.", residualCaseId: "pll-h", state: { corners: [1, 0, 2, 3], edges: [2, 1, 0, 3] } },
+            { caseId: "pll-t", name: "Adjacent swap · T", recognition: "One pair of headlights: hold the matching corner side stickers on the left. Match the corner colors relative to each other; edges do not matter." },
             { caseId: "pll-y", name: "Diagonal swap · Y", recognition: "No headlights on any side. Match the diagonal corner arrangement shown; ignore the edges.", residualCaseId: "pll-h", state: { corners: [2, 1, 0, 3], edges: [2, 3, 1, 0] } },
         ] },
     { id: "ep", familyId: "pll", name: "Permute edges", prerequisite: "F2L solved, last layer oriented. Align the solved corners with the side centers using U turns first.", goal: "Solved · replay to watch again", skip: "All edges and corners match? Only a final AUF may be needed.", source: pllSource,
         roles: ["ua", "ub", "h", "z"].map(id => ({ caseId: `pll-${id}`, name: `${id === "ua" ? "Ua" : id === "ub" ? "Ub" : id.toUpperCase()}-perm`, recognition: "With corners aligned, match the side edge colors to the diagram. Turn U to set up the shown pattern; restore the corner alignment with a final U turn afterward if needed." })) },
 ];
+// Keep the original beginner holds and wide-f lessons independent of full OLL.
+// These three sequences are from Tao Yu's Alg-Trainer (MIT, cb95945).
+const beginnerOll: Partial<Record<string, { notation: string; state?: StageRole["state"] }>> = {
+    "oll-2": { notation: "F R U R' U' F' f R U R' U' f'" },
+    "oll-44": { notation: "f R U R' U' f'" },
+    "oll-23": { notation: "R2 D R' U2 R D' R' U2 R'", state: { corners: [3, 1, 2, 0], edges: [0, 3, 2, 1] } },
+};
+
 export function roleCase(role: StageRole): VisualCase {
     const entry = algorithmCases.find(c => c.id === role.caseId);
     if (!entry)
         throw new Error(`Missing shared reference: ${role.caseId}`);
-    if (!role.state)
-        return entry;
+    const lesson = beginnerOll[role.caseId];
+    if (!role.state && !lesson) return entry;
     const variant = entry.variants[0];
-    return { ...entry, ...role.state, variants: [{ ...variant, setup: `${algorithmCases.find(c=>c.id===role.residualCaseId)!.variants[0].notation} ${new Alg(variant.notation).invert()}`, orientation: "Yellow U · white D · green F · red R. Start exactly as shown. This partial-stage example leaves work for the next look." }] };
+    const notation = lesson?.notation ?? variant.notation;
+    const residual = role.residualCaseId
+        ? algorithmCases.find(c => c.id === role.residualCaseId)!.variants[0].notation
+        : pllSetup;
+    return {
+        ...entry,
+        ...lesson?.state,
+        ...role.state,
+        variants: [{
+            ...variant,
+            notation,
+            setup: `${residual} ${new Alg(notation).invert()}`,
+            reference: lesson ? {
+                title: "Alg-Trainer · MIT move reference",
+                url: "https://github.com/tao-yu/Alg-Trainer/blob/cb95945c3e4839ee1e4b058d4a79bc022615b220/js/alg_list.js",
+            } : variant.reference,
+            orientation: role.residualCaseId
+                ? "Yellow U · white D · green F · red R. Start exactly as shown. This partial-stage example leaves work for the next look."
+                : variant.orientation,
+        }],
+    };
 }
 const zero = (v: number[]) => v.every(n => n === 0);
 const cycle = (p: number[]) => p.every((n, i) => (n - i + 4) % 4 === p[0]);

@@ -1,7 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
-import { ALGORITHM_BASICS_PATH } from "./algorithmBasics";
-import { ArrowLeft, ArrowRight, Box, Layers, Maximize2, RotateCw } from "lucide-react";
+import { ArrowLeft, Box, Layers, Maximize2, RotateCw } from "lucide-react";
 import { hasCube, NOTATION_GROUPS, type NotationMove } from "./notation";
 import { CubeAlgPlayer } from "./CubeAlgPlayer";
 import { TactileCube3D } from "../cube/TactileCube3D";
@@ -90,9 +88,6 @@ export function NotationView({ onBack }: { onBack: () => void }) {
               <div><dt><code>R′</code></dt><dd>Quarter turn back</dd></div>
               <div><dt><code>R2</code></dt><dd>Half turn</dd></div>
             </dl>
-            <Link className="v3-notation-next" to={ALGORITHM_BASICS_PATH}>
-              Try a sequence in Algorithm Basics <ArrowRight size={15} aria-hidden="true" />
-            </Link>
           </section>
         </section>
         <section className="v3-notation-reference" aria-labelledby="v3-notation-group-title"

@@ -82,7 +82,7 @@ describe("Alg Playground input", () => {
     // The OLL 43 example uses the name, so it starts in its case like typing it.
     const oll43 = parsePlaygroundAlg(PLAYGROUND_EXAMPLES.find((e) => e.label === "OLL 43")!.alg);
     expect(oll43.ok && oll43.name).toBe("OLL 43");
-    expect(oll43.ok && oll43.alg).toBe("f' L' U' L U f");
+    expect(oll43.ok && oll43.alg).toBe("U2 F' U' L' U L F");
     expect(oll43.ok && oll43.solvesCase).toBe(true);
     for (const label of ["T-Perm"]) {
       expect(after(label).experimentalIsSolved(solved), label).toBe(false);

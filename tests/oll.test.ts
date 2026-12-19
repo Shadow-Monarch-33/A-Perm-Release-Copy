@@ -65,11 +65,12 @@ it.each(ollCases.map((c) => [c.number, c] as const))(
   (_, entry) => {
     expect(validateCase(kp, entry)).toBe(true);
     expect(entry.references).toHaveLength(2);
-    expect(entry.variants[0].reference.url).toContain("cb95945");
+    expect(entry.variants[0].reference.url).toBe("https://jperm.net/algs/oll");
     const start = casePattern(kp, entry);
     expect(f2lSolved(start)).toBe(true);
     expect(lastLayerOriented(start)).toBe(false);
     const result = start.applyAlg(new Alg(entry.variants[0].notation));
+    expect(result.isIdentical(kp.defaultPattern().applyAlg("R U R' U' R' F R2 U' R' U' R U R' F'"))).toBe(true);
     expect(f2lSolved(result)).toBe(true);
     expect(lastLayerOriented(result)).toBe(true);
     expect(
@@ -94,8 +95,9 @@ it.each(ollCases.map((c) => [c.number, c] as const))(
     expect(
       Object.values(caseStickers(entry))
         .flat()
-        .filter((c) => c === "U"),
-    ).toHaveLength(9);
+        .map((c) => (c === "U" ? "1" : "0"))
+        .join(""),
+    ).toBe(fixture.mask);
     const transformation = kp.algToTransformation(entry.variants[0].notation);
     let count = 0;
     for (const corners of perms)

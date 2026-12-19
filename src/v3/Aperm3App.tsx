@@ -53,10 +53,7 @@ import {
   subscribePendingShare,
 } from "../app/legacyLinks";
 
-// The public beta never imports or emits the lesson implementation.
-const LearnView = import.meta.env.DEV
-  ? lazy(() => import("./learn/LearnView").then(({ LearnView }) => ({ default: LearnView })))
-  : null;
+const LearnView = lazy(() => import("./learn/LearnView").then(({ LearnView }) => ({ default: LearnView })));
 const KeyboardSolve = lazy(() => import("./solve/keyboard/KeyboardSolve"));
 const KEYBOARD_PATH = "/solve/keyboard";
 const SocialHub = lazy(() => import("./social").then(({ SocialHub }) => ({ default: SocialHub })));
@@ -684,7 +681,7 @@ export default function Aperm3App() {
               setAuthModalOpen(true);
             }}
             onGoToSolve={() => handleNavigateMode("solve")}
-            onGoToLearn={import.meta.env.DEV ? () => handleNavigateMode("learn") : undefined}
+            onGoToLearn={() => handleNavigateMode("learn")}
             socialActions={
               <>
                 <button type="button" className="v3-pill-btn v3-profile-discover-entry" onClick={() => openSocial("discover")}>
@@ -715,17 +712,7 @@ export default function Aperm3App() {
           </ProfileView>
         )}
 
-        {!isSecondaryRoute && mode === "learn" && import.meta.env.PROD && (
-          <section className="v3-learn-soon" aria-labelledby="learn-label">
-            <p id="learn-label" className="v3-learn-soon-label">Learn</p>
-            <h1 data-v3-screen-heading>Coming soon</h1>
-            <button type="button" className="v3-btn-primary" onClick={() => handleNavigateMode("train")}>
-              Go to Train
-            </button>
-          </section>
-        )}
-
-        {!isSecondaryRoute && mode === "learn" && import.meta.env.DEV && LearnView && (
+        {!isSecondaryRoute && mode === "learn" && (
           <Suspense fallback={<p role="status">Loading Learn…</p>}>
             <LearnView
               visible={true}

@@ -3,4 +3,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://aperm-multiplayer-production.thecheckmatorofficial.workers.dev wss://aperm-multiplayer-production.thecheckmatorofficial.workers.dev https://zwnqyqqjxywtzphibpsx.supabase.co wss://zwnqyqqjxywtzphibpsx.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'

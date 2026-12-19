@@ -8,7 +8,6 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/timer.css";
-import "./styles/algorithms.css";
 import "./styles/practice.css";
 import "./styles/progress.css";
 import "./styles/compete.css";
@@ -22,7 +21,7 @@ import { normalizeLegacyUrlBeforeRouter } from "./app/legacyLinks";
 import { createAppRouter } from "./app/router";
 import { initPwaRegistration } from "./pwa/register";
 
-// Direct requests and hash bookmarks share the same closed beta lesson routes.
+// Direct requests and hash bookmarks share the same Learn and legacy routes.
 if (import.meta.env.PROD && !window.location.hash && /^\/(?:v2\/)?(?:learn|algorithms)(?:\/|$)/i.test(window.location.pathname)) {
   const url = new URL(window.location.href);
   url.hash = url.pathname + url.search;

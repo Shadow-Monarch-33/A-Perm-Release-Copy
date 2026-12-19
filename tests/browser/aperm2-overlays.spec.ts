@@ -106,17 +106,4 @@ test("overlays standardize Tab containment, topmost Escape, accessible names, de
   await page.keyboard.press("Escape");
   await expect(sessionDialog).not.toBeVisible();
   await expect(manageBtn).toBeFocused();
-
-  // 5. Algorithms Roux 3D Demo modal uses accessible native Dialog and closes on Escape
-  await page.getByRole("button", { name: "Algorithms", exact: true }).first().click();
-  await page.getByRole("button", { name: /^Roux\b/ }).click();
-  await page.locator(".method-workspace").getByRole("button", { name: /1\. First Block/ }).click();
-  const demoBtn = page.locator(".method-workspace").getByRole("button", { name: "Watch 3D Demo" }).first();
-  await demoBtn.focus();
-  await page.keyboard.press("Enter");
-  const demoDialog = page.getByRole("dialog");
-  await expect(demoDialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(demoDialog).not.toBeVisible();
-  await expect(demoBtn).toBeFocused();
 });

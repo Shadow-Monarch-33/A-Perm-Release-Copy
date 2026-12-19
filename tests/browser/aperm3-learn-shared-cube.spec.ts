@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const collections = ["oll", "pll", "2look-oll", "2look-pll", "f2l", "cmll", "coll"];
+const collections = ["oll", "pll", "f2l"];
 
 for (const collection of collections) {
   test(`${collection} keeps one shared cube and its 2D case diagram`, async ({ page }) => {
@@ -30,9 +30,7 @@ for (const collection of collections) {
     await panel.getByRole("button", { name: "3D Cube", exact: true }).click();
     await expect(cube).toBeVisible();
     expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
-    if (collection !== "2look-oll" && collection !== "2look-pll") {
-      await expect(page.getByTestId("v3-case-train-btn")).toBeVisible();
-    }
+    await expect(page.getByTestId("v3-case-train-btn")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(collection === "f2l" ? 320 : 1280);
   });
 }

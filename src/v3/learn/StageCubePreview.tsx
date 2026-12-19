@@ -17,6 +17,7 @@ export function StageCubePreview({
   viewMode,
   onViewMode,
   startDiagram,
+  singleStep,
 }: {
   title: string;
   preset: StagePresetId;
@@ -25,6 +26,7 @@ export function StageCubePreview({
   viewMode: "3d" | "2d";
   onViewMode: (view: "3d" | "2d") => void;
   startDiagram?: ReactNode;
+  singleStep?: boolean;
 }) {
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -125,7 +127,7 @@ export function StageCubePreview({
                 setPlaying(!playing);
               }}>
                 {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-                <span>{playing ? "Pause" : finished ? "Replay moves" : position > 0 ? "Resume" : "Play moves"}</span>
+                <span>{playing ? "Pause" : finished ? (singleStep ? "Replay step" : "Replay moves") : position > 0 ? "Resume" : (singleStep ? "Play step" : "Play moves")}</span>
               </button>
               <button type="button" className="v3-btn-secondary" aria-label="Reset moves" disabled={position === 0 && !playing} onClick={() => {
                 setPlaying(false);
@@ -133,7 +135,7 @@ export function StageCubePreview({
               }}><RotateCcw size={14} aria-hidden="true" /></button>
             </div>
             <div className="v3-stage-play-progress v3-mono" data-testid="v3-stage-move-progress" data-completed={completed} data-total={length} aria-hidden="true">
-              {position === 0 ? `${length} moves` : finished ? `${length} / ${length}` : `${completed + 1} / ${length} · ${current}`}
+              {position === 0 ? `${length} ${length === 1 ? "move" : "moves"}` : finished ? `${length} / ${length}` : `${completed + 1} / ${length} · ${current}`}
             </div>
             <span className="sr-only" role="status">{finished ? "Playback complete. Replay to watch again." : ""}</span>
           </>)}

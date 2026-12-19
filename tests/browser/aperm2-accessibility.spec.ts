@@ -9,7 +9,6 @@ const VIEWPORTS = [
 
 const SCREENS = [
   { slug: "timer", hash: "#/" },
-  { slug: "algorithms", hash: "#/v2/algorithms" },
   { slug: "practice", hash: "#/v2/practice/recognition" },
   { slug: "compete-battle", hash: "#/v2/compete/battle" },
   { slug: "compete-ghost", hash: "#/v2/compete/ghost" },

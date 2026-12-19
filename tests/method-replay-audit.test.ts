@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Alg } from "cubing/alg";
 import { cube3x3x3 } from "cubing/puzzles";
 import { compactCubeNotation } from "../src/algorithms/compactNotation";
-import { buildMethodStages } from "../src/v3/learn/MethodOverview";
+import { buildMethodStages } from "../src/v3/learn/methodStages";
 import { METHOD_WORKSHOPS } from "../src/v3/learn/methodWorkshops";
 import { projectCube } from "../src/core/cubePreview";
 import { projectSyncCube } from "../src/v3/cube/stagePresets";

@@ -6,7 +6,7 @@ test.describe("A Perm V3 Phase 1 regressions", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto("/#/learn");
-    await expect(page.getByTestId("v3-hero-method-cfop")).toBeVisible();
+    await expect(page.getByRole("link", { name: "CFOP", exact: true })).toBeVisible();
 
     await page.locator('.v3-dock-item[data-mode="solve"]').click();
     const scrambleEl = page.getByTestId("v3-scramble-text");
@@ -25,25 +25,19 @@ test.describe("A Perm V3 Phase 1 regressions", () => {
     await expect(stage).toHaveAttribute("data-timer-phase", "stopped", { timeout: 2000 });
   });
 
-  test("LEARN -> TRAIN: two-look EO and EP stages route to exact 2L · EO and 2L · EP", async ({
+  test("TRAIN: two-look EO and EP stages route to exact 2L · EO and 2L · EP", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
 
     // 2-look OLL -> EO
-    await page.goto("/#/learn/2look-oll");
-    await page.getByRole("tab", { name: /Orient edges/i }).first().click();
-    await page.locator('[data-testid^="v3-case-tile-"]').first().click();
-    await page.getByRole("button", { name: "Quiz Recognition" }).click();
+    await page.goto("/#/train/recognition?collection=2look-oll&stage=eo");
     await expect(page).toHaveURL(/\/train\/recognition\?.*stage=eo/);
     await expect(page.getByTestId("v3-train-room-recognition")).toBeVisible({ timeout: 15000 });
     await expect(page.locator(".v3-filter-pill.is-active")).toContainText("2L · EO");
 
     // 2-look PLL -> EP
-    await page.goto("/#/learn/2look-pll");
-    await page.getByRole("tab", { name: /Permute edges/i }).first().click();
-    await page.locator('[data-testid^="v3-case-tile-"]').first().click();
-    await page.getByRole("button", { name: "Quiz Recognition" }).click();
+    await page.goto("/#/train/recognition?collection=2look-pll&stage=ep");
     await expect(page).toHaveURL(/\/train\/recognition\?.*stage=ep/);
     await expect(page.getByTestId("v3-train-room-recognition")).toBeVisible({ timeout: 15000 });
     await expect(page.locator(".v3-filter-pill.is-active")).toContainText("2L · EP");

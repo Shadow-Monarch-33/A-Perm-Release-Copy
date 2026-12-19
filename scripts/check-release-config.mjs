@@ -179,9 +179,14 @@ export function evaluateReleaseConfig({
       const names = readdirSync(assetsDir);
       for (const file of names) {
         if (file.endsWith(".map")) errors.push("Unexpected public source map in dist/assets/" + file + ".");
-        if (/^(?:LearnView|Algorithms|ImportedCollection)-/.test(file)) {
+        if (/^(?:Algorithms|ImportedCollection)-/.test(file)) {
           errors.push("Dev-only lesson asset shipped in dist/assets/" + file + ".");
         }
+      }
+      const lesson = names.find(name => /^LearnView-.*\.js$/.test(name));
+      if (!lesson) errors.push("Missing lazy LearnView chunk in dist/assets.");
+      else if (existsSync(p("dist/sw.js")) && readFileSync(p("dist/sw.js"), "utf8").includes(lesson)) {
+        errors.push("LearnView must not be precached on Solve.");
       }
       const assetFiles = names.filter((f) => f.endsWith(".js"));
       for (const file of assetFiles) {

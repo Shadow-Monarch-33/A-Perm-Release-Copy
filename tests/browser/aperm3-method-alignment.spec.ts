@@ -1,21 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { methods } from "../../src/algorithms/data/methods";
-
-const releasedMethods = new Set(["cfop", "roux", "zz", "lbl"]);
 
 for (const width of [1280, 320]) {
-  for (const { id, name } of methods) {
+  for (const name of ["layer-by-layer", "cfop/beginner", "cfop/advanced"]) {
     test(`${name} keeps every stage aligned when switching views at ${width}px`, async ({ page }) => {
-      test.skip(
-        process.env.RUN_WORKSHOP_PREVIEW_E2E !== "1" && !releasedMethods.has(id),
-        "Run workshop alignment against the opt-in workshop preview.",
-      );
       test.setTimeout(60000);
       await page.setViewportSize({ width, height: 760 });
-      await page.goto(`/#/learn/method/${id}`);
-      const lesson = page.getByTestId(`v3-method-overview-${id}`);
+      await page.goto(`/#/learn/${name}`);
+      const lesson = page.getByTestId("v3-screen-learn");
       const player = lesson.getByTestId("v3-stage-player");
-      const steps = lesson.locator(".v3-stage-step");
+      const steps = lesson.getByRole("navigation").getByRole("link");
       const measure = () => lesson.evaluate((el) => [
         el.querySelector(".v3-method-cube-panel"),
         el.querySelector(".v3-stage-view-toggle"),
@@ -30,7 +23,7 @@ for (const width of [1280, 320]) {
       await expect(steps.first()).toBeVisible();
       for (let i = 0; i < await steps.count(); i++) {
         await steps.nth(i).dispatchEvent("click");
-        await expect(steps.nth(i)).toHaveAttribute("aria-pressed", "true");
+        await expect(steps.nth(i)).toHaveAttribute("aria-current", "step");
         await expect(player.getByTestId("v3-tactile-cube")).toBeVisible();
         const before = await measure();
         await twoD.dispatchEvent("click");

@@ -78,7 +78,12 @@
   .v3-notation-guide .v3-notation-switcher { grid-template-columns: 1fr; }
   .v3-notation-guide .v3-notation-switcher > button { min-height: 38px; }
   .v3-notation-guide .v3-notation-reference { display: grid; grid-template-rows: auto minmax(0,1fr); }
-  .v3-notation-guide .v3-notation-reference .v3-notation-moves { align-content: stretch; grid-auto-rows: minmax(38px,1fr); }
+  /* Keep the Face Turns tile scale even when a family has fewer rows.
+     The reference panel still fills the workbench; only the tiles stop stretching. */
+  .v3-notation-guide .v3-notation-reference .v3-notation-moves {
+    align-content: start;
+    grid-auto-rows: clamp(38px, calc(20dvh - 105px), 76px);
+  }
   .v3-notation-guide .v3-notation-cheatsheet {
     display: grid;
     gap: 8px;
@@ -91,8 +96,6 @@
   .v3-notation-cheatsheet dl > div { display: flex; align-items: center; gap: 7px; }
   .v3-notation-cheatsheet dt { min-width: 29px; text-align: center; border-radius: 5px; background: var(--v3-green-soft); color: var(--v3-green); padding: 2px 4px; }
   .v3-notation-cheatsheet dd { margin: 0; color: var(--v3-muted); font-size: .8rem; }
-  .v3-notation-cheatsheet .v3-notation-next { display: flex; align-items: center; gap: 6px; padding-top: 7px; color: var(--v3-green); font-size: .8rem; font-weight: 650; }
-  .v3-notation-cheatsheet .v3-notation-next > svg { flex: none; }
 }
 @media (min-width: 1000px) and (min-height: 570px) {
   .v3-main:has(.v3-notation-guide) { overflow: hidden; }

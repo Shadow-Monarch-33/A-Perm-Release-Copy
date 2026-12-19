@@ -87,7 +87,6 @@ describe("routePaths", () => {
     expect(destinationFromPathname("/")).toBe("timer");
     expect(destinationFromPathname("/timer")).toBe("timer");
     expect(destinationFromPathname("/progress/charts")).toBe("progress");
-    expect(destinationFromPathname("/algorithms/cfop/pll")).toBe("algorithms");
     expect(destinationFromPathname("/practice/execution")).toBe("practice");
     expect(destinationFromPathname("/compete/challenges")).toBe("compete");
     expect(destinationFromPathname("/compete/battle/AB12CD")).toBe("compete");
@@ -143,20 +142,14 @@ describe("ActivityProvider state helpers", () => {
 });
 
 describe("navTree expandable hierarchy", () => {
-  it("contains only real destinations, methods, and stage routes", () => {
+  it("omits the retired library from comparison navigation", () => {
     expect(NAV_TREE.map((d) => d.id)).toEqual([
       "timer",
-      "algorithms",
       "practice",
       "compete",
       "progress",
     ]);
     expect(NAV_TREE[0].children).toBeUndefined();
-    const alg = NAV_TREE.find((d) => d.id === "algorithms")!;
-    expect(alg.methods?.map((m) => m.id)).toContain("cfop");
-    expect(alg.methods?.map((m) => m.id)).toContain("roux");
-    expect(alg.methods?.map((m) => m.id)).toContain("zz");
-    expect(alg.methods?.map((m) => m.id)).toContain("lbl");
   });
 
   it("identifies exact active paths, ancestors, and auto-expand keys cleanly", () => {
@@ -168,14 +161,7 @@ describe("navTree expandable hierarchy", () => {
     expect(isNavNodeAncestor("/algorithms/roux", "/algorithms/roux/cmll")).toBe(true);
     expect(isNavNodeAncestor("/algorithms/roux/cmll", "/algorithms/roux/cmll")).toBe(false);
 
-    expect(findAncestorExpandKeys("/algorithms/roux/cmll")).toEqual([
-      "algorithms",
-      "algorithms:roux",
-    ]);
-    expect(findAncestorExpandKeys("/algorithms/cfop/oll")).toEqual([
-      "algorithms",
-      "algorithms:cfop",
-    ]);
+    expect(findAncestorExpandKeys("/algorithms/roux/cmll")).toEqual([]);
     expect(findAncestorExpandKeys("/practice/execution")).toEqual(["practice"]);
     expect(findAncestorExpandKeys("/compete/ghost")).toEqual(["compete"]);
     expect(findAncestorExpandKeys("/progress/sessions")).toEqual(["progress"]);

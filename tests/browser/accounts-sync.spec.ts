@@ -225,7 +225,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     // Check top-bar Sign Up / Log In visibility + per-screen hierarchy & zero horizontal overflow at 320px across all 5 views
     for (const [route, expectedTestId] of [
       ["/#/solve", "v3-solve-workspace"],
-      ["/#/learn", "v3-learn-home"],
+      ["/#/learn", "v3-screen-learn"],
       ["/#/train", "v3-train-home"],
       ["/#/race", "v3-race-hub"],
       ["/#/me", "v3-screen-profile"],

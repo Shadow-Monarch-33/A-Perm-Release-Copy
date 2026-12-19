@@ -66,7 +66,7 @@ export const NOTATION_GROUPS: readonly NotationGroup[] = [
     id: "faces",
     title: "Face turns",
     intro:
-      "Each letter turns one outer side. Clockwise means clockwise as if you were looking straight at that side. A ' (prime) turns it the other way, and a 2 turns it twice.",
+      "Each letter turns one outer side. Clockwise means clockwise as if you were looking straight at that side. A ' (prime) turns it the other way, and a 2 turns it twice. A number after parentheses repeats the entire group: (R U R' U')2 means do those four moves twice.",
     moves: FACES.flatMap(({ letter, name }) => withVariants(letter, name)),
   },
   {
