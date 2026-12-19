@@ -90,19 +90,15 @@ test("Race keeps dedicated modes and room code handoff reachable on narrow scree
   await expect(modes.getByRole("button", { name: "Community" })).toHaveAttribute("aria-current", "page");
 });
 
-test("wide Race subviews put the mode rail beside the workspace", async ({ page }) => {
+test("wide Battle has a direct return to Race without duplicate mode navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/#/race");
   await page.getByTestId("v3-race-enter-battle").click();
-  const modes = page.getByRole("navigation", { name: "Switch race mode" });
-  const title = page.getByRole("heading", { name: "Battle", exact: true });
-  await expect(modes.getByRole("button", { name: "Battle", exact: true })).toHaveAttribute("aria-current", "page");
-  await expect(title).toBeVisible();
-  const [rail, heading] = await Promise.all([modes.boundingBox(), title.boundingBox()]);
-  expect(rail).not.toBeNull();
-  expect(heading).not.toBeNull();
-  expect(rail!.x + rail!.width).toBeLessThan(heading!.x);
+  await expect(page.getByRole("heading", { name: "Battle", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Switch race mode" })).toHaveCount(0);
   await expect.poll(() => fitsBeforeDock(page.getByTestId("mp-join-btn"), true)).toBe(true);
+  await page.getByRole("button", { name: "Race Hub", exact: true }).click();
+  await expect(page.getByTestId("v3-race-hub")).toBeVisible();
 });
 
 

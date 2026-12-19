@@ -196,7 +196,7 @@
 
 .v3-race-page :is(.battle-title-row > svg, .daily-icon, .ghost-target-label) { color: var(--race-ink); }
 
-.v3-race-page :is(.battle-tab.active, .ghost-tab.is-active, .mode-option.is-selected, .community-filter-pill.is-active) {
+.v3-race-page :is(.ghost-tab.is-active, .mode-option.is-selected, .community-filter-pill.is-active) {
   background: var(--race-wash);
   border-color: var(--race-rule);
   color: var(--race-ink);
@@ -206,16 +206,16 @@
   color: var(--race-ink);
 }
 
-.v3-race-page :is(.battle-nickname-bar, .battle-entry-panel, .battle-scoreboard, .battle-stage, .battle-race-stage, .daily-hero, .challenge-composer, .ghost-panel, .ghost-target-banner, .community-card) {
+.v3-race-page :is(.battle-scoreboard, .battle-stage, .battle-race-stage, .daily-hero, .challenge-composer, .ghost-panel, .ghost-target-banner, .community-card) {
   border-color: var(--race-rule);
   border-radius: 10px;
 }
 
-.v3-race-page :is(.battle-entry-panel, .challenge-composer, .ghost-panel, .community-card) {
+.v3-race-page :is(.challenge-composer, .ghost-panel, .community-card) {
   box-shadow: inset 3px 0 0 var(--race-rule);
 }
 
-.v3-race-page :is(.battle-nickname-bar, .battle-scoreboard, .daily-hero, .ghost-target-banner) { background: var(--race-wash); }
+.v3-race-page :is(.battle-scoreboard, .daily-hero, .ghost-target-banner) { background: var(--race-wash); }
 
 .v3-race-page :is(.battle-field-label, .daily-score-pill, .ghost-target-time, .battle-score-numbers, .community-solve-time) {
   font-family: var(--v3-font-mono);
@@ -391,8 +391,6 @@
     white-space: nowrap;
   }
   .v3-race-page .battle-banner { padding: 7px 8px; gap: 7px; font-size: .75rem; }
-  .v3-race-page .battle-nickname-hint { font-size: .73rem; }
-  .v3-race-page .battle-entry-grid { gap: 7px; }
   .v3-race-page .mode-option { min-height: 48px; }
   .v3-race-page .mode-option strong { font-size: .74rem; }
   .v3-race-page .composer-fields { gap: 7px; }
@@ -669,25 +667,23 @@
   visibility: hidden;
 }
 
-@media (min-width: 1000px) {
-  .v3-stage-container.v3-race-battle:has(> .v3-race-subnav) {
+/* Only the pre-room workspace fills the available Race stage. */
+@media (min-width: 768px) {
+  .v3-stage-container.v3-race-battle:has(.battle-entry-grid) {
+    max-width: 1440px;
+    min-height: 100%;
+    display: grid;
+    align-content: start;
+    padding-block-start: clamp(18px, 3.2dvh, 36px);
+  }
+
+  .v3-race-battle .v3-race-arena-wrap .battle-page:has(.battle-entry-grid) {
     max-width: none;
-    padding-inline: clamp(20px, 3vw, 44px);
-    grid-template-columns: clamp(220px, 19vw, 310px) minmax(0, 1fr);
-    column-gap: clamp(18px, 2vw, 34px);
+    gap: clamp(18px, 3.5dvh, 44px);
+    padding: 0;
   }
 
-  .v3-race-battle > .v3-race-subnav {
-    gap: 12px;
-  }
-
-  .v3-race-battle .v3-race-subnav .v3-pill-row {
-    padding: 6px;
-    gap: 4px;
-  }
-
-  .v3-race-battle .v3-race-subnav .v3-filter-pill {
-    min-height: clamp(44px, 5dvh, 52px);
-    padding-inline: 12px;
+  .v3-race-battle .battle-entry-grid {
+    min-height: clamp(310px, 54dvh, 600px);
   }
 }
