@@ -908,17 +908,3 @@
     letter-spacing: -0.015em;
   }
 }
-
-.pwa-update-btn {
-  background: var(--accent-primary);
-  color: var(--accent-ink);
-  border-color: var(--accent-primary);
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-}
-
-.pwa-update-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}

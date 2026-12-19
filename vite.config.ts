@@ -52,10 +52,12 @@ export default defineConfig({
     tailwind(),
     guardLegacyLessonModules(),
     VitePWA({
-      registerType: "prompt",
+      strategies: "injectManifest",
+      srcDir: "src/pwa",
+      filename: "sw.ts",
       injectRegister: false,
       manifest: false,
-      workbox: {
+      injectManifest: {
         globPatterns: ["**/*.{html,js,css,svg,png,woff2,webmanifest}"],
         globIgnores: [
           "**/LearnView-*.{js,css}",
@@ -83,33 +85,6 @@ export default defineConfig({
           "**/cubing-chunks-search-dynamic-solve-master-tetraminx*.js",
           "algorithms/**",
         ],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url, sameOrigin }) =>
-              sameOrigin && url.pathname.startsWith("/algorithms/"),
-            handler: "StaleWhileRevalidate",
-            options: {
-              cacheName: "aperm-algorithms-data",
-              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
-          {
-            urlPattern: ({ url, sameOrigin }) =>
-              sameOrigin &&
-              url.pathname.startsWith("/assets/") &&
-              /\.(?:js|css)$/.test(url.pathname),
-            handler: "StaleWhileRevalidate",
-            options: {
-              cacheName: "aperm-lazy-assets",
-              expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
-        ],
-        navigateFallback: "index.html",
-        // The app normally navigates in the hash. Only the root and the
-        // documented lesson URLs need the offline app shell.
-        navigateFallbackAllowlist: [/^\/(?:\?|$)/, /^\/(?:v2\/)?(?:learn|algorithms)(?:[/?]|$)/i],
-        navigateFallbackDenylist: [/^\/algorithms\/[^/?]+\.(?:json|txt)(?:\?|$)/i],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
     }),

@@ -120,3 +120,79 @@ test("PWA manifest, raster PNG icons, service worker activation, and offline rel
   expect(missing?.fromServiceWorker()).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test("a cache-first worker is replaced mid-solve and the next launch gets live HTML", async ({
+  page, context,
+}) => {
+  test.setTimeout(60_000);
+  const { preview } = await import("vite");
+  const shell = readFileSync("dist/index.html", "utf8");
+  // Model the prompt worker's cached navigation without needing a second checkout.
+  // The real production entry runs in both documents.
+  let legacy = true;
+  let live = shell;
+  const server = await preview({
+    configFile: false,
+    envDir: false,
+    preview: { host: "127.0.0.1", port: 0, headers: { "Content-Security-Policy": policy } },
+    plugins: [{
+      name: "release-fixture",
+      configurePreviewServer({ middlewares }) {
+        middlewares.use((req, res, next) => {
+          if (legacy && req.url === "/sw.js") {
+            res.setHeader("Content-Type", "application/javascript");
+            res.end(`self.addEventListener("fetch", event => {
+              if (event.request.mode === "navigate") event.respondWith(new Response(
+                ${JSON.stringify(shell.replace("<html ", '<html data-release="old" '))},
+                { headers: { "Content-Type": "text/html; charset=utf-8" } }
+              ));
+            });`);
+          } else if (req.url === "/" || req.url === "/index.html") {
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.end(live);
+          } else next();
+        });
+      },
+    }],
+  });
+  try {
+    const address = server.httpServer.address();
+    if (!address || typeof address === "string") throw new Error("Missing preview port");
+    const origin = "http://127.0.0.1:" + address.port;
+    await page.goto(origin);
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-release", "old");
+    const timer = page.locator(".timer-area");
+    await expect(timer).toHaveAttribute("data-timer-ready", "true", { timeout: 15_000 });
+    await timer.focus();
+    await page.keyboard.down("Space");
+    await expect(timer).toHaveAttribute("data-phase", "ready");
+    await page.keyboard.up("Space");
+    await expect(timer).toHaveAttribute("data-phase", "running");
+
+    legacy = false;
+    await page.evaluate(async () => {
+      const sw = navigator.serviceWorker;
+      const changed = new Promise(resolve => sw.addEventListener("controllerchange", resolve, { once: true }));
+      await (await sw.ready).update();
+      await changed;
+    });
+    // Change HTML *after* installation so a precache hit cannot pass this check.
+    live = shell.replace("<html ", '<html data-release="live" ');
+    const fresh = await context.newPage();
+    await fresh.goto(origin);
+    await expect(fresh.locator("html")).toHaveAttribute("data-release", "live");
+    await expect(page.locator("html")).toHaveAttribute("data-release", "old");
+    await expect(timer).toHaveAttribute("data-phase", "running");
+    await page.bringToFront();
+    await timer.focus();
+    await page.keyboard.press("Space");
+    await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-release", "live");
+    await expect(page.getByTestId("v3-open-history-btn")).toHaveAccessibleName("Solve History (1 solves)");
+  } finally {
+    await server.close();
+  }
+});

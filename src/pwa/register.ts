@@ -1,30 +1,4 @@
-/// <reference types="vite-plugin-pwa/client" />
-import { registerSW } from "virtual:pwa-register";
-
-export interface PwaUpdateSnapshot {
-  needRefresh: boolean;
-  offlineReady: boolean;
-  applying: boolean;
-}
-
-type Listener = () => void;
-
-let snapshot: PwaUpdateSnapshot = {
-  needRefresh: false,
-  offlineReady: false,
-  applying: false,
-};
-
-const listeners = new Set<Listener>();
-let updateFn: ((reloadPage?: boolean) => Promise<void>) | null = null;
 let initialized = false;
-
-function emit(patch: Partial<PwaUpdateSnapshot>) {
-  snapshot = { ...snapshot, ...patch };
-  for (const listener of listeners) {
-    listener();
-  }
-}
 
 function isNativeWrapper(): boolean {
   if (typeof window === "undefined") return false;
@@ -41,38 +15,9 @@ export function initPwaRegistration(): void {
   if (isNativeWrapper()) return;
   initialized = true;
 
-  updateFn = registerSW({
-    immediate: true,
-    onNeedRefresh() {
-      emit({ needRefresh: true });
-    },
-    onOfflineReady() {
-      emit({ offlineReady: true });
-    },
+  // Registration must never reload a running solve or battle on controller change.
+  // A failed install must leave the current page and offline worker usable.
+  void navigator.serviceWorker.register("/sw.js").catch(() => {
+    initialized = false;
   });
-}
-
-export function getPwaSnapshot(): PwaUpdateSnapshot {
-  return snapshot;
-}
-
-export function subscribePwa(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export async function applyPwaUpdate(): Promise<void> {
-  if (!updateFn || snapshot.applying) return;
-  emit({ applying: true });
-  try {
-    await updateFn(true);
-  } catch {
-    emit({ applying: false });
-  }
-}
-
-export function dismissPwaUpdate(): void {
-  emit({ needRefresh: false, offlineReady: false });
 }
