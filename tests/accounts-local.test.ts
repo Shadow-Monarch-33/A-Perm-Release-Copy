@@ -1,10 +1,11 @@
 import "fake-indexeddb/auto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createSolveRepository, type Solve } from "../src/data/solves";
-import { AccountDatabase } from "../src/accounts/accountDb";
+import { AccountDatabase, type PullChangeInput } from "../src/accounts/accountDb";
 import {
   completePendingTransitionIfAny,
   isIdentityChangeBlocked,
+  readPersistedAccountScope,
   readTransitionMarker,
   ScopeController,
   writeTransitionMarker,
@@ -15,12 +16,15 @@ import {
   createScopedSolveRepository,
   listScopedFavorites,
   loadScopedSessionsState,
+  saveScopedSessionsDiff,
   setScopedFavorite,
 } from "../src/accounts/scopedRepositories";
-import {
-  executeGuestImport,
-  previewGuestImport,
-} from "../src/accounts/guestImport";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AccountProvider, useOptionalAccount } from "../src/accounts/AccountProvider";
+import { ActivityProvider } from "../src/app/ActivityProvider";
+import { AccountDrawer } from "../src/v3/me/AccountDrawer";
+import * as supabase from "../src/accounts/supabaseClient";
 import { newSession } from "../src/practice/session";
 import { collection, collections } from "../src/practice/collections";
 import type { AccountScope } from "../src/accounts/types";
@@ -63,7 +67,7 @@ function makeSolve(id: string, duration = 1234, scramble = "R U R' U'"): Solve {
   };
 }
 
-describe("Account local partitioning, atomic outbox, consent & teardown", () => {
+describe("Account local partitioning, atomic outbox & teardown", () => {
   beforeEach(() => {
     (globalThis as { localStorage?: Storage }).localStorage =
       createMemoryStorage();
@@ -161,56 +165,110 @@ describe("Account local partitioning, atomic outbox, consent & teardown", () => 
     expect((await db.getMeta()).cursor).toBe(1);
   });
 
-  it("previews and executes consented guest import idempotently, respecting tombstones and conflicts", async () => {
-    const guestRepo = createSolveRepository("cubelab");
-    await guestRepo.clear();
-    await guestRepo.put(makeSolve("g-1", 1050));
-    await guestRepo.put(makeSolve("g-tombstone", 1200));
-    await guestRepo.put(makeSolve("g-conflict", 1300, "U R U' R'"));
-
-    const db = new AccountDatabase("acct-import");
-    // Simulate a cloud tombstone for g-tombstone and a differing record for g-conflict.
-    await db.applyPullPage(
-      [
-        {
-          kind: "solve",
-          entityId: "g-tombstone",
-          payload: { id: "g-tombstone" },
-          fieldVersions: {},
-          deleted: true,
-          revision: 2,
-        },
-        {
-          kind: "solve",
-          entityId: "g-conflict",
-          payload: { ...makeSolve("g-conflict", 1400, "F R U R' U' F'") },
-          fieldVersions: {},
-          deleted: false,
-          revision: 3,
-        },
-      ],
-      3,
-      3,
-    );
-
-    const preview = await previewGuestImport();
-    expect(
-      preview.categories.find((c) => c.category === "solves")?.eligibleCount,
-    ).toBe(3);
-
-    const manifest1 = await executeGuestImport("acct-import", ["solves"], {
-      batchSize: 2,
+  it("signs in without copying guest data and syncs only account solves", async () => {
+    const guest = { kind: "guest" } as const;
+    const solves = createScopedSolveRepository(readPersistedAccountScope);
+    await solves.clear();
+    const guestSolves = [makeSolve("guest-only", 1900), makeSolve("shared-id", 1050)];
+    await solves.putMany(guestSolves);
+    await setScopedFavorite(guest, "native", "oll-1", true);
+    const state = await loadScopedSessionsState(guest, "333");
+    await saveScopedSessionsDiff(guest, state, {
+      ...state,
+      sessions: [{ ...state.sessions[0], name: "Guest session" }],
     });
-    expect(manifest1.status).toBe("completed");
-    expect(manifest1.importedCount).toBe(1);
-    expect(manifest1.skippedTombstones).toBe(1);
-    expect(manifest1.quarantined).toHaveLength(1);
-    expect(manifest1.quarantined[0].entityId).toBe("g-conflict");
+    const practice = createScopedPracticeRepository(readPersistedAccountScope);
+    const round = newSession({
+      mode: "recognition", collectionId: collections[0].id, length: 10,
+      eligibleIds: collection(collections[0].id).entries.slice(0, 4).map(e => e.id),
+    });
+    await practice.save({ ...round, status: "ended", question: null, revision: 1 }, 0);
 
-    // Re-running import skips identical g-1 without duplicating.
-    const manifest2 = await executeGuestImport("acct-import", ["solves"]);
-    expect(manifest2.importedCount).toBe(0);
-    expect(manifest2.skippedIdentical).toBe(1);
+    // A previously imported solve may have the same ID but different data.
+    const user = { id: "acct-boundary", email: "boundary@example.test" };
+    const existing = makeSolve("shared-id", 1400);
+    const changes: PullChangeInput[] = [{
+      kind: "solve", entityId: existing.id, payload: { ...existing },
+      fieldVersions: {}, deleted: false, revision: 1,
+    }];
+    type PushOp = Pick<PullChangeInput, "kind" | "entityId" | "payload"> & { opId: string };
+    const rpc = vi.fn(async (name: string, args: { after_cursor?: number; ops?: PushOp[] } = {}) => {
+      if (name === "sync_pull") {
+        return { data: {
+          watermark: changes.length, nextCursor: changes.length, hasMore: false,
+          changes: changes.slice(args.after_cursor),
+        } };
+      }
+      if (name === "sync_push") {
+        const data = args.ops!.map(({ opId, kind, entityId, payload }) => {
+          const revision = changes.length + 1;
+          changes.push({ kind, entityId, payload, revision, fieldVersions: {}, deleted: false });
+          return { opId, outcome: "accepted", revision, fieldVersions: {} };
+        });
+        return { data };
+      }
+      return { data: null };
+    });
+    vi.spyOn(supabase, "isAccountSyncConfigured").mockReturnValue(true);
+    vi.spyOn(supabase, "getSupabaseClient").mockResolvedValue({
+      auth: {
+        signInWithPassword: async () => ({ data: { user, session: { user } } }),
+        signOut: async () => ({ error: null }),
+        getSession: async () => ({ data: { session: { user } } }),
+      },
+      rpc,
+    } as never);
+    vi.stubGlobal("BroadcastChannel", undefined);
+    try {
+      let account!: NonNullable<ReturnType<typeof useOptionalAccount>>;
+      function Consumer() {
+        account = useOptionalAccount()!;
+        return null;
+      }
+      renderToStaticMarkup(createElement(AccountProvider, { children: createElement(Consumer) }));
+      expect(account).not.toHaveProperty("previewImport");
+      expect(account).not.toHaveProperty("runImport");
+      await account.signInWithPassword(user.email, crypto.randomUUID());
+      const scope = readPersistedAccountScope();
+      expect(scope).toMatchObject({ kind: "account", accountId: user.id });
+      expect(await solves.list()).toMatchObject([existing]);
+      expect(await listScopedFavorites(scope, "native")).toEqual([]);
+      expect(await practice.latest()).toBeNull();
+      const db = new AccountDatabase(user.id);
+      expect(await db.listEntities("session")).toEqual([]);
+      expect(await db.listOutbox()).toEqual([]);
+      expect(rpc.mock.calls.some(([name]) => name === "sync_push")).toBe(false);
+
+      const noop = () => {};
+      const drawer = createElement(AccountDrawer, {
+        open: true, theme: "light", onToggleTheme: noop, onOpenSettings: noop, onClose: noop,
+      });
+      const html = renderToStaticMarkup(createElement(AccountProvider, {
+        children: createElement(ActivityProvider, { children: drawer }),
+      }));
+      expect(html).toContain("v3-account-signout-btn");
+      expect(html).not.toContain("Device guest data");
+      expect(html).not.toContain("Import selected");
+
+      await solves.put(makeSolve("signed-in"));
+      expect(await account.syncNow()).toBe(true);
+      expect(rpc.mock.calls.filter(([name]) => name === "sync_push"))
+        .toMatchObject([["sync_push", { ops: [{ entityId: "signed-in" }] }]]);
+      expect(await db.listOutbox()).toEqual([]);
+      expect(await account.signOut("if_clean")).toEqual({ ok: true });
+      expect(await solves.list()).toMatchObject(guestSolves);
+      expect(await listScopedFavorites(guest, "native")).toEqual(["oll-1"]);
+      expect((await loadScopedSessionsState(guest, "333")).sessions[0].name).toBe("Guest session");
+      expect((await practice.latest())?.id).toBe(round.id);
+
+      // Sign-out removed the account cache. A fresh pull must recover both solves.
+      expect(await db.listEntities("solve")).toEqual([]);
+      await account.signInWithPassword(user.email, crypto.randomUUID());
+      expect(await solves.list()).toMatchObject([existing, makeSolve("signed-in")]);
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
   });
 
   it("performs crash-safe teardown on sign-out and preserves guest data", async () => {

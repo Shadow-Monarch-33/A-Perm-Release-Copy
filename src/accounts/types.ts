@@ -68,18 +68,6 @@ export type ImportCategory =
   | "practice"
   | "execution";
 
-export interface ImportCategorySummary {
-  category: ImportCategory;
-  label: string;
-  eligibleCount: number;
-}
-
-export interface ImportPreview {
-  categories: ImportCategorySummary[];
-  totalEligible: number;
-  excludedCategories: string[];
-}
-
 export interface ImportQuarantineItem {
   kind: SyncEntityKind;
   entityId: string;

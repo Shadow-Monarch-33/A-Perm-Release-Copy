@@ -394,7 +394,15 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
 
+    await recordSolve(pageA);
+    await pageA.goto("/#/me");
+    await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("1");
     await signUpWithPasswordAndConfirm(pageA, emailA, passwordA);
+    await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("0");
+    await openAccountDrawerFromTopbar(pageA);
+    await expect(pageA.getByTestId("v3-account-import-box")).toHaveCount(0);
+    await expect(pageA.getByRole("button", { name: "Import selected" })).toHaveCount(0);
+    await pageA.keyboard.press("Escape");
     await recordSolve(pageA);
     await pageA.goto("/#/me");
     await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("1");
@@ -494,7 +502,9 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
     await expect(pageA.getByTestId("v3-topbar-account-btn")).toBeFocused();
 
     // 4. Context B logs in to emailA with wrong password first (fails), then right password -> pulls solves, starred OLL case, and execution attempt
+    await recordSolve(pageB);
     await pageB.goto("/#/me");
+    await expect(pageB.getByTestId("v3-profile-kpi-count")).toHaveText("1");
     await pageB.getByTestId("v3-topbar-login-btn").click();
     await pageB.getByTestId("v3-account-email-input").fill(emailA);
     await pageB.getByTestId("v3-account-password-input").fill("WrongPassword!999");
@@ -550,6 +560,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       { timeout: 15000 },
     );
     await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
+    await expect(pageB.getByRole("button", { name: "Keep server" }).first()).toBeEnabled();
+    await expect(pageB.getByRole("button", { name: "Reapply mine" }).first()).toBeEnabled();
     await pageB.keyboard.press("Escape");
     await pageB.getByTestId("v3-topbar-account-btn").click();
     await pageB.getByRole("menuitem", { name: "Log out" }).click();
@@ -618,6 +630,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       "On this device",
       { timeout: 10000 },
     );
+    await expect(pageA.getByTestId("v3-profile-kpi-count")).toHaveText("1");
     await pageA2.close();
 
     // 7. Sign in emailB on A (unaffected second account), then recover emailA password and log in with new password before deleting emailA

@@ -11,10 +11,6 @@ import {
 import { AccountDatabase } from "./accountDb";
 import { normalizeLoginIdentifier } from "./loginIdentifier";
 import {
-  executeGuestImport,
-  previewGuestImport,
-} from "./guestImport";
-import {
   buildCleanPostOAuthUrl,
   buildOAuthRedirectUrl,
   parseOAuthCallbackParams,
@@ -40,9 +36,6 @@ import {
 } from "./syncEngine";
 import type {
   AccountScope,
-  ImportCategory,
-  ImportManifest,
-  ImportPreview,
   OutboxOperation,
 } from "./types";
 
@@ -106,8 +99,6 @@ export interface AccountContextValue {
     otpCode: string,
     lockState?: ActivityLockState,
   ) => Promise<{ ok: boolean; error?: string }>;
-  previewImport: () => Promise<ImportPreview>;
-  runImport: (categories: readonly ImportCategory[]) => Promise<ImportManifest>;
   resolveConflict: (
     opId: string,
     action: "accept_server" | "reapply_local",
@@ -865,29 +856,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     [controller],
   );
 
-  const previewImport = useCallback(() => previewGuestImport(), []);
-
-  const runImport = useCallback(
-    async (categories: readonly ImportCategory[]) => {
-      const current = controller.getScope();
-      if (current.kind !== "account") {
-        throw new Error("Sign in before importing guest records.");
-      }
-      const { accountId, generation } = current;
-      const manifest = await executeGuestImport(accountId, categories);
-      if (!controller.isCurrent(accountId, generation)) {
-        return manifest;
-      }
-      setDataVersion((v) => v + 1);
-      await refreshStatus(current);
-      if (controller.isCurrent(accountId, generation)) {
-        void syncNow();
-      }
-      return manifest;
-    },
-    [controller, refreshStatus, syncNow],
-  );
-
   const resolveConflict = useCallback(
     async (opId: string, action: "accept_server" | "reapply_local") => {
       const current = controller.getScope();
@@ -933,8 +901,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       exportAccountBackup,
       sendDeleteOtp,
       deleteCloudAccount,
-      previewImport,
-      runImport,
       resolveConflict,
     }),
     [
@@ -963,8 +929,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       exportAccountBackup,
       sendDeleteOtp,
       deleteCloudAccount,
-      previewImport,
-      runImport,
       resolveConflict,
     ],
   );

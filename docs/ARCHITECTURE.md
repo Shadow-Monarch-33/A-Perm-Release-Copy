@@ -14,7 +14,7 @@ Each feature has its own IndexedDB database and repository in `src/data/`, `src/
 
 ## Accounts and sync
 
-Accounts are optional. `src/accounts/` wraps Supabase auth (email OTP, Google, GitHub), scopes local repositories per user, and syncs with `syncEngine.ts`. When a guest signs in, their local data is imported only after they consent.
+Accounts are optional. `src/accounts/` wraps Supabase auth (email OTP, Google, GitHub), scopes local repositories per user, and syncs with `syncEngine.ts`. Guest data stays in the local browser. Solves saved while signed in sync across devices using the same account, including offline solves once the device reconnects.
 
 ## Algorithms and practice
 

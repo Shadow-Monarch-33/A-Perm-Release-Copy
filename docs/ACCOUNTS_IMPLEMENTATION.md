@@ -32,7 +32,7 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
 
 ---
 
-## Milestone 2: Local Account Partitioning, Atomic Outbox, Consent & Teardown
+## Milestone 2: Local Account Partitioning, Atomic Outbox & Teardown
 
 ### Implemented Modules
 - `src/accounts/types.ts`: `AccountScope`, `OutboxOperation`, `CanonicalRecord`, `ImportManifest`, `TransitionMarker`, `AccountSyncMeta`.
@@ -40,7 +40,7 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
 - `src/accounts/accountDb.ts`: Per-account IndexedDB (`aperm-account-${accountId}`) with `entities`, `canonical`, `outbox`, and `meta` stores. Implements single-transaction `commitBatchAndOutbox`, `acknowledgeOutboxOps`, `applyPullPage` (replaying pending local ops over pulled canonical state), `resolveOutboxConflict`, and blocked-retry `deleteAccountDb`.
 - `src/accounts/scopeManager.ts`: `ScopeController`, cross-tab `BroadcastChannel` generation/DB-close invalidation, crash-safe `TransitionMarker` (`aperm-account-transition-v1`) + boot recovery (`completePendingTransitionIfAny`), `deviceStorageKey` isolation (`aperm-device-${accountId}-*`), and `isIdentityChangeBlocked`.
 - `src/accounts/scopedRepositories.ts`: Scoped solve, session, favorite, practice (active device-only vs finalized synced), and execution repositories.
-- `src/accounts/guestImport.ts`: `previewGuestImport` and resumable, batch-atomic `executeGuestImport` with parent-session ordering, identical-record skipping, tombstone skipping, and conflict quarantine.
+- Guest solves, sessions, favorites, and practice stay in the browser. Signing in switches to the account store without copying guest records. Previously imported records remain in the account.
 
 ### Verification
 - `npx vitest run tests/accounts-local.test.ts`: 6/6 tests passed.
@@ -66,9 +66,9 @@ Plan reference: `/private/tmp/aperm-account-plan.4BlhQN/A-PERM-ACCOUNT-SYNC-PLAN
 ### Implemented Modules
 - `src/accounts/supabaseClient.ts`: Lazy-loaded `@supabase/supabase-js` client (`getSupabaseClient`), gated by `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`/`VITE_SUPABASE_PUBLISHABLE_KEY` (`isAccountSyncConfigured`); never loaded in guest mode.
 - `src/accounts/syncEngine.ts`: `runSyncCycle` with `navigator.locks` tab coordination, `ScopeController` generation fencing, bounded push/pull pagination, `computeSyncStatus` (`On this device`, `Synced`, `N changes waiting`, `Offline`, `Needs attention`), and `maskEmail`.
-- `src/accounts/AccountProvider.tsx`: React context managing boot crash-recovery (`completePendingTransitionIfAny`), OTP send/verify, background sync with backoff+jitter, `online`/`visibilitychange` triggers, consented import, conflict resolution, JSON account export, pending-work sign-out guard, and cloud account deletion (`sync_begin_delete`).
+- `src/accounts/AccountProvider.tsx`: React context managing boot crash-recovery (`completePendingTransitionIfAny`), OTP send/verify, background sync with backoff+jitter, `online`/`visibilitychange` triggers, conflict resolution, JSON account export, pending-work sign-out guard, and cloud account deletion (`sync_begin_delete`).
 - `src/main.tsx`, `src/hooks/useSolves.ts`, `src/hooks/useSessions.ts`: Wired `AccountProvider` and scoped repositories across both V3 and V2 shells.
-- `src/v3/me/MeView.tsx`, `src/v3/me/AccountDialog.tsx`, `src/v3/styles/v3.css`, `src/legal/LegalPage.tsx`: Warm V3 identity line, recent solves list, OTP sign-in/create flow, guest import preview, conflict resolution, export, sign-out guard, account deletion, and updated privacy notice.
+- `src/v3/me/MeView.tsx`, `src/v3/me/AccountDialog.tsx`, `src/v3/styles/v3.css`, `src/legal/LegalPage.tsx`: Warm V3 identity line, recent solves list, OTP sign-in/create flow, conflict resolution, export, sign-out guard, account deletion, and updated privacy notice.
 
 ---
 

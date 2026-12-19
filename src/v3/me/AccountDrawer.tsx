@@ -11,11 +11,6 @@ import {
 } from "lucide-react";
 import { useOptionalAccount, type SignOutMode } from "../../accounts/AccountProvider";
 import { maskEmail } from "../../accounts/syncEngine";
-import type {
-  ImportCategory,
-  ImportManifest,
-  ImportPreview,
-} from "../../accounts/types";
 import { useActivity } from "../../app/ActivityProvider";
 import { LegacyProfileLink } from "./PublicCuberCard";
 
@@ -40,15 +35,8 @@ export function AccountDrawer({
 
   const [busy, setBusy] = useState(false);
   const [manualSync, setManualSync] = useState(false);
-  const [importPreviewFailed, setImportPreviewFailed] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
-  const [selectedCategories, setSelectedCategories] = useState<
-    Set<ImportCategory>
-  >(new Set());
-  const [importResult, setImportResult] = useState<ImportManifest | null>(null);
-
   const [confirmSignOutPending, setConfirmSignOutPending] = useState(false);
   const [manageExpanded, setManageExpanded] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -75,32 +63,8 @@ export function AccountDrawer({
       setDeleteOtpSent(false);
       setDeleteOtp("");
       setDeleteConfirmText("");
-      setSelectedCategories(new Set());
-      setImportResult(null);
     }
   }, [open]);
-
-  const previewGuestImport = account?.previewImport;
-  const activeAccountId = account?.scope.kind === "account" ? account.scope.accountId : null;
-  const dataVersion = account?.dataVersion;
-  useEffect(() => {
-    if (!open || logoutOnly || !previewGuestImport || !activeAccountId) {
-      setImportPreview(null);
-      setImportPreviewFailed(false);
-      return;
-    }
-    let cancelled = false;
-    void previewGuestImport().then((preview) => {
-      if (cancelled) return;
-      setImportPreview(preview);
-      setImportPreviewFailed(false);
-    }).catch(() => {
-      if (cancelled) return;
-      setImportPreview(null);
-      setImportPreviewFailed(true);
-    });
-    return () => { cancelled = true; };
-  }, [open, logoutOnly, previewGuestImport, activeAccountId, dataVersion]);
 
   if (!open || !account || account.scope.kind !== "account") return null;
 
@@ -141,24 +105,6 @@ export function AccountDrawer({
       await account.resolveConflict(opId, choice);
     } catch {
       setError("Couldn't resolve this conflict. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleRunImport() {
-    if (!account || selectedCategories.size === 0) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await account.runImport([...selectedCategories]);
-      setImportResult(res);
-      setSelectedCategories(new Set());
-      setNotice(
-        `Imported ${res.importedCount} records. Guest data remains on this device.`,
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Guest import failed.");
     } finally {
       setBusy(false);
     }
@@ -360,69 +306,6 @@ export function AccountDrawer({
                     </div>
                   </div>
                 ))}
-              </div>
-            )}
-
-            {importPreviewFailed && (
-              <p className="v3-muted-note">Couldn’t check this device’s guest data. Reopen Account to try again.</p>
-            )}
-            {importPreview && importPreview.totalEligible > 0 && (
-              <div className="v3-account-import" data-testid="v3-account-import-box">
-                <h4>Device guest data</h4>
-                <p className="v3-muted-note">
-                  Keep separate by default, or select categories to copy into your
-                  account. Guest records remain on this device.
-                </p>
-                <div className="v3-account-import-list">
-                  {importPreview.categories
-                    .filter((c) => c.eligibleCount > 0)
-                    .map((c) => (
-                      <label key={c.category} className="v3-account-check">
-                        <input
-                          type="checkbox"
-                          checked={selectedCategories.has(c.category)}
-                          onChange={(e) => {
-                            setSelectedCategories((prev) => {
-                              const next = new Set(prev);
-                              if (e.target.checked) next.add(c.category);
-                              else next.delete(c.category);
-                              return next;
-                            });
-                          }}
-                        />
-                        <span>
-                          {c.label} ({c.eligibleCount})
-                        </span>
-                      </label>
-                    ))}
-                </div>
-                <div className="v3-account-actions-row">
-                  <button
-                    type="button"
-                    className="v3-pill-btn"
-                    data-testid="v3-account-import-btn"
-                    disabled={busy || selectedCategories.size === 0}
-                    onClick={() => void handleRunImport()}
-                  >
-                    Import selected
-                  </button>
-                  <button
-                    type="button"
-                    className="v3-pill-btn"
-                    data-testid="v3-account-keep-separate"
-                    onClick={() => setSelectedCategories(new Set())}
-                  >
-                    Keep separate
-                  </button>
-                </div>
-                {importResult && (
-                  <p className="v3-muted-note">
-                    Imported {importResult.importedCount}, skipped{" "}
-                    {importResult.skippedIdentical} identical,{" "}
-                    {importResult.skippedTombstones} deleted,{" "}
-                    {importResult.quarantined.length} quarantined.
-                  </p>
-                )}
               </div>
             )}
           </section>

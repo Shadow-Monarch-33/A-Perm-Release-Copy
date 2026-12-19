@@ -31,7 +31,7 @@ npm run dev
 
 Open [localhost:6002](http://localhost:6002/#/solve). On desktop, hold **Space**, release when ready, then press a key to stop. On touch, press and hold the timer, release to start, and tap to stop. You can change inspection and hold settings in the app.
 
-Guest solves are stored in your browser on that device. Use the backup tools before clearing site data or moving to another browser.
+Solves saved while signed in sync across devices using the same account. Guest solves stay in that browser even after you sign in. Use the backup tools before clearing site data or moving to another browser.
 
 ### Optional services
 

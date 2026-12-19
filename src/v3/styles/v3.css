@@ -3598,7 +3598,6 @@
 }
 
 .v3-account-status-card,
-.v3-account-import,
 .v3-account-conflicts,
 .v3-account-signout-guard,
 .v3-account-delete-box {
@@ -3626,18 +3625,6 @@
 .v3-account-actions-col {
   display: grid;
   gap: 10px;
-}
-
-.v3-account-import-list {
-  display: grid;
-  gap: 6px;
-}
-
-.v3-account-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.92rem;
 }
 
 .v3-account-conflict-row {
