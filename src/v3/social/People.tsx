@@ -47,6 +47,7 @@ export function People({
   viewer,
   owner,
   revision,
+  softRevision,
   onChanged,
   onDiscover,
   ...controls
@@ -55,6 +56,7 @@ export function People({
   viewer: string | null;
   owner?: string;
   revision: number;
+  softRevision: number;
   onChanged: () => void;
   onDiscover?: () => void;
 } & SocialProps) {
@@ -108,11 +110,22 @@ export function People({
   const dirty = search && input.trim() !== query;
   const short = search && input.trim().length < 2;
   const key = JSON.stringify([viewer, kind, owner, query, page, revision]);
+  const [tick, setTick] = useState(0);
   const { data, error, retry } = useLoad(key, () =>
     search && query.length < 2
       ? Promise.resolve([])
       : socialApi.people(kind, query, page * 20, owner),
+    softRevision + tick,
   );
+  // Profile lists share their parent's refresh. Poll only a populated hub
+  // list, without refreshing request counts or replacing the current rows.
+  useEffect(() => {
+    if (owner || !viewer || !data?.length || !["following", "followers", "friends"].includes(kind)) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden && navigator.onLine) setTick(n => n + 1);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [data, kind, owner, viewer]);
   return (
     <div className="soc-people" data-testid="social-people" onKeyDown={keys}>
       {search && (

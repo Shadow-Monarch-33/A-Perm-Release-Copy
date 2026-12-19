@@ -215,45 +215,35 @@ export function useCuberActivity(accountId: string | undefined): CuberActivity {
   useEffect(() => {
     if (!accountId || !isAccountSyncConfigured()) return;
     let live = true;
-    let generation = 0;
-    let shareId: string | null = null;
     let pending = false;
     async function pulse() {
-      if (!shareId || pending || document.hidden || !navigator.onLine) return;
-      const id = shareId;
+      if (pending || document.hidden || !navigator.onLine) return;
       pending = true;
       try {
         const client = await getSupabaseClient();
-        if (!live || shareId !== id) return;
-        const { data, error } = await client.rpc("pulse_cuber_card", {
-          p_share_id: id,
-          p_input_age_seconds: Math.max(0, Math.floor((Date.now() - lastInput.current) / 1000)),
+        if (!live) return;
+        const { data: { session } } = await client.auth.getSession();
+        if (!live || session?.user.id !== accountId || document.hidden || !navigator.onLine) return;
+        await client.rpc("pulse_account_presence", {
+          p_input_age_seconds: Math.min(3600, Math.max(0, Math.floor((Date.now() - lastInput.current) / 1000))),
         });
-        if (live && shareId === id && !error && data === false) shareId = null;
       } catch {
-        // Presence expires without a heartbeat; never block the app.
+        // Presence expires without a heartbeat. Never block the app.
       } finally {
         pending = false;
       }
     }
-    function refreshCard() {
-      const serial = ++generation;
-      void readOwnedCuberCard(accountId!).then((card) => {
-        if (!live || serial !== generation) return;
-        shareId = card?.share_id ?? null;
-        void pulse();
-      }).catch(() => {});
-    }
-    function resume() { if (!document.hidden) void pulse(); }
-    refreshCard();
+    function resume() { void pulse(); }
+    function restore(event: PageTransitionEvent) { if (event.persisted) resume(); }
+    resume();
     const interval = setInterval(resume, 45_000);
-    window.addEventListener(CARD_CHANGED, refreshCard);
+    window.addEventListener("pageshow", restore);
     window.addEventListener("online", resume);
     document.addEventListener("visibilitychange", resume);
     return () => {
       live = false;
       clearInterval(interval);
-      window.removeEventListener(CARD_CHANGED, refreshCard);
+      window.removeEventListener("pageshow", restore);
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
     };

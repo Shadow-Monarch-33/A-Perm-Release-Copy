@@ -249,7 +249,7 @@ function PublicContent({
             {mutual && <FriendAnalytics handle={p.handle} revision={softRev} eventId={selectedEvent} />}
             {fullProfile && p.counts && viewer && list && <section className="soc-shell v3-surface-card v3-profile-card soc-id-list" id="soc-id-list" aria-label={list}>
               <header className="soc-panel-head"><h2>{list[0].toUpperCase() + list.slice(1)}</h2><button type="button" aria-label="Close list" onClick={() => { document.querySelector<HTMLButtonElement>('.soc-id-counts [aria-expanded="true"]')?.focus(); setList(null); }}><X size={16} /></button></header>
-              <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} onChanged={refresh} {...props} />
+              <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} softRevision={softRev} onChanged={refresh} {...props} />
             </section>}
           </>}
         </>

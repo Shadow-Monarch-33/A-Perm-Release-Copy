@@ -83,11 +83,12 @@ function Hub({
   const me = useLoad(JSON.stringify([cloudViewer]), () =>
     cloudViewer ? socialApi.ensurePrivate() : Promise.resolve(null),
   );
-  useInboxSignal(cloudViewer, refresh);
+  const [signal, reconcile] = useState(0);
+  useInboxSignal(cloudViewer, () => reconcile(v => v + 1));
   const settings = me.data ? { ...me.data, ...savedSettings } : null;
   const active = Boolean(cloudViewer && settings);
   const attention = useLoad(
-    JSON.stringify([viewer, active, revision]),
+    JSON.stringify([viewer, active, revision, signal]),
     async () => {
       if (!active) return null;
       const [incomingFriends, outgoingFriends, follows] = await Promise.all([
@@ -247,6 +248,7 @@ function Hub({
                   }
                   viewer={viewer}
                   revision={revision}
+                  softRevision={signal}
                   onChanged={refresh}
                   onDiscover={
                     tab === "following"
