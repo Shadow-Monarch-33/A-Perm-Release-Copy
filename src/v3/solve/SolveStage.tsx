@@ -67,7 +67,7 @@ export function SolveStage({
 }) {
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const timer = useTimer(scramble, enabled, complete, preferences, onActive);
-  const [snapSolvedSerial, setSnapSolvedSerial] = useState(0);
+  const [pbPulseSerial, setPbPulseSerial] = useState(0);
   const snappedSolveIdsRef = useRef<Set<string>>(new Set());
 
   // Switching puzzle starts fresh: don't keep showing the last puzzle's time.
@@ -111,7 +111,7 @@ export function SolveStage({
       !snappedSolveIdsRef.current.has(activeSolve.id)
     ) {
       snappedSolveIdsRef.current.add(activeSolve.id);
-      setSnapSolvedSerial((n) => n + 1);
+      setPbPulseSerial((n) => n + 1);
     }
   }, [activeSolve, outcome?.kind]);
 
@@ -216,7 +216,7 @@ export function SolveStage({
           <LivingCube
             eventId={eventId}
             scramble={previewPending ? "" : scramble}
-            snapSolvedSerial={snapSolvedSerial}
+            pbPulseSerial={pbPulseSerial}
             suspended={suspendedCube || !visible}
             mobilePreviewOpen={mobilePreviewOpen}
             compact

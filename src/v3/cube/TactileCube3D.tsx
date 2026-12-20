@@ -18,7 +18,7 @@ export function TactileCube3D({
   setupAlg,
   whiteTop = false,
   stagePreset = "solved",
-  snapSolvedSerial = 0,
+  pbPulseSerial = 0,
   suspended = false,
   size = 152,
   interactive = true,
@@ -31,7 +31,7 @@ export function TactileCube3D({
   setupAlg?: string;
   whiteTop?: boolean;
   stagePreset?: StagePresetId;
-  snapSolvedSerial?: number;
+  pbPulseSerial?: number;
   suspended?: boolean;
   size?: number;
   interactive?: boolean;
@@ -42,7 +42,7 @@ export function TactileCube3D({
 }) {
   const [rot, setRot] = useState(() => defaultAnglesForPreset(stagePreset));
   const [dragging, setDragging] = useState(false);
-  const [snappingSolved, setSnappingSolved] = useState(false);
+  const [pulsingPb, setPulsingPb] = useState(false);
   const [turnTick, setTurnTick] = useState(0);
   const [liveStickers, setLiveStickers] = useState<{ scramble: string; whiteTop: boolean; stickers: CubeSticker[] | null } | null>(null);
   const dragStartRef = useRef<{
@@ -52,7 +52,7 @@ export function TactileCube3D({
     baseRotX: number;
     baseRotY: number;
   } | null>(null);
-  const prevSnapSerialRef = useRef(snapSolvedSerial);
+  const prevPbSerialRef = useRef(pbPulseSerial);
   const prevScrambleRef = useRef(scramble);
 
   // Resolve real 54 stickers when scramble is supplied
@@ -91,16 +91,16 @@ export function TactileCube3D({
     }
   }, [scramble, suspended]);
 
-  // Brief solved-snap pulse when a PB lands
+  // Celebrate a PB without changing the stickers under the current scramble.
   useEffect(() => {
-    if (snapSolvedSerial > prevSnapSerialRef.current && !suspended) {
-      prevSnapSerialRef.current = snapSolvedSerial;
-      setSnappingSolved(true);
-      const timer = window.setTimeout(() => setSnappingSolved(false), 620);
+    if (pbPulseSerial > prevPbSerialRef.current && !suspended) {
+      prevPbSerialRef.current = pbPulseSerial;
+      setPulsingPb(true);
+      const timer = window.setTimeout(() => setPulsingPb(false), 620);
       return () => window.clearTimeout(timer);
     }
-    prevSnapSerialRef.current = snapSolvedSerial;
-  }, [snapSolvedSerial, suspended]);
+    prevPbSerialRef.current = pbPulseSerial;
+  }, [pbPulseSerial, suspended]);
 
   useEffect(() => {
     if (!scramble) {
@@ -110,21 +110,19 @@ export function TactileCube3D({
 
   useEffect(() => {
     if (suspended) {
-      setSnappingSolved(false);
+      setPulsingPb(false);
       dragStartRef.current = null;
       setDragging(false);
     }
   }, [suspended]);
 
   const displayedStickers = useMemo(() => {
-    if (!snappingSolved && scramble) return liveStickers?.scramble === scramble && liveStickers.whiteTop === whiteTop ? liveStickers.stickers ?? [] : [];
-    const fallback = snappingSolved
-      ? buildStagePresetStickers("solved")
-      : buildStagePresetStickers(stagePreset, setupAlg !== undefined ? { setupAlg } : undefined);
+    if (scramble) return liveStickers?.scramble === scramble && liveStickers.whiteTop === whiteTop ? liveStickers.stickers ?? [] : [];
+    const fallback = buildStagePresetStickers(stagePreset, setupAlg !== undefined ? { setupAlg } : undefined);
     return whiteTop
       ? fallback.map((sticker) => ({ ...sticker, color: whiteTopStickerColor(sticker.color) }))
       : fallback;
-  }, [snappingSolved, scramble, liveStickers, stagePreset, setupAlg, whiteTop]);
+  }, [scramble, liveStickers, stagePreset, setupAlg, whiteTop]);
 
   const byFace = useMemo(() => {
     const map = new Map<CubeFaceId, CubeSticker[]>();
@@ -168,14 +166,14 @@ export function TactileCube3D({
   const spinOffset = turnTick % 2 === 1 ? 6 : 0;
 
   // Never present the previous or a solved state beneath a new scramble.
-  if (scramble && !snappingSolved && !displayedStickers.length) {
+  if (scramble && !displayedStickers.length) {
     const failed = liveStickers?.scramble === scramble && liveStickers.whiteTop === whiteTop;
     return <span className="v3-puzzle-scramble-status" role="status">{failed ? "Preview unavailable for this scramble." : "Loading preview…"}</span>;
   }
 
   return (
     <div
-      className={`v3-cube-scene ${learnStyle ? "is-learn-cube" : ""} ${dragging ? "is-dragging" : ""} ${snappingSolved ? "is-pb-snap" : ""}`}
+      className={`v3-cube-scene ${learnStyle ? "is-learn-cube" : ""} ${dragging ? "is-dragging" : ""} ${pulsingPb ? "is-pb-snap" : ""}`}
       style={{
         width: Math.round(size * 1.68),
         height: Math.round(size * 1.68),
@@ -230,7 +228,7 @@ export function TactileCube3D({
           height: size,
           transform: suspended
             ? undefined
-            : `rotateX(${rot.x}deg) rotateY(${rot.y + spinOffset}deg) scale(${snappingSolved ? 1.07 : 1})`,
+            : `rotateX(${rot.x}deg) rotateY(${rot.y + spinOffset}deg) scale(${pulsingPb ? 1.07 : 1})`,
           ["--v3-cube-half" as string]: `${half}px`,
         }}
       >

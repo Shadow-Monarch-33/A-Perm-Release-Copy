@@ -15,7 +15,7 @@ export interface CubeIntent {
   eventId: EventId;
   scramble?: string;
   stagePreset?: StagePresetId;
-  snapSolvedSerial?: number;
+  pbPulseSerial?: number;
   ariaLabel?: string;
 }
 

@@ -15,7 +15,7 @@ export function LivingCube({
   eventId = "333",
   scramble = "",
   stagePreset = "solved",
-  snapSolvedSerial = 0,
+  pbPulseSerial = 0,
   suspended = false,
   compact = false,
   onModeToggle,
@@ -26,7 +26,7 @@ export function LivingCube({
   eventId?: EventId;
   scramble?: string;
   stagePreset?: StagePresetId;
-  snapSolvedSerial?: number;
+  pbPulseSerial?: number;
   suspended?: boolean;
   compact?: boolean;
   showModeToggle?: boolean;
@@ -90,7 +90,7 @@ export function LivingCube({
           scramble={scramble || undefined}
           whiteTop
           stagePreset={stagePreset}
-          snapSolvedSerial={snapSolvedSerial}
+          pbPulseSerial={pbPulseSerial}
           suspended={suspended}
           size={compact ? (isSpacious ? 139 : 112) : isMobileViewport ? 120 : 156}
           ariaLabel={ariaLabel}

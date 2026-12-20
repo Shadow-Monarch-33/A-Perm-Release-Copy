@@ -119,6 +119,7 @@ export function BattleArena({
           <ScramblePreview
             scramble={currentRound.scramble}
             eventId={roomState.eventId}
+            whiteTop
           />
         </div>
       </div>
