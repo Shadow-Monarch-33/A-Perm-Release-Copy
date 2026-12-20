@@ -1,6 +1,9 @@
 import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./battle.css";
+import { useOptionalAccount } from "../accounts/AccountProvider";
+import { useAccountIdentity } from "../v3/me/accountUsername";
+import { BattleIdentityError, claimedBattleUsername, requireBattleUsername } from "./battleIdentity";
 import {
   Check,
   Copy,
@@ -64,6 +67,13 @@ export default function Multiplayer({
   onRoomActiveChange?: (joined: boolean) => void;
 }) {
   const apiBaseUrl = resolveMultiplayerBaseUrl();
+  const account = useOptionalAccount();
+  const accountReady = account?.bootReady ?? true;
+  const accountId = account?.scope.kind === "account" ? account.scope.accountId : undefined;
+  const accountIdRef = useRef(accountId);
+  accountIdRef.current = accountId;
+  const { identity } = useAccountIdentity(isVisible && accountReady ? accountId ?? null : null);
+  const username = claimedBattleUsername(identity?.username);
   const [viewTab, setViewTab] = useState<"battle" | "history">("battle");
   const [nickname, setNickname] = useState(
     () => loadSavedNickname() || generateCubingHandle(),
@@ -168,11 +178,11 @@ export default function Multiplayer({
 
   // Auto-reconnect to stored room session on reload
   useEffect(() => {
-    if (creds || !apiBaseUrl) return;
+    if (creds || !apiBaseUrl || !accountReady) return;
     const targetCode = initialRoomCode?.toUpperCase() ?? loadLastRoomCode();
     if (!targetCode) return;
     const saved = loadCredentials(targetCode);
-    if (!saved) return;
+    if (!saved || saved.accountId !== accountId) return;
 
     let cancelled = false;
     joinRoomHttp(targetCode, saved.nickname, saved.participantToken)
@@ -183,6 +193,7 @@ export default function Multiplayer({
           participantId: res.participantId,
           participantToken: res.participantToken,
           nickname: saved.nickname,
+          accountId: saved.accountId,
         };
         saveCredentials(nextCreds);
         setCreds(nextCreds);
@@ -197,7 +208,7 @@ export default function Multiplayer({
     return () => {
       cancelled = true;
     };
-  }, [apiBaseUrl, creds, initialRoomCode]);
+  }, [accountReady, accountId, apiBaseUrl, creds, initialRoomCode]);
 
   // Manage WebSocket lifecycle when creds are active
   useEffect(() => {
@@ -512,18 +523,23 @@ export default function Multiplayer({
 
   const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!accountReady || busy) return;
     setFormError(null);
-    const trimmed = nickname.trim();
-    if (!trimmed) {
+    const guestNickname = nickname.trim();
+    if (!accountId && !guestNickname) {
       setFormError("Enter a nickname before creating a battle.");
       return;
     }
     setBusy(true);
     try {
-      saveNickname(trimmed);
+      const trimmed = accountId ? await requireBattleUsername(accountId) : guestNickname;
+      if (accountIdRef.current !== accountId) return;
+      if (!accountId) saveNickname(trimmed);
       const res = await createRoomHttp(trimmed, selectedEvent);
+      if (accountIdRef.current !== accountId) return;
       const nextCreds: RoomCredentials = {
         roomCode: res.roomCode,
+        accountId,
         participantId: res.participantId,
         participantToken: res.participantToken,
         nickname: trimmed,
@@ -534,7 +550,7 @@ export default function Multiplayer({
       onClearRoomParam?.();
     } catch (err) {
       setFormError(
-        err instanceof MultiplayerApiError
+        err instanceof MultiplayerApiError || err instanceof BattleIdentityError
           ? err.message
           : "Could not create battle.",
       );
@@ -545,10 +561,11 @@ export default function Multiplayer({
 
   const handleJoinRoom = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!accountReady || busy) return;
     setFormError(null);
-    const trimmed = nickname.trim();
+    const guestNickname = nickname.trim();
     const cleanCode = joinCode.trim().toUpperCase();
-    if (!trimmed) {
+    if (!accountId && !guestNickname) {
       setFormError("Enter a nickname before joining a battle.");
       return;
     }
@@ -558,15 +575,19 @@ export default function Multiplayer({
     }
     setBusy(true);
     try {
-      saveNickname(trimmed);
+      const trimmed = accountId ? await requireBattleUsername(accountId) : guestNickname;
+      if (accountIdRef.current !== accountId) return;
+      if (!accountId) saveNickname(trimmed);
       const existing = loadCredentials(cleanCode);
       const res = await joinRoomHttp(
         cleanCode,
         trimmed,
-        existing?.participantToken,
+        existing?.accountId === accountId ? existing?.participantToken : undefined,
       );
+      if (accountIdRef.current !== accountId) return;
       const nextCreds: RoomCredentials = {
         roomCode: res.roomCode,
+        accountId,
         participantId: res.participantId,
         participantToken: res.participantToken,
         nickname: trimmed,
@@ -577,7 +598,7 @@ export default function Multiplayer({
       onClearRoomParam?.();
     } catch (err) {
       setFormError(
-        err instanceof MultiplayerApiError
+        err instanceof MultiplayerApiError || err instanceof BattleIdentityError
           ? err.message
           : "Could not join battle.",
       );
@@ -925,6 +946,14 @@ export default function Multiplayer({
               </div>
             )}
 
+            {!accountReady || accountId ? (
+              <div className="battle-nickname-bar">
+                <span className="battle-field-label">A Perm username</span>
+                <strong data-testid="mp-account-username">{username ?? (identity === undefined || !accountReady
+                  ? "Loading username…" : identity === null ? "Username unavailable" : "No username set")}</strong>
+                {accountId && identity && !username && <a href="#/profile">Set username in Profile</a>}
+              </div>
+            ) : (
             <div className="battle-nickname-bar">
               <div className="battle-nickname-row">
                 <label className="battle-field battle-nickname-field">
@@ -954,6 +983,7 @@ export default function Multiplayer({
                 Use a nickname, not real names or contact details.
               </p>
             </div>
+            )}
 
             <div className="battle-entry-grid">
               <form className="battle-entry-panel" onSubmit={handleCreateRoom}>
@@ -980,7 +1010,7 @@ export default function Multiplayer({
                 <button
                   type="submit"
                   className="battle-primary-btn"
-                  disabled={busy || !apiBaseUrl}
+                  disabled={busy || !apiBaseUrl || !accountReady || Boolean(accountId && identity === undefined)}
                   data-testid="mp-create-btn"
                 >
                   {busy ? "Creating…" : "Create Battle"}
@@ -1011,7 +1041,7 @@ export default function Multiplayer({
                 <button
                   type="submit"
                   className="battle-secondary-btn"
-                  disabled={busy || !apiBaseUrl}
+                  disabled={busy || !apiBaseUrl || !accountReady || Boolean(accountId && identity === undefined)}
                   data-testid="mp-join-btn"
                 >
                   {busy ? "Joining…" : "Join Battle"}

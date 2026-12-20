@@ -120,6 +120,7 @@ export type ServerMessage =
   | { type: "error"; code: string; message: string };
 
 export interface RoomCredentials {
+  accountId?: string;
   roomCode: string;
   participantId: string;
   participantToken: string;

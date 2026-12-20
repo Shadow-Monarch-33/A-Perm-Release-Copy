@@ -60,7 +60,6 @@ export function saveCredentials(creds: RoomCredentials): void {
     const code = creds.roomCode.toUpperCase();
     sessionStorage.setItem(`${CREDS_PREFIX}${code}`, JSON.stringify(creds));
     sessionStorage.setItem(LAST_ROOM_KEY, code);
-    sessionStorage.setItem(NICKNAME_KEY, creds.nickname);
   } catch {
     // sessionStorage unavailable
   }

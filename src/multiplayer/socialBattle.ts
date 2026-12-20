@@ -1,6 +1,6 @@
 import { getSupabaseClient, getSupabaseConfig } from "../accounts/supabaseClient";
-import { generateCubingHandle } from "../core/pseudonym";
-import { createRoomHttp, joinRoomHttp, loadSavedNickname, resolveMultiplayerBaseUrl, saveCredentials, saveNickname } from "./client";
+import { requireBattleUsername } from "./battleIdentity";
+import { createRoomHttp, joinRoomHttp, resolveMultiplayerBaseUrl, saveCredentials } from "./client";
 
 const isolatedSocialBattle = import.meta.env.DEV &&
   getSupabaseConfig()?.url === "http://127.0.0.1:56421" &&
@@ -22,7 +22,7 @@ async function handleInvite(action: "send" | "join", subject: string): Promise<s
     const client = await getSupabaseClient();
     const { data: { session } } = await client.auth.getSession();
     if (!session) throw new Error("Sign in to use friend invitations.");
-    const nickname = (loadSavedNickname() || generateCubingHandle()).trim().slice(0, 24);
+    const nickname = await requireBattleUsername(session.user.id);
     const invoke = async (payload: Record<string, unknown>) => {
       const { data, error } = await client.functions.invoke("social-battle", { body: payload });
       if (error) {
@@ -52,8 +52,7 @@ async function handleInvite(action: "send" | "join", subject: string): Promise<s
       throw new Error("Battle did not return a valid room.");
     const { data: { session: current } } = await client.auth.getSession();
     if (current?.user.id !== session.user.id) throw new Error("Your account changed. Open Race to continue.");
-    saveNickname(nickname);
-    saveCredentials({ roomCode: data.roomCode, participantId: data.participantId, participantToken: data.participantToken, nickname });
+    saveCredentials({ roomCode: data.roomCode, participantId: data.participantId, participantToken: data.participantToken, nickname, accountId: session.user.id });
     return data.roomCode;
   } finally { invitePending = false; }
 }
