@@ -195,11 +195,6 @@ export function CommunityFeed({
         </div>
       </div>
 
-      <p className="community-honesty-note">
-        Casual community highlights from guest users. Client-tracked PBs are not
-        verified competition records.
-      </p>
-
       {communityLoading ? (
         <div className="ghost-empty-state" role="status">
           <p>Loading community highlights…</p>
@@ -224,16 +219,13 @@ export function CommunityFeed({
       ) : communitySolves.length === 0 ? (
         <div className="ghost-empty-state" data-testid="community-empty">
           <p>
-            No qualifying highlights yet
+            No highlights yet
             {communityEvent !== "all" ? ` for ${getPuzzle(communityEvent).name}` : ""}.
           </p>
-          <span>
-            Enable Share qualifying solves publicly in Settings to share new PBs and
-            standout solves.
-          </span>
         </div>
       ) : (
         <>
+          <p className="community-honesty-note">Community times aren’t verified.</p>
           <ul className="community-feed" data-testid="community-feed">
             {communitySolves.map((s) => {
               const isOwned = ownedIds.has(s.id);

@@ -28,7 +28,6 @@ export default function CommunityHighlights({
       <header className="challenges-header">
         <ScreenHeader
           title="Community Highlights"
-          subtitle="Browse shared guest solves, filter by event or highlight type, manage your own shared solves, or launch any solve as a Ghost Race."
           actions={
             onOpenSettings ? (
               <button
