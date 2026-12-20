@@ -410,3 +410,26 @@ describe("Account local partitioning, atomic outbox & teardown", () => {
     ).toHaveLength(1);
   });
 });
+
+describe("duplicate Main Session reconciliation", () => {
+  it.each([
+    ["same built-in session", "Main Session", false, true],
+    ["different name", "My renamed session", false, false],
+    ["archived session", "Main Session", true, false],
+  ] as const)("only clears a redundant create: %s", async (_, name, archived, repaired) => {
+    const db = new AccountDatabase(`repair-default-${name}-${archived}`);
+    const payload = { id: "default-333", eventId: "333", name: "Main Session", createdAt: 20, updatedAt: 20, archived: false, isDefault: true };
+    const remote = { ...payload, name, archived, createdAt: 10, updatedAt: 10 };
+    await db.commitBatchAndOutbox([
+      { kind: "session", entityId: payload.id, mutation: "create", payload },
+      { kind: "solve", entityId: "kept", mutation: "create", payload: { id: "kept", sessionId: payload.id } },
+    ]);
+    const op = (await db.listOutbox()).find(o => o.kind === "session")!;
+    await db.acknowledgeOutboxOps([{ opId: op.opId, outcome: "conflict", reason: "Conflicting content for existing entity ID",
+      canonicalPayload: remote, revision: 1, deleted: false }]);
+    expect(await db.reconcileDuplicateSessions()).toBe(repaired);
+    expect((await db.listOutbox()).map(o => o.kind).sort()).toEqual(repaired ? ["solve"] : ["session", "solve"]);
+    expect((await db.listEntities("session"))[0].payload.createdAt).toBe(repaired ? 10 : 20);
+    expect((await db.listEntities("solve"))[0].payload.sessionId).toBe(payload.id);
+  });
+});

@@ -280,11 +280,11 @@ export function AccountDrawer({
 
             {conflictedOps.length > 0 && (
               <div className="v3-account-conflicts" data-testid="v3-account-conflicts">
-                <h4>Sync conflicts ({conflictedOps.length})</h4>
+                <h4>Changes made on another device ({conflictedOps.length})</h4>
                 {conflictedOps.map((op) => (
                   <div key={op.opId} className="v3-account-conflict-row">
                     <span>
-                      {op.kind} · {op.conflictReason ?? "Modified elsewhere"}
+                      {op.kind === "session" ? "A session" : op.kind === "solve" ? "A solve" : "An item"} has a different saved version.
                     </span>
                     <div className="v3-account-actions-row">
                       <button
@@ -293,7 +293,7 @@ export function AccountDrawer({
                         disabled={busy || manualSync || account.syncStatus.state === "offline"}
                         onClick={() => void handleConflict(op.opId, "accept_server")}
                       >
-                        Keep server
+                        Use saved version
                       </button>
                       <button
                         type="button"
@@ -301,7 +301,7 @@ export function AccountDrawer({
                         disabled={busy || manualSync || account.syncStatus.state === "offline"}
                         onClick={() => void handleConflict(op.opId, "reapply_local")}
                       >
-                        Reapply mine
+                        Retry my change
                       </button>
                     </div>
                   </div>

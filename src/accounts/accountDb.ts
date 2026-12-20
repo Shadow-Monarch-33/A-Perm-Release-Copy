@@ -1,4 +1,6 @@
-import { entityKey } from "./dto";
+import { entityKey, fromSessionDto } from "./dto";
+import { defaultSessionId } from "../data/solves";
+import { DEFAULT_SESSION_NAME } from "../data/sessions";
 import type {
   AccountSyncMeta,
   CanonicalRecord,
@@ -654,6 +656,48 @@ export class AccountDatabase {
       tx.onabort = () =>
         reject(tx.error ?? new Error("Pull page transaction aborted"));
       tx.onerror = () => reject(tx.error ?? new Error("Pull page failed"));
+    });
+  }
+
+  /**
+   * Devices can independently create the same built-in session. Its identity
+   * (including the session ID that solves refer to) is already on the server.
+   * Only discard the redundant create, never a rename, archive, or solve.
+   */
+  async reconcileDuplicateSessions(): Promise<boolean> {
+    const db = await openAccountDb(this.accountId);
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(["outbox", "canonical", "entities"], "readwrite");
+      const outbox = tx.objectStore("outbox");
+      const canonical = tx.objectStore("canonical");
+      const entities = tx.objectStore("entities");
+      let changed = false;
+      tx.oncomplete = () => resolve(changed);
+      tx.onabort = () => reject(tx.error ?? new Error("Session reconciliation aborted"));
+      void (async () => {
+        const ops = await idbGetAll<OutboxOperation>(outbox);
+        for (const op of ops) {
+          if (op.kind !== "session" || op.mutation !== "create" || op.status !== "paused_conflict" ||
+              op.conflictReason !== "Conflicting content for existing entity ID" ||
+              ops.some(other => other.opId !== op.opId && other.entityKey === op.entityKey)) continue;
+          const server = await idbGet<CanonicalRecord>(canonical, op.entityKey);
+          if (!server || server.deleted) continue;
+          const local = fromSessionDto(op.payload);
+          const remote = fromSessionDto(server.payload);
+          if (!local || !remote || local.id !== op.entityId || remote.id !== local.id ||
+              local.eventId !== remote.eventId || local.id !== defaultSessionId(local.eventId) ||
+              !local.isDefault || !remote.isDefault || local.archived || remote.archived ||
+              local.name !== DEFAULT_SESSION_NAME || remote.name !== local.name) continue;
+          const visible = replayOutboxOnCanonical(server, []);
+          if (!visible) continue;
+          outbox.delete(op.opId);
+          entities.put(visible);
+          changed = true;
+        }
+      })().catch(err => {
+        tx.abort();
+        reject(err);
+      });
     });
   }
 

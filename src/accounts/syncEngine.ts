@@ -64,7 +64,7 @@ export function computeSyncStatus(
       errorMessage:
         meta.lastSyncError ??
         (conflictedCount > 0
-          ? `${conflictedCount} sync ${conflictedCount === 1 ? "conflict needs" : "conflicts need"} your choice.`
+          ? `${conflictedCount} ${conflictedCount === 1 ? "change has" : "changes have"} a different saved version.`
           : "One or more changes could not sync."),
       lastSyncAt: meta.lastSyncAt,
     };
@@ -302,6 +302,8 @@ export async function runSyncCycle(
       // 2. Pull committed changes in bounded pages from cursor.
       const pullOk = await pullPages();
       if (!pullOk) return { ok: false, changed };
+
+      if (await db.reconcileDuplicateSessions()) changed = true;
 
       await db.setMetaPatch({
         lastSyncError: undefined,

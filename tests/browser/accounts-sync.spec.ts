@@ -560,8 +560,8 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       { timeout: 15000 },
     );
     await expect(pageB.getByTestId("v3-account-conflicts")).toBeVisible();
-    await expect(pageB.getByRole("button", { name: "Keep server" }).first()).toBeEnabled();
-    await expect(pageB.getByRole("button", { name: "Reapply mine" }).first()).toBeEnabled();
+    await expect(pageB.getByRole("button", { name: "Use saved version" }).first()).toBeEnabled();
+    await expect(pageB.getByRole("button", { name: "Retry my change" }).first()).toBeEnabled();
     await pageB.keyboard.press("Escape");
     await pageB.getByTestId("v3-topbar-account-btn").click();
     await pageB.getByRole("menuitem", { name: "Log out" }).click();
@@ -604,7 +604,7 @@ test.describe("Accounts & Sync E2E (two fresh browser contexts + local Supabase)
       ).__restoreCreateObjectUrl();
     });
 
-    await pageB.getByRole("button", { name: "Keep server" }).first().click();
+    await pageB.getByRole("button", { name: "Use saved version" }).first().click();
     await pageB.keyboard.press("Escape");
     await expect(pageB.getByTestId("v3-profile-empty")).toBeVisible();
 
