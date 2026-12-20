@@ -1,3 +1,4 @@
+import { ProfileStatsOverview } from "./ProfileStatsOverview";
 import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BarChart3, ChevronDown, Layers, Timer } from "lucide-react";
@@ -596,33 +597,6 @@ function ProfileOverview({
     ["Valid solves", `${metrics.validCount} / ${metrics.totalCount}`],
     ["DNF rate", `${metrics.dnfPercentage.toFixed(1)}%`],
     ["Penalties", `${metrics.dnfCount} DNF · ${metrics.plus2Count} +2`],
-  ];
-  return (
-    <section className="profile-analytics-overview" aria-label="Summary statistics">
-      <dl className="profile-analytics-essentials" data-testid="profile-analytics-essentials">
-        {primary.map(({ label, value }) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <details className="profile-analytics-more">
-        <summary>
-          More stats <ChevronDown size={14} aria-hidden="true" />
-        </summary>
-        <div className="profile-analytics-more-body">
-          <dl className="profile-analytics-detail-list">
-            {details.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {recap}
-        </div>
-      </details>
-    </section>
-  );
+  ] as const;
+  return <ProfileStatsOverview primary={primary} details={details} recap={recap} />;
 }

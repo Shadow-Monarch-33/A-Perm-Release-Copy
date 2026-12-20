@@ -205,7 +205,7 @@ function PublicContent({
               {rechecking ? <p role="status">Checking profile access…</p> : <>
                 <div className="v3-profile-avatar-block">
                   <ProfileActivityAvatar activity={profileActivity ?? "offline"} showActivityDot={Boolean(profileActivity)} note={fullProfile ? p.statusNote : undefined} noteColor={fullProfile ? p.statusColor : undefined}>
-                    <Avatar person={p} viewer={viewer} />
+                    <Avatar person={fullProfile ? p : { ...p, avatarPath: null }} viewer={viewer} />
                   </ProfileActivityAvatar>
                   {profileActivity && <ProfileActivityLabel activity={profileActivity} own={self} />}
                 </div>
@@ -246,7 +246,7 @@ function PublicContent({
           {!rechecking && <>
             <Records key={`${fullProfile}:${Boolean(layout !== "limited" && p.stats)}`} compact={!fullProfile} selectable={Boolean(layout !== "limited" && p.stats) || mutual} selectedEvent={selectedEvent} onPuzzleChange={setSelectedEvent} stats={layout === "limited" ? null : p.stats} />
             {fullProfile && p.calendar && <Calendar days={p.calendar} />}
-            {mutual && <FriendAnalytics handle={p.handle} revision={softRev} eventId={selectedEvent} />}
+            {mutual && <FriendAnalytics handle={p.handle} revision={softRev} eventId={selectedEvent} onPuzzleChange={setSelectedEvent} stats={p.stats} />}
             {fullProfile && p.counts && viewer && list && <section className="soc-shell v3-surface-card v3-profile-card soc-id-list" id="soc-id-list" aria-label={list}>
               <header className="soc-panel-head"><h2>{list[0].toUpperCase() + list.slice(1)}</h2><button type="button" aria-label="Close list" onClick={() => { document.querySelector<HTMLButtonElement>('.soc-id-counts [aria-expanded="true"]')?.focus(); setList(null); }}><X size={16} /></button></header>
               <People key={list} kind={list} viewer={viewer} owner={p.handle} revision={rev} softRevision={softRev} onChanged={refresh} {...props} />

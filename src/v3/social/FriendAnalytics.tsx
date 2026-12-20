@@ -1,8 +1,13 @@
 import { useId, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { getPuzzle, isEventId, type EventId } from "../../core/events";
 import { formatTime } from "../../core/timer";
 import { socialApi, type FriendAnalytics as AnalyticsData } from "./socialApi";
+import { Tabs, type TabOption } from "../../components/ui/Tabs";
+import { ChoiceOption, ChoiceSelect } from "../../components/ui/ChoiceSelect";
+import { ProfileStatsOverview } from "../../analytics/ProfileStatsOverview";
+import { ProfilePuzzlePicker } from "../me/ProfilePuzzlePicker";
+import type { ProfileStatsPeriod, PublicProfile } from "./socialApi";
 import { LoadState, useLoad } from "./shared";
 
 const weekLabel = (ago: number) => ago === 0 ? "This week" : ago === 1 ? "Last week" : `${ago} weeks ago`;
@@ -40,45 +45,88 @@ function AverageChart({ weeks }: { weeks: AnalyticsData["events"][number]["weeks
   );
 }
 
-export function FriendAnalytics({ handle, revision, eventId }: { handle: string; revision: number; eventId: EventId }) {
+type View = "summary" | "charts" | "compare" | "sessions";
+const tabs: readonly TabOption<View>[] = [
+  { id: "summary", label: "Summary" }, { id: "charts", label: "Charts" },
+  { id: "compare", label: "Compare" }, { id: "sessions", label: "Sessions" },
+];
+const periods = [["all", "All time"], ["30d", "30 days"], ["7d", "7 days"]] as const;
+const format = (ms: number | null | undefined) => ms == null ? "—" : formatTime(ms);
+
+export function FriendAnalytics({ handle, revision, eventId, onPuzzleChange, stats }: {
+  handle: string; revision: number; eventId: EventId;
+  onPuzzleChange: (event: EventId) => void; stats: PublicProfile["stats"];
+}) {
   const [expanded, expand] = useState(false);
+  const [view, setView] = useState<View>("summary");
+  const [selectedPeriod, setPeriod] = useState<ProfileStatsPeriod>("all");
   const id = useId();
-  // Changing the key clears the old response during access revalidation.
-  // In particular, do not display previously loaded numbers after an opt-out.
   const result = useLoad(JSON.stringify([handle, revision]), () => socialApi.friendAnalytics(handle));
   const data = result.data;
-  const event = data?.events.find(row => row.eventId === eventId);
-  const weeks = [...(event?.weeks ?? [])].sort((a, b) => b.weeksAgo - a.weeksAgo);
+  const weeks = [...(data?.events.find(row => row.eventId === eventId)?.weeks ?? [])].sort((a, b) => b.weeksAgo - a.weeksAgo);
+  const period = stats?.periods ? selectedPeriod : "all";
+  const record = (stats?.periods?.[period] ?? stats?.events)?.find(row => row.eventId === eventId);
   if (data === null || (!data && !result.previousData)) return null;
 
   return (
-    <section className="v3-surface-card v3-profile-card soc-friend-analytics" aria-labelledby={id}>
+    <section className="v3-surface-card v3-profile-card v3-profile-analytics" aria-label="Analytics">
       <div className="v3-profile-card-head">
-        <div>
-          <h3 id={id}>Analytics</h3>
-          <p className="v3-profile-hint">Weekly trends shared with mutual friends.</p>
-        </div>
-        <button className="v3-pill-btn soc-friend-analytics-toggle" type="button" aria-expanded={expanded}
-          aria-controls={`${id}-details`} onClick={() => expand(!expanded)}>
-          {expanded ? "Hide analytics" : "Show analytics"} <ChevronDown size={14} aria-hidden="true" />
+        <h3>Analytics</h3>
+        <button className="v3-disclosure-btn" type="button" aria-expanded={expanded}
+          aria-controls={expanded ? `${id}-details` : undefined} onClick={() => {
+            if (expanded) setView("summary");
+            expand(!expanded);
+          }}>
+          <span>{expanded ? "Hide analytics" : "Show analytics"}</span>
+          {expanded ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
         </button>
       </div>
-      <div id={`${id}-details`} className="soc-friend-analytics-body" hidden={!expanded}>
-        {expanded && (!data ? <LoadState error={result.error} retry={result.retry}>Checking access…</LoadState>
-          : !event || !weeks.length ? <p className="v3-profile-hint">No weekly trends for {getPuzzle(eventId).name} yet. A week appears after 5 valid synced solves in the same event.</p>
-            : <>
-              <AverageChart weeks={weeks} />
-              <table className="soc-friend-analytics-table">
-                <caption className="soc-friend-sr-only">{eventLabel(event.eventId)} weekly trends</caption>
-                <thead><tr><th scope="col">Week</th><th scope="col">Solves</th><th scope="col">Avg. time</th></tr></thead>
-                <tbody>{[...weeks].reverse().map(week => <tr key={week.weeksAgo}>
-                  <th scope="row">{weekLabel(week.weeksAgo)}</th>
-                  <td>{week.count}</td><td>{formatMean(week.averageMs)}</td>
-                </tr>)}</tbody>
-              </table>
-              <p className="v3-profile-hint">Last 8 weeks (UTC). Shown for weeks with at least 5 valid solves. Times are rounded to 0.1 s.</p>
-            </>)}
-      </div>
+      {expanded && <div id={`${id}-details`} className="v3-me-analytics-panel">
+        {!data ? <LoadState error={result.error} retry={result.retry}>Checking access…</LoadState> :
+          <div className="analytics-page">
+            <header className="profile-analytics-header">
+              <Tabs ariaLabel="Progress views" idPrefix={id} items={tabs} value={view} onChange={setView} />
+              <details className="profile-analytics-filters">
+                <summary>
+                  <span className="profile-analytics-scope">
+                    <strong>{getPuzzle(eventId).shortName}</strong>
+                    <span>All sessions</span>
+                    <span>{view === "summary" ? periods.find(([key]) => key === period)?.[1] : "Last 8 weeks"}</span>
+                  </span>
+                  <span className="profile-analytics-disclosure-label">Filters <ChevronDown size={14} aria-hidden="true" /></span>
+                </summary>
+                <div className="profile-analytics-filter-body">
+                  <ProfilePuzzlePicker eventId={eventId} onChange={onPuzzleChange} label="Analytics puzzle" />
+                  {view === "summary" && stats?.periods && <ChoiceSelect value={period} onValueChange={key => {
+                    if (key === "all" || key === "30d" || key === "7d") setPeriod(key);
+                  }} aria-label="Analytics time range">
+                    {periods.map(([key, label]) => <ChoiceOption key={key} value={key}>{label}</ChoiceOption>)}
+                  </ChoiceSelect>}
+                </div>
+              </details>
+            </header>
+            <div role="tabpanel" id={`${id}-panel-${view}`} aria-labelledby={`${id}-tab-${view}`}>
+              {view === "summary" ? <ProfileStatsOverview
+                primary={[
+                  { label: "Personal best", value: format(record?.pbMs) },
+                  { label: "Best Ao5", value: format(record?.ao5Ms) },
+                  { label: "Solves", value: record ? String(record.count) : stats ? "0" : "—" },
+                ]}
+                details={[["Best Ao12", format(record?.ao12Ms)]]}
+              /> : view === "sessions" ? <p className="v3-profile-hint">Individual solve sessions aren’t shared.</p>
+                : !weeks.length ? <p className="v3-profile-hint">No weekly trends for {getPuzzle(eventId).name} yet. A week appears after 5 valid synced solves in the same event.</p>
+                : view === "charts" ? <AverageChart weeks={weeks} />
+                : <table className="soc-friend-analytics-table">
+                  <caption className="soc-friend-sr-only">{eventLabel(eventId)} weekly trends</caption>
+                  <thead><tr><th scope="col">Week</th><th scope="col">Solves</th><th scope="col">Avg. time</th></tr></thead>
+                  <tbody>{[...weeks].reverse().map(week => <tr key={week.weeksAgo}>
+                    <th scope="row">{weekLabel(week.weeksAgo)}</th>
+                    <td>{week.count}</td><td>{formatMean(week.averageMs)}</td>
+                  </tr>)}</tbody>
+                </table>}
+            </div>
+          </div>}
+      </div>}
     </section>
   );
 }

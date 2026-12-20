@@ -113,11 +113,18 @@ for (const width of [320, 1366]) {
       }));
     }, user);
     await page.emulateMedia({ colorScheme: width === 320 ? "light" : "dark" });
-    const friend = { ...base, visibility: "private", profileAccess: "full", limited: false,
+    const avatarPath = `${base.id}/avatar-12345.png`;
+    let avatarRequests = 0;
+    await page.route("**/storage/v1/object/authenticated/avatars/" + avatarPath, async route => {
+      avatarRequests++;
+      expect(route.request().headers().authorization).toMatch(/^Bearer /);
+      await route.fulfill({ contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1uoAAAAASUVORK5CYII=", "base64") });
+    });
+    const friend = { ...base, avatarPath, visibility: "private", profileAccess: "full", limited: false,
       relationship: { ...base.relationship, following: "accepted", followsYou: "accepted", friend: "friends" },
     };
     const self = { ...friend, id, handle: "analytics-viewer", activity: "offline",
-      relationship: { ...base.relationship, isSelf: true },
+      avatarPath: null, relationship: { ...base.relationship, isSelf: true },
     };
     const privatePeer = { ...friend, handle: "private_cuber", profileAccess: "summary", limited: true,
       activity: "away", relationship: base.relationship,
@@ -142,7 +149,7 @@ for (const width of [320, 1366]) {
       }
       if (pathname.endsWith("/social_profile")) {
         if (unfollowed && args.p_handle === friend.handle) return route.fulfill({ json: {
-          ...friend, profileAccess: "summary", limited: true,
+          ...friend, avatarPath: null, profileAccess: "summary", limited: true,
           relationship: { ...base.relationship, followsYou: "accepted" },
         } });
         const profile = [self, friend, privatePeer, nonmutual].find(({handle}) => handle === args.p_handle);
@@ -176,10 +183,14 @@ for (const width of [320, 1366]) {
     await expect(social.locator(".v3-profile-private-badge")).toHaveText("Private");
     await expect(social.getByTestId("v3-profile-activity")).toHaveCount(0);
     await expect(social.locator(".v3-profile-activity-dot")).toHaveCount(0);
+    await expect(social.locator("img.soc-avatar-img")).toHaveCount(0);
 
     await page.goto("/#/profile/social?tab=following");
     await page.getByRole("link", { name: /Test Cuber/ }).click();
     await expect(social.getByTestId("v3-profile-activity")).toHaveText("Activity: Online");
+    await expect.poll(async () => social.locator("img.soc-avatar-img").evaluateAll(images =>
+      images.some(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    expect(avatarRequests).toBeGreaterThan(0);
     await expect(social.locator(".v3-profile-private-badge")).toHaveCount(0);
     await expect(social.getByRole("heading", { name: "Practice activity" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", width === 320 ? "light" : "dark");
@@ -188,13 +199,20 @@ for (const width of [320, 1366]) {
     await expect(show).toBeVisible();
     await expect(analytics.getByRole("table")).toBeHidden();
     await show.press("Enter");
+    await expect(analytics.getByRole("tab", { name: "Summary" })).toHaveAttribute("aria-selected", "true");
+    await expect(analytics.getByTestId("profile-analytics-essentials")).toContainText("Personal best");
+    await analytics.getByRole("tab", { name: "Charts" }).click();
+    await expect(analytics.getByText("Weekly average time")).toBeVisible();
+    await expect(analytics.locator(".soc-friend-chart-line")).toHaveCount(0);
+    await analytics.getByRole("tab", { name: "Sessions" }).click();
+    await expect(analytics.getByText("Individual solve sessions aren’t shared.")).toBeVisible();
+    await analytics.getByRole("tab", { name: "Compare" }).click();
     await expect(analytics.getByRole("row", { name: "This week 5 14.1 s" })).toBeVisible();
     await expect(analytics.getByText("Last week", { exact: true })).toHaveCount(0);
-    await expect(analytics.locator(".soc-friend-chart-line")).toHaveCount(0); // Do not interpolate across the missing week.
     await chooseOption(page.getByRole("combobox", { name: "Profile puzzle" }), "222");
     await expect(analytics.getByRole("table", { name: "2×2×2 weekly trends" })).toBeVisible();
     await expect(analytics.getByRole("row", { name: "This week 7 1.6 s" })).toBeVisible();
-    await expect(analytics.getByText(/sessions|scramble|history/i)).toHaveCount(0);
+    await expect(analytics.getByRole("button", { name: /manage|delete|rename/i })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
     access = "off";
@@ -220,6 +238,7 @@ for (const width of [320, 1366]) {
     access = "shared";
     await page.goto("/#/u/" + friend.handle);
     await analytics.getByRole("button", { name: "Show analytics" }).click();
+    await analytics.getByRole("tab", { name: "Compare" }).click();
     await expect(analytics.getByRole("table")).toBeVisible();
     await page.getByRole("button", { name: "Following", exact: true }).click();
     await expect(social).toHaveAttribute("data-profile-layout", "summary");

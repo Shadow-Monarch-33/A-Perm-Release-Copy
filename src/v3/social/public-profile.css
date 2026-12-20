@@ -50,15 +50,6 @@
 
 .soc-cuber-profile:not([data-profile-layout="full"]) .v3-profile-controls-bar:empty { display: none; }
 
-.soc-friend-analytics, .soc-friend-analytics-body { min-width: 0; }
-.soc-friend-analytics .v3-profile-card-head { flex-wrap: wrap; align-items: center; }
-.soc-friend-analytics-toggle { align-self: flex-start; }
-.soc-friend-analytics-toggle[aria-expanded="true"] svg { rotate: 180deg; }
-.soc-friend-analytics :is(button:focus-visible, a:focus-visible) {
-  outline: 2px solid var(--v3-green);
-  outline-offset: 3px;
-}
-.soc-friend-analytics-body:not([hidden]) { display: grid; gap: 12px; }
 .soc-friend-chart {
   min-width: 0;
   margin: 0;
@@ -94,6 +85,3 @@
 .soc-friend-analytics-table thead, .soc-friend-analytics-table tbody th { color: var(--v3-muted); }
 .soc-friend-analytics-table td { font-family: var(--v3-font-mono); font-variant-numeric: tabular-nums; }
 .soc-friend-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (pointer: coarse) {
-  .soc-friend-analytics .v3-pill-btn { min-height: 44px; }
-}

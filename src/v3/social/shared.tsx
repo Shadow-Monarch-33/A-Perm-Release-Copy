@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useSyncExternalStore, useId, type ReactNode } from "react";
 import { UserRound, RefreshCw, Check, Clock3, Plus, MoreHorizontal, Swords, X } from "lucide-react";
-import { getSupabaseClient } from "../../accounts/supabaseClient";
+import { getSupabaseClient, getSupabaseConfig } from "../../accounts/supabaseClient";
 import { ProfileDialog } from "../me/PublicCuberCard";
 import { blobToDataUrl } from "../me/avatarCrop";
 import { ACTIVITY_LABEL } from "../me/publicCuberCards";
@@ -169,24 +169,34 @@ export function Avatar({
   const [media, setMedia] = useState<{ key: string; url: string }>();
   const key = (viewer ?? "guest") + "|" + (person.avatarPath ?? "");
   useEffect(() => {
-    let current = true;
-    if (person.avatarPath) {
-      const path = person.avatarPath;
-      void getSupabaseClient()
-        .then((c) => c.storage.from("avatars").download(path))
-        .then(async ({ data }) => {
-          if (!current || !data) return;
-          const url = await blobToDataUrl(data);
-          if (current) setMedia({ key, url });
-        })
-        .catch(() => {});
+    const controller = new AbortController();
+    const { signal } = controller;
+    const path = person.avatarPath;
+    const config = getSupabaseConfig();
+    if (path && config && /^[0-9a-f-]{36}\/avatar-\d+\.(png|webp)$/.test(path)) {
+      void (async () => {
+        const client = await getSupabaseClient();
+        const { data, error } = await client.auth.getSession();
+        // Never fetch for a previous viewer after an account switch.
+        if (error || signal.aborted || (data.session?.user.id ?? null) !== viewer) return;
+        const token = data.session?.access_token ?? (config.key.split(".").length === 3 ? config.key : undefined);
+        // The private Social policy permits only object.get_authenticated.
+        // storage.download() uses /object, not the explicitly authenticated path.
+        const url = new URL(`/storage/v1/object/authenticated/avatars/${path}`, config.url);
+        const response = await fetch(url, {
+          headers: { apikey: config.key, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          cache: "no-store",
+          signal,
+        });
+        if (!response.ok || signal.aborted) return;
+        const src = await blobToDataUrl(await response.blob());
+        if (!signal.aborted) setMedia({ key, url: src });
+      })().catch(() => {});
     }
-    return () => {
-      current = false;
-    };
-  }, [person.avatarPath, key]);
+    return () => controller.abort();
+  }, [person.avatarPath, key, viewer]);
   return media?.key === key ? (
-    <img src={media.url} alt="" className="soc-avatar-img" />
+    <img src={media.url} alt="" className="soc-avatar-img" onError={() => setMedia(undefined)} />
   ) : (
     <span className="soc-initials" aria-hidden="true">
       {(person.displayName || person.handle)
