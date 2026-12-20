@@ -6,11 +6,15 @@ import type { PublicRoomState } from "../types";
 export function BattleLobby({
   roomState,
   isHost,
+  canStart,
+  starting,
   onSetEvent,
   onStartMatch,
 }: {
   roomState: PublicRoomState;
   isHost: boolean;
+  canStart: boolean;
+  starting: boolean;
   onSetEvent: (eventId: EventId) => void;
   onStartMatch: () => void;
 }) {
@@ -57,11 +61,11 @@ export function BattleLobby({
           <button
             type="button"
             className="battle-primary-btn"
-            disabled={roomState.players.length < 2}
+            disabled={!canStart || starting}
             onClick={onStartMatch}
             data-testid="mp-start-match-btn"
           >
-            Start Battle
+            {starting ? "Starting…" : "Start Battle"}
           </button>
         )}
       </div>

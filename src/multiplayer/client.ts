@@ -233,6 +233,7 @@ export interface RoomSocketCallbacks {
 
 export class RoomSocketClient {
   private ws: WebSocket | null = null;
+  private authenticated = false;
   private disposed = false;
   private reconnectTimer: number | null = null;
   private pingTimer: number | null = null;
@@ -264,26 +265,32 @@ export class RoomSocketClient {
     try {
       const ws = new WebSocket(wsUrl);
       this.ws = ws;
+      this.authenticated = false;
 
       ws.addEventListener("open", () => {
-        if (this.disposed) return;
+        if (this.disposed || this.ws !== ws) return;
         ws.send(
           JSON.stringify({
             type: "auth",
             token: this.creds.participantToken,
           } satisfies ClientMessage),
         );
-        this.attempts = 0;
-        this.callbacks.onStatus("connected");
-        this.sendPing();
-        this.pingTimer = window.setInterval(() => this.sendPing(), 10_000);
       });
 
       ws.addEventListener("message", (event) => {
-        if (this.disposed) return;
+        if (this.disposed || this.ws !== ws) return;
         try {
           const msg = JSON.parse(String(event.data)) as ServerMessage;
           if (msg.type === "state_sync") {
+            if (!this.authenticated) {
+              // A raw socket can open even if the room rejects its credentials.
+              // Only a room snapshot proves actions can be sent on this socket.
+              this.authenticated = true;
+              this.attempts = 0;
+              this.callbacks.onStatus("connected");
+              this.sendPing();
+              this.pingTimer = window.setInterval(() => this.sendPing(), 10_000);
+            }
             if (msg.state.stateVersion > this.lastStateVersion) {
               this.lastStateVersion = msg.state.stateVersion;
               const approxOffset = msg.state.serverTime - Date.now();
@@ -311,8 +318,9 @@ export class RoomSocketClient {
       });
 
       ws.addEventListener("close", (event) => {
+        if (this.disposed || this.ws !== ws) return;
+        this.authenticated = false;
         this.clearPing();
-        if (this.disposed) return;
         // 4001/4003 auth/room invalid -> stop reconnecting
         if (event.code === 4001 || event.code === 4003 || event.code === 4004) {
           this.callbacks.onStatus("disconnected");
@@ -330,11 +338,15 @@ export class RoomSocketClient {
   }
 
   send(msg: ClientMessage): boolean {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+    if (!this.authenticated || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
       return false;
     }
-    this.ws.send(JSON.stringify(msg));
-    return true;
+    try {
+      this.ws.send(JSON.stringify(msg));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private sendPing(): void {

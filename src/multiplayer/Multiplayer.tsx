@@ -110,6 +110,7 @@ export default function Multiplayer({
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
+  const [startingMatch, setStartingMatch] = useState(false);
   const socketRef = useRef<RoomSocketClient | null>(null);
   const sentSubmitRoundsRef = useRef<Set<string>>(new Set());
 
@@ -210,6 +211,7 @@ export default function Multiplayer({
     sentSubmitRoundsRef.current.clear();
     const client = new RoomSocketClient(creds, {
       onState: (next) => {
+        if (next.phase !== "lobby") setStartingMatch(false);
         setRoomState(next);
         setRoomError(null);
         const nextRoundId = next.currentRound?.roundId ?? null;
@@ -429,9 +431,11 @@ export default function Multiplayer({
         }
       },
       onStatus: (nextStatus) => {
+        if (nextStatus !== "connected") setStartingMatch(false);
         setStatus(nextStatus);
       },
       onError: (_code, message) => {
+        setStartingMatch(false);
         setRoomError(message);
         setPendingSolve((prev) => {
           if (prev && prev.submitting) {
@@ -455,6 +459,25 @@ export default function Multiplayer({
       }
     };
   }, [creds]);
+
+  useEffect(() => {
+    if (!startingMatch) return;
+    const timer = window.setTimeout(() => {
+      setStartingMatch(false);
+      setRoomError("Battle didn’t start. Try again.");
+    }, 5_000);
+    return () => window.clearTimeout(timer);
+  }, [startingMatch]);
+
+  function handleStartMatch() {
+    if (startingMatch) return;
+    if (status !== "connected" || !socketRef.current?.send({ type: "start_match" })) {
+      setRoomError("The Battle connection dropped. Try again when it reconnects.");
+      return;
+    }
+    setRoomError(null);
+    setStartingMatch(true);
+  }
 
   // Automatically persist authoritative completed battles once per matchId
   useEffect(() => {
@@ -1207,13 +1230,15 @@ export default function Multiplayer({
         <BattleLobby
           roomState={roomState}
           isHost={isHost}
+          canStart={status === "connected" && roomState.players.length >= 2}
+          starting={startingMatch}
           onSetEvent={(eventId) =>
             socketRef.current?.send({
               type: "set_event",
               eventId,
             })
           }
-          onStartMatch={() => socketRef.current?.send({ type: "start_match" })}
+          onStartMatch={handleStartMatch}
         />
       )}
 
