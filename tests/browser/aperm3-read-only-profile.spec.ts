@@ -35,6 +35,7 @@ for (const width of [320, 1366]) {
       await expect(profile).toHaveAttribute("data-profile-layout", view.profileAccess);
       await expect(profile.getByRole("heading", { name: base.displayName })).toBeVisible();
       const full = view.profileAccess === "full";
+      await expect(profile.locator(".v3-profile-private-badge")).toHaveCount(view.visibility === "private" ? 1 : 0);
       await expect(profile.getByRole("heading", { name: "Practice activity" })).toHaveCount(full ? 1 : 0);
       await expect(profile.getByText("Practicing full PLL")).toHaveCount(full ? 1 : 0);
       await expect(profile.locator(".v3-profile-note-bubble")).toHaveCount(full ? 1 : 0);
@@ -172,12 +173,15 @@ for (const width of [320, 1366]) {
 
     await page.goto("/#/u/private_cuber");
     await expect(social).toHaveAttribute("data-profile-layout", "summary");
+    await expect(social.locator(".v3-profile-private-badge")).toHaveText("Private");
     await expect(social.getByTestId("v3-profile-activity")).toHaveCount(0);
     await expect(social.locator(".v3-profile-activity-dot")).toHaveCount(0);
 
     await page.goto("/#/profile/social?tab=following");
     await page.getByRole("link", { name: /Test Cuber/ }).click();
     await expect(social.getByTestId("v3-profile-activity")).toHaveText("Activity: Online");
+    await expect(social.locator(".v3-profile-private-badge")).toHaveCount(0);
+    await expect(social.getByRole("heading", { name: "Practice activity" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", width === 320 ? "light" : "dark");
     const analytics = page.getByRole("region", { name: "Analytics" });
     const show = analytics.getByRole("button", { name: "Show analytics" });

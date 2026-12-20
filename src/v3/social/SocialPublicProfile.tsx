@@ -160,7 +160,7 @@ function PublicContent({
     const tick = () => {
       if (document.visibilityState === "visible") reconcile((v) => v + 1);
     };
-    const id = window.setInterval(tick, 60000);
+    const id = window.setInterval(tick, 25_000);
     return () => {
       clearInterval(id);
     };
@@ -213,7 +213,7 @@ function PublicContent({
                   <div className="v3-profile-identity-text">
                     <div className="v3-profile-name-row">
                       <h2>{p.displayName || p.handle}</h2>
-                      {p.visibility === "private" && <span className="v3-profile-private-badge">Private</span>}
+                      {p.visibility === "private" && (!mutual || !fullProfile) && <span className="v3-profile-private-badge">Private</span>}
                     </div>
                     <p className="v3-profile-owner-handle">@{p.username ?? p.handle}</p>
                   </div>

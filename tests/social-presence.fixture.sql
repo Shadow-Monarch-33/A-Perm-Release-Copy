@@ -47,6 +47,7 @@ begin
   perform pg_temp.check_presence(aperm_social.activity(owner)='idle'
     and aperm_social.activity(friend)='offline','idle boundary, owner binding or throttle failed');
   perform public.social_ensure_private();
+  perform public.set_cuber_status_note(owner, 'Working on F2L', 15);
   update aperm_social.account_presence set last_seen_at=statement_timestamp()-interval '2 minutes' where owner_id=owner;
   perform pg_temp.check_presence(public.social_profile('PulseOwner')->>'activity'='offline','heartbeat did not expire');
   perform public.pulse_account_presence(0);
@@ -54,7 +55,8 @@ begin
 
   perform set_config('request.jwt.claim.sub',stranger::text,true);
   perform public.social_ensure_private();
-  perform pg_temp.check_presence(public.social_profile('PulseOwner')->>'activity' is null,'stranger saw private activity');
+  perform pg_temp.check_presence(public.social_profile('PulseOwner')->>'activity' is null
+    and nullif(public.social_profile('PulseOwner')->>'statusNote','') is null,'stranger saw private presence or status');
   perform set_config('request.jwt.claim.sub',friend::text,true);
   perform public.social_ensure_private();
   insert into aperm_social.follows(src,dst,state) values(friend,owner,'accepted');
@@ -63,6 +65,9 @@ begin
   person:=public.social_people('following')->0;
   perform pg_temp.check_presence(person->>'activity'='online' and not (person ?| array['last_seen_at','last_input_at','lastSeenAt','lastInputAt']),
     'mutual Following projection incorrect');
+  perform pg_temp.check_presence(public.social_profile('PulseOwner')->>'activity'='online'
+    and public.social_profile('PulseOwner')->>'statusNote'='Working on F2L','mutual did not see presence and status');
+
   update aperm_social.profiles set presence_audience='only_me' where id=owner;
   perform pg_temp.check_presence(public.social_profile('PulseOwner')->>'activity' is null,'only-me leaked');
   update aperm_social.profiles set presence_audience='friends' where id=owner;

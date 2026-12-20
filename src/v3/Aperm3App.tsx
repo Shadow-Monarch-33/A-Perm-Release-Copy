@@ -38,6 +38,7 @@ import { V3Shell } from "./shell/V3Shell";
 import { SolveView } from "./solve/SolveView";
 import { TrainView } from "./train/TrainView";
 import { RaceView } from "./race/RaceView";
+import { SocialHub, SocialPublicProfile } from "./social";
 import { ProfileAnalytics } from "./me/ProfileAnalytics";
 import { ProfileView } from "./me/ProfileView";
 import { PublicCuberCardView } from "./me/PublicCuberCard";
@@ -56,8 +57,6 @@ import {
 const LearnView = lazy(() => import("./learn/LearnView").then(({ LearnView }) => ({ default: LearnView })));
 const KeyboardSolve = lazy(() => import("./solve/keyboard/KeyboardSolve"));
 const KEYBOARD_PATH = "/solve/keyboard";
-const SocialHub = lazy(() => import("./social").then(({ SocialHub }) => ({ default: SocialHub })));
-const SocialPublicProfile = lazy(() => import("./social").then(({ SocialPublicProfile }) => ({ default: SocialPublicProfile })));
 const legacyCardIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const peopleTabs = ["friends", "following", "followers", "requests", "discover", "privacy", "blocked"] as const;
 
@@ -650,15 +649,11 @@ export default function Aperm3App() {
         {publicCardId && (legacyCardIdPattern.test(publicCardId) ? (
           <PublicCuberCardView key={publicCardId} shareId={publicCardId} />
         ) : (
-          <Suspense fallback={<p role="status">Loading cuber profile…</p>}>
-            <SocialPublicProfile key={publicCardId} handle={publicCardId} defaultEvent={currentEvent} viewerActivity={profileActivity} onSignIn={openSocialSignIn} />
-          </Suspense>
+          <SocialPublicProfile key={publicCardId} handle={publicCardId} defaultEvent={currentEvent} viewerActivity={profileActivity} onSignIn={openSocialSignIn} />
         ))}
 
         {onSocialRoute && (
-          <Suspense fallback={<p role="status">Loading people…</p>}>
-            <SocialHub key={peopleTab} initialTab={peopleTab} onSignIn={openSocialSignIn} />
-          </Suspense>
+          <SocialHub key={peopleTab} initialTab={peopleTab} onSignIn={openSocialSignIn} />
         )}
 
         {onOwnerProfileRoute && (

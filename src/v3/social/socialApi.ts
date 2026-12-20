@@ -106,11 +106,21 @@ export type FollowNoticeUpdate = { dismissed: true } | {
 async function call<T>(
   name: string,
   args: Record<string, unknown> = {},
+  retryTransient = false,
 ): Promise<T> {
   const c = await getSupabaseClient();
-  const { data, error } = await c.rpc(name, args);
-  if (error) throw new Error(friendlyRpcError(error));
-  return data as T;
+  for (let attempt = 0; ; attempt++) {
+    const { data, error, status } = await c.rpc(name, args);
+    if (!error) return data as T;
+    // Zero is a transport failure from postgrest-js. Don't retry auth,
+    // permissions, invalid input, or writes that aren't safe to repeat.
+    const temporary = status === 0 || status === 408 ||
+      status === 500 || status === 502 || status === 503 || status === 504;
+    if (!retryTransient || !temporary || attempt >= 2) {
+      throw new Error(friendlyRpcError(error));
+    }
+    await new Promise(resolve => setTimeout(resolve, 250 * 2 ** attempt));
+  }
 }
 
 /**
@@ -130,7 +140,7 @@ export function friendlyRpcError(error: { message?: string; code?: string }): st
 }
 export const socialApi = {
   me: () => call<Settings | null>("social_me"),
-  ensurePrivate: () => call<Settings | null>("social_ensure_private"),
+  ensurePrivate: () => call<Settings | null>("social_ensure_private", {}, true),
   setDiscoverable: (enabled: boolean) =>
     call<boolean>("social_set_discoverable", { p_enabled: enabled }),
   setFriendAnalytics: (enabled: boolean) =>
@@ -152,7 +162,7 @@ export const socialApi = {
       p_query: query,
       p_offset: offset,
       p_owner: owner,
-    }), people => people),
+    }, true), people => people),
   act: (target: string, action: Action) =>
     call<void>("social_act", { p_target: target, p_action: action }),
   declineInvite: (id: string) => call<void>("social_decline_invite", { p_id: id }),

@@ -39,8 +39,7 @@ export function isOAuthDemoPreviewEnabled(): boolean {
   );
 }
 
-let cachedClient: SupabaseClient | null = null;
-let cachedConfigKey = "";
+let cached: { key: string; client: Promise<SupabaseClient> } | undefined;
 
 export async function getSupabaseClient(): Promise<SupabaseClient> {
   const cfg = getSupabaseConfig();
@@ -48,22 +47,26 @@ export async function getSupabaseClient(): Promise<SupabaseClient> {
     throw new Error("Account sync is not configured in this build.");
   }
   const key = `${cfg.url}::${cfg.key}`;
-  if (cachedClient && cachedConfigKey === key) {
-    return cachedClient;
-  }
+  if (cached?.key === key) return cached.client;
 
-  const { createClient } = await import("@supabase/supabase-js");
-  cachedClient = createClient(cfg.url, cfg.key, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-      flowType: "pkce",
-      storageKey: "aperm-auth-session-v1",
-    },
+  // Share the in-flight initialization as well as the initialized client.
+  // Multiple consumers can open Social before the SDK import settles.
+  const client = import("@supabase/supabase-js").then(({ createClient }) =>
+    createClient(cfg.url, cfg.key, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        flowType: "pkce",
+        storageKey: "aperm-auth-session-v1",
+      },
+    }),
+  );
+  cached = { key, client };
+  void client.catch(() => {
+    if (cached?.client === client) cached = undefined;
   });
-  cachedConfigKey = key;
-  return cachedClient;
+  return client;
 }
 
 export async function createEphemeralSupabaseClient(): Promise<SupabaseClient> {

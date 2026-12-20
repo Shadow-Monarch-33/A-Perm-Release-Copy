@@ -216,35 +216,70 @@ export function useCuberActivity(accountId: string | undefined): CuberActivity {
     if (!accountId || !isAccountSyncConfigured()) return;
     let live = true;
     let pending = false;
+    let lastSuccess = 0;
+    let failures = 0;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    function scheduleRetry() {
+      if (live && navigator.onLine && !document.hidden && ++failures <= 3) {
+        clearTimeout(retry);
+        retry = setTimeout(() => void pulse(), 5_000);
+      }
+    }
     async function pulse() {
-      if (pending || document.hidden || !navigator.onLine) return;
+      if (!live || pending || !navigator.onLine || Date.now() - lastSuccess < 12_000) return;
       pending = true;
       try {
         const client = await getSupabaseClient();
         if (!live) return;
         const { data: { session } } = await client.auth.getSession();
-        if (!live || session?.user.id !== accountId || document.hidden || !navigator.onLine) return;
-        await client.rpc("pulse_account_presence", {
-          p_input_age_seconds: Math.min(3600, Math.max(0, Math.floor((Date.now() - lastInput.current) / 1000))),
+        if (!live || !navigator.onLine) return;
+        if (session?.user.id !== accountId) { scheduleRetry(); return; }
+        // Background tabs can keep the account connected, but don’t claim
+        // new input. A visible tab's newer input wins on the server.
+        const inputAge = Math.floor((Date.now() - lastInput.current) / 1000);
+        const { error } = await client.rpc("pulse_account_presence", {
+          p_input_age_seconds: Math.min(3600, Math.max(document.hidden ? IDLE_MS / 1000 : 0, inputAge)),
         });
+        if (error) { scheduleRetry(); return; }
+        lastSuccess = Date.now();
+        failures = 0;
+        clearTimeout(retry);
       } catch {
-        // Presence expires without a heartbeat. Never block the app.
+        // Never block the app or publish a guess if the service is unavailable.
+        scheduleRetry();
       } finally {
         pending = false;
       }
     }
-    function resume() { void pulse(); }
-    function restore(event: PageTransitionEvent) { if (event.persisted) resume(); }
-    resume();
-    const interval = setInterval(resume, 45_000);
-    window.addEventListener("pageshow", restore);
+    const input = () => { if (!document.hidden) void pulse(); };
+    const resume = () => {
+      if (document.hidden) return;
+      failures = 0;
+      const wait = lastSuccess + 12_000 - Date.now();
+      if (wait > 0) {
+        clearTimeout(retry);
+        retry = setTimeout(() => void pulse(), wait + 1);
+      } else {
+        void pulse();
+      }
+    };
+    void pulse();
+    const interval = setInterval(() => void pulse(), 45_000);
+    window.addEventListener("focus", resume);
+    window.addEventListener("pageshow", resume);
     window.addEventListener("online", resume);
+    window.addEventListener("pointerdown", input, { passive: true });
+    window.addEventListener("keydown", input, { passive: true });
     document.addEventListener("visibilitychange", resume);
     return () => {
       live = false;
+      clearTimeout(retry);
       clearInterval(interval);
-      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("focus", resume);
+      window.removeEventListener("pageshow", resume);
       window.removeEventListener("online", resume);
+      window.removeEventListener("pointerdown", input);
+      window.removeEventListener("keydown", input);
       document.removeEventListener("visibilitychange", resume);
     };
   }, [accountId]);

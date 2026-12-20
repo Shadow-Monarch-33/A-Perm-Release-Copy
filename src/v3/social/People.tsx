@@ -120,10 +120,10 @@ export function People({
   // Profile lists share their parent's refresh. Poll only a populated hub
   // list, without refreshing request counts or replacing the current rows.
   useEffect(() => {
-    if (owner || !viewer || !data?.length || !["following", "followers", "friends"].includes(kind)) return;
+    if (owner || !viewer || !data?.length || !["following", "followers", "friends", "search"].includes(kind)) return;
     const timer = window.setInterval(() => {
       if (!document.hidden && navigator.onLine) setTick(n => n + 1);
-    }, 60_000);
+    }, 25_000);
     return () => window.clearInterval(timer);
   }, [data, kind, owner, viewer]);
   return (
