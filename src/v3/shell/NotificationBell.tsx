@@ -21,16 +21,13 @@ export function NotificationBell({ viewer, disabled, onSignIn }: {
       if (seq === request.current) setUnread(count);
     }).catch(() => { /* Keep the last count during a temporary outage. */ });
   }, [viewer, disabled]);
-  useInboxSignal(disabled ? null : viewer, refreshUnread);
+  useInboxSignal(disabled ? null : viewer, refreshUnread, true);
 
   useEffect(() => {
     setUnread(0);
     if (!viewer || disabled) return;
     refreshUnread();
-    const tick = window.setInterval(() => {
-      if (document.visibilityState === "visible") refreshUnread();
-    }, 30_000);
-    return () => { window.clearInterval(tick); ++request.current; };
+    return () => { ++request.current; };
   }, [viewer, disabled, refreshUnread]);
   const badge = !disabled && unread > 0 ? (unread > 9 ? "9+" : String(unread)) : null;
   const label = badge ? `Notifications (${badge} unread)` : "Notifications";

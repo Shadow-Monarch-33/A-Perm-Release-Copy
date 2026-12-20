@@ -10,7 +10,7 @@ export default function NotificationInbox({ viewer, onSignIn, onChanged }: { vie
   const [revision, setRevision] = useState(0);
   const refresh = () => setRevision(value => value + 1);
 
-  useInboxSignal(state === "ready" ? viewer : null, refresh);
+  useInboxSignal(state === "ready" ? viewer : null, refresh, true);
 
   function afterChange() {
     refresh();

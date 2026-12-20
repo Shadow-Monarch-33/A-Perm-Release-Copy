@@ -83,7 +83,9 @@ export function LoadState({
     </div>
   );
 }
-export function useInboxSignal(viewer: string | null, refresh: () => void) {
+export function useInboxSignal(
+  viewer: string | null, refresh: () => void, pollWhenVisible = false,
+) {
   const latest = useRef(refresh);
   useEffect(() => {
     latest.current = refresh;
@@ -124,26 +126,38 @@ export function useInboxSignal(viewer: string | null, refresh: () => void) {
             },
             invalidate,
           )
-          .subscribe();
+          .subscribe((status) => {
+            // Catch writes between the initial read and this join, and writes
+            // missed while the socket was reconnecting.
+            if (status === "SUBSCRIBED" && active) invalidate();
+          });
         stop = () => {
           void c.removeChannel(channel);
         };
       })
       .catch(() => {});
-    const onFocus = () => {
-      if (document.visibilityState === "visible") invalidate();
+    const onResume = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) invalidate();
     };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
+    // The open inbox and badge must still catch up if a proxy blocks WebSocket
+    // traffic, or the server silently misses a notification signal.
+    const poll = pollWhenVisible ? window.setInterval(onResume, 5_000) : undefined;
+    window.addEventListener("focus", onResume);
+    window.addEventListener("online", onResume);
+    window.addEventListener("pageshow", onResume);
+    document.addEventListener("visibilitychange", onResume);
     return () => {
       active = false;
       clearTimeout(tick);
       peer?.close();
       stop?.();
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onFocus);
+      window.clearInterval(poll);
+      window.removeEventListener("focus", onResume);
+      window.removeEventListener("online", onResume);
+      window.removeEventListener("pageshow", onResume);
+      document.removeEventListener("visibilitychange", onResume);
     };
-  }, [viewer]);
+  }, [viewer, pollWhenVisible]);
 }
 export function Avatar({
   person,
