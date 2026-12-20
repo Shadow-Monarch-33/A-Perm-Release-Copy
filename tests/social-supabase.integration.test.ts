@@ -125,6 +125,9 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
       if(update.error) throw update.error;
       expect((await profile(a.c,b)).avatarPath).toBe(image);
       expect((await a.c.storage.from("avatars").download(image)).error).toBeNull();
+      // Hosted Storage also checks authenticated metadata before returning bytes.
+      expect((await a.c.storage.from("avatars").info(image)).error).toBeNull();
+      expect((await c.c.storage.from("avatars").info(image)).error).toBeTruthy();
       expect((await a.c.storage.from("avatars").list(b.id)).data).toEqual([]);
       expect((await a.c.storage.from("avatars").createSignedUrl(image,86400)).error).toBeTruthy();
       expect((await c.c.storage.from("avatars").download(image)).error).toBeTruthy();
@@ -147,6 +150,7 @@ describe.skipIf(!enabled)("Social V1 · real local Auth, PostgREST, Storage and 
       expect(await people(a,"search",{p_query:h})).toEqual([]); expect(await people(b,"friends")).toEqual([]);
       expect((await inbox(a)).find((n:{actor:{id:string}})=>n.actor.id===b.id)).toBeUndefined();
       expect((await a.c.storage.from("avatars").download(image)).error).toBeTruthy();
+      expect((await a.c.storage.from("avatars").info(image)).error).toBeTruthy();
       await expect(act(a,b,"follow")).rejects.toThrow(/unavailable/i);
       expect((await people(b,"blocked"))[0].id).toBe(a.id); await act(b,a,"unblock");
       expect((await profile(a.c,b)).relationship).toMatchObject({following:"none",followsYou:"none",friend:"none"});
