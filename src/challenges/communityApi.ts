@@ -1,3 +1,5 @@
+import { getSupabaseClient } from "../accounts/supabaseClient";
+import type { CommunityUsernameConsent } from "../community/usernameOptIn";
 import type { EventId } from "../core/events";
 import type { Penalty } from "../core/penalties";
 import { resolveMultiplayerBaseUrl } from "../multiplayer/client";
@@ -217,6 +219,7 @@ export async function publishCommunitySolveDetailed(input: {
   highlightType: HighlightType;
   isFastSolve: boolean;
   sourceMode?: SourceMode;
+  usernameConsent?: CommunityUsernameConsent;
 }): Promise<PublishResult> {
   if (input.inspectionPenalty === "dnf" || input.manualPenalty === "dnf") {
     return { ok: false, retryable: false, message: "DNF solves cannot be published." };
@@ -230,16 +233,31 @@ export async function publishCommunitySolveDetailed(input: {
   }
 
   try {
+    const { usernameConsent, ...solve } = input;
+    const headers = new Headers({ "Content-Type": "application/json" });
+    if (usernameConsent) {
+      const target = new URL(baseUrl);
+      if (target.protocol !== "https:" && !(import.meta.env.DEV && target.hostname === "127.0.0.1")) {
+        return { ok: false, retryable: false, message: "Username sharing needs a secure Community server." };
+      }
+      const { data } = await (await getSupabaseClient()).auth.getSession();
+      if (!data.session || data.session.user.id !== usernameConsent.accountId) {
+        return { ok: false, retryable: false, message: "Sign in again to share with your username." };
+      }
+      headers.set("Authorization", `Bearer ${data.session.access_token}`);
+    }
     const res = await fetch(`${baseUrl}/api/community/solves`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      headers,
+      body: JSON.stringify({ ...solve, ...(usernameConsent ? { communityUsername: usernameConsent.username } : {}) }),
+      redirect: "error",
     });
     if (!res.ok) {
+      const error = await res.json().catch(() => null) as { error?: string; message?: string } | null;
       return {
         ok: false,
         retryable: res.status >= 500 || res.status === 429 || res.status === 408,
-        message: `Could not publish solve (HTTP ${res.status}).`,
+        message: error?.error === "COMMUNITY_IDENTITY" && error.message ? error.message : `Could not publish solve (HTTP ${res.status}).`,
       };
     }
     const data = (await res.json()) as {

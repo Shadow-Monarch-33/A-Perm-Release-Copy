@@ -61,7 +61,7 @@ export function computeEffectiveMs(
   return Math.round(total);
 }
 
-export function validatePublicSolveInput(body: unknown):
+export function validatePublicSolveInput(body: unknown, verifiedUsername?: string):
   | {
       ok: true;
       data: {
@@ -139,7 +139,9 @@ export function validatePublicSolveInput(body: unknown):
   }
 
   let displayName: string;
-  if (b.displayName === undefined || b.displayName === null) {
+  if (verifiedUsername && /^[A-Za-z0-9_]{3,24}$/.test(verifiedUsername)) {
+    displayName = `@${verifiedUsername}`;
+  } else if (b.displayName === undefined || b.displayName === null) {
     displayName = generateCubingHandle();
   } else if (typeof b.displayName !== "string") {
     return {
@@ -382,7 +384,7 @@ export class CommunityDurableObject {
 
     if (request.method === "POST" && url.pathname === "/internal/solves") {
       const body = await request.json().catch(() => null);
-      const validated = validatePublicSolveInput(body);
+      const validated = validatePublicSolveInput(body, request.headers.get("X-Aperm-Verified-Username") ?? undefined);
       if (!validated.ok) {
         return Response.json(
           { error: validated.error, message: validated.message },

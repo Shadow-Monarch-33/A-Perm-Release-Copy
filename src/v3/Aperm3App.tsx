@@ -1,3 +1,4 @@
+import { getCommunityUsernameConsent } from "../community/usernameOptIn";
 import { V3TimerAppearance } from "../components/TimerReadout";
 import { PuzzleSelector } from "../components/PuzzleSelector";
 import { SpecialSolveWorkspace } from "./solve/special/SpecialSolveWorkspace";
@@ -217,6 +218,7 @@ export default function Aperm3App() {
   const publication = usePublicationSync({
     sharePublicSolves: preferences.sharePublicSolves,
     publicDisplayName: preferences.publicDisplayName,
+    accountId: presenceAccountId,
   });
 
   const requestRef = useRef(latestScrambleRequest());
@@ -745,6 +747,7 @@ export default function Aperm3App() {
           <RaceView
             visible={true}
             preferences={preferences}
+            communityUsername={getCommunityUsernameConsent(presenceAccountId)?.username}
             solves={history.solves}
             sessions={sessions.sessions}
             incomingShareHash={pendingShareHash}
@@ -772,6 +775,7 @@ export default function Aperm3App() {
           preferences={preferences}
           update={update}
           showInspectionFootnote={false}
+          communityAccountId={presenceAccountId}
           onOpenLegal={battleRoomJoined ? undefined : (section) => {
             setSettingsOpen(false);
             routerNavigate(pathForLegalSection(section));

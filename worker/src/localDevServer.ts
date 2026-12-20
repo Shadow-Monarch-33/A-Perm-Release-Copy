@@ -1,3 +1,4 @@
+import { resolveCommunityIdentity } from "./communityIdentity";
 import http from "node:http";
 import crypto from "node:crypto";
 import type { Duplex } from "node:stream";
@@ -346,7 +347,17 @@ export function startLocalMultiplayerServer(
       try {
         const raw = await readBody(req);
         const body = raw ? JSON.parse(raw) : null;
-        const validated = validatePublicSolveInput(body);
+        const identity = await resolveCommunityIdentity(body, req.headers.authorization, {
+          url: process.env.COMMUNITY_AUTH_URL,
+          publishableKey: process.env.COMMUNITY_AUTH_PUBLISHABLE_KEY,
+          local: true,
+        });
+        if (!identity.ok) {
+          res.writeHead(identity.status, headers);
+          res.end(JSON.stringify({ error: "COMMUNITY_IDENTITY", message: identity.message }));
+          return;
+        }
+        const validated = validatePublicSolveInput(body, identity.username);
         if (!validated.ok) {
           res.writeHead(400, headers);
           res.end(JSON.stringify({ error: validated.error, message: validated.message }));

@@ -1,3 +1,4 @@
+import { resolveCommunityIdentity } from "./communityIdentity";
 import { readBoundedRequestText } from "./requestBody";
 import type { WorkerEnv } from "./cfTypes";
 import { RoomDurableObject } from "./RoomDurableObject";
@@ -302,10 +303,21 @@ export default {
           env,
         );
       }
+      let body: unknown;
+      try { body = JSON.parse(rawBody); } catch { body = null; }
+      const identity = await resolveCommunityIdentity(body, request.headers.get("Authorization"), {
+        url: env.COMMUNITY_AUTH_URL,
+        publishableKey: env.COMMUNITY_AUTH_PUBLISHABLE_KEY,
+      });
+      if (!identity.ok) {
+        return withCors(Response.json({ error: "COMMUNITY_IDENTITY", message: identity.message }, { status: identity.status }), origin, env);
+      }
       const stub = env.COMMUNITY.get(env.COMMUNITY.idFromName("global-v1"));
+      const headers = new Headers({ "Content-Type": "application/json" });
+      if (identity.username) headers.set("X-Aperm-Verified-Username", identity.username);
       const res = await stub.fetch("https://community.internal/internal/solves", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: rawBody,
       });
       return withCors(res, origin, env);

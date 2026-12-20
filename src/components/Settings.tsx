@@ -1,3 +1,5 @@
+import { useAccountIdentity } from "../v3/me/accountUsername";
+import { getCommunityUsernameConsent, saveCommunityUsernameConsent } from "../community/usernameOptIn";
 import { ChoiceOption, ChoiceSelect } from "./ui/ChoiceSelect";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
@@ -47,6 +49,7 @@ export function Settings({
   onDataImported,
   onOpenLegal,
   showInspectionFootnote = true,
+  communityAccountId,
 }: {
   open: boolean;
   close: () => void;
@@ -55,6 +58,7 @@ export function Settings({
   onDataImported?: () => Promise<void> | void;
   onOpenLegal?: (section: LegalSection) => void;
   showInspectionFootnote?: boolean;
+  communityAccountId?: string;
 }) {
   const coordinator = useOptionalInputCoordinator();
   const pointerCloseRef = useRef(false);
@@ -63,6 +67,17 @@ export function Settings({
   const pointerDraggingVolumeRef = useRef(false);
   const pendingVolumePreviewRef = useRef<number | null>(null);
   const p = preferences;
+  const usernameOptionEnabled = import.meta.env.VITE_COMMUNITY_USERNAME_SHARING === "true";
+  const { identity } = useAccountIdentity(open && usernameOptionEnabled ? communityAccountId ?? null : null);
+  const username = identity?.username ?? undefined;
+  const [usernameSaveIssue, setUsernameSaveIssue] = useState(false);
+  const [, refreshUsernameChoice] = useState(0);
+  const usingUsername = !!username && getCommunityUsernameConsent(communityAccountId)?.username === username;
+  function saveUsernameChoice(value?: string) {
+    if (!communityAccountId) return;
+    setUsernameSaveIssue(!saveCommunityUsernameConsent(communityAccountId, value));
+    refreshUsernameChoice((previous) => previous + 1);
+  }
 
   useEffect(() => {
     return () => {
@@ -290,6 +305,7 @@ export function Settings({
               checked={p.sharePublicSolves}
               onChange={() => {
                 const nextShare = !p.sharePublicSolves;
+                if (!nextShare && usernameOptionEnabled) saveUsernameChoice();
                 if (nextShare && !isValidCubingHandle(p.publicDisplayName)) {
                   update({
                     sharePublicSolves: true,
@@ -301,6 +317,22 @@ export function Settings({
               }}
             />
           </div>
+          {usernameOptionEnabled && (
+            <div className="setting-row">
+              <div>
+                <label>Show my username on Community solves</label>
+                <p>{username ? `Show @${username} on future shared solves. Existing posts won’t change.` :
+                  communityAccountId ? "Set a username in Profile to use it here." : "Sign in to share under your username."}</p>
+                {usernameSaveIssue && <p role="alert">Couldn’t save this choice on this browser.</p>}
+              </div>
+              <Switch
+                label="Show my username on Community solves"
+                checked={p.sharePublicSolves && usingUsername}
+                disabled={!p.sharePublicSolves || !username}
+                onChange={() => saveUsernameChoice(usingUsername ? undefined : username)}
+              />
+            </div>
+          )}
           <div className="setting-row">
             <div>
               <label>Pseudonymous handle</label>

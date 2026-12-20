@@ -45,6 +45,8 @@ export interface WorkerEnv {
   ALLOWED_ORIGINS?: string;
   ENVIRONMENT?: string;
   APP_VERSION?: string;
+  COMMUNITY_AUTH_URL?: string;
+  COMMUNITY_AUTH_PUBLISHABLE_KEY?: string;
   ADMIN_MODERATION_TOKEN?: string;
   SOCIAL_ROOM_PROOF_KEY?: string;
 }

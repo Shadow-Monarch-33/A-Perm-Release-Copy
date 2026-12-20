@@ -83,6 +83,7 @@ export function raceViewFromRoute({
 export function RaceView({
   visible,
   preferences,
+  communityUsername,
   solves,
   sessions,
   incomingShareHash,
@@ -96,6 +97,7 @@ export function RaceView({
 }: {
   visible: boolean;
   preferences: Preferences;
+  communityUsername?: string;
   solves: Solve[];
   sessions: SolvingSession[];
   incomingShareHash: string | null;
@@ -316,6 +318,7 @@ export function RaceView({
           <Suspense fallback={<p role="status">Loading Ghost Race…</p>}>
             <GhostRace
               preferences={preferences}
+              communityUsername={communityUsername}
               solves={solves}
               sessions={sessions}
               visible={visible && view === "ghost"}
@@ -335,6 +338,7 @@ export function RaceView({
           <Suspense fallback={<p role="status">Loading Community Highlights…</p>}>
             <CommunityHighlights
               preferences={preferences}
+              communityUsername={communityUsername}
               visible={visible && view === "community"}
               onOpenSettings={onOpenSettings}
               onLaunchGhostRace={(solve) => {

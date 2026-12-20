@@ -1,0 +1,70 @@
+import { createClient } from "@supabase/supabase-js";
+import { expect, test } from "@playwright/test";
+
+const authUrl = "http://127.0.0.1:56421";
+const publishable = process.env.COMMUNITY_QA_AUTH_KEY;
+const adminKey = process.env.COMMUNITY_QA_ADMIN_KEY;
+const worker = "http://127.0.0.1:6754";
+const frontend = "http://127.0.0.1:6753";
+
+test("public solve is anonymous by default; an opted-in account can publish then race its own named PB", async ({ browser }) => {
+  test.skip(!publishable || !adminKey || process.env.PLAYWRIGHT_BASE_URL !== frontend, "Use disposable loopback fixture services only.");
+  test.setTimeout(90000);
+  const admin = createClient(authUrl, adminKey!, { auth: { persistSession: false } });
+  const suffix = Date.now().toString(36);
+  const username = "cubingqa_"+suffix;
+  const email = `${username}@local.test`;
+  const password = "CommunityTest-"+suffix+"!";
+  const user = await admin.auth.admin.createUser({ email, password, email_confirm:true, user_metadata:{ aperm_username:username, display_name:"Community QA" } });
+  if (!user.data.user || user.error) throw new Error("Local fixture could not be created.");
+  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  try {
+    const account = await contexts[0].newPage();
+    const spectator = await contexts[1].newPage();
+    await account.goto("/#/profile");
+    await account.getByTestId("v3-topbar-login-btn").click();
+    await account.getByTestId("v3-account-email-input").fill(email);
+    await account.getByTestId("v3-account-password-input").fill(password);
+    await account.getByTestId("v3-account-login-submit").click();
+    await expect(account.getByTestId("v3-topbar-auth")).toHaveCount(0,{timeout:15000});
+    await account.getByTestId("v3-profile-settings-btn").click();
+    const share = account.getByRole("switch",{name:"Share qualifying solves publicly"});
+    const name = account.getByRole("switch",{name:"Show my username on Community solves"});
+    await expect(share).toHaveAttribute("aria-checked","false");
+    await expect(name).toBeDisabled();
+    await share.click();
+    await expect(name).toBeEnabled({timeout:15000});
+    await expect(name).toHaveAttribute("aria-checked","false");
+    await name.click();
+    await expect(name).toHaveAttribute("aria-checked","true");
+    await account.keyboard.press("Escape");
+    await account.goto("/#/race/community");
+    await expect(account.getByRole("button", {name: "Sharing as @"+username})).toBeVisible();
+    await account.goto("/#/solve");
+    const timer = account.locator("#timer");
+    await expect(timer).toHaveAttribute("data-timer-ready","true",{timeout:20000});
+    await timer.focus();
+    await account.keyboard.down("Space");
+    await expect(timer).toHaveClass(/ready/);
+    await account.keyboard.up("Space");
+    await expect(timer).toHaveClass(/running/);
+    await account.waitForTimeout(1100);
+    await account.keyboard.press("k");
+    await expect(timer).toHaveClass(/stopped/);
+    const publish = account.waitForResponse(r => r.url() === worker + "/api/community/solves" && r.request().method() === "POST");
+    await account.getByRole("button",{name:/Race battles/}).click();
+    const res = await publish;
+    expect(res.status()).toBe(201);
+    const data = await res.json();
+    expect(data.solve.displayName).toBe("@"+username);
+    await spectator.goto("/#/race/community");
+    const card = spectator.getByTestId("community-solve-card").filter({ hasText:"@"+username });
+    await expect(card).toBeVisible();
+    await card.getByRole("button",{name:"Race Ghost",exact:true}).click();
+    await expect(spectator.locator(".arena-scramble-wrap .scramble-text")).toHaveText(data.solve.scramble);
+    await expect(spectator.getByTestId("ghost-target-banner").getByText("@"+username,{exact:true})).toBeVisible();
+  } finally {
+    await Promise.all(contexts.map(context=>context.close()));
+    await admin.auth.admin.deleteUser(user.data.user.id);
+  }
+});

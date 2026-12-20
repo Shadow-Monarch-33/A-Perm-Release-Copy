@@ -1,3 +1,4 @@
+import { communitySharingLabel } from "../community/usernameOptIn";
 import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -36,6 +37,7 @@ type GhostSourceTab = "community" | "pb" | "history" | "shared";
 
 export default function GhostRace({
   preferences,
+  communityUsername,
   solves,
   sessions = [],
   visible,
@@ -47,6 +49,7 @@ export default function GhostRace({
   externalGhostRequest,
 }: {
   preferences: Preferences;
+  communityUsername?: string;
   solves: Solve[];
   sessions?: SolvingSession[];
   visible: boolean;
@@ -247,9 +250,7 @@ export default function GhostRace({
           >
             <Settings2 size={15} />
             <span>
-              {preferences.sharePublicSolves
-                ? `Sharing as ${isValidCubingHandle(preferences.publicDisplayName) ? preferences.publicDisplayName : "Generated handle"}`
-                : "Public sharing: Off"}
+              {communitySharingLabel(preferences, communityUsername)}
             </span>
           </button>
         )}

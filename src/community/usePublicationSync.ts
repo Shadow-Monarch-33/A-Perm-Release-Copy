@@ -1,3 +1,4 @@
+import { getCommunityUsernameConsent, type CommunityUsernameConsent } from "./usernameOptIn";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Penalty } from "../core/penalties";
 import type { Solve } from "../data/solves";
@@ -51,6 +52,7 @@ interface PendingPublicationTask {
   solve: Solve;
   priorSolves: Solve[];
   allowNewPublish: boolean;
+  usernameConsent?: CommunityUsernameConsent;
   generation: number;
 }
 
@@ -58,13 +60,15 @@ export function createPublicationSyncEngine({
   deps = DEFAULT_DEPS,
   onStatusChange,
   getDisplayName,
+  getUsernameConsent,
 }: {
   deps?: PublicationSyncDeps;
   onStatusChange: (status: PublicationSyncStatus) => void;
   getDisplayName: () => string;
+  getUsernameConsent?: () => CommunityUsernameConsent | undefined;
 }) {
   const queueMap = new Map<string, Promise<void>>();
-  let pendingSolve: { solve: Solve; priorSolves: Solve[]; generation: number } | null =
+  let pendingSolve: Omit<PendingPublicationTask, "allowNewPublish"> | null =
     null;
   let lastFailedTask: PendingPublicationTask | null = null;
   let activeGeneration = 0;
@@ -79,6 +83,13 @@ export function createPublicationSyncEngine({
     const prev = queueMap.get(task.solve.id) ?? Promise.resolve();
     const next = prev.then(async () => {
       const isCurrentGen = () => task.generation === activeGeneration;
+      const stillConsented = () => {
+        if (!task.usernameConsent) return true;
+        const current = getUsernameConsent?.();
+        return current?.accountId === task.usernameConsent.accountId &&
+          current?.username === task.usernameConsent.username;
+      };
+      if (!stillConsented()) { if (isCurrentGen()) emitStatus(IDLE_STATUS); return; }
       const existingPublicId = deps.getPublicIdForClientSolve(task.solve.id);
       const eligibility = deps.evaluateSolveEligibility(
         task.solve,
@@ -159,6 +170,7 @@ export function createPublicationSyncEngine({
         });
       }
 
+      if (!stillConsented()) { if (isCurrentGen()) emitStatus(IDLE_STATUS); return; }
       const res: PublishResult = await deps.publishCommunitySolveDetailed({
         clientSolveId: task.solve.id,
         eventId: eligibility.eventId,
@@ -170,6 +182,7 @@ export function createPublicationSyncEngine({
         highlightType: eligibility.highlightType,
         isFastSolve: eligibility.isFastSolve,
         sourceMode: eligibility.sourceMode,
+        ...(task.usernameConsent ? { usernameConsent: task.usernameConsent } : {}),
       });
 
       if (!res.ok) {
@@ -213,7 +226,7 @@ export function createPublicationSyncEngine({
       ) {
         return;
       }
-      pendingSolve = { solve, priorSolves, generation: activeGeneration };
+      pendingSolve = { solve, priorSolves, generation: activeGeneration, usernameConsent: getUsernameConsent?.() };
     },
     async flushPending(shareOptIn: boolean) {
       const pending = pendingSolve;
@@ -221,8 +234,7 @@ export function createPublicationSyncEngine({
       pendingSolve = null;
       if (shareOptIn) {
         await enqueueTask({
-          solve: pending.solve,
-          priorSolves: pending.priorSolves,
+          ...pending,
           allowNewPublish: true,
           generation: pending.generation,
         });
@@ -251,7 +263,8 @@ export function createPublicationSyncEngine({
       await enqueueTask({
         solve: { ...baseSolve, manualPenalty: value },
         priorSolves: prior,
-        allowNewPublish: shareOptIn,
+        allowNewPublish: shareOptIn && !!pending,
+        usernameConsent: pending?.usernameConsent,
         generation,
       });
     },
@@ -276,14 +289,18 @@ export function createPublicationSyncEngine({
 export function usePublicationSync({
   sharePublicSolves,
   publicDisplayName,
+  accountId,
 }: {
   sharePublicSolves: boolean;
   publicDisplayName: string;
+  accountId?: string;
 }) {
   const [status, setStatus] = useState<PublicationSyncStatus>(IDLE_STATUS);
   const mountedRef = useRef(true);
   const displayNameRef = useRef(publicDisplayName);
   displayNameRef.current = publicDisplayName;
+  const accountIdRef = useRef(accountId);
+  accountIdRef.current = accountId;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -298,6 +315,7 @@ export function usePublicationSync({
   if (!engineRef.current) {
     engineRef.current = createPublicationSyncEngine({
       getDisplayName: () => displayNameRef.current,
+      getUsernameConsent: () => getCommunityUsernameConsent(accountIdRef.current),
       onStatusChange: (next) => {
         if (mountedRef.current) {
           setStatus(next);

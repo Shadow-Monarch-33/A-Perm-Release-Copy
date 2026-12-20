@@ -1,7 +1,7 @@
+import { communitySharingLabel } from "../community/usernameOptIn";
 import { useState } from "react";
 import { Settings2 } from "lucide-react";
 import { ScreenHeader } from "../components/ui/ScreenHeader";
-import { isValidCubingHandle } from "../core/pseudonym";
 import type { Preferences } from "../data/preferences";
 import { CommunityFeed } from "./CommunityFeed";
 import type { PublicSolve } from "./communityApi";
@@ -9,11 +9,13 @@ import "./challenges.css";
 
 export default function CommunityHighlights({
   preferences,
+  communityUsername,
   visible,
   onOpenSettings,
   onLaunchGhostRace,
 }: {
   preferences: Preferences;
+  communityUsername?: string;
   visible: boolean;
   onOpenSettings?: () => void;
   onLaunchGhostRace: (solve: PublicSolve) => void;
@@ -37,9 +39,7 @@ export default function CommunityHighlights({
               >
                 <Settings2 size={15} aria-hidden="true" />
                 <span>
-                  {preferences.sharePublicSolves
-                    ? `Sharing as ${isValidCubingHandle(preferences.publicDisplayName) ? preferences.publicDisplayName : "Generated handle"}`
-                    : "Public sharing: Off"}
+                  {communitySharingLabel(preferences, communityUsername)}
                 </span>
               </button>
             ) : undefined
