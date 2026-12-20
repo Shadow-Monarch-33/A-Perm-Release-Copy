@@ -85,8 +85,6 @@ test("Battle lobby gives the sidebar and entry controls room without mobile over
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     if (width >= 1440) {
       expect(navBox!.width).toBeGreaterThan(250);
-      const entry = (await page.getByRole("region", { name: "Battle", exact: true }).boundingBox())!;
-      expect(Math.abs(navBox!.y + navBox!.height - (entry.y + entry.height))).toBeLessThan(3);
       expect(navBox!.height).toBeGreaterThan(260);
       expect((await create.boundingBox())!.x).toBeGreaterThan(navBox!.x + navBox!.width);
       const heights = await nav.getByRole("button").evaluateAll((buttons) =>

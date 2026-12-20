@@ -181,10 +181,10 @@
 .v3-race-page :is(.v3-race-pane, .v3-race-arena-wrap) { min-width: 0; }
 .v3-race-page .v3-race-subnav { align-items: center; }
 .v3-race-page .v3-race-subnav .v3-link-btn { display: inline-flex; align-items: center; gap: 6px; }
-.v3-race-page .v3-race-subnav .v3-filter-pill.is-active {
-  background: var(--race-wash);
-  border-color: var(--race-rule);
-  color: var(--race-ink);
+.v3-shell .v3-race-page .v3-race-subnav .v3-filter-pill:is(.is-active, :hover:not(:disabled)) {
+  background: var(--race-selected, var(--race-wash));
+  border-color: var(--race-ink);
+  color: var(--v3-ink);
 }
 
 /* Native Race identity on the reused lobby and solo mode components. */
@@ -250,10 +250,12 @@
 
   .v3-race-page:not([hidden]):has(> .v3-race-subnav) {
     display: grid;
-    grid-template-columns: clamp(153px, 15vw, 205px) minmax(0, 1fr);
+    max-width: none;
+    padding-inline: clamp(20px, 3vw, 44px);
+    grid-template-columns: clamp(220px, 19vw, 310px) minmax(0, 1fr);
     align-content: start;
     align-items: start;
-    gap: clamp(18px, 3vw, 42px);
+    gap: clamp(18px, 2vw, 34px);
     padding-block-start: 14px;
   }
 
@@ -263,7 +265,7 @@
     align-content: start;
     align-self: start;
     grid-column: 1;
-    gap: 8px;
+    gap: 12px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -278,32 +280,24 @@
 
   .v3-race-page .v3-race-subnav .v3-pill-row {
     display: grid;
-    padding: 4px;
-    gap: 2px;
+    block-size: clamp(224px, 47dvh, 560px);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    padding: 6px;
+    gap: 4px;
     border-radius: 9px;
     border: 1px solid var(--v3-line);
     background: var(--v3-surface);
   }
 
   .v3-race-page .v3-race-subnav .v3-filter-pill {
-    min-height: 39px;
+    min-height: 44px;
     border-radius: 6px;
     justify-content: flex-start;
-    padding-inline: 10px;
+    padding-inline: 12px;
     text-align: left;
-  }
-
-  /* Stretch only the Battle lobby rail to the bottom of its Create/Join cards. */
-  .v3-race-battle:has(> .v3-race-arena-wrap .battle-nickname-bar) > .v3-race-subnav {
-    align-self: stretch;
-    align-content: stretch;
-    align-items: stretch;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .v3-race-battle:has(> .v3-race-arena-wrap .battle-nickname-bar) > .v3-race-subnav .v3-pill-row {
-    grid-auto-rows: minmax(0, 1fr);
-    align-items: stretch;
+    font-size: clamp(16px, 1.1vw, 20px);
+    line-height: 1.25;
   }
 
   .v3-race-page:has(> .v3-race-subnav) > :is(.v3-race-pane, .v3-race-arena-wrap) { grid-column: 2; }
@@ -680,27 +674,4 @@
 .v3-race-battle .battle-page--arena:has(.timer-area.immersive-timer) > :not(.battle-race-stage),
 .v3-race-battle .battle-race-stage:has(.timer-area.immersive-timer) > :not(.battle-race-timer) {
   visibility: hidden;
-}
-
-@media (min-width: 1000px) {
-  .v3-stage-container.v3-race-battle:has(> .v3-race-subnav) {
-    max-width: none;
-    padding-inline: clamp(20px, 3vw, 44px);
-    grid-template-columns: clamp(220px, 19vw, 310px) minmax(0, 1fr);
-    column-gap: clamp(18px, 2vw, 34px);
-  }
-
-  .v3-race-battle > .v3-race-subnav {
-    gap: 12px;
-  }
-
-  .v3-race-battle .v3-race-subnav .v3-pill-row {
-    padding: 6px;
-    gap: 4px;
-  }
-
-  .v3-race-battle .v3-race-subnav .v3-filter-pill {
-    min-height: clamp(44px, 5dvh, 52px);
-    padding-inline: 12px;
-  }
 }

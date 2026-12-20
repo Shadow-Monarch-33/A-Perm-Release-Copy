@@ -196,3 +196,48 @@ test("the signed-in notification shortcut stays in the global top bar", async ({
   await expect(panel).toHaveCount(0);
   await expect(bell).toBeFocused();
 });
+
+test("desktop Race mode buttons keep their size, typography and green active hover across all modes", async ({ page }) => {
+  const routes = [
+    ["Battle", "Battle"],
+    ["Ghost Race", "Ghost Race"],
+    ["Challenges", "Challenges"],
+    ["Community", "Community Highlights"],
+  ] as const;
+  const modes = page.getByRole("navigation", { name: "Switch race mode" });
+  for (const width of [1280, 2048]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const theme of ["dark", "light"] as const) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.goto("/#/race/battle");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      let baseline: number[][] | undefined;
+      for (const [label, heading] of [...routes, routes[0]]) {
+        const button = modes.getByRole("button", { name: label, exact: true });
+        await button.click();
+        await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+        await expect(button).toHaveAttribute("aria-current", "page");
+        await page.mouse.move(1, 1);
+        const idle = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+        await button.hover();
+        await expect.poll(() => button.evaluate((el) => {
+          const style = getComputedStyle(el);
+          const probe = document.createElement("span");
+          probe.style.color = "var(--race-ink)";
+          el.append(probe);
+          const accent = getComputedStyle(probe).color;
+          probe.remove();
+          return { background: style.backgroundColor, greenBorder: style.borderTopColor === accent };
+        })).toEqual({ background: idle, greenBorder: true });
+        const geometry = await modes.getByRole("button").evaluateAll((buttons) => buttons.map((el) => {
+          const bounds = el.getBoundingClientRect();
+          return [bounds.x, bounds.y, bounds.width, bounds.height, parseFloat(getComputedStyle(el).fontSize)].map(Math.round);
+        }));
+        expect(geometry).toHaveLength(4);
+        expect(geometry.every(([, , , height, font]) => height >= 55 && font >= 16)).toBe(true);
+        if (baseline) expect(geometry).toEqual(baseline);
+        baseline = geometry;
+      }
+    }
+  }
+});
