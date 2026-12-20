@@ -13,6 +13,7 @@ import { RaceExchange, RaceFriendAction } from "./RaceExchange";
 import "./raceWorkbench.css";
 import "./raceDesign.css";
 import "./battleLobbyDesign.css";
+import "./battleRoomDesign.css";
 
 const GhostRace = lazy(() =>
   import("../../challenges/GhostRace").catch(() => ({

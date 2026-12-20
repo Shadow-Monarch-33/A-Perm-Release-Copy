@@ -52,6 +52,7 @@ const V3_DESTINATIONS: readonly {
 export function V3Shell({
   mode,
   receded = false,
+  battleControlsOnly = false,
   isSecondaryRoute = false,
   isSocialRoute = false,
   locked = false,
@@ -70,6 +71,7 @@ export function V3Shell({
 }: {
   mode: V3Mode;
   receded?: boolean;
+  battleControlsOnly?: boolean;
   isSecondaryRoute?: boolean;
   isSocialRoute?: boolean;
   locked?: boolean;
@@ -105,6 +107,7 @@ export function V3Shell({
     );
     return () => reveal.cancel();
   }, [routeKey, transitionInProgress]);
+  const navigationDisabled = locked || battleControlsOnly;
   const account = useOptionalAccount();
   const activeScope = account?.scope.kind === "account" ? account.scope : null;
   const isSignedIn = Boolean(activeScope);
@@ -150,10 +153,10 @@ export function V3Shell({
   const menuId = useId();
 
   useEffect(() => {
-    if (locked && menuOpen) {
+    if (navigationDisabled && menuOpen) {
       setMenuOpen(false);
     }
-  }, [locked, menuOpen]);
+  }, [navigationDisabled, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -233,13 +236,14 @@ export function V3Shell({
       className="v3-shell"
       data-v3-mode={mode}
       data-receded={receded ? "true" : "false"}
+      data-battle-room={battleControlsOnly || undefined}
       data-v3-secondary={isSecondaryRoute ? "true" : "false"}
     >
       <header className="v3-topbar">
         <button
           type="button"
           className="v3-brand-btn"
-          disabled={locked}
+          disabled={navigationDisabled}
           onClick={() => onNavigateMode("solve")}
           aria-label="A Perm Solve"
           aria-description="Public beta"
@@ -259,7 +263,7 @@ export function V3Shell({
                 data-mode={id}
                 aria-label={ariaLabel}
                 aria-current={active ? "page" : undefined}
-                disabled={locked}
+                disabled={navigationDisabled}
                 onClick={() => onNavigateMode(id)}
               >
                 <Icon size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -270,12 +274,19 @@ export function V3Shell({
         </nav>
 
         <div className="v3-top-actions">
+          {battleControlsOnly && (
+            <button type="button" className="v3-icon-btn v3-battle-settings"
+              aria-label="Settings" title="Settings" disabled={locked || receded}
+              data-testid="v3-battle-settings" onClick={onOpenSettings}>
+              <Settings size={17} aria-hidden="true" />
+            </button>
+          )}
           {!isSignedIn && authConfigured && (
             <div className="v3-topbar-auth" data-testid="v3-topbar-auth">
               <button
                 type="button"
                 className="v3-topbar-login-btn"
-                disabled={locked}
+                disabled={navigationDisabled}
                 onClick={() => onOpenAuth("login")}
                 aria-haspopup="dialog" data-testid="v3-topbar-login-btn"
               >
@@ -284,7 +295,7 @@ export function V3Shell({
               <button
                 type="button"
                 className="v3-topbar-signup-btn"
-                disabled={locked}
+                disabled={navigationDisabled}
                 onClick={() => onOpenAuth("signup")}
                 aria-haspopup="dialog" data-testid="v3-topbar-signup-btn"
               >
@@ -295,7 +306,7 @@ export function V3Shell({
 
           {signedInId && (
             <NotificationBell key={signedInId + location.pathname} viewer={signedInId}
-              disabled={locked || receded} onSignIn={onSignInForNotifications} />
+              disabled={navigationDisabled || receded} onSignIn={onSignInForNotifications} />
           )}
 
           <div className="v3-account-menu-wrap" ref={menuWrapRef}>
@@ -303,7 +314,7 @@ export function V3Shell({
               ref={triggerRef}
               type="button"
               className="v3-topbar-account-btn"
-              disabled={locked}
+              disabled={navigationDisabled}
               onClick={() => setMenuOpen((prev) => !prev)}
               onKeyDown={handleTriggerKeyDown}
               data-testid="v3-topbar-account-btn"
@@ -352,7 +363,7 @@ export function V3Shell({
               />
             </button>
 
-            {menuOpen && (
+            {menuOpen && !navigationDisabled && (
               <div
                 ref={menuRef}
                 id={menuId}
@@ -454,7 +465,7 @@ export function V3Shell({
               data-mode={id}
               aria-label={ariaLabel}
               aria-current={active ? "page" : undefined}
-              disabled={locked}
+              disabled={navigationDisabled}
               onClick={() => onNavigateMode(id)}
             >
               <Icon size={18} strokeWidth={2.1} aria-hidden="true" />

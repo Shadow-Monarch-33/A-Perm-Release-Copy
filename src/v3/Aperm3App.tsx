@@ -472,7 +472,8 @@ export default function Aperm3App() {
     <LivingCubeProvider>
       <V3Shell
         mode={onSocialProfileRoute ? "me" : mode}
-        receded={activity.hasActiveTimer || battleRoomJoined}
+        receded={activity.hasActiveTimer}
+        battleControlsOnly={battleRoomJoined && mode === "race"}
         isSecondaryRoute={isSecondaryRoute && !onSocialProfileRoute}
         isSocialRoute={onSocialRoute || onSocialProfileRoute}
         locked={activity.isLocked}
@@ -771,7 +772,7 @@ export default function Aperm3App() {
           preferences={preferences}
           update={update}
           showInspectionFootnote={false}
-          onOpenLegal={(section) => {
+          onOpenLegal={battleRoomJoined ? undefined : (section) => {
             setSettingsOpen(false);
             routerNavigate(pathForLegalSection(section));
           }}

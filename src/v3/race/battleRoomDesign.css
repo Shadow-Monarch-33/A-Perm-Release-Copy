@@ -1,0 +1,132 @@
+/* Hydrogen's joined-room layout. Keep the approved Create/Join and live timer separate. */
+.v3-shell[data-battle-room] :is(.v3-topbar, .v3-mobile-nav) button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+.v3-shell[data-battle-room] .v3-topbar .v3-battle-settings {
+  color: var(--v3-ink);
+}
+.v3-race-battle .v3-race-arena-wrap > .battle-page--arena[data-battle-phase="lobby"] {
+  --battle-lobby-width: 1160px;
+  min-height: calc(100dvh - var(--v3-dock-h) - clamp(30px, 5dvh, 64px));
+}
+.v3-race-battle .battle-page--arena[data-battle-phase="lobby"] >
+:is(.battle-room-topbar, .battle-scoreboard, .battle-lobby-stage, .battle-banner) {
+  width: min(100%, var(--battle-lobby-width));
+  margin-inline: auto;
+}
+.v3-race-battle .battle-page--arena[data-battle-phase="lobby"] .battle-room-topbar {
+  min-height: 48px;
+  padding: 6px 10px;
+  border-block-end: 1px solid var(--race-border);
+}
+.v3-race-battle .battle-page--arena[data-battle-phase="lobby"] .battle-scoreboard {
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "you score opponent";
+  gap: clamp(12px, 3vw, 34px);
+  padding: clamp(16px, 4vw, 55px);
+  background: var(--race-recess);
+  border-radius: 16px;
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-player-you { grid-area: you; }
+.v3-race-battle [data-battle-phase="lobby"] .battle-score-center {
+  grid-area: score;
+  gap: 7px;
+  padding: 0;
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-player-opponent { grid-area: opponent; }
+.v3-race-battle [data-battle-phase="lobby"] .battle-player-slot {
+  min-height: clamp(116px, 24dvh, 216px);
+  justify-content: center;
+  padding: clamp(12px, 2.5vw, 27px);
+  gap: 14px;
+  border: 1px solid var(--race-border);
+  border-radius: 12px;
+  background: var(--v3-surface);
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-player-slot[data-open-seat] {
+  border-style: dashed;
+  background: transparent;
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-player-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: clamp(.94rem, 1.8vw, 1.45rem);
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-player-row { max-width: 100%; }
+.v3-race-battle [data-battle-phase="lobby"] .battle-win-pip {
+  width: clamp(15px, 2.8vw, 29px);
+  height: 6px;
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-score-numbers {
+  font-size: clamp(2.4rem, 7dvh, 5.75rem);
+  line-height: .95;
+  letter-spacing: -.04em;
+}
+.v3-race-battle .battle-page--arena[data-battle-phase="lobby"] .battle-lobby-stage {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(13px, 2.5vw, 25px);
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-lobby-controls {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-lobby-controls .battle-field {
+  min-width: 0;
+  width: clamp(145px, 15vw, 210px);
+}
+.v3-race-battle [data-battle-phase="lobby"] .battle-lobby-controls .battle-primary-btn {
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .v3-race-battle .v3-race-arena-wrap > .battle-page--arena[data-battle-phase="lobby"] {
+    min-height: max(0px, calc(100dvh - 48px - var(--v3-mobile-nav-h) - env(safe-area-inset-bottom, 0px) - 32px));
+  }
+  .v3-race-battle .battle-page--arena[data-battle-phase="lobby"] .battle-scoreboard {
+    align-content: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "score score" "you opponent";
+    padding: 12px;
+    gap: 10px;
+  }
+  .v3-race-battle [data-battle-phase="lobby"] .battle-player-slot {
+    min-height: 96px;
+    padding: 9px;
+    gap: 6px;
+  }
+  .v3-race-battle .battle-page--arena[data-battle-phase="lobby"] .battle-lobby-stage {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .v3-race-battle [data-battle-phase="lobby"] .battle-lobby-controls .battle-field { flex: 1; width: auto; }
+  .v3-race-battle [data-battle-phase="lobby"] .battle-lobby-controls .battle-primary-btn { min-height: 44px; }
+  .v3-shell[data-battle-room] .v3-topbar .v3-battle-settings { width: 38px; min-width: 38px; }
+}
+
+/* Preserve the account control itself at narrow widths; its label stays accessible. */
+@media (max-width: 1023px) {
+  .v3-shell[data-battle-room] .v3-topbar :is(.v3-topbar-account-label, .v3-topbar-chevron) {
+    display: none;
+  }
+  .v3-shell[data-battle-room] .v3-topbar .v3-topbar-account-btn {
+    min-width: 36px;
+    padding-inline: 7px;
+    justify-content: center;
+  }
+}
+@media (max-width: 480px) {
+  .v3-shell[data-battle-room] .v3-topbar :is(.v3-topbar-login-btn, .v3-topbar-signup-btn) {
+    padding-inline: 6px;
+    font-size: .75rem;
+  }
+  .v3-shell[data-battle-room] .v3-topbar .v3-top-actions { gap: 3px; }
+}

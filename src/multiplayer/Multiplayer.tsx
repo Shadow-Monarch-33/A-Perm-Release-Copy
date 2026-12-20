@@ -1042,6 +1042,7 @@ export default function Multiplayer({
   return (
     <section
       className="battle-page battle-room-page battle-page--arena"
+      data-battle-phase={roomState.phase}
       aria-label="Battle Room"
     >
       <header className="battle-room-topbar">
@@ -1122,7 +1123,7 @@ export default function Multiplayer({
 
       {/* Compact Secondary Scoreboard */}
       <div className="battle-scoreboard" data-testid="mp-scoreboard">
-        <div className="battle-player-slot">
+        <div className="battle-player-slot battle-player-you">
           <div className="battle-player-row">
             <span className="battle-player-name">
               {you?.nickname ?? creds.nickname}
@@ -1155,7 +1156,7 @@ export default function Multiplayer({
           </div>
         </div>
 
-        <div className="battle-player-slot battle-player-opponent">
+        <div className="battle-player-slot battle-player-opponent" data-open-seat={!opponent || undefined}>
           <div className="battle-player-row">
             <span className="battle-player-name">
               {opponent ? opponent.nickname : "Waiting for opponent…"}

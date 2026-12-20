@@ -110,8 +110,16 @@ test("Battle uses the whole Solve overlay for keyboard and touch inspection, the
   const guest = await phone.newPage();
 
   async function enableInspection(page: Page) {
-    await page.goto("/#/profile");
-    await page.getByTestId("v3-profile-settings-btn").click();
+    const roomSettings = page.getByTestId("v3-battle-settings");
+    await expect(roomSettings).toBeVisible();
+    await expect(roomSettings).toBeEnabled();
+    const controls = page.locator(".v3-topbar button").filter({ visible: true });
+    for (const control of await controls.all()) {
+      if (await control.getAttribute("data-testid") !== "v3-battle-settings") {
+        await expect(control).toBeDisabled();
+      }
+    }
+    await roomSettings.click();
     const settings = page.getByRole("dialog", { name: "Settings" });
     const inspection = settings.getByRole("switch", { name: "Inspection enabled", exact: true });
     if ((await inspection.getAttribute("aria-checked")) !== "true") await inspection.click();
@@ -138,7 +146,6 @@ test("Battle uses the whole Solve overlay for keyboard and touch inspection, the
   }
 
   try {
-    await Promise.all([enableInspection(host), enableInspection(guest)]);
     await host.goto("/#/race/battle");
     await host.getByTestId("mp-create-btn").click();
     const room = host.getByTestId("mp-room-code");
@@ -147,6 +154,17 @@ test("Battle uses the whole Solve overlay for keyboard and touch inspection, the
     expect(code).toBeDefined();
     await guest.goto(`/#/race/battle/${code}`);
     await guest.getByTestId("mp-join-btn").click();
+    await expect(guest.getByTestId("mp-lobby-stage")).toBeVisible();
+    await expect(host.getByTestId("mp-lobby-stage")).toContainText("Ready to Battle");
+    const score = await host.getByTestId("mp-scoreboard").boundingBox();
+    const dock = await host.getByTestId("mp-lobby-stage").boundingBox();
+    expect(score!.height).toBeGreaterThan(390);
+    expect(dock!.y + dock!.height).toBeGreaterThan(810);
+    expect(dock!.y + dock!.height).toBeLessThanOrEqual(900);
+    expect(await guest.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await host.screenshot({ path: info.outputPath("battle-room-desktop.png") });
+    await guest.screenshot({ path: info.outputPath("battle-room-phone.png") });
+    await Promise.all([enableInspection(host), enableInspection(guest)]);
     await host.getByTestId("mp-start-match-btn").click();
     await expect(host.getByTestId("mp-solving-stage")).toBeVisible();
     await expect(guest.getByTestId("mp-solving-stage")).toBeVisible();
