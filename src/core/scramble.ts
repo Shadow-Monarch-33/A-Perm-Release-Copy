@@ -1,4 +1,5 @@
 import { randomScrambleForEvent } from "cubing/scramble";
+import { normalize222Scramble } from "./scramble222";
 import type { EventId } from "./events";
 import {
   consumeOfficialScramble,
@@ -20,7 +21,12 @@ export async function generateScramble(eventId: EventId = "333"): Promise<string
   if (official) {
     return official;
   }
-  return (await randomScrambleForEvent(eventId)).toString();
+  return generatePracticeScramble(eventId);
+}
+
+export async function generatePracticeScramble(eventId: EventId): Promise<string> {
+  const scramble = (await randomScrambleForEvent(eventId)).toString();
+  return eventId === "222" ? normalize222Scramble(scramble) : scramble;
 }
 
 // Only the newest async request for the active event may publish its result.

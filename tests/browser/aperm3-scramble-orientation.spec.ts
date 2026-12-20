@@ -102,3 +102,18 @@ test("a real two-player Battle displays the white-up, green-front scramble on de
     await server?.close();
   }
 });
+
+test("Solve 2×2 uses only R, U and F for every new scramble", async ({ page }) => {
+  await page.goto("/#/solve");
+  await page.getByRole("button", { name: /^Select puzzle/ }).click();
+  await page.getByRole("option", { name: "2×2×2", exact: true }).click();
+  const notation = page.getByTestId("v3-scramble-text");
+  const allowed = /^(?:[RUF][2']?(?:\s+|$)){2,}$/;
+  await expect(notation).toHaveText(allowed, { timeout: 20_000 });
+  for (let i = 0; i < 5; i++) {
+    const previous = await notation.innerText();
+    await page.getByRole("button", { name: "New scramble" }).click();
+    await expect(notation).not.toHaveText(previous);
+    await expect(notation).toHaveText(allowed);
+  }
+});

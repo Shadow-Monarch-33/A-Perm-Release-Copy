@@ -35,7 +35,7 @@ export const WCA_SCRAMBLE_AUDIT: Record<EventId, WcaScrambleAuditInfo> = {
     minSolutionLength: 4,
     notation: "U, R, F with optional ' or 2 modifiers (fixed orientation)",
     specification: "Random state with optimal solver. WCA regulations require minimum solution length of at least 4 moves to avoid trivial cases.",
-    clientGenerator: "cubing.js · randomScrambleForEvent('222')",
+    clientGenerator: "cubing.js · randomScrambleForEvent('222'), normalized to U/R/F",
     officialGenerator: "TNoodle-WCA · 2x2x2 solver",
     complianceNotes: "Generated using optimal random-state solver with 3-generator (U, R, F) notation conforming to WCA Article 4.",
   },
