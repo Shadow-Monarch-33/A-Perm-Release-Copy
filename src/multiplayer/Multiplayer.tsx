@@ -834,7 +834,7 @@ export default function Multiplayer({
   if (!roomState || !creds) {
     const backendUnavailable = !apiBaseUrl || !isOnline;
     return (
-      <section className="battle-page" aria-label="Battle">
+      <section className="battle-page battle-page--lobby" aria-label="Battle">
         <header className="battle-header">
           <div className="battle-header-main">
             <div className="battle-title-row">
@@ -842,7 +842,7 @@ export default function Multiplayer({
               <h1>Battle</h1>
             </div>
             <p className="battle-subtitle">
-              1v1 Best-of-Five head-to-head solves with shared scrambles and independent timing.
+              Best of 5 · same scrambles, separate timers
             </p>
           </div>
           <div className="battle-tabs" role="tablist" aria-label="Battle sections">
@@ -920,15 +920,15 @@ export default function Multiplayer({
                   type="button"
                   className="battle-secondary-btn battle-reroll-btn"
                   onClick={() => setNickname(generateCubingHandle())}
+                  aria-label="Random handle"
                   data-testid="mp-reroll-handle-btn"
                 >
                   <RefreshCw size={14} />
-                  <span>Random handle</span>
+                  <span>Reroll</span>
                 </button>
               </div>
               <p className="battle-nickname-hint">
-                Prefer a pseudonymous handle — do not enter your real name, email,
-                phone number, or social handle.
+                Use a nickname, not real names or contact details.
               </p>
             </div>
 
@@ -936,7 +936,7 @@ export default function Multiplayer({
               <form className="battle-entry-panel" onSubmit={handleCreateRoom}>
                 <div className="battle-panel-head">
                   <h2>Create Battle</h2>
-                  <p>Start a private Best-of-Five room and invite a friend.</p>
+                  <p>Create a room and share its invite.</p>
                 </div>
                 <label className="battle-field">
                   <span className="battle-field-label">Puzzle</span>
@@ -967,7 +967,7 @@ export default function Multiplayer({
               <form className="battle-entry-panel" onSubmit={handleJoinRoom}>
                 <div className="battle-panel-head">
                   <h2>Join Battle</h2>
-                  <p>Enter a 6-character battle code or open an invite link.</p>
+                  <p>Use a 6-character code or an invite link.</p>
                 </div>
                 <label className="battle-field">
                   <span className="battle-field-label">Battle Code</span>

@@ -1,0 +1,57 @@
+/* Hydrogen’s Battle lobby. Active rooms and other Race tabs keep their layout. */
+.v3-race-page .battle-page--lobby .battle-nickname-bar,
+.v3-race-page .battle-page--lobby .battle-entry-panel:last-child {
+  background: var(--race-recess);
+}
+
+@media (min-width: 768px) {
+.v3-race-page .battle-page--lobby {
+  --race-workbench-pad: clamp(12px, 2vw, 24px);
+  --race-workbench-cut: 10px;
+}
+.v3-race-page .battle-page--lobby > .battle-header {
+  padding-block-end: 12px;
+  border-bottom: 1px solid var(--race-border);
+  gap: 8px 16px;
+}
+.v3-race-page .battle-page--lobby .battle-title-row h1 {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+.v3-race-page .battle-page--lobby .battle-subtitle {
+  color: var(--race-copy);
+  font-size: .875rem;
+}
+.v3-race-page .battle-page--lobby .battle-nickname-bar {
+  padding: 10px 14px;
+  border-radius: var(--race-workbench-cut);
+  background: var(--race-recess);
+}
+.v3-race-page .battle-page--lobby .battle-nickname-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.v3-race-page .battle-page--lobby .battle-nickname-field {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.v3-race-page .battle-page--lobby .battle-nickname-hint { font-size: .75rem; }
+.v3-race-page .battle-page--lobby .battle-entry-grid {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+.v3-race-page .battle-page--lobby .battle-entry-panel {
+  gap: 16px;
+  padding: var(--race-workbench-pad);
+  border-radius: var(--race-workbench-cut);
+}
+.v3-race-page .battle-page--lobby .battle-entry-panel:last-child { background: var(--race-recess); }
+.v3-race-page .battle-page--lobby .battle-panel-head h2 { font-size: clamp(1.05rem, 1.6vw, 1.35rem); }
+.v3-race-page .battle-page--lobby .battle-entry-panel > button[type="submit"] { margin-top: auto; }
+.v3-race-page .battle-page--lobby .battle-code-input { letter-spacing: .16em; font-family: var(--v3-font-mono); }
+
+}

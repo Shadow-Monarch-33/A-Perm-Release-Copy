@@ -7,18 +7,12 @@ import type { Preferences } from "../../data/preferences";
 import type { SolvingSession } from "../../data/sessions";
 import type { Solve } from "../../data/solves";
 import type { PublicSolve } from "../../challenges/communityApi";
+import Multiplayer from "../../multiplayer/Multiplayer";
 import { ChallengesLoader } from "../../challenges/ChallengesLoader";
 import { RaceExchange, RaceFriendAction } from "./RaceExchange";
 import "./raceWorkbench.css";
 import "./raceDesign.css";
-
-const Multiplayer = lazy(() =>
-  import("../../multiplayer/Multiplayer").catch(() => ({
-    default: () => (
-      <p role="alert">Live Battle could not load. Reload to try again.</p>
-    ),
-  })),
-);
+import "./battleLobbyDesign.css";
 
 const GhostRace = lazy(() =>
   import("../../challenges/GhostRace").catch(() => ({
@@ -305,16 +299,14 @@ export function RaceView({
 
       {liveVisited && (
         <div hidden={view !== "battle"} className="v3-race-arena-wrap">
-          <Suspense fallback={<p role="status">Loading Live Battle…</p>}>
-            <Multiplayer
-              preferences={preferences}
-              initialRoomCode={roomCode}
-              isVisible={visible && view === "battle"}
-              onClearRoomParam={onClearRoomParam}
-              onActiveChange={onRaceTimerActive}
-              onRoomActiveChange={onRoomJoinedChange}
-            />
-          </Suspense>
+          <Multiplayer
+            preferences={preferences}
+            initialRoomCode={roomCode}
+            isVisible={visible && view === "battle"}
+            onClearRoomParam={onClearRoomParam}
+            onActiveChange={onRaceTimerActive}
+            onRoomActiveChange={onRoomJoinedChange}
+          />
         </div>
       )}
 
