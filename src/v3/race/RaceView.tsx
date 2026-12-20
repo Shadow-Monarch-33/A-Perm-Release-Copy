@@ -163,20 +163,6 @@ export function RaceView({
     }
   }
 
-  const backToHub = (
-    <button
-      type="button"
-      className="v3-link-btn v3-back-btn"
-      aria-label="Race Hub"
-      title="Back to Race Hub"
-      data-testid="v3-race-back-hub"
-      onClick={() => navigate("/race")}
-    >
-      <ArrowLeft size={15} />
-      <span>Race Hub</span>
-    </button>
-  );
-
   return (
     <section
       className={`v3-stage-container v3-race-page ${view === "battle" ? "v3-race-battle" : ""}`}
@@ -191,9 +177,19 @@ export function RaceView({
         </header>
       )}
 
-      {view !== "hub" && view !== "battle" && !roomJoined && !raceActive && (
+      {view !== "hub" && !roomJoined && !raceActive && (
         <div className="v3-race-subnav">
-          {backToHub}
+          <button
+            type="button"
+            className="v3-link-btn v3-back-btn"
+            aria-label="Race Hub"
+            title="Back to Race Hub"
+            data-testid="v3-race-back-hub"
+            onClick={() => navigate("/race")}
+          >
+            <ArrowLeft size={15} />
+            <span>Race Hub</span>
+          </button>
 
           <div className="v3-pill-row" role="navigation" aria-label="Switch race mode">
             {(
@@ -312,7 +308,6 @@ export function RaceView({
           <Suspense fallback={<p role="status">Loading Live Battle…</p>}>
             <Multiplayer
               preferences={preferences}
-              backToHub={backToHub}
               initialRoomCode={roomCode}
               isVisible={visible && view === "battle"}
               onClearRoomParam={onClearRoomParam}

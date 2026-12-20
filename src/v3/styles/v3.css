@@ -5559,6 +5559,42 @@
     font-size: 12px;
   }
 
+  .v3-race-page .battle-nickname-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .v3-race-page .battle-reroll-btn {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+
+  .v3-race-page .battle-entry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .v3-race-page :is(.battle-entry-panel, .battle-nickname-bar) {
+    min-width: 0;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .v3-race-page .battle-panel-head h2 {
+    font-size: 15px;
+  }
+
+  .v3-race-page :is(.battle-panel-head p, .battle-subtitle) {
+    display: none;
+  }
+
+  .v3-race-page .battle-entry-panel :is(.battle-primary-btn, .battle-secondary-btn),
+  .v3-race-page .battle-page .battle-input {
+    min-width: 0;
+    padding-inline: 6px;
+  }
+
   .v3-race-page :is(.daily-hero, .challenge-composer, .ghost-panel) {
     padding: 10px;
     gap: 8px;

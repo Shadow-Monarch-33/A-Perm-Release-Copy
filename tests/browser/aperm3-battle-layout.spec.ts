@@ -71,65 +71,32 @@ test("joined Battle uses the Solve inset and keeps the timer centered before and
   }
 });
 
-for (const [width, height] of [[1440, 900], [390, 844], [320, 720]]) {
-  test(`Battle lobby fits at ${width}×${height}`, async ({ page }, info) => {
-    await page.setViewportSize({ width, height });
-    await page.emulateMedia({ colorScheme: width === 1440 ? "dark" : "light" });
+test("Battle lobby gives the sidebar and entry controls room without mobile overflow", async ({ page }, info) => {
+  for (const width of [320, 390, 1440, 2048]) {
+    await page.setViewportSize({ width, height: 850 });
     await page.goto("/#/race/battle");
-    const host = page.getByRole("form", { name: "Host a battle" });
-    const guest = page.getByRole("form", { name: "Join a battle" });
-    const create = host.getByTestId("mp-create-btn");
-    const join = guest.getByTestId("mp-join-btn");
-    await expect(page.getByText("Shared scramble")).toBeVisible();
-    await expect(page.getByText("First to 3")).toBeVisible();
-    await expect(page.getByRole("button", { name: "History" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Random handle" })).toBeVisible();
-    await expect(join).toBeInViewport({ ratio: 1 });
-    await page.evaluate(() => document.fonts.ready);
-    const [left, right, primary, secondary] = await Promise.all(
-      [host, guest, create, join].map(control => control.boundingBox()),
-    );
-    const dock = await page.locator(".v3-mobile-nav").boundingBox();
-    expect(secondary!.y + secondary!.height).toBeLessThanOrEqual(dock?.y ?? height);
-    expect(await page.locator(".v3-main").evaluate(main => main.scrollWidth <= main.clientWidth)).toBe(true);
+    const nav = page.getByRole("navigation", { name: "Switch race mode" });
+    const create = page.getByTestId("mp-create-btn");
+    const join = page.getByTestId("mp-join-btn");
+    await expect(create).toBeVisible();
+    await expect(join).toBeVisible();
+    const navBox = await nav.boundingBox();
+    expect(navBox).not.toBeNull();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    for (const pane of [left!, right!]) {
-      expect(pane.x).toBeGreaterThanOrEqual(0);
-      expect(pane.x + pane.width).toBeLessThanOrEqual(width);
-    }
-    if (width === 1440) {
-      expect(left!.width).toBeGreaterThan(right!.width * 1.25);
-      expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x + 1);
-      expect(primary!.y + primary!.height).toBeCloseTo(secondary!.y + secondary!.height, 0);
-      expect(primary!.y + primary!.height).toBeGreaterThan(height * .7);
-    } else {
-      expect(right!.y).toBeGreaterThanOrEqual(left!.y + left!.height - 1);
-      expect(left!.width).toBeCloseTo(right!.width, 0);
-      expect(left!.width).toBeGreaterThan(width * .8);
+    if (width >= 1440) {
+      expect(navBox!.width).toBeGreaterThan(250);
+      const entry = (await page.getByRole("region", { name: "Battle", exact: true }).boundingBox())!;
+      expect(Math.abs(navBox!.y + navBox!.height - (entry.y + entry.height))).toBeLessThan(3);
+      expect(navBox!.height).toBeGreaterThan(260);
+      expect((await create.boundingBox())!.x).toBeGreaterThan(navBox!.x + navBox!.width);
+      const heights = await nav.getByRole("button").evaluateAll((buttons) =>
+        buttons.map((button) => button.getBoundingClientRect().height),
+      );
+      expect(heights).toHaveLength(4);
+      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(2);
     }
     await page.screenshot({ path: info.outputPath(`battle-lobby-${width}.png`) });
-  });
-}
-
-test("Battle validates incomplete codes after editing and keeps the draft across History", async ({ page }) => {
-  await page.goto("/#/race/battle");
-  const code = page.getByRole("textbox", { name: "6-character code" });
-  const handle = page.getByRole("textbox", { name: "Your handle" });
-  await handle.fill("Test Cuber");
-  await code.fill("a-b2");
-  await expect(code).toHaveValue("AB2");
-  await expect(code).toHaveAttribute("aria-invalid", "false");
-  await code.press("Tab");
-  await expect(code).toHaveAttribute("aria-invalid", "true");
-  await expect(code).toHaveAccessibleDescription("Enter 6 letters or digits.");
-  await code.fill("i0o1z9");
-  await expect(code).toHaveValue("I0O1Z9");
-  await expect(code).toHaveAttribute("aria-invalid", "false");
-  await page.getByTestId("battle-tab-history").click();
-  await expect(code).toBeHidden();
-  await page.getByRole("button", { name: "Lobby", exact: true }).click();
-  await expect(handle).toHaveValue("Test Cuber");
-  await expect(code).toHaveValue("I0O1Z9");
+  }
 });
 
 test("Battle uses the whole Solve overlay for keyboard and touch inspection, then restores room controls", async ({ browser }, info) => {

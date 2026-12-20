@@ -2,12 +2,12 @@ import { ChoiceOption, ChoiceSelect } from "../components/ui/ChoiceSelect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./battle.css";
 import {
-  ArrowLeft,
   Check,
   Copy,
   History as HistoryIcon,
   LogOut,
   RefreshCw,
+  Swords,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -50,7 +50,6 @@ import type {
 
 export default function Multiplayer({
   preferences,
-  backToHub,
   initialRoomCode,
   isVisible = true,
   onClearRoomParam,
@@ -58,7 +57,6 @@ export default function Multiplayer({
   onRoomActiveChange,
 }: {
   preferences: Preferences;
-  backToHub?: React.ReactNode;
   initialRoomCode?: string | null;
   isVisible?: boolean;
   onClearRoomParam?: () => void;
@@ -78,10 +76,7 @@ export default function Multiplayer({
   const [joinCode, setJoinCode] = useState(
     () => initialRoomCode?.toUpperCase() ?? "",
   );
-  const [pendingAction, setPendingAction] = useState<"create" | "join" | null>(null);
-  const [codeError, setCodeError] = useState(false);
-  const codeInput = useRef<HTMLInputElement>(null);
-  const handleInput = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [roomError, setRoomError] = useState<string | null>(null);
   const [creds, setCreds] = useState<RoomCredentials | null>(null);
@@ -166,7 +161,6 @@ export default function Multiplayer({
   useEffect(() => {
     if (initialRoomCode) {
       setJoinCode(initialRoomCode.toUpperCase());
-      setCodeError(false);
       setViewTab("battle");
     }
   }, [initialRoomCode]);
@@ -498,11 +492,10 @@ export default function Multiplayer({
     setFormError(null);
     const trimmed = nickname.trim();
     if (!trimmed) {
-      handleInput.current?.focus();
-      setFormError("Enter a handle before creating a battle.");
+      setFormError("Enter a nickname before creating a battle.");
       return;
     }
-    setPendingAction("create");
+    setBusy(true);
     try {
       saveNickname(trimmed);
       const res = await createRoomHttp(trimmed, selectedEvent);
@@ -523,7 +516,7 @@ export default function Multiplayer({
           : "Could not create battle.",
       );
     } finally {
-      setPendingAction(null);
+      setBusy(false);
     }
   };
 
@@ -533,16 +526,14 @@ export default function Multiplayer({
     const trimmed = nickname.trim();
     const cleanCode = joinCode.trim().toUpperCase();
     if (!trimmed) {
-      handleInput.current?.focus();
-      setFormError("Enter a handle before joining a battle.");
+      setFormError("Enter a nickname before joining a battle.");
       return;
     }
     if (!/^[A-Z0-9]{6}$/.test(cleanCode)) {
-      setCodeError(true);
-      codeInput.current?.focus();
+      setFormError("Enter a valid 6-character room code.");
       return;
     }
-    setPendingAction("join");
+    setBusy(true);
     try {
       saveNickname(trimmed);
       const existing = loadCredentials(cleanCode);
@@ -568,7 +559,7 @@ export default function Multiplayer({
           : "Could not join battle.",
       );
     } finally {
-      setPendingAction(null);
+      setBusy(false);
     }
   };
 
@@ -845,31 +836,44 @@ export default function Multiplayer({
     return (
       <section className="battle-page" aria-label="Battle">
         <header className="battle-header">
-          <div className="battle-title-row">
-            {backToHub}
-            <h1>{viewTab === "battle" ? "Battle" : "Battle history"}</h1>
+          <div className="battle-header-main">
+            <div className="battle-title-row">
+              <Swords size={20} strokeWidth={1.75} aria-hidden="true" />
+              <h1>Battle</h1>
+            </div>
+            <p className="battle-subtitle">
+              1v1 Best-of-Five head-to-head solves with shared scrambles and independent timing.
+            </p>
           </div>
-          <button
-            type="button"
-            className="battle-tab"
-            onClick={() => setViewTab(viewTab === "battle" ? "history" : "battle")}
-            data-testid={viewTab === "battle" ? "battle-tab-history" : "battle-tab-play"}
-          >
-            {viewTab === "battle" ? (
-              <>
-                <HistoryIcon size={16} aria-hidden="true" />
-                History
-                {battleHistory.length > 0 && (
-                  <span className="battle-tab-count tabular-nums">{battleHistory.length}</span>
-                )}
-              </>
-            ) : (
-              <>
-                <ArrowLeft size={16} aria-hidden="true" />
-                Lobby
-              </>
-            )}
-          </button>
+          <div className="battle-tabs" role="tablist" aria-label="Battle sections">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewTab === "battle"}
+              className={`battle-tab ${viewTab === "battle" ? "active" : ""}`}
+              onClick={() => setViewTab("battle")}
+              data-testid="battle-tab-play"
+            >
+              <Swords size={14} />
+              <span>Battle</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewTab === "history"}
+              className={`battle-tab ${viewTab === "history" ? "active" : ""}`}
+              onClick={() => setViewTab("history")}
+              data-testid="battle-tab-history"
+            >
+              <HistoryIcon size={14} />
+              <span>History</span>
+              {battleHistory.length > 0 && (
+                <span className="battle-tab-count tabular-nums">
+                  {battleHistory.length}
+                </span>
+              )}
+            </button>
+          </div>
         </header>
 
         {viewTab === "history" ? (
@@ -898,45 +902,41 @@ export default function Multiplayer({
               </div>
             )}
 
-            <div className="battle-setup">
-              <div className="battle-format">
-                <strong>1v1</strong>
-                <span>Shared scramble</span>
-                <span>First to 3</span>
-              </div>
-              <div className="battle-identity">
-                <label htmlFor="battle-handle">Your handle</label>
-                <input
-                  id="battle-handle"
-                  ref={handleInput}
-                  type="text"
-                  className="battle-input"
-                  maxLength={24}
-                  placeholder="Choose a handle"
-                  aria-describedby="battle-privacy"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  data-testid="mp-nickname-input"
-                />
+            <div className="battle-nickname-bar">
+              <div className="battle-nickname-row">
+                <label className="battle-field battle-nickname-field">
+                  <span className="battle-field-label">Your Handle</span>
+                  <input
+                    type="text"
+                    className="battle-input"
+                    maxLength={24}
+                    placeholder="Enter pseudonymous handle"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    data-testid="mp-nickname-input"
+                  />
+                </label>
                 <button
                   type="button"
-                  className="battle-ghost-btn"
-                  aria-label="Random handle"
-                  title="Random handle"
+                  className="battle-secondary-btn battle-reroll-btn"
                   onClick={() => setNickname(generateCubingHandle())}
                   data-testid="mp-reroll-handle-btn"
                 >
-                  <RefreshCw size={16} aria-hidden="true" />
+                  <RefreshCw size={14} />
+                  <span>Random handle</span>
                 </button>
-                <small id="battle-privacy">Do not enter your real name, email, phone number, or social handle.</small>
               </div>
+              <p className="battle-nickname-hint">
+                Prefer a pseudonymous handle — do not enter your real name, email,
+                phone number, or social handle.
+              </p>
             </div>
 
             <div className="battle-entry-grid">
-              <form className="battle-host" aria-labelledby="battle-host-title" onSubmit={handleCreateRoom}>
+              <form className="battle-entry-panel" onSubmit={handleCreateRoom}>
                 <div className="battle-panel-head">
-                  <h2 id="battle-host-title">Host a battle</h2>
-                  <p>Choose a puzzle, then share your private invite link.</p>
+                  <h2>Create Battle</h2>
+                  <p>Start a private Best-of-Five room and invite a friend.</p>
                 </div>
                 <label className="battle-field">
                   <span className="battle-field-label">Puzzle</span>
@@ -957,53 +957,41 @@ export default function Multiplayer({
                 <button
                   type="submit"
                   className="battle-primary-btn"
-                  disabled={pendingAction !== null || !apiBaseUrl}
+                  disabled={busy || !apiBaseUrl}
                   data-testid="mp-create-btn"
                 >
-                  {pendingAction === "create" ? "Creating…" : "Create Battle"}
+                  {busy ? "Creating…" : "Create Battle"}
                 </button>
               </form>
 
-              <form className="battle-join" aria-labelledby="battle-join-title" onSubmit={handleJoinRoom}>
+              <form className="battle-entry-panel" onSubmit={handleJoinRoom}>
                 <div className="battle-panel-head">
-                  <h2 id="battle-join-title">Join a battle</h2>
-                  <p>Use the host’s code or open their invite link.</p>
+                  <h2>Join Battle</h2>
+                  <p>Enter a 6-character battle code or open an invite link.</p>
                 </div>
                 <label className="battle-field">
-                  <span className="battle-code-caption">
-                    <span className="battle-field-label">6-character code</span>
-                    {codeError && (
-                      <span id="battle-code-error" role="alert">Enter 6 letters or digits.</span>
-                    )}
-                  </span>
+                  <span className="battle-field-label">Battle Code</span>
                   <input
                     type="text"
                     className="battle-input battle-code-input"
                     maxLength={6}
-                    ref={codeInput}
                     placeholder="ABC123"
-                    autoComplete="off"
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    aria-label="6-character code"
-                    aria-invalid={codeError}
-                    aria-describedby={codeError ? "battle-code-error" : undefined}
-                    onBlur={() => setCodeError(joinCode.length > 0 && joinCode.length < 6)}
                     value={joinCode}
-                    onChange={(e) => {
-                      setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
-                      setCodeError(false);
-                    }}
+                    onChange={(e) =>
+                      setJoinCode(
+                        e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
+                      )
+                    }
                     data-testid="mp-join-code-input"
                   />
                 </label>
                 <button
                   type="submit"
                   className="battle-secondary-btn"
-                  disabled={pendingAction !== null || !apiBaseUrl}
+                  disabled={busy || !apiBaseUrl}
                   data-testid="mp-join-btn"
                 >
-                  {pendingAction === "join" ? "Joining…" : "Join Battle"}
+                  {busy ? "Joining…" : "Join Battle"}
                 </button>
               </form>
             </div>
