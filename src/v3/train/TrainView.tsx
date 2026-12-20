@@ -132,6 +132,12 @@ function formatPracticePillLabel(id: string, fallback: string): string {
 }
 
 const EMPTY_EXEC_CASES: ExecutionCase[] = [];
+// Keep unpublished sets out of Train until their lessons are ready.
+const trainExecutionFamilies = executionFamilies.filter((family) => family !== "cmll" && family !== "coll");
+
+function hasTrainExecutionFamily(family: string | null): family is typeof trainExecutionFamilies[number] {
+  return trainExecutionFamilies.some((enabled) => enabled === family);
+}
 
 const TRAIN_TABS = [
   { id: "recognition", label: "Recognition", Icon: ScanLine },
@@ -240,8 +246,8 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     return () => window.removeEventListener("beforeunload", preventDiscard);
   }, [hasUnsavedTrainWork]);
   const [execFamily, setExecFamily] = useState<string>(() =>
-    executionFamilies.some((f) => f === requestedExecFamily)
-      ? requestedExecFamily!
+    hasTrainExecutionFamily(requestedExecFamily)
+      ? requestedExecFamily
       : "oll",
   );
   const [loadedExecCases, setExecCasesList] = useState<ExecutionCase[]>([]);
@@ -250,19 +256,22 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
   const [execError, setExecError] = useState(false);
   const [execReloadTick, setExecReloadTick] = useState(0);
   const [selectedExecCaseId, setSelectedExecCaseId] = useState<string>(
-    () => requestedExecCase ?? "",
+    () => requestedExecFamily && !hasTrainExecutionFamily(requestedExecFamily) ? "" : requestedExecCase ?? "",
   );
-  const importedCmllCase = execFamily === "cmll" && selectedExecCaseId.startsWith("import-logiqx-cmll-")
-    ? selectedExecCaseId : undefined;
   const [preparedExercise, setExercise] = useState<Exercise | null>(null);
   const [exerciseError, setExerciseError] = useState(false);
 
   useEffect(() => {
-    if (requestedExecFamily && executionFamilies.some((f) => f === requestedExecFamily)) {
-      setExecFamily(requestedExecFamily);
-    }
-    if (requestedExecFamily || requestedExecCase) {
-      setSelectedExecCaseId(requestedExecCase ?? "");
+    if (requestedExecFamily) {
+      if (hasTrainExecutionFamily(requestedExecFamily)) {
+        setExecFamily(requestedExecFamily);
+        setSelectedExecCaseId(requestedExecCase ?? "");
+      } else {
+        setExecFamily("oll");
+        setSelectedExecCaseId("");
+      }
+    } else if (requestedExecCase) {
+      setSelectedExecCaseId(requestedExecCase);
     }
   }, [requestedExecFamily, requestedExecCase]);
 
@@ -547,7 +556,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     setExecCasesList([]);
     setExercise(null);
 
-    void executionCases(execFamily, importedCmllCase)
+    void executionCases(execFamily)
       .then((rows) => {
         if (stale) return;
         setExecCasesList(rows);
@@ -562,7 +571,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
     return () => {
       stale = true;
     };
-  }, [routeMode, execFamily, importedCmllCase, execReloadTick]);
+  }, [routeMode, execFamily, execReloadTick]);
 
   const activeExecCase = useMemo(
     () => selectedExecCaseId ? execCasesList.find((c) => c.id === selectedExecCaseId) : execCasesList[0],
@@ -737,7 +746,7 @@ function TrainDrill({ visible, settingsOpen, preferences, onExecutionTimerActive
               <div className="v3-train-filter-group">
                 <span className="v3-group-label">Family</span>
                 <div className="v3-pill-row" role="group" aria-label="Execution family">
-                  {executionFamilies.map((fam) => (
+                  {trainExecutionFamilies.map((fam) => (
                     <button
                       key={fam}
                       type="button"

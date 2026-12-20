@@ -107,3 +107,15 @@ test("Recognition colors use the actual OLL facelets, preserving two-look focus 
   await expect(tiles).toHaveCount(21);
   await expect(diagram.locator('[fill*="--train-sticker"]')).toHaveCount(0);
 });
+
+test("unpublished CMLL and COLL sets are unavailable in Train Execution", async ({ page }) => {
+  for (const family of ["cmll", "coll"]) {
+    await page.goto(`/#/train/execution?family=${family}&case=old-case`);
+    await expect(page.getByTestId("v3-exec-family-oll")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("v3-exec-family-pll")).toBeVisible();
+    await expect(page.getByTestId("v3-exec-family-f2l")).toBeVisible();
+    await expect(page.getByTestId("v3-exec-case-select")).toBeVisible();
+    await expect(page.getByTestId("v3-exec-family-cmll")).toHaveCount(0);
+    await expect(page.getByTestId("v3-exec-family-coll")).toHaveCount(0);
+  }
+});
