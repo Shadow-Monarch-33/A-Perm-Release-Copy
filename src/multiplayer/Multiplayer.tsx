@@ -5,8 +5,6 @@ import { useOptionalAccount } from "../accounts/AccountProvider";
 import { useAccountIdentity } from "../v3/me/accountUsername";
 import { BattleIdentityError, claimedBattleUsername, requireBattleUsername } from "./battleIdentity";
 import {
-  Check,
-  Copy,
   History as HistoryIcon,
   LogOut,
   RefreshCw,
@@ -28,6 +26,7 @@ import {
 import type { PendingBattleSolve } from "./RaceTimer";
 import { BattleArena } from "./components/BattleArena";
 import { BattleHistory } from "./components/BattleHistory";
+import { BattleRoomInvite } from "./components/BattleRoomInvite";
 import { BattleLobby } from "./components/BattleLobby";
 import { BattleResults } from "./components/BattleResults";
 import { getOpponentActivityText } from "./components/battleDisplay";
@@ -1104,15 +1103,8 @@ export default function Multiplayer({
             <span>Battle</span>
             <strong>{roomState.roomCode}</strong>
           </div>
-          <button
-            type="button"
-            className="battle-icon-btn"
-            onClick={handleCopyInvite}
-            data-testid="mp-copy-invite"
-          >
-            {copiedInvite ? <Check size={14} /> : <Copy size={14} />}
-            <span>{copiedInvite ? "Copied" : "Invite"}</span>
-          </button>
+          <BattleRoomInvite room={creds} allowFriends={isHost && roomState.phase === "lobby" && roomState.players.length === 1}
+            copied={copiedInvite} onCopy={() => void handleCopyInvite()} />
           <span className="battle-event-pill">{puzzle.name}</span>
         </div>
         <div className="battle-room-actions">

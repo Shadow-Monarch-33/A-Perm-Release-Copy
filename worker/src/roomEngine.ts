@@ -249,6 +249,14 @@ export class RoomEngine {
     this.touch(now);
   }
 
+  canInviteGuest(participantToken: unknown, now = Date.now()): boolean {
+    return typeof participantToken === "string" &&
+      this.record.phase === "lobby" &&
+      now < this.record.expiresAt &&
+      this.record.players.length === 1 &&
+      this.record.players.some(player => player.isHost && player.token === participantToken);
+  }
+
   join(
     nicknameRaw: unknown,
     existingToken?: string,

@@ -194,6 +194,40 @@ export default {
       );
     }
 
+    const proofMatch = /^\/api\/rooms\/([A-Z0-9]{6})\/invite-proof$/i.exec(url.pathname);
+    if (proofMatch && request.method === "POST") {
+      const code = proofMatch[1].toUpperCase();
+      const secret = env.SOCIAL_ROOM_PROOF_KEY;
+      const respond = (status: number, error: string, message: string) =>
+        withCors(Response.json({ error, message }, { status, headers: { "Cache-Control": "no-store" } }), origin, env);
+      if (!isValidRoomCode(code)) return respond(400, "INVALID_ROOM_CODE", "Invalid room code.");
+      if (!secret) return respond(503, "INVITE_UNAVAILABLE", "Friend invitations are unavailable.");
+      if (!checkIpRateLimit(`room-invite:${clientIp}`, 12)) return respond(429, "RATE_LIMITED", "Too many invite requests.");
+      const raw = await readBoundedRequestText(request, 1024);
+      if (raw === null) return respond(413, "PAYLOAD_TOO_LARGE", "Request body too large.");
+      let input: Record<string, unknown>;
+      try {
+        const value: unknown = JSON.parse(raw);
+        if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError();
+        input = value as Record<string, unknown>;
+      } catch {
+        return respond(400, "INVALID_REQUEST", "Invalid invite request.");
+      }
+      const { participantToken, socialActor, socialRecipient } = input;
+      if (typeof participantToken !== "string" || !participantToken || participantToken.length > 128 ||
+          typeof socialActor !== "string" || !inviteUuid.test(socialActor) ||
+          typeof socialRecipient !== "string" || !inviteUuid.test(socialRecipient) ||
+          socialActor.toLowerCase() === socialRecipient.toLowerCase()) {
+        return respond(400, "INVALID_REQUEST", "Invalid invite request.");
+      }
+      const room = env.ROOMS.get(env.ROOMS.idFromName(code));
+      const authorization = await room.fetch("https://room.internal/internal/invite-proof", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ participantToken }),
+      });
+      return withCors(await withSocialRoomProof(authorization, input, code, secret), origin, env);
+    }
+
     const joinMatch = /^\/api\/rooms\/([A-Z0-9]+)\/join$/i.exec(url.pathname);
     if (joinMatch && request.method === "POST") {
       if (!checkIpRateLimit(clientIp, 40)) {

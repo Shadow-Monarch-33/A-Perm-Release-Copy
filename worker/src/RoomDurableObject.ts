@@ -198,6 +198,15 @@ export class RoomDurableObject {
       );
     }
 
+    if (request.method === "POST" && url.pathname === "/internal/invite-proof") {
+      const body = await request.json().catch(() => null) as { participantToken?: unknown } | null;
+      const engine = this.loadEngine();
+      if (!engine?.canInviteGuest(body?.participantToken, now)) {
+        return Response.json({ error: "INVITE_UNAVAILABLE", message: "Only the host of an open room can invite friends." }, { status: 409 });
+      }
+      return Response.json({});
+    }
+
     if (request.method === "POST" && url.pathname === "/internal/join") {
       const engine = this.loadEngine();
       if (!engine) {
